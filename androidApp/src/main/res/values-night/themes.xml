@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The window before the first frame. Everything else is Compose. -->
+<resources>
+    <style name="Theme.StackConnect" parent="android:Theme.Material.NoActionBar" />
+</resources>

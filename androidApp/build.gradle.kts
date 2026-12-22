@@ -1,0 +1,67 @@
+import java.util.Properties
+
+plugins {
+    id("stackconnect.android.application")
+}
+
+// Private values never reach the repository: they are optional and come from local.properties.
+val privateValues = Properties().apply {
+    providers
+        .fileContents(rootProject.layout.projectDirectory.file("local.properties"))
+        .asText.orNull
+        ?.let { load(it.reader()) }
+}
+
+fun privateValue(name: String): String = "\"${privateValues.getProperty("stackconnect.$name").orEmpty()}\""
+
+// Without a google-services.json the app has no Firebase: no analytics, no crash reports, default flags.
+if (file("google-services.json").exists()) {
+    apply(plugin = "com.google.gms.google-services")
+    apply(plugin = "com.google.firebase.crashlytics")
+}
+
+android {
+    namespace = "one.zerosixteen.stackconnect.android"
+    defaultConfig {
+        applicationId = "one.zerosixteen.stackconnect"
+        versionCode = 1
+        versionName = "0.1.0"
+        // The Rust core has no other natives: without this the app would install on x86 and crash.
+        ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64") }
+        buildConfigField("String", "PUSH_RELAY_URL", privateValue("pushRelayUrl"))
+        buildConfigField("String", "GOOGLE_OAUTH_CLIENT_ID", privateValue("googleOAuthClientId"))
+    }
+    buildFeatures { buildConfig = true }
+    buildTypes {
+        debug {
+            applicationIdSuffix = ".debug"
+        }
+        release {
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+        }
+    }
+}
+
+dependencies {
+    implementation(projects.shared.core.analytics)
+    implementation(projects.shared.core.common)
+    implementation(projects.shared.core.database)
+    implementation(projects.shared.core.flags)
+    implementation(projects.shared.core.model)
+    implementation(projects.shared.core.preferences)
+    implementation(projects.shared.core.resources)
+    implementation(projects.shared.core.rustcore)
+    implementation(projects.shared.core.secrets)
+    debugImplementation(projects.shared.core.fakedata)
+    implementation(libs.androidx.activity.compose)
+    implementation(libs.androidx.core.ktx)
+    implementation(libs.compose.material3)
+    implementation(libs.koin.android)
+
+    testImplementation(kotlin("test-junit"))
+    testImplementation(libs.junit)
+    testImplementation(libs.koin.test)
+    testImplementation(libs.robolectric)
+}
