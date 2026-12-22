@@ -13,9 +13,20 @@ pluginManagement {
     }
 }
 
+// The Rust core is not published anywhere yet: `just publish-kotlin` in its repository writes this folder.
+val coreRepository = file(providers.gradleProperty("stackconnect.coreMaven").getOrElse("../stack-connect-core/build/maven"))
+check(coreRepository.resolve("io/github/r1b2ns/stackconnect/stack-core").isDirectory) {
+    "The Rust core was not found in $coreRepository. Clone stack-connect-core next to this repository and run " +
+        "`just publish-kotlin` there, or point -Pstackconnect.coreMaven at its Maven repository. See README.md."
+}
+
 dependencyResolutionManagement {
     repositoriesMode = RepositoriesMode.FAIL_ON_PROJECT_REPOS
     repositories {
+        exclusiveContent {
+            forRepository { maven(coreRepository) }
+            filter { includeGroup("io.github.r1b2ns.stackconnect") }
+        }
         google {
             content {
                 includeGroupByRegex("com\\.android.*")
@@ -37,5 +48,6 @@ include(":shared:core:flags")
 include(":shared:core:model")
 include(":shared:core:preferences")
 include(":shared:core:resources")
+include(":shared:core:rustcore")
 include(":shared:core:secrets")
 include(":shared:core:testing")
