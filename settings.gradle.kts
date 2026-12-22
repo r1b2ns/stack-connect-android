@@ -42,6 +42,7 @@ rootProject.name = "stack-connect-android"
 enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 
 include(":androidApp")
+include(":desktopApp")
 include(":shared:core:analytics")
 include(":shared:core:common")
 include(":shared:core:database")
