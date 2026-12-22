@@ -1,9 +1,9 @@
 [versions]
 # SDK levels
-android-compileSdk = "36"
+android-compileSdk = "37"
 android-compileSdkMinor = "1"
 android-minSdk = "26"
-android-targetSdk = "36"
+android-targetSdk = "37"
 android-buildTools = "36.0.0"
 
 # Toolchain. Kotlin 2.5.0 is tested by JetBrains up to AGP 9.4.1 and Gradle 9.8.1.
@@ -11,9 +11,13 @@ kotlin = "2.5.0"
 agp = "9.4.1"
 ksp = "2.3.16"
 
-# Compose. 1.12 and later need compileSdk 37: move all of these together.
-compose-multiplatform = "1.11.1"
-compose-material3 = "1.9.0"
+# Compose needs compileSdk 37 or later: move all of these together, and read section 0 of the Material rulebook again
+# after each upgrade. The other Compose artifacts follow the versions that Compose Multiplatform 1.13.0 was built with.
+compose-multiplatform = "1.13.0"
+compose-material3 = "1.13.0"
+compose-adaptive = "1.3.0"
+navigation = "2.10.0"
+lifecycle = "2.11.0"
 androidx-activity = "1.13.1"
 androidx-core = "1.18.0"
 
@@ -56,6 +60,13 @@ compose-runtime = { module = "org.jetbrains.compose.runtime:runtime", version.re
 compose-foundation = { module = "org.jetbrains.compose.foundation:foundation", version.ref = "compose-multiplatform" }
 compose-ui = { module = "org.jetbrains.compose.ui:ui", version.ref = "compose-multiplatform" }
 compose-material3 = { module = "org.jetbrains.compose.material3:material3", version.ref = "compose-material3" }
+compose-material3-navigationSuite = { module = "org.jetbrains.compose.material3:material3-adaptive-navigation-suite", version.ref = "compose-material3" }
+compose-adaptive = { module = "org.jetbrains.compose.material3.adaptive:adaptive", version.ref = "compose-adaptive" }
+compose-adaptive-layout = { module = "org.jetbrains.compose.material3.adaptive:adaptive-layout", version.ref = "compose-adaptive" }
+compose-adaptive-navigation = { module = "org.jetbrains.compose.material3.adaptive:adaptive-navigation", version.ref = "compose-adaptive" }
+navigation-compose = { module = "org.jetbrains.androidx.navigation:navigation-compose", version.ref = "navigation" }
+lifecycle-runtime-compose = { module = "org.jetbrains.androidx.lifecycle:lifecycle-runtime-compose", version.ref = "lifecycle" }
+lifecycle-viewmodel-compose = { module = "org.jetbrains.androidx.lifecycle:lifecycle-viewmodel-compose", version.ref = "lifecycle" }
 compose-resources = { module = "org.jetbrains.compose.components:components-resources", version.ref = "compose-multiplatform" }
 
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "androidx-activity" }
