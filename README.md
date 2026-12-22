@@ -12,7 +12,7 @@ screens yet.
 You need:
 
 - JDK 21
-- the Android SDK with `platforms;android-36.1` and `build-tools;36.0.0`. The build downloads no SDK packages
+- the Android SDK with `platforms;android-37.1` and `build-tools;36.0.0`. The build downloads no SDK packages
 - the Rust core, see below
 
 ```bash
