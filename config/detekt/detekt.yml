@@ -1,0 +1,28 @@
+# On top of detekt's defaults. Formatting is ktlint's job.
+complexity:
+  LongParameterList:
+    active: false
+  LongMethod:
+    ignoreAnnotated: ['Composable']
+  TooManyFunctions:
+    active: false
+style:
+  MagicNumber:
+    active: false
+  MaxLineLength:
+    active: false
+  ReturnCount:
+    max: 4
+  ForbiddenComment:
+    active: false
+  ForbiddenMethodCall:
+    active: false
+naming:
+  FunctionNaming:
+    ignoreAnnotated: ['Composable']
+  MatchingDeclarationName:
+    active: false
+performance:
+  # The resources API only takes varargs.
+  SpreadOperator:
+    active: false

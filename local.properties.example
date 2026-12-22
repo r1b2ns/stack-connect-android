@@ -1,0 +1,15 @@
+# Copy to local.properties (git-ignored) and fill in what you need.
+# Every value is optional: without them the app builds and the feature that
+# needs the value reports itself as unavailable.
+
+# Android SDK location (Android Studio writes it for you).
+sdk.dir=/path/to/Android/sdk
+
+# Push relay base URL. Empty: push is unavailable.
+stackconnect.pushRelayUrl=
+
+# OAuth client id of the Android app for "Sign in with Google". Empty: only
+# service account keys are offered.
+stackconnect.googleOAuthClientId=
+
+# Firebase: put google-services.json in androidApp/ (also git-ignored).

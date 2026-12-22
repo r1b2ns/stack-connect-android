@@ -1,0 +1,22 @@
+# Gradle / Kotlin
+.gradle/
+.kotlin/
+build/
+!build-logic/
+*.hprof
+
+# Private values (template: local.properties.example)
+local.properties
+google-services.json
+*.jks
+*.keystore
+
+# IDE and OS
+.idea/
+*.iml
+.DS_Store
+captures/
+
+# Local tools
+.claude/settings.local.json
+__pycache__/
