@@ -30,4 +30,5 @@ dependencyResolutionManagement {
 rootProject.name = "stack-connect-android"
 enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 
+include(":shared:core:common")
 include(":shared:core:model")
