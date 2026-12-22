@@ -1,0 +1,73 @@
+# StackConnect for Android
+
+Manage App Store Connect, Google Play, Firebase, GitHub, GitLab and Azure DevOps from one app. This is the Android
+version of [StackConnect](https://github.com/r1b2ns/stack-connect), built with Kotlin Multiplatform and Compose
+Multiplatform, so Windows and Linux can follow from the same code.
+
+**Status:** foundation only. The storage, flags, analytics, translations and demo data are in place; there are no
+screens yet.
+
+## Build
+
+You need:
+
+- JDK 21
+- the Android SDK with `platforms;android-36.1` and `build-tools;36.0.0`. The build downloads no SDK packages
+- the Rust core, see below
+
+```bash
+cp local.properties.example local.properties   # then set sdk.dir
+./gradlew :androidApp:assembleDebug
+./gradlew :desktopApp:run                      # an empty window
+```
+
+Everything in `local.properties` but `sdk.dir` is optional, and so is `androidApp/google-services.json`. Without them
+the features that need them are unavailable: push, "Sign in with Google", analytics and remote flags.
+
+### Rust core
+
+The services are reached through [stack-connect-core](https://github.com/r1b2ns/stack-connect-core), which is not
+published to a public Maven repository yet. Clone it next to this repository and build its Kotlin bindings:
+
+```bash
+git clone https://github.com/r1b2ns/stack-connect-core ../stack-connect-core
+cd ../stack-connect-core && just publish-kotlin
+```
+
+Its README lists what that needs (Rust, `cargo-ndk`, the NDK). Another location is given with
+`-Pstackconnect.coreMaven=<path>/build/maven`. Without the core the build stops with a message that says so. On CI
+the workflow builds it from source first.
+
+## Try it without accounts
+
+Debug builds can run on invented data, kept apart from yours:
+
+```bash
+adb shell am start -S -n one.zerosixteen.stackconnect.debug/one.zerosixteen.stackconnect.android.MainActivity \
+  --es StackFakeData YES
+```
+
+| Extra | Effect |
+|---|---|
+| `--es StackFakeDataReset YES` | forgets what earlier demo sessions changed |
+| `--es StackFakeDataEmpty YES` | no accounts |
+| `--es StackFakeCodeHosts github,gitlab` | only these code hosts |
+| `--es StackFakeExtraAccounts 20` | more accounts |
+| `--es StackFakeAppleIdSession YES` | the personal account uses an Apple ID session |
+| `--es StackFakePlayDeveloperId <id>` | another Google Play developer id |
+| `--es StackFakeProjectIcons YES` | a second project, with a symbol icon |
+| `--ez featureFlag.<name> true` | forces a feature flag for this launch, with or without fake data |
+
+`-S` matters: the options are read once per process.
+
+## Tests and checks
+
+```bash
+./gradlew desktopTest testAndroidHostTest :androidApp:testDebugUnitTest
+./gradlew ktlintCheck detekt :androidApp:lintDebug       # ktlintFormat fixes the style
+./gradlew :shared:core:secrets:connectedAndroidDeviceTest   # Android Keystore, needs a device
+```
+
+## License
+
+See [LICENSE](LICENSE).
