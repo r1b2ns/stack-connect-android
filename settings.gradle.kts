@@ -31,6 +31,7 @@ rootProject.name = "stack-connect-android"
 enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 
 include(":shared:core:common")
+include(":shared:core:database")
 include(":shared:core:model")
 include(":shared:core:preferences")
 include(":shared:core:secrets")
