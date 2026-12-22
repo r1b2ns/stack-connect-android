@@ -1,0 +1,599 @@
+{
+  "backup.import.result.appLock": {
+    "en": "App lock stays off: set a screen lock on this phone to turn it on.",
+    "pt-BR": "O bloqueio do app continua desativado: defina um bloqueio de tela neste celular para ativá-lo."
+  },
+  "Always falls back to your passcode if needed.": {
+    "en": "Always falls back to your screen lock if needed.",
+    "pt-BR": "Sempre recorre ao bloqueio de tela se necessário."
+  },
+  "App Store Connect JWT · asks for Face ID": {
+    "en": "App Store Connect JWT · asks for biometrics",
+    "pt-BR": "JWT do App Store Connect · pede biometria"
+  },
+  "Enable Face ID": {
+    "en": "Enable Biometrics",
+    "pt-BR": "Ativar biometria"
+  },
+  "Face ID": {
+    "en": "Biometrics",
+    "pt-BR": "Biometria"
+  },
+  "Face ID confirmed": {
+    "en": "Identity confirmed",
+    "pt-BR": "Identidade confirmada"
+  },
+  "Google access token · asks for Face ID": {
+    "en": "Google access token · asks for biometrics",
+    "pt-BR": "Access token do Google · pede biometria"
+  },
+  "onboarding.appLock.message.faceID": {
+    "en": "StackConnect locks when you leave it and your fingerprint or face unlocks it, so your keys and data stay private.",
+    "pt-BR": "O StackConnect é bloqueado quando você sai dele e sua digital ou seu rosto o desbloqueia, para que suas chaves e dados continuem privados."
+  },
+  "onboarding.appLock.message.opticID": {
+    "en": "StackConnect locks when you leave it and your fingerprint or face unlocks it, so your keys and data stay private.",
+    "pt-BR": "O StackConnect é bloqueado quando você sai dele e sua digital ou seu rosto o desbloqueia, para que suas chaves e dados continuem privados."
+  },
+  "onboarding.appLock.message.passcode": {
+    "en": "StackConnect locks when you leave it and your screen lock unlocks it, so your keys and data stay private.",
+    "pt-BR": "O StackConnect é bloqueado quando você sai dele e o bloqueio de tela o desbloqueia, para que suas chaves e dados continuem privados."
+  },
+  "onboarding.appLock.message.touchID": {
+    "en": "StackConnect locks when you leave it and your fingerprint or face unlocks it, so your keys and data stay private.",
+    "pt-BR": "O StackConnect é bloqueado quando você sai dele e sua digital ou seu rosto o desbloqueia, para que suas chaves e dados continuem privados."
+  },
+  "onboarding.appLock.title.faceID": {
+    "en": "Protect StackConnect with biometrics",
+    "pt-BR": "Proteja o StackConnect com biometria"
+  },
+  "onboarding.appLock.title.opticID": {
+    "en": "Protect StackConnect with biometrics",
+    "pt-BR": "Proteja o StackConnect com biometria"
+  },
+  "onboarding.appLock.title.passcode": {
+    "en": "Protect StackConnect with your screen lock",
+    "pt-BR": "Proteja o StackConnect com seu bloqueio de tela"
+  },
+  "onboarding.appLock.title.touchID": {
+    "en": "Protect StackConnect with biometrics",
+    "pt-BR": "Proteja o StackConnect com biometria"
+  },
+  "onboarding.appLock.turnOn.faceID": {
+    "en": "Turn On Biometrics",
+    "pt-BR": "Ativar biometria"
+  },
+  "onboarding.appLock.turnOn.opticID": {
+    "en": "Turn On Biometrics",
+    "pt-BR": "Ativar biometria"
+  },
+  "onboarding.appLock.turnOn.touchID": {
+    "en": "Turn On Biometrics",
+    "pt-BR": "Ativar biometria"
+  },
+  "push.onb.rich.requiresFaceID": {
+    "en": "Requires Biometrics",
+    "pt-BR": "Requer biometria"
+  },
+  "Require Face ID": {
+    "en": "Require Biometrics",
+    "pt-BR": "Exigir biometria"
+  },
+  "Require Optic ID": {
+    "en": "Require Biometrics",
+    "pt-BR": "Exigir biometria"
+  },
+  "Require Touch ID": {
+    "en": "Require Biometrics",
+    "pt-BR": "Exigir biometria"
+  },
+  "Reveal with Face ID": {
+    "en": "Reveal with Biometrics",
+    "pt-BR": "Revelar com biometria"
+  },
+  "Secret values are hidden. Showing or copying them asks for Face ID, Touch ID or your passcode. Copied values stay on this device and clear after 2 minutes.": {
+    "en": "Secret values are hidden. Showing or copying them asks for your fingerprint, face or screen lock. Copied values stay on this device and clear after 2 minutes.",
+    "pt-BR": "Os valores secretos ficam ocultos. Para mostrá-los ou copiá-los, é pedida a sua digital, o seu rosto ou o bloqueio de tela. Os valores copiados ficam neste dispositivo e são apagados após 2 minutos."
+  },
+  "Secure with Face ID": {
+    "en": "Secure with Biometrics",
+    "pt-BR": "Proteger com biometria"
+  },
+  "Set a device passcode in the Settings app to show or copy secret keys.": {
+    "en": "Set a screen lock in your device's Settings to show or copy secret keys.",
+    "pt-BR": "Defina um bloqueio de tela nas Configurações do dispositivo para mostrar ou copiar chaves secretas."
+  },
+  "Some values identify or protect StackConnect itself (its bundle ID, Firebase project, keys and tokens), not your data. They're never shown, copied or exported, not even with Face ID. Everything about you and your accounts stays visible.": {
+    "en": "Some values identify or protect StackConnect itself (its bundle ID, Firebase project, keys and tokens), not your data. They're never shown, copied or exported, not even with biometrics. Everything about you and your accounts stays visible.",
+    "pt-BR": "Alguns valores identificam ou protegem o próprio StackConnect (o bundle ID, o projeto Firebase, chaves e tokens), não os seus dados. Eles nunca são exibidos, copiados ou exportados, nem com biometria. Tudo sobre você e suas contas continua visível."
+  },
+  "This can't be turned off, even for what you revealed with Face ID:": {
+    "en": "This can't be turned off, even for what you revealed with biometrics:",
+    "pt-BR": "Não dá para desligar. Isso vale mesmo para o que você revelou com biometria:"
+  },
+  "Tokens are stored encrypted and only appear after Face ID. Copying while hidden copies the masked version, and exports always mask them. Only cURL can carry a short-lived token, with Face ID and while it is still valid.": {
+    "en": "Tokens are stored encrypted and only appear after a biometric check. Copying while hidden copies the masked version, and exports always mask them. Only cURL can carry a short-lived token, with biometrics and while it is still valid.",
+    "pt-BR": "Os tokens ficam gravados criptografados e só aparecem depois da verificação biométrica. Copiar com eles ocultos copia a versão mascarada, e a exportação sempre os mascara. Só o cURL pode levar um token de curta duração, com biometria e enquanto ele não expirar."
+  },
+  "backup.export.accounts.empty": {
+    "en": "No accounts on this phone.",
+    "pt-BR": "Nenhuma conta neste celular."
+  },
+  "backup.export.accounts.footer": {
+    "en": "Each account goes with its keys and settings. Accounts signed in with an Apple ID or a Google account go without the session: sign in again on the new phone.",
+    "pt-BR": "Cada conta vai com suas chaves e ajustes. Contas conectadas com Apple ID ou conta Google vão sem a sessão: entre novamente no novo celular."
+  },
+  "backup.export.data.footer": {
+    "en": "Not included: your StackConnect subscription (use Restore Purchases on the new phone), this phone's notification registration and cached data, which syncs again.",
+    "pt-BR": "Não incluído: sua assinatura do StackConnect (use Restaurar compras no novo celular), o registro de notificações deste celular e os dados em cache, que sincronizam de novo."
+  },
+  "backup.export.data.home.summary": {
+    "en": "Widgets and their order. Replaces the Home on the new phone",
+    "pt-BR": "Widgets e a ordem deles. Substitui o Início no novo celular"
+  },
+  "backup.export.done.message": {
+    "en": "Save it to your files, send it with Quick Share or email it to yourself, then open it on your new phone.",
+    "pt-BR": "Salve nos seus arquivos, envie com o Quick Share ou por e-mail para você mesmo e depois abra no novo celular."
+  },
+  "backup.export.done.saved": {
+    "en": "Backup saved. The copy left on this phone was deleted.",
+    "pt-BR": "Backup salvo. A cópia que ficou neste celular foi apagada."
+  },
+  "backup.export.failed.message": {
+    "en": "Nothing was saved. Check the free space on this phone and try again.",
+    "pt-BR": "Nada foi salvo. Verifique o espaço livre neste celular e tente de novo."
+  },
+  "backup.export.intro": {
+    "en": "One encrypted file with your accounts, projects and settings. Open it on your new phone to bring everything back.",
+    "pt-BR": "Um arquivo criptografado com suas contas, projetos e ajustes. Abra-o no novo celular para trazer tudo de volta."
+  },
+  "backup.export.notSaved.message": {
+    "en": "Share it again to keep it, or finish to delete it from this phone.",
+    "pt-BR": "Compartilhe de novo para guardar ou conclua para apagar deste celular."
+  },
+  "backup.import.forgot.message": {
+    "en": "The backup is encrypted with its password and StackConnect never keeps a copy. Export a new backup on the old phone, or connect your accounts here one by one.",
+    "pt-BR": "O backup é criptografado com a senha e o StackConnect nunca guarda uma cópia dela. Exporte um novo backup no celular antigo ou conecte suas contas aqui uma a uma."
+  },
+  "backup.import.notABackup.message": {
+    "en": "It holds a single account exported from another phone. You can import that account instead.",
+    "pt-BR": "Ele contém uma única conta exportada de outro celular. Você pode importar essa conta."
+  },
+  "backup.import.password.footer": {
+    "en": "The password set when the backup was exported on the other phone.",
+    "pt-BR": "A senha definida ao exportar o backup no outro celular."
+  },
+  "backup.import.pick.footer": {
+    "en": "Importing deletes nothing. Accounts already on this phone are marked in the preview, and you choose what to do with each one.",
+    "pt-BR": "Importar não apaga nada. As contas que já estão neste celular são marcadas na prévia e você escolhe o que fazer com cada uma."
+  },
+  "backup.import.pick.step1": {
+    "en": "On the old phone, open Settings › Backup › Export Backup.",
+    "pt-BR": "No celular antigo, abra Ajustes › Backup › Exportar backup."
+  },
+  "backup.import.pick.step2": {
+    "en": "Send the file to this phone with Quick Share, Drive or email.",
+    "pt-BR": "Envie o arquivo para este celular pelo Quick Share, Drive ou e-mail."
+  },
+  "backup.import.pick.title": {
+    "en": "Bring everything from another phone",
+    "pt-BR": "Traga tudo de outro celular"
+  },
+  "settings.backup.import.subtitle": {
+    "en": "Bring everything from another phone",
+    "pt-BR": "Traga tudo de outro celular"
+  },
+  "backup.import.preview.accounts.footer": {
+    "en": "Already here: Replace keeps this phone's data for the account, Keep Both adds a copy, Skip leaves it as it is. Sign in again: the account comes without its sign-in.",
+    "pt-BR": "Já está aqui: Substituir mantém os dados deste celular para a conta, Manter ambas adiciona uma cópia e Pular deixa como está. Entrar de novo: a conta chega sem o login."
+  },
+  "backup.import.preview.data.footer": {
+    "en": "Nothing on this phone is deleted. The Home is replaced by the one in the backup.",
+    "pt-BR": "Nada é apagado neste celular. O Início é substituído pelo do backup."
+  },
+  "backup.import.progress.preparing.detail": {
+    "en": "Checking what is already on this phone",
+    "pt-BR": "Verificando o que já está neste celular"
+  },
+  "backup.import.result.finish": {
+    "en": "To finish on this phone",
+    "pt-BR": "Para concluir neste celular"
+  },
+  "backup.import.result.finish.footer": {
+    "en": "Purchases and notifications belong to each phone: they never travel in a backup.",
+    "pt-BR": "Compras e notificações pertencem a cada celular: nunca vão em um backup."
+  },
+  "backup.import.result.notificationsDenied": {
+    "en": "Notifications are off for StackConnect. Turn them on in your phone's Settings.",
+    "pt-BR": "As notificações do StackConnect estão desativadas. Ative-as nas Configurações do celular."
+  },
+  "backup.import.result.push.on": {
+    "en": "Push alerts are on again on this phone",
+    "pt-BR": "Os alertas push estão ativos de novo neste celular"
+  },
+  "backup.import.result.skipped": {
+    "en": "Skipped: kept as it was on this phone",
+    "pt-BR": "Ignorado: mantido como estava neste celular"
+  },
+  "backup.import.result.storageFailed": {
+    "en": "Could not be saved on this phone",
+    "pt-BR": "Não foi possível salvar neste celular"
+  },
+  "backup.import.stopped.message": {
+    "en": "Nothing was changed on this phone. Check the free space and try again.",
+    "pt-BR": "Nada foi alterado neste celular. Verifique o espaço livre e tente novamente."
+  },
+  "settings.backup.footer": {
+    "en": "To change phones: export here, open the file on the new device and import.",
+    "pt-BR": "Para trocar de celular: exporte aqui, abra o arquivo no novo aparelho e importe."
+  },
+  "From the revenue alerts this iPhone received.": {
+    "en": "From the revenue alerts this phone received.",
+    "pt-BR": "Com base nos alertas de receita que este celular recebeu."
+  },
+  "From the revenue alerts this iPhone received. Prices and countries come in a later version.": {
+    "en": "From the revenue alerts this phone received. Prices and countries come in a later version.",
+    "pt-BR": "Com base nos alertas de receita que este celular recebeu. Preços e países chegam em uma versão futura."
+  },
+  "Its cached data was cleared, but the account and its credentials are still on this iPhone, so it keeps working. Try again, or close and try later.": {
+    "en": "Its cached data was cleared, but the account and its credentials are still on this phone, so it keeps working. Try again, or close and try later.",
+    "pt-BR": "Os dados em cache foram limpos, mas a conta e as credenciais ainda estão neste celular, então ela continua funcionando. Tente novamente ou feche e tente mais tarde."
+  },
+  "Nothing of it is left on this iPhone. Your account on %@ is not changed.": {
+    "en": "Nothing of it is left on this phone. Your account on %@ is not changed.",
+    "pt-BR": "Nada dela ficou neste celular. Sua conta no %@ não foi alterada."
+  },
+  "push.onb.privacy.keys": {
+    "en": "Your keys stay on your phone",
+    "pt-BR": "Suas chaves ficam no seu celular"
+  },
+  "push.onb.privacy.keysBody": {
+    "en": "Webhooks are created by your phone with your own keys. The push service never receives a token, password or key.",
+    "pt-BR": "Os webhooks são criados pelo seu celular com as suas próprias chaves. O serviço de push nunca recebe um token, senha ou chave."
+  },
+  "push.onb.privacy.message": {
+    "en": "Push needs a small service that receives events and wakes your phone. Here is what it does, and what it never gets.",
+    "pt-BR": "O push precisa de um pequeno serviço que recebe eventos e acorda o seu celular. Veja o que ele faz e o que nunca recebe."
+  },
+  "push.onb.privacy.title": {
+    "en": "Your keys never leave your phone",
+    "pt-BR": "Suas chaves nunca saem do seu celular"
+  },
+  "Some data couldn't be deleted from this iPhone. Try again, or close and try later.": {
+    "en": "Some data couldn't be deleted from this phone. Try again, or close and try later.",
+    "pt-BR": "Não foi possível excluir alguns dados deste celular. Tente novamente ou feche e tente mais tarde."
+  },
+  "StackConnect brings your stores and analytics together, so you can follow reviews, releases and users from your iPhone.": {
+    "en": "StackConnect brings your stores and analytics together, so you can follow reviews, releases and users from your phone.",
+    "pt-BR": "O StackConnect reúne suas lojas e analytics, para você acompanhar avaliações, lançamentos e usuários pelo celular."
+  },
+  "StackConnect brings your stores, code hosts and analytics together, so you can follow reviews, releases, pipelines and users from your iPhone.": {
+    "en": "StackConnect brings your stores, code hosts and analytics together, so you can follow reviews, releases, pipelines and users from your phone.",
+    "pt-BR": "O StackConnect reúne suas lojas, repositórios de código e analytics, para você acompanhar avaliações, lançamentos, pipelines e usuários pelo celular."
+  },
+  "StackConnect couldn't verify this iPhone with Apple. Try again in a moment. If it keeps failing, restart your iPhone.": {
+    "en": "StackConnect couldn't verify this phone with Google Play. Try again in a moment. If it keeps failing, restart your phone.",
+    "pt-BR": "O StackConnect não conseguiu verificar este celular com o Google Play. Tente novamente em instantes. Se continuar falhando, reinicie o celular."
+  },
+  "Tap \"Download API Key\" — this is the only time you can download it. Then tap the button below and pick the .p8 file (on iPhone it's usually in Files › Downloads). If you downloaded it on a computer, AirDrop it or save it to iCloud Drive first.": {
+    "en": "Tap \"Download API Key\" — this is the only time you can download it. Then tap the button below and pick the .p8 file (it's usually in Downloads). If you downloaded it on a computer, send it with Quick Share or save it to Google Drive first.",
+    "pt-BR": "Toque em \"Download API Key\" — esta é a única vez que você pode baixá-la. Depois toque no botão abaixo e escolha o arquivo .p8 (ele costuma ficar em Downloads). Se você baixou em um computador, envie com o Quick Share ou salve no Google Drive antes."
+  },
+  "The copy stays on this device, never reaches your Mac or iPad, and is cleared from the clipboard in 2 minutes.": {
+    "en": "The copy stays on this device, is not shared with other devices, and is cleared from the clipboard in 2 minutes.",
+    "pt-BR": "A cópia fica só neste dispositivo, não é compartilhada com outros aparelhos e é apagada da área de transferência em 2 minutos."
+  },
+  "Your browser downloads a .json file. Tap the button below and pick it (on iPhone it's usually in Files › Downloads), or paste its content. If you downloaded it on a computer, AirDrop it or save it to iCloud Drive first.": {
+    "en": "Your browser downloads a .json file. Tap the button below and pick it (it's usually in Downloads), or paste its content. If you downloaded it on a computer, send it with Quick Share or save it to Google Drive first.",
+    "pt-BR": "Seu navegador baixa um arquivo .json. Toque no botão abaixo e escolha-o (ele costuma ficar em Downloads), ou cole o conteúdo. Se você baixou em um computador, envie com o Quick Share ou salve no Google Drive antes."
+  },
+  "Apple couldn’t renew your subscription. Check your payment method to keep push alerts and Live Activities.": {
+    "en": "Google Play couldn’t renew your subscription. Check your payment method to keep push alerts and live notifications.",
+    "pt-BR": "O Google Play não conseguiu renovar sua assinatura. Verifique sua forma de pagamento para manter os alertas push e as notificações ao vivo."
+  },
+  "Push alerts and Live Activities stopped. Subscribe again to turn them back on.": {
+    "en": "Push alerts and live notifications stopped. Subscribe again to turn them back on.",
+    "pt-BR": "Os alertas push e as notificações ao vivo pararam. Assine novamente para ativá-los de novo."
+  },
+  "A version moves through App Review, gets approved, rejected or goes live. Also follows the review live on the Lock Screen.": {
+    "en": "A version moves through App Review, gets approved, rejected or goes live. Also follows the review live in a notification.",
+    "pt-BR": "Uma versão avança na revisão do app, é aprovada, rejeitada ou publicada. Também acompanha a revisão ao vivo em uma notificação."
+  },
+  "Follow GitHub and GitLab CI runs and App Review live on the Lock Screen, and get alerts from your code hosts, App Store Connect and your revenue. Background checks keep your data up to date.": {
+    "en": "Follow GitHub and GitLab CI runs and App Review live in a notification, and get alerts from your code hosts, App Store Connect and your revenue. Background checks keep your data up to date.",
+    "pt-BR": "Acompanhe ao vivo em uma notificação as execuções de CI do GitHub e do GitLab e a revisão do app, e receba alertas dos seus serviços de código, do App Store Connect e da sua receita. As verificações em segundo plano mantêm seus dados atualizados."
+  },
+  "Follow your CI runs live on the Lock Screen": {
+    "en": "Follow your CI runs live in a notification",
+    "pt-BR": "Acompanhe suas execuções de CI ao vivo em uma notificação"
+  },
+  "Get a notification the moment App Store Connect reports a change, and follow App Review live on the Lock Screen. Turn on the apps to follow.": {
+    "en": "Get a notification the moment App Store Connect reports a change, and follow App Review live in a notification. Turn on the apps to follow.",
+    "pt-BR": "Receba uma notificação assim que o App Store Connect informar uma mudança e acompanhe a revisão do app ao vivo em uma notificação. Ative os apps que quer acompanhar."
+  },
+  "Live Activities": {
+    "en": "Live notifications",
+    "pt-BR": "Notificações ao vivo"
+  },
+  "Live Activities are off for StackConnect. Turn them on in Settings to follow App Review on the Lock Screen.": {
+    "en": "Live notifications are off for StackConnect. Turn them on in Settings to follow App Review in a notification.",
+    "pt-BR": "As notificações ao vivo estão desativadas para o StackConnect. Ative-as nas Configurações para acompanhar a revisão do app em uma notificação."
+  },
+  "Live Activities are off for StackConnect. Turn them on in Settings to see your runs.": {
+    "en": "Live notifications are off for StackConnect. Turn them on in Settings to see your runs.",
+    "pt-BR": "As notificações ao vivo estão desativadas para o StackConnect. Ative-as nas Configurações para ver suas execuções."
+  },
+  "Push alerts and Live Activities need StackConnect Push.": {
+    "en": "Push alerts and live notifications need StackConnect Push.",
+    "pt-BR": "Alertas push e notificações ao vivo exigem o StackConnect Push."
+  },
+  "push.onb.intro.admin.a11y": {
+    "en": "Example: App Review moves to Approved in a notification, then the approval alert opens with Release Now.",
+    "pt-BR": "Exemplo: o App Review passa para Aprovado em uma notificação e, depois, o alerta de aprovação abre com Liberar Agora."
+  },
+  "push.onb.intro.code.a11y": {
+    "en": "Example: a GitHub Actions run updates in a notification, then a failed build alert opens with the failing tests and Re-run.",
+    "pt-BR": "Exemplo: uma execução do GitHub Actions se atualiza em uma notificação e, depois, um alerta de build com falha abre com os testes que falharam e Executar de Novo."
+  },
+  "push.onb.intro.developer.a11y": {
+    "en": "Example: a GitHub Actions run updates in a notification, then an alert says Checkout 2.4 was approved and opens with Release Now.",
+    "pt-BR": "Exemplo: uma execução do GitHub Actions se atualiza em uma notificação e, depois, um alerta avisa que Checkout 2.4 foi aprovado e abre com Liberar Agora."
+  },
+  "push.onb.intro.manager.a11y": {
+    "en": "Example: App Review moves from Waiting for Review to Approved in a notification, then the approval alert opens with Release Now.",
+    "pt-BR": "Exemplo: o App Review passa de Aguardando Revisão para Aprovado em uma notificação e, depois, o alerta de aprovação abre com Liberar Agora."
+  },
+  "push.onb.intro.manager.body": {
+    "en": "The review status stays in a notification, and you can release the moment it’s approved.",
+    "pt-BR": "O status da revisão fica em uma notificação, e você pode liberar assim que for aprovado."
+  },
+  "push.onb.intro.pipelines.title": {
+    "en": "Follow your pipelines live in a notification",
+    "pt-BR": "Acompanhe seus pipelines ao vivo em uma notificação"
+  },
+  "push.onb.paywall.perk.live": {
+    "en": "CI/CD runs live in a notification",
+    "pt-BR": "Execuções de CI/CD ao vivo em uma notificação"
+  },
+  "push.onb.paywall.perk.review": {
+    "en": "App Store review status as a live notification",
+    "pt-BR": "Status de revisão da App Store como notificação ao vivo"
+  },
+  "push.onb.permission.message": {
+    "en": "Android asks once. Without it, StackConnect can’t show alerts or live notifications.",
+    "pt-BR": "O Android pergunta uma vez. Sem isso, o StackConnect não pode mostrar alertas nem notificações ao vivo."
+  },
+  "StackConnect push service: shows your CI runs live on the Lock Screen.": {
+    "en": "StackConnect push service: shows your CI runs live in a notification.",
+    "pt-BR": "Serviço de push do StackConnect: mostra suas execuções de CI ao vivo em uma notificação."
+  },
+  "support.sheet.pushPlan.step1.body": {
+    "en": "Alerts when a build finishes, when App Review answers or when a sale comes in, with live notifications.",
+    "pt-BR": "Alertas quando um build termina, quando a App Review responde ou quando chega uma venda, com notificações ao vivo."
+  },
+  "support.sheet.pushPlan.step1.row2": {
+    "en": "Build and review live notifications",
+    "pt-BR": "Notificações ao vivo de build e revisão"
+  },
+  "Stored in the Keychain · protected by the app lock": {
+    "en": "Stored in secure storage · protected by the app lock",
+    "pt-BR": "Guardados no armazenamento seguro · protegidos pelo bloqueio do app"
+  },
+  "Tap a code to copy it. The secrets stay in this device's Keychain, and the app lock in Settings › Security protects your codes. In Authenticator Settings you can hide codes until tapped.": {
+    "en": "Tap a code to copy it. The secrets stay in secure storage on this device, and the app lock in Settings › Security protects your codes. In Authenticator Settings you can hide codes until tapped.",
+    "pt-BR": "Toque num código para copiá-lo. Os segredos ficam no armazenamento seguro deste aparelho, e o bloqueio do app em Ajustes › Segurança protege seus códigos. Em Ajustes do autenticador você pode ocultar os códigos até tocar."
+  },
+  "backup.export.progress.accounts.detail": {
+    "en": {
+      "one": "%lld account and its credentials",
+      "other": "%lld accounts and their credentials"
+    },
+    "pt-BR": {
+      "one": "%lld conta e suas credenciais",
+      "many": "%lld contas e suas credenciais",
+      "other": "%lld contas e suas credenciais"
+    }
+  },
+  "backup.import.progress.accounts.detail": {
+    "en": "Credentials go to secure storage",
+    "pt-BR": "As credenciais vão para o armazenamento seguro"
+  },
+  "backup.import.progress.accounts.running": {
+    "en": "Account %1$lld of %2$lld · credentials in secure storage",
+    "pt-BR": "Conta %1$lld de %2$lld · credenciais no armazenamento seguro"
+  },
+  "Deleting the key from the Keychain": {
+    "en": "Deleting the key from secure storage",
+    "pt-BR": "Apagando a chave do armazenamento seguro"
+  },
+  "Deleting the token from the Keychain": {
+    "en": "Deleting the token from secure storage",
+    "pt-BR": "Apagando o token do armazenamento seguro"
+  },
+  "Encrypted by iOS, and tokens are encrypted again with a key kept in this device's Keychain.": {
+    "en": "Encrypted, and tokens are encrypted again with a key kept in secure storage on this device.",
+    "pt-BR": "Criptografado, e os tokens são criptografados de novo com uma chave guardada no armazenamento seguro deste dispositivo."
+  },
+  "Excluded from iCloud backups and never synced between devices.": {
+    "en": "Excluded from Google backups and never synced between devices.",
+    "pt-BR": "Fora do backup do Google e sem sincronização entre aparelhos."
+  },
+  "iCloud Sync": null,
+  "It's then kept in this device's Keychain, readable only while the device is unlocked, and never synced through iCloud or restored to other devices. It's deleted with the last account that uses it.": {
+    "en": "It's then kept in secure storage on this device, readable only while the device is unlocked, and never synced to the cloud or restored to other devices. It's deleted with the last account that uses it.",
+    "pt-BR": "Nesse caso, ela fica no armazenamento seguro deste dispositivo, só pode ser lida com o dispositivo desbloqueado e nunca é sincronizada com a nuvem nem restaurada em outros dispositivos. Ela é apagada com a última conta que a usa."
+  },
+  "Kept only in this device's Keychain.": {
+    "en": "Kept only in secure storage on this device.",
+    "pt-BR": "Guardado apenas no armazenamento seguro deste dispositivo."
+  },
+  "Keys and tokens saved in the Keychain": {
+    "en": "Keys and tokens saved in secure storage",
+    "pt-BR": "Chaves e tokens salvos no armazenamento seguro"
+  },
+  "Never synced through iCloud or sent to a StackConnect server": {
+    "en": "Never synced to the cloud or sent to a StackConnect server",
+    "pt-BR": "Nunca sincronizada com a nuvem nem enviada a um servidor do StackConnect"
+  },
+  "No credentials were found in the Keychain for this account.": {
+    "en": "No credentials were found in secure storage for this account.",
+    "pt-BR": "Nenhuma credencial foi encontrada no armazenamento seguro para esta conta."
+  },
+  "Only the session, in this device's Keychain": {
+    "en": "Only the session, in secure storage on this device",
+    "pt-BR": "Só a sessão, no armazenamento seguro deste aparelho"
+  },
+  "Pick a .certSigningRequest from Files": {
+    "en": "Pick a .certSigningRequest from your files",
+    "pt-BR": "Escolher um .certSigningRequest nos seus arquivos"
+  },
+  "Saved only if you choose, and only in this device's Keychain": {
+    "en": "Saved only if you choose, and only in secure storage on this device",
+    "pt-BR": "Salva só se você escolher, e apenas no armazenamento seguro deste dispositivo"
+  },
+  "Share the generated .scexport file (AirDrop, Files, email, etc.)": {
+    "en": "Share the generated .scexport file (Quick Share, Drive, email, etc.)",
+    "pt-BR": "Compartilhe o arquivo .scexport gerado (Quick Share, Drive, e-mail, etc.)"
+  },
+  "StackConnect sends your password only to Apple. It's saved only if you choose to, in the Keychain on this device only, never synced or exported.": {
+    "en": "StackConnect sends your password only to Apple. It's saved only if you choose to, in secure storage on this device only, never synced or exported.",
+    "pt-BR": "O StackConnect envia sua senha somente para a Apple. Ela só é salva se você escolher, apenas no armazenamento seguro deste dispositivo, sem sincronização nem exportação."
+  },
+  "StackConnect talks straight to each service. Credentials live in the iOS Keychain, and no StackConnect server sits between you and your data.": {
+    "en": "StackConnect talks straight to each service. Credentials live in secure storage, and no StackConnect server sits between you and your data.",
+    "pt-BR": "O StackConnect fala direto com cada serviço. As credenciais ficam no armazenamento seguro, e nenhum servidor do StackConnect fica entre você e seus dados."
+  },
+  "Stored in the iOS Keychain, on this device only": {
+    "en": "Stored in secure storage, on this device only",
+    "pt-BR": "Armazenadas no armazenamento seguro, apenas neste dispositivo"
+  },
+  "Sync your accounts and settings across your devices with iCloud. Coming soon.": null,
+  "The code couldn't be saved to the Keychain.": {
+    "en": "The code couldn't be saved to secure storage.",
+    "pt-BR": "Não foi possível salvar o código no armazenamento seguro."
+  },
+  "The codes couldn't be saved to the Keychain.": {
+    "en": "The codes couldn't be saved to secure storage.",
+    "pt-BR": "Não foi possível salvar os códigos no armazenamento seguro."
+  },
+  "The key, in this device's Keychain": {
+    "en": "The key, in secure storage on this device",
+    "pt-BR": "A chave, no armazenamento seguro deste aparelho"
+  },
+  "The Keychain can't be read right now. Unlock your device and try again.": {
+    "en": "Secure storage can't be read right now. Unlock your device and try again.",
+    "pt-BR": "Não é possível ler o armazenamento seguro agora. Desbloqueie o dispositivo e tente novamente."
+  },
+  "The session and the password, in this device's Keychain": {
+    "en": "The session and the password, in secure storage on this device",
+    "pt-BR": "A sessão e a senha, no armazenamento seguro deste aparelho"
+  },
+  "The sign-in, in this device's Keychain": {
+    "en": "The sign-in, in secure storage on this device",
+    "pt-BR": "O login, no armazenamento seguro deste aparelho"
+  },
+  "The token, in this device's Keychain": {
+    "en": "The token, in secure storage on this device",
+    "pt-BR": "O token, no armazenamento seguro deste dispositivo"
+  },
+  "You approve the access, and the sign-in stays in this device's Keychain.": {
+    "en": "You approve the access, and the sign-in stays in secure storage on this device.",
+    "pt-BR": "Você aprova o acesso, e o login fica no armazenamento seguro deste aparelho."
+  },
+  "You type your Google password on Google's own page, never in StackConnect. Only the access Google grants is kept, in this device's Keychain.": {
+    "en": "You type your Google password on Google's own page, never in StackConnect. Only the access Google grants is kept, in secure storage on this device.",
+    "pt-BR": "Você digita sua senha do Google na própria página do Google, nunca no StackConnect. Só o acesso concedido pelo Google fica guardado, no armazenamento seguro deste dispositivo."
+  },
+  "You'll only need the verification code next time. Stored in this device's Keychain.": {
+    "en": "You'll only need the verification code next time. Stored in secure storage on this device.",
+    "pt-BR": "Na próxima vez, você só vai precisar do código de verificação. Fica salva no armazenamento seguro deste dispositivo."
+  },
+  "Your codes couldn't be read from the Keychain.": {
+    "en": "Your codes couldn't be read from secure storage.",
+    "pt-BR": "Não foi possível ler seus códigos do armazenamento seguro."
+  },
+  "Open iOS Settings": {
+    "en": "Open Settings",
+    "pt-BR": "Abrir Configurações"
+  },
+  "push.onb.owned.code": {
+    "en": "Your code gave you %lld months free. After that it renews at %@ unless you cancel in Google Play › Payments & subscriptions › Subscriptions.",
+    "pt-BR": "Seu código deu a você %lld meses grátis. Depois disso, renova por %@, a menos que você cancele em Google Play › Pagamentos e assinaturas › Assinaturas."
+  },
+  "push.onb.owned.codeNoMonths": {
+    "en": "Your code gave you StackConnect Push for free. After that it renews at %@ unless you cancel in Google Play › Payments & subscriptions › Subscriptions.",
+    "pt-BR": "Seu código deu a você o StackConnect Push grátis. Depois disso, renova por %@, a menos que você cancele em Google Play › Pagamentos e assinaturas › Assinaturas."
+  },
+  "push.onb.owned.purchase": {
+    "en": "Your subscription renews at %@ unless you cancel in Google Play › Payments & subscriptions › Subscriptions.",
+    "pt-BR": "Sua assinatura renova por %@, a menos que você cancele em Google Play › Pagamentos e assinaturas › Assinaturas."
+  },
+  "push.onb.owned.trial": {
+    "en": "You’re in your free trial. After it, it renews at %@ unless you cancel in Google Play › Payments & subscriptions › Subscriptions.",
+    "pt-BR": "Você está no período de teste grátis. Depois dele, renova por %@, a menos que você cancele em Google Play › Pagamentos e assinaturas › Assinaturas."
+  },
+  "push.onb.permission.deniedBeforePlans": {
+    "en": "Notifications are off, so push can’t reach you. You can turn them on anytime in Settings › Apps › StackConnect › Notifications.",
+    "pt-BR": "As notificações estão desativadas, então o push não consegue chegar até você. Você pode ativá-las quando quiser em Configurações › Apps › StackConnect › Notificações."
+  },
+  "push.onb.renew.monthly": {
+    "en": "%@ per month. Renews automatically until you cancel in Google Play › Payments & subscriptions › Subscriptions, at least 24 hours before the period ends.",
+    "pt-BR": "%@ por mês. Renova automaticamente até você cancelar em Google Play › Pagamentos e assinaturas › Assinaturas, pelo menos 24 horas antes do fim do período."
+  },
+  "push.onb.renew.monthly.trial": {
+    "en": "%@ per month after a %lld-day free trial. Renews automatically until you cancel in Google Play › Payments & subscriptions › Subscriptions, at least 24 hours before the period ends.",
+    "pt-BR": "%@ por mês após %lld dias de teste grátis. Renova automaticamente até você cancelar em Google Play › Pagamentos e assinaturas › Assinaturas, pelo menos 24 horas antes do fim do período."
+  },
+  "push.onb.renew.yearly": {
+    "en": "%@ per year. Renews automatically until you cancel in Google Play › Payments & subscriptions › Subscriptions, at least 24 hours before the period ends.",
+    "pt-BR": "%@ por ano. Renova automaticamente até você cancelar em Google Play › Pagamentos e assinaturas › Assinaturas, pelo menos 24 horas antes do fim do período."
+  },
+  "push.onb.renew.yearly.trial": {
+    "en": "%@ per year after a %lld-day free trial. Renews automatically until you cancel in Google Play › Payments & subscriptions › Subscriptions, at least 24 hours before the period ends.",
+    "pt-BR": "%@ por ano após %lld dias de teste grátis. Renova automaticamente até você cancelar em Google Play › Pagamentos e assinaturas › Assinaturas, pelo menos 24 horas antes do fim do período."
+  },
+  "push.onb.paywall.nothingToRestore": {
+    "en": "No StackConnect Push subscription was found for this Google account.",
+    "pt-BR": "Nenhuma assinatura do StackConnect Push foi encontrada para esta conta Google."
+  },
+  "push.onb.privacy.accountBody": {
+    "en": "The subscription is tied to your Google account through Google Play, nothing else.",
+    "pt-BR": "A assinatura está vinculada à sua conta Google pelo Google Play, nada mais."
+  },
+  "push.settings.sub.billingRetry": {
+    "en": "Google Play couldn’t renew your subscription. Update your payment method in Manage Subscription to keep StackConnect Push.",
+    "pt-BR": "O Google Play não conseguiu renovar sua assinatura. Atualize sua forma de pagamento em Gerenciar Assinatura para manter o StackConnect Push."
+  },
+  "push.settings.sub.grace": {
+    "en": "Google Play couldn’t renew your subscription. Update your payment method by %@ to keep StackConnect Push.",
+    "pt-BR": "O Google Play não conseguiu renovar sua assinatura. Atualize sua forma de pagamento até %@ para manter o StackConnect Push."
+  },
+  "push.settings.sub.unavailable": {
+    "en": "Your subscription couldn’t be read from Google Play. Try again later.",
+    "pt-BR": "Não foi possível ler sua assinatura no Google Play. Tente novamente mais tarde."
+  },
+  "support.sheet.appStoreRating.step2.title": {
+    "en": "Rate it on Google Play",
+    "pt-BR": "Avalie no Google Play"
+  },
+  "support.sheet.appStoreRating.primary": {
+    "en": "Rate on Google Play",
+    "pt-BR": "Avaliar no Google Play"
+  },
+  "push.onb.intro.ci.foot": {
+    "en": "GitHub Actions, GitLab CI/CD and Azure Pipelines.",
+    "pt-BR": "GitHub Actions, GitLab CI/CD e Azure Pipelines."
+  },
+  "push.onb.intro.manager.foot": {
+    "en": "App Store Connect and TestFlight.",
+    "pt-BR": "App Store Connect e TestFlight."
+  },
+  "Send (⌘↩)": {
+    "en": "Send (Ctrl+Enter)",
+    "pt-BR": "Enviar (Ctrl+Enter)"
+  },
+  "Wakes StackConnect now and then to check for new reviews of your mobile apps and for changes in sources without real-time alerts, like Firebase. iOS decides when each check runs.": {
+    "en": "Wakes StackConnect now and then to check for new reviews of your mobile apps and for changes in sources without real-time alerts, like Firebase. Android decides when each check runs.",
+    "pt-BR": "Acorda o StackConnect de vez em quando para buscar novas avaliações dos seus apps mobile e mudanças em fontes sem alertas em tempo real, como o Firebase. O Android decide quando cada verificação roda."
+  }
+}
