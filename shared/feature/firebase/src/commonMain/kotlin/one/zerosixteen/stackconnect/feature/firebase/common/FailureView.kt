@@ -112,13 +112,15 @@ internal fun FailureView(failure: FirebaseFailure, actions: FailureActions, modi
             onSecondary = back,
         )
 
-        is FirebaseFailure.Grant -> GrantRequest(failure.area, actions, back, grant, modifier)
+        is FirebaseFailure.Grant -> GrantRequest(failure, actions, back, grant, modifier)
 
         is FirebaseFailure.KeyRequired -> StackEmptyState(
             stringResource(Res.string.service_account_key_required),
             modifier,
-            failure.message.asString(),
+            listOfNotNull(failure.message.asString(), failure.email).joinToString("\n\n"),
             StackIcons.Key,
+            goBack.takeIf { back != null },
+            back,
         )
 
         is FirebaseFailure.Refused -> RefusedView(failure, actions, modifier)
@@ -143,13 +145,16 @@ internal fun FailureView(failure: FirebaseFailure, actions: FailureActions, modi
 }
 
 @Composable
-private fun GrantRequest(area: FirebaseArea, actions: FailureActions, onBack: (() -> Unit)?, grant: GrantState, modifier: Modifier) {
-    val isAnalytics = area == FirebaseArea.ANALYTICS
+private fun GrantRequest(failure: FirebaseFailure.Grant, actions: FailureActions, onBack: (() -> Unit)?, grant: GrantState, modifier: Modifier) {
+    val isAnalytics = failure.area == FirebaseArea.ANALYTICS
     StackPermissionRequest(
         stringResource(if (isAnalytics) Res.string.allow_analytics_access else Res.string.allow_remote_config_access),
-        stringResource(
-            if (isAnalytics) Res.string.to_show_your_google_analytics_reports else Res.string.to_read_and_publish_your_remote_config,
-        ),
+        listOfNotNull(
+            stringResource(
+                if (isAnalytics) Res.string.to_show_your_google_analytics_reports else Res.string.to_read_and_publish_your_remote_config,
+            ),
+            failure.email,
+        ).joinToString("\n\n"),
         stringResource(Res.string.grant_access),
         actions.onGrant,
         modifier,

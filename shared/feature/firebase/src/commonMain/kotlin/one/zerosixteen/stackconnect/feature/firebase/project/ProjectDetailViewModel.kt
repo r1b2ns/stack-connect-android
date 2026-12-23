@@ -64,6 +64,8 @@ class ProjectDetailViewModel(
 
     fun retry() = sync(isManual = true)
 
+    override fun onAccessGranted() = sync()
+
     private fun sync(isManual: Boolean = false) = load(
         isManual,
         hasContent = { repository.observeProject(accountId, projectId).first() != null },

@@ -5,6 +5,8 @@ import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import one.zerosixteen.stackconnect.core.analytics.AnalyticsEvent
@@ -48,6 +50,14 @@ abstract class FirebaseViewModel(
     protected val loads = MutableStateFlow(LoadState())
     private val loading = MutableStateFlow(false)
 
+    init {
+        viewModelScope.launch {
+            access.observeSignIn(accountId).drop(1).collect { signIn ->
+                if (!signIn.isExpired && loads.value.failure.asksToSignIn) onAccessGranted()
+            }
+        }
+    }
+
     /**
      * Reads what the screen shows, one at a time.
      *
@@ -74,7 +84,7 @@ abstract class FirebaseViewModel(
 
     protected open suspend fun explain(error: AppError): FirebaseFailure = access.explain(accountId, error, area, projectId)
 
-    /** Reads again what the screen shows, after an access was given. */
+    /** Reads again what the screen shows, after an access was given or the account signed in again. */
     protected open fun onAccessGranted() = Unit
 
     fun grantAccess() {
@@ -139,3 +149,6 @@ abstract class FirebaseViewModel(
     /** What is on screen stays: the failure of a refresh is only told. */
     private fun tellStale(failure: FirebaseFailure, retry: () -> Unit) = offer(failure.text, UiText.of(Res.string.retry_9420), retry)
 }
+
+private val FirebaseFailure?.asksToSignIn: Boolean
+    get() = this is FirebaseFailure.SignIn || (this is FirebaseFailure.Other && isDisconnected)

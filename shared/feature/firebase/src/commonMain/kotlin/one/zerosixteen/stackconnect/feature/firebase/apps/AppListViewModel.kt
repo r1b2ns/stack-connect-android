@@ -92,6 +92,8 @@ class AppListViewModel(
 
     fun refresh() = sync(isManual = true)
 
+    override fun onAccessGranted() = sync()
+
     private fun sync(isManual: Boolean = false) = load(
         isManual,
         hasContent = { repository.observeApps(accountId, projectId).first() != null },

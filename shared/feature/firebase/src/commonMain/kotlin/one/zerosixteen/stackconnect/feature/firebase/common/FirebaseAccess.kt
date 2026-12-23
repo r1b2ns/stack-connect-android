@@ -45,6 +45,9 @@ import one.zerosixteen.stackconnect.core.sync.data.AccountRepository
 import one.zerosixteen.stackconnect.core.sync.data.credentials
 import kotlin.time.Clock
 
+/** @param login `null` for a service account */
+data class SignInVersion(val key: Int, val login: Int?, val isExpired: Boolean)
+
 /** How a Firebase account signs in, what is wrong with it, and what a refusal of Google means for it. */
 class FirebaseAccess(
     private val accounts: AccountRepository,
@@ -82,6 +85,16 @@ class FirebaseAccess(
                 if (stored.reason == SecretRead.Reason.LOCKED) AccountIssue.Session.VALID else AccountIssue.Session.MISSING
             }
         }
+
+    /** How the account signs in now. It says something new when it signed in again or got another key. */
+    fun observeSignIn(accountId: String): Flow<SignInVersion> = combine(
+        secrets.versions(SecretKeys.credentials(accountId)),
+        secrets.versions(SecretKeys.googleLogin("")),
+        preferences.observe(PreferenceKeys.expiredGoogleLoginIds),
+    ) { keys, logins, expired ->
+        val login = (accounts.credentials<FirebaseCredentials>(accountId) as? SecretRead.Found)?.value?.googleLoginId
+        SignInVersion(keys.values.sum(), login?.let { logins[SecretKeys.googleLogin(it)] }, isExpired = login != null && login in expired)
+    }.distinctUntilChanged()
 
     /** @param loginId `null` for a service account. */
     private class Caller(val email: String?, val loginId: String?)
@@ -127,9 +140,10 @@ class FirebaseAccess(
         Reason.SCOPE_MISSING -> when {
             caller.loginId == null -> other(error)
             area != FirebaseArea.REMOTE_CONFIG && area != FirebaseArea.ANALYTICS -> FirebaseFailure.SignIn(error.text.title)
-            flags.isEnabled(FeatureFlag.GOOGLE_SENSITIVE_SCOPES) -> FirebaseFailure.Grant(area)
-            area == FirebaseArea.REMOTE_CONFIG -> FirebaseFailure.KeyRequired(UiText.of(Res.string.remote_config_needs_a_firebase_account))
-            else -> FirebaseFailure.KeyRequired(UiText.of(Res.string.analytics_needs_a_firebase_account))
+            flags.isEnabled(FeatureFlag.GOOGLE_SENSITIVE_SCOPES) -> FirebaseFailure.Grant(area, caller.email)
+            area == FirebaseArea.REMOTE_CONFIG ->
+                FirebaseFailure.KeyRequired(UiText.of(Res.string.remote_config_needs_a_firebase_account), caller.email)
+            else -> FirebaseFailure.KeyRequired(UiText.of(Res.string.analytics_needs_a_firebase_account), caller.email)
         }
 
         // The API of a Google login belongs to the project of the app: the user cannot turn it on.

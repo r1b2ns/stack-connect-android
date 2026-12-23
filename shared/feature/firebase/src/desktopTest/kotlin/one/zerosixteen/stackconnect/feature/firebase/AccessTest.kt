@@ -3,12 +3,14 @@ package one.zerosixteen.stackconnect.feature.firebase
 import kotlinx.coroutines.flow.first
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsErrorCategory
 import one.zerosixteen.stackconnect.core.common.AppError
+import one.zerosixteen.stackconnect.core.common.Outcome
 import one.zerosixteen.stackconnect.core.fakedata.FAKE_GOOGLE_LOGIN_ID
 import one.zerosixteen.stackconnect.core.model.FirebaseCredentials
 import one.zerosixteen.stackconnect.core.model.GoogleLoginGrant
 import one.zerosixteen.stackconnect.core.preferences.PreferenceKeys
 import one.zerosixteen.stackconnect.core.preferences.PreferenceStore
 import one.zerosixteen.stackconnect.core.providers.AccountIssue
+import one.zerosixteen.stackconnect.core.providers.firebase.FirebaseConnection
 import one.zerosixteen.stackconnect.core.providers.google.GoogleLogin
 import one.zerosixteen.stackconnect.core.providers.google.GoogleSensitiveAccess
 import one.zerosixteen.stackconnect.core.providers.google.GoogleSignInResult
@@ -17,6 +19,7 @@ import one.zerosixteen.stackconnect.core.secrets.SecretKeys
 import one.zerosixteen.stackconnect.core.secrets.SecretStore
 import one.zerosixteen.stackconnect.core.secrets.writeObject
 import one.zerosixteen.stackconnect.core.sync.data.credentials
+import one.zerosixteen.stackconnect.feature.firebase.apps.AppListViewModel
 import one.zerosixteen.stackconnect.feature.firebase.common.FirebaseAccess
 import one.zerosixteen.stackconnect.feature.firebase.common.FirebaseArea
 import one.zerosixteen.stackconnect.feature.firebase.common.FirebaseFailure
@@ -32,6 +35,8 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Clock
 
+private const val EMAIL = "ana@northwind.example"
+
 class AccessTest {
     private suspend fun Demo.explain(error: AppError, area: FirebaseArea) =
         koin.get<FirebaseAccess>().explain(NORTHWIND, error, area, TRAILHEAD)
@@ -42,7 +47,7 @@ class AccessTest {
         secrets.writeObject(SecretKeys.credentials(NORTHWIND), FirebaseCredentials("", googleLoginId = FAKE_GOOGLE_LOGIN_ID))
         secrets.writeObject(
             SecretKeys.googleLogin(FAKE_GOOGLE_LOGIN_ID),
-            GoogleLoginGrant(FAKE_GOOGLE_LOGIN_ID, "ana@northwind.example", "refresh", updatedAt = Clock.System.now()),
+            GoogleLoginGrant(FAKE_GOOGLE_LOGIN_ID, EMAIL, "refresh", updatedAt = Clock.System.now()),
         )
     }
 
@@ -69,7 +74,7 @@ class AccessTest {
     fun aMissingPermissionIsAskedForOnlyWithTheFlag() = demoTest {
         val error = AppError.Refused(AppError.Refused.Reason.SCOPE_MISSING)
         useGoogleLogin()
-        assertEquals(FirebaseFailure.Grant(FirebaseArea.ANALYTICS), explain(error, FirebaseArea.ANALYTICS))
+        assertEquals(FirebaseFailure.Grant(FirebaseArea.ANALYTICS, EMAIL), explain(error, FirebaseArea.ANALYTICS))
         flags.enabled = emptySet()
         assertIs<FirebaseFailure.KeyRequired>(explain(error, FirebaseArea.ANALYTICS))
         assertIs<FirebaseFailure.SignIn>(explain(error, FirebaseArea.PROJECTS))
@@ -90,11 +95,31 @@ class AccessTest {
             connection
         }
         val model = keep(koin.get<ParameterListViewModel> { parametersOf(NORTHWIND, TRAILHEAD) })
-        model.state.until { it.load.failure == FirebaseFailure.Grant(FirebaseArea.REMOTE_CONFIG) }
+        model.state.until { it.load.failure == FirebaseFailure.Grant(FirebaseArea.REMOTE_CONFIG, EMAIL) }
         assertEquals(0, reads, "Google is not asked for what it cannot give")
         model.grantAccess()
         model.state.until { it.load.failure == null && !it.load.isSyncing && reads > 0 }
         assertEquals(setOf(GoogleSensitiveAccess.REMOTE_CONFIG), google.granted)
+    }
+
+    @Test
+    fun theScreenReadsAgainAfterTheAccountSignedInAgain() = demoTest {
+        useGoogleLogin()
+        val expired = AppError.Refused(AppError.Refused.Reason.GOOGLE_SESSION_EXPIRED)
+        val preferences = koin.get<PreferenceStore>()
+        preferences.set(PreferenceKeys.expiredGoogleLoginIds, setOf(FAKE_GOOGLE_LOGIN_ID))
+        answer { real ->
+            object : FirebaseConnection by real {
+                override suspend fun apps(projectId: String) = Outcome.Failure(expired)
+            }
+        }
+        val model = keep(koin.get<AppListViewModel> { parametersOf(NORTHWIND, TRAILHEAD) })
+        model.state.until { it.load.failure is FirebaseFailure.SignIn }
+        answer { it }
+        // As the wizard does it: the new login first, then the mark goes.
+        useGoogleLogin()
+        preferences.set(PreferenceKeys.expiredGoogleLoginIds, emptySet())
+        model.state.until { it.load.failure == null && !it.load.isSyncing && !it.apps.isNullOrEmpty() }
     }
 
     @Test

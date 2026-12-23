@@ -56,12 +56,12 @@ sealed interface FirebaseFailure {
     }
 
     /** The Google login has to allow one more thing. */
-    data class Grant(val area: FirebaseArea) : FirebaseFailure {
+    data class Grant(val area: FirebaseArea, val email: String? = null) : FirebaseFailure {
         override val category get() = AnalyticsErrorCategory.SCOPE_DENIED
     }
 
     /** The app does not ask a Google login for this access: only a key works. */
-    data class KeyRequired(val message: UiText) : FirebaseFailure {
+    data class KeyRequired(val message: UiText, val email: String? = null) : FirebaseFailure {
         override val category get() = AnalyticsErrorCategory.SCOPE_DENIED
     }
 

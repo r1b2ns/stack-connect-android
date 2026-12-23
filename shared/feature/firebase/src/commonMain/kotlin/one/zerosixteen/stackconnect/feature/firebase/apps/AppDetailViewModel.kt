@@ -91,6 +91,8 @@ class AppDetailViewModel(
 
     fun retry() = sync(isManual = true)
 
+    override fun onAccessGranted() = sync()
+
     private fun sync(isManual: Boolean = false) = load(
         isManual,
         hasContent = { repository.observeApp(accountId, projectId, appId).first() != null },
