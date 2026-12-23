@@ -34,7 +34,12 @@ class GroupRow(val key: String, val content: @Composable (RowPosition) -> Unit)
 fun LazyListScope.rowGroup(rows: List<GroupRow>) = stackGroup(rows, GroupRow::key) { row, position -> row.content(position) }
 
 /** What did not work in the row above, with what can be done about it. */
-fun problemRow(key: String, problem: RowProblem, onRetry: () -> Unit, onShare: (AdminRequest) -> Unit) = GroupRow("$key.problem") { position ->
+fun problemRow(
+    key: String,
+    problem: RowProblem,
+    onRetry: () -> Unit,
+    onShare: (AdminRequest) -> Unit,
+) = GroupRow("$key.problem") { position ->
     StackRow(
         position = position,
         leading = { StackIcon(StackIcons.WarningFilled, contentDescription = null, tint = StatusTone.WARNING.colors.color) },
