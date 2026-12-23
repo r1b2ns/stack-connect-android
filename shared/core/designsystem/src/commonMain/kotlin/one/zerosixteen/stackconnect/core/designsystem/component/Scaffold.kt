@@ -1,0 +1,177 @@
+@file:OptIn(ExperimentalMaterial3Api::class)
+
+package one.zerosixteen.stackconnect.core.designsystem.component
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.TopAppBarScrollBehavior
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
+import androidx.navigationevent.NavigationEventInfo
+import androidx.navigationevent.compose.NavigationBackHandler
+import androidx.navigationevent.compose.rememberNavigationEventState
+import one.zerosixteen.stackconnect.core.designsystem.icon.StackIcon
+import one.zerosixteen.stackconnect.core.designsystem.theme.Sizes
+import one.zerosixteen.stackconnect.core.designsystem.theme.Spacing
+import one.zerosixteen.stackconnect.core.designsystem.theme.screenMargin
+import org.jetbrains.compose.resources.DrawableResource
+
+/**
+ * One screen: its bar, its content edge to edge and its snackbars.
+ *
+ * Give the padding to the content: as `contentPadding` of a lazy list, so that rows scroll behind the bars.
+ *
+ * @param topBar gets the scroll behavior its kind of bar needs, see [ScreenKind].
+ * @param syncLabel what is syncing, `null` when nothing is: a thin line under the bar.
+ */
+@Composable
+fun StackScaffold(
+    topBar: @Composable (TopAppBarScrollBehavior) -> Unit,
+    modifier: Modifier = Modifier,
+    kind: ScreenKind = ScreenKind.DETAIL,
+    snackbar: StackSnackbarState = rememberStackSnackbarState(),
+    syncLabel: String? = null,
+    bottomBar: @Composable () -> Unit = {},
+    floatingActionButton: @Composable () -> Unit = {},
+    content: @Composable (PaddingValues) -> Unit,
+) {
+    val scrollBehavior = when (kind) {
+        ScreenKind.TOP_LEVEL -> TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+        ScreenKind.DETAIL -> TopAppBarDefaults.pinnedScrollBehavior()
+    }
+    Scaffold(
+        modifier = modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
+        topBar = {
+            Column {
+                topBar(scrollBehavior)
+                // The line keeps its height, so the content does not jump when a sync starts.
+                Box(Modifier.fillMaxWidth().height(SYNC_LINE)) {
+                    if (syncLabel != null) {
+                        LinearProgressIndicator(Modifier.fillMaxWidth().semantics { contentDescription = syncLabel })
+                    }
+                }
+            }
+        },
+        bottomBar = bottomBar,
+        snackbarHost = { SnackbarHost(snackbar.host) },
+        floatingActionButton = floatingActionButton,
+        contentWindowInsets = WindowInsets.safeDrawing,
+        content = content,
+    )
+}
+
+private val SYNC_LINE = 4.dp
+
+/** A top-level screen or a hub has a large title that gets small. Everything else has a small one that stays. */
+enum class ScreenKind { TOP_LEVEL, DETAIL }
+
+/** Padding of a list in a [StackScaffold], with more room at the end for a floating button. */
+fun PaddingValues.withExtra(top: Dp = 0.dp, bottom: Dp = 0.dp): PaddingValues = object : PaddingValues {
+    override fun calculateLeftPadding(layoutDirection: LayoutDirection) = this@withExtra.calculateLeftPadding(layoutDirection)
+
+    override fun calculateRightPadding(layoutDirection: LayoutDirection) = this@withExtra.calculateRightPadding(layoutDirection)
+
+    override fun calculateTopPadding() = this@withExtra.calculateTopPadding() + top
+
+    override fun calculateBottomPadding() = this@withExtra.calculateBottomPadding() + bottom
+}
+
+/** The snackbars of one screen, one at a time: a new one replaces the one on screen. */
+@Stable
+class StackSnackbarState internal constructor(internal val host: SnackbarHostState) {
+    /** A result. It leaves on its own. */
+    suspend fun show(message: String) {
+        host.currentSnackbarData?.dismiss()
+        host.showSnackbar(message)
+    }
+
+    /** With something to do about it: stays until the user acts. Returns whether they did. */
+    suspend fun show(message: String, actionText: String): Boolean {
+        host.currentSnackbarData?.dismiss()
+        val result = host.showSnackbar(message, actionText, withDismissAction = true, SnackbarDuration.Indefinite)
+        return result == SnackbarResult.ActionPerformed
+    }
+}
+
+@Composable
+fun rememberStackSnackbarState(): StackSnackbarState = remember { StackSnackbarState(SnackbarHostState()) }
+
+/** The one creation action of a screen. Not for a screen whose main action is in a bar. */
+@Composable
+fun StackFab(text: String, icon: DrawableResource, onClick: () -> Unit, modifier: Modifier = Modifier, isExtended: Boolean = true) {
+    ExtendedFloatingActionButton(
+        text = { Text(text) },
+        icon = { StackIcon(icon, contentDescription = if (isExtended) null else text) },
+        onClick = onClick,
+        modifier = modifier,
+        expanded = isExtended,
+    )
+}
+
+/** The content of a form or a text: not wider than a line can be read, above the keyboard. */
+@Composable
+fun StackFormColumn(
+    padding: PaddingValues,
+    modifier: Modifier = Modifier,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    Column(
+        modifier
+            .fillMaxSize()
+            .consumeWindowInsets(padding)
+            .imePadding()
+            .verticalScroll(rememberScrollState())
+            .padding(padding)
+            .padding(horizontal = screenMargin(), vertical = Spacing.l),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        CompositionLocalProvider(LocalGroupMargin provides 0.dp) {
+            Column(
+                Modifier.widthIn(max = Sizes.maxContentWidth).fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(Spacing.betweenFields),
+                content = content,
+            )
+        }
+    }
+}
+
+/** Does something before the screen closes, with the back gesture included. */
+@Composable
+fun StackBackHandler(isEnabled: Boolean = true, onBack: () -> Unit) {
+    NavigationBackHandler(rememberNavigationEventState(NavigationEventInfo.None), isEnabled, onBackCompleted = onBack)
+}
