@@ -3,6 +3,7 @@ package one.zerosixteen.stackconnect.core.billing
 import android.app.Activity
 import com.android.billingclient.api.AcknowledgePurchaseParams
 import com.android.billingclient.api.AcknowledgePurchaseResponseListener
+import com.android.billingclient.api.BillingClient
 import com.android.billingclient.api.BillingClient.BillingResponseCode
 import com.android.billingclient.api.BillingClientStateListener
 import com.android.billingclient.api.BillingFlowParams
@@ -40,9 +41,13 @@ private class PlayClient(private val calls: MutableList<String>) : ClientBase() 
     var products: List<ProductDetails> = emptyList()
     var purchases: List<Purchase> = emptyList()
     var launch = BillingResponseCode.OK
-    private var isConnected = false
+    var isConnected = false
 
-    override fun isReady() = isConnected
+    /** As the real one with the automatic reconnection. */
+    override fun isReady() = true
+
+    override fun getConnectionState() =
+        if (isConnected) BillingClient.ConnectionState.CONNECTED else BillingClient.ConnectionState.DISCONNECTED
 
     override fun startConnection(listener: BillingClientStateListener) {
         calls += "connect"
@@ -128,6 +133,17 @@ class PlayStoreTest {
         assertEquals(emptyList(), store.subscriptions(listOf(yearly)).orNull())
         assertEquals(emptyList(), store.purchases(StoreProductKind.SUBSCRIPTION).orNull())
         assertEquals(listOf("connect", "connect"), calls)
+    }
+
+    @Test
+    fun aLostConnectionSaysWhatIsWrong() = runTest {
+        val _ = store.purchases(StoreProductKind.SUBSCRIPTION)
+        client.isConnected = false
+        client.setup = BillingResponseCode.BILLING_UNAVAILABLE
+        assertEquals(StoreAnswer.Failed(StoreError.NOT_ALLOWED), store.purchases(StoreProductKind.SUBSCRIPTION))
+        // The library connects at the same moment.
+        client.setup = BillingResponseCode.DEVELOPER_ERROR
+        assertEquals(emptyList(), store.purchases(StoreProductKind.SUBSCRIPTION).orNull())
     }
 
     @Test

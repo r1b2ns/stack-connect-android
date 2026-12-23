@@ -46,7 +46,7 @@ interface PlayScreen {
 
 /**
  * Google Play. One client for the process, connected with the first call and kept: Google Play tells it of purchases made
- * elsewhere. After that the library connects again by itself.
+ * elsewhere.
  *
  * It never acknowledges a subscription: the push service does, once it has checked it.
  *
@@ -65,7 +65,6 @@ class PlayStore(
     private val sale = AtomicReference<Sale?>()
     private val connecting = Mutex()
     private val selling = Mutex()
-    private var hasConnected = false
     private val client: BillingClient by lazy { client(PurchasesUpdatedListener(::onPurchases)) }
 
     override val updates: Flow<List<StorePurchase>> = told.asSharedFlow()
@@ -155,8 +154,9 @@ class PlayStore(
 
     /** What stands in the way, `null` once connected. */
     private suspend fun connect(): StoreError? = connecting.withLock {
-        // From here on the library does it, with the call that needs it.
-        if (hasConnected || client.isReady) return null
+        // Asked again when the connection was lost: the library would do it too, but its answer does not say what is wrong.
+        // Not `isReady`: with the automatic reconnection it is always true.
+        if (client.connectionState == BillingClient.ConnectionState.CONNECTED) return null
         val setup = CompletableDeferred<BillingResult>()
         client.startConnection(object : BillingClientStateListener {
             override fun onBillingSetupFinished(result: BillingResult) {
@@ -167,8 +167,8 @@ class PlayStore(
             override fun onBillingServiceDisconnected() = Unit
         })
         val result = withTimeoutOrNull(MAX_WAIT) { setup.await() } ?: return StoreError.NETWORK
-        hasConnected = result.responseCode == BillingResponseCode.OK
-        if (hasConnected) return null
+        // DEVELOPER_ERROR: the library is at it already, and the call waits for that.
+        if (result.responseCode in setOf(BillingResponseCode.OK, BillingResponseCode.DEVELOPER_ERROR)) return null
         log.w { "Not connected: ${result.responseCode}" }
         result.responseCode.toStoreError()
     }
