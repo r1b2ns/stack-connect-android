@@ -105,6 +105,15 @@ internal class AccountScreensTest {
         assertEquals(listOf("SIGN_IN"), calls)
     }
 
+    /** A file can end in the middle of the day. */
+    @Test
+    fun theEndOfASharedAccountHasItsTime() = uiTest({
+        val end = Instant.parse("2026-03-09T12:34:00Z")
+        AccountDetailScreen(AccountDetailState(isLoading = false, account.copy(expirationDate = end)), AccountDetailActions())
+    }) {
+        onNodeWithText(":34", substring = true).performScrollTo().assertExists()
+    }
+
     @Test
     fun aHiddenSecretIsNotInTheScreen() = uiTest({
         AccountCredentialsScreen(

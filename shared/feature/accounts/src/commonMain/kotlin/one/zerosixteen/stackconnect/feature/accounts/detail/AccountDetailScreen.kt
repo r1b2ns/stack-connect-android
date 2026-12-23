@@ -85,7 +85,6 @@ import one.zerosixteen.stackconnect.core.resources.signing_certificates_for_this
 import one.zerosixteen.stackconnect.core.resources.update_token
 import one.zerosixteen.stackconnect.feature.accounts.list.DeleteAccountDialog
 import one.zerosixteen.stackconnect.feature.accounts.ui.AccountStatusBadge
-import one.zerosixteen.stackconnect.feature.accounts.ui.asDate
 import one.zerosixteen.stackconnect.feature.accounts.ui.asDateAndTime
 import one.zerosixteen.stackconnect.feature.accounts.ui.connection
 import one.zerosixteen.stackconnect.feature.accounts.ui.hasRole
@@ -224,7 +223,7 @@ private fun Facts(account: AccountModel) {
         },
         Res.string.origin to account.origin.title.asString(),
         Res.string.created to account.createdAt.asDateAndTime(),
-        account.expirationDate?.let { Res.string.expiration_date to it.asDate() },
+        account.expirationDate?.let { Res.string.expiration_date to it.asDateAndTime() },
         (Res.string.developer_id to (account.googlePlayDeveloperId ?: stringResource(Res.string.not_set)))
             .takeIf { account.providerType == ProviderType.GOOGLE_PLAY },
     )

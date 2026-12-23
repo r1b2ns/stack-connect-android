@@ -90,7 +90,6 @@ import one.zerosixteen.stackconnect.core.resources.the_developer_id_couldnt_be_s
 import one.zerosixteen.stackconnect.core.resources.the_developer_id_must_be_the_number_from
 import one.zerosixteen.stackconnect.core.resources.the_number_in_play_console_settings
 import one.zerosixteen.stackconnect.core.sync.data.AccountRepository
-import one.zerosixteen.stackconnect.feature.accounts.ui.asDate
 import one.zerosixteen.stackconnect.feature.accounts.ui.asDateAndTime
 import one.zerosixteen.stackconnect.feature.accounts.ui.hasRole
 import one.zerosixteen.stackconnect.feature.accounts.ui.summary
@@ -247,8 +246,8 @@ private fun General(account: AccountModel, isExpired: Boolean, actions: AccountS
     account.expirationDate?.let { date ->
         StackListRow(
             stringResource(Res.string.expiration_date),
-            value = date.asDate().takeIf { !isExpired },
-            trailing = if (isExpired) ({ StackStatusLabel(date.asDate(), StatusTone.ERROR, icon = StackIcons.WarningFilled) }) else null,
+            value = date.asDateAndTime().takeIf { !isExpired },
+            trailing = if (isExpired) ({ StackStatusLabel(date.asDateAndTime(), StatusTone.ERROR, icon = StackIcons.WarningFilled) }) else null,
             position = RowPosition(index, total),
         )
     }
