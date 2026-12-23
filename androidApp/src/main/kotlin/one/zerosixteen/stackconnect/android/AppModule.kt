@@ -2,6 +2,8 @@ package one.zerosixteen.stackconnect.android
 
 import android.app.Application
 import android.os.Build
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
 import kotlinx.coroutines.flow.Flow
 import one.zerosixteen.stackconnect.core.analytics.AnalyticsSender
 import one.zerosixteen.stackconnect.core.analytics.AnalyticsService
@@ -66,12 +68,12 @@ val appModule: Module = module {
     }
 
     single<Connectivity> { AndroidConnectivity(androidContext()) }
-    single<PreferenceStore> {
+    single<DataStore<Preferences>> {
         val context = androidContext()
         val name = get<AppSession>().preferencesName
-        val store = createPreferencesDataStore(get(ApplicationScope)) { context.filesDir.resolve("datastore/$name").path }
-        DataStorePreferenceStore(store)
+        createPreferencesDataStore(get(ApplicationScope)) { context.filesDir.resolve("datastore/$name").path }
     }
+    single<PreferenceStore> { DataStorePreferenceStore(get()) }
     single<SecretStore> {
         if (get<AppSession>().keepsSecrets) {
             createAndroidSecretStore(androidContext(), get(ApplicationScope), get<AppDispatchers>().io)
@@ -114,6 +116,7 @@ val appModule: Module = module {
         get<AnalyticsService>()
         AppStartup(
             get(ApplicationScope),
+            get(),
             get(),
             get(),
             get(),

@@ -6,6 +6,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import one.zerosixteen.stackconnect.core.common.AppDispatchers
 import one.zerosixteen.stackconnect.core.common.AppInfo
+import one.zerosixteen.stackconnect.core.common.DebugInspector
 import one.zerosixteen.stackconnect.core.common.StackLog
 import one.zerosixteen.stackconnect.core.flags.RemoteFlagSource
 import one.zerosixteen.stackconnect.core.rustcore.installCoreLogger
@@ -26,6 +27,7 @@ class AppStartup(
     private val dispatchers: AppDispatchers,
     private val appInfo: AppInfo,
     private val remoteFlags: RemoteFlagSource,
+    private val inspector: DebugInspector,
     private val tasks: List<StartupTask>,
     private val finishDeletion: suspend () -> Unit,
     private val data: () -> DataStartup,
@@ -34,6 +36,8 @@ class AppStartup(
 
     fun start() {
         if (!isStarted.compareAndSet(false, true)) return
+        // First, to see everything. Not in Application.onCreate: only the launch intent says whether this is the demo.
+        inspector.start()
         remoteFlags.start()
         scope.launch {
             // Loads the native library.

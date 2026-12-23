@@ -99,6 +99,20 @@ The messages are `review_requested`, `pr_approved`, `pr_comment`, `ci_failed`, `
 `version_status`, `build_failed`, `revenue`, `play_revenue`, `sync`, and live: `ci_run`, `ci_run_waiting`, `ci_run_failed`,
 `app_review`, `app_review_started`, `app_review_rejected`.
 
+## Look inside a debug build
+
+Debug builds contain [StackAudit](https://github.com/r1b2ns/stack-audit): the requests, the analytics events, the feature
+flags and the preferences of the running app. Shake the device, or open Settings > Developer tools > "Open StackAudit". On an
+emulator: `adb emu sensor set acceleration 40:40:10`, then `adb emu sensor set acceleration 0:9.8:0`.
+
+- It does not run with invented data (`StackFakeData`), in tests, or in release builds, which contain no part of it.
+- A flag changed there applies at once and is kept until "App" is chosen again. It wins over `--ez featureFlag.<name>`.
+- Secrets are masked before they are stored. The secret store, the Authenticator and the push service are not in it.
+- While the app is locked it does not open, and it closes when the app locks.
+
+The code is in `androidApp/src/debug/.../inspector`, the only place that names the library. The shared modules know
+`DebugInspector`, `HttpClientExtension` and `CoreExchangeObserver`.
+
 ## Tests and checks
 
 ```bash

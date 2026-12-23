@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
     <application>
         <activity
             android:name=".GalleryActivity"
@@ -10,6 +11,13 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- In the task of the app, not in one of its own: the lock screen of the app is then what is left below it. -->
+        <activity
+            android:name="io.github.r1b2ns.stackaudit.ui.StackAuditActivity"
+            android:exported="false"
+            android:taskAffinity="${applicationId}"
+            tools:replace="android:taskAffinity" />
 
         <!-- Lets a push message "arrive" in the demo, from adb: only the shell has the permission. -->
         <receiver

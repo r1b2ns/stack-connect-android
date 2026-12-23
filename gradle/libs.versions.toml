@@ -51,6 +51,9 @@ crashlytics-gradle = "3.0.8"
 # The Rust core, from its local Maven repository (settings.gradle.kts)
 stack-core = "1.11.0"
 
+# The debug inspector, debug builds only
+stackaudit = "1.1.5"
+
 # Quality
 detekt = "1.23.8"
 ktlint = "1.8.0"
@@ -140,6 +143,10 @@ play-billing = { module = "com.android.billingclient:billing", version.ref = "pl
 play-integrity = { module = "com.google.android.play:integrity", version.ref = "play-integrity" }
 
 stack-core = { module = "io.github.r1b2ns.stackconnect:stack-core", version.ref = "stack-core" }
+
+stackaudit-core = { module = "io.github.r1b2ns:stackaudit-core", version.ref = "stackaudit" }
+stackaudit-ktor = { module = "io.github.r1b2ns:stackaudit-ktor", version.ref = "stackaudit" }
+stackaudit-ui = { module = "io.github.r1b2ns:stackaudit-ui", version.ref = "stackaudit" }
 
 junit = { module = "junit:junit", version.ref = "junit" }
 turbine = { module = "app.cash.turbine:turbine", version.ref = "turbine" }

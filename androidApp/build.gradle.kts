@@ -80,6 +80,13 @@ dependencies {
     debugImplementation(projects.shared.core.fakedata)
     debugImplementation(projects.shared.core.designsystem)
     debugImplementation(projects.shared.feature.gallery)
+    // The debug inspector. Named only in src/debug: release builds get no part of it, not even its no-op artifacts.
+    debugImplementation(projects.shared.core.network)
+    debugImplementation(projects.shared.core.networkaudit)
+    debugImplementation(libs.stackaudit.core)
+    debugImplementation(libs.stackaudit.ktor)
+    debugImplementation(libs.stackaudit.ui)
+    debugImplementation(libs.coil.network.ktor3)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.core.splashscreen)
@@ -90,6 +97,7 @@ dependencies {
     testImplementation(kotlin("test-junit"))
     testImplementation(libs.junit)
     testImplementation(libs.koin.test)
+    testImplementation(libs.ktor.client.mock)
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.robolectric)
 }

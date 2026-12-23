@@ -5,6 +5,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import one.zerosixteen.stackconnect.android.inspector.inspectorModule
 import one.zerosixteen.stackconnect.core.analytics.AnalyticsSender
 import one.zerosixteen.stackconnect.core.analytics.LogAnalyticsSender
 import one.zerosixteen.stackconnect.core.appstoreui.HttpRemoteFiles
@@ -153,6 +154,8 @@ val buildTypeModules: List<Module> = listOf(
             if (get<LaunchOptions>().fakeAppLock != null) FakeOwner else get<AndroidOwnerAuthenticator>()
         }
     },
+    // Last: it puts itself around the flags and the analytics of the module above.
+    inspectorModule,
 )
 
 /**
