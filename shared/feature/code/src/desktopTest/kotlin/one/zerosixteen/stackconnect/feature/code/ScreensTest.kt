@@ -50,6 +50,8 @@ import one.zerosixteen.stackconnect.feature.code.list.HiddenRepositories
 import one.zerosixteen.stackconnect.feature.code.list.NotImportedRepositories
 import one.zerosixteen.stackconnect.feature.code.list.RepositoryListPanes
 import one.zerosixteen.stackconnect.feature.code.people.Contributors
+import one.zerosixteen.stackconnect.feature.code.pulls.Pull
+import one.zerosixteen.stackconnect.feature.code.pulls.PullPanes
 import one.zerosixteen.stackconnect.feature.code.refs.Branches
 import one.zerosixteen.stackconnect.feature.code.refs.Tags
 import one.zerosixteen.stackconnect.feature.code.settings.RepositorySettings
@@ -177,6 +179,14 @@ class ScreensTest {
         everywhere("Activity") { Feed(GITHUB, navigator) }
         everywhere("Activity") { Feed(GITLAB, navigator) }
         everywhere("Work items") { Feed(AZURE, navigator) }
+    }
+
+    @Test
+    fun thePullRequests() {
+        everywhere("#42") { PullPanes(gitHub, navigator) }
+        everywhere("Merge requests") { PullPanes(gitLab, navigator) }
+        everywhere("Pull requests") { PullPanes(azure, navigator) }
+        everywhere("Files changed") { Pull(gitHub, 42, navigator, navigator::back) }
     }
 
     @Test

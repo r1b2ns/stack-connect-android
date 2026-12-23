@@ -42,11 +42,16 @@ import one.zerosixteen.stackconnect.core.navigation.ConnectAccountRoute
 import one.zerosixteen.stackconnect.core.navigation.ConnectSource
 import one.zerosixteen.stackconnect.core.navigation.Navigator
 import one.zerosixteen.stackconnect.core.providers.category
+import one.zerosixteen.stackconnect.core.providers.codehosts.CodeHostWrite
+import one.zerosixteen.stackconnect.core.providers.codehosts.displayName
 import one.zerosixteen.stackconnect.core.resources.Res
+import one.zerosixteen.stackconnect.core.resources.android_code_permission_request
 import one.zerosixteen.stackconnect.core.resources.asString
+import one.zerosixteen.stackconnect.core.resources.ask_an_admin
 import one.zerosixteen.stackconnect.core.resources.code_write_error_title
 import one.zerosixteen.stackconnect.core.resources.code_write_read_only_title
 import one.zerosixteen.stackconnect.core.resources.not_now
+import one.zerosixteen.stackconnect.core.resources.permission_request
 import one.zerosixteen.stackconnect.core.resources.resolve
 import one.zerosixteen.stackconnect.core.resources.update_token
 import org.jetbrains.compose.resources.stringResource
@@ -120,12 +125,21 @@ internal fun ReadOnlyTokenSheet(missing: MissingPermission, onUpdate: () -> Unit
                 StackTag(permission, isMonospaced = true)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
                     StackButton(stringResource(Res.string.update_token), onUpdate)
+                    if (missing.write in askable) {
+                        val text = stringResource(Res.string.android_code_permission_request, missing.host.displayName, permission)
+                        val subject = stringResource(Res.string.permission_request, permission)
+                        val share = rememberTextSharer()
+                        StackButton(stringResource(Res.string.ask_an_admin), { share(text, subject) }, emphasis = ButtonEmphasis.TONAL)
+                    }
                     StackButton(stringResource(Res.string.not_now), onClose, emphasis = ButtonEmphasis.TEXT)
                 }
             }
         }
     }
 }
+
+/** What someone else usually grants: the rest is a choice of the token's owner. */
+private val askable = setOf(CodeHostWrite.PIPELINES, CodeHostWrite.REVIEWS, CodeHostWrite.MERGE, CodeHostWrite.DEPLOYMENTS)
 
 /** A part that failed with nothing to show: the whole screen says so. */
 @Composable

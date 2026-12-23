@@ -7,6 +7,8 @@ import one.zerosixteen.stackconnect.core.navigation.CodeFeedRoute
 import one.zerosixteen.stackconnect.core.navigation.CommitsRoute
 import one.zerosixteen.stackconnect.core.navigation.FeatureEntry
 import one.zerosixteen.stackconnect.core.navigation.Navigator
+import one.zerosixteen.stackconnect.core.navigation.PullRequestRoute
+import one.zerosixteen.stackconnect.core.navigation.PullRequestsRoute
 import one.zerosixteen.stackconnect.core.navigation.RepositoriesRoute
 import one.zerosixteen.stackconnect.core.navigation.RepositoryRoute
 import one.zerosixteen.stackconnect.feature.code.browsing.reference
@@ -24,6 +26,8 @@ import one.zerosixteen.stackconnect.feature.code.list.HiddenRepositories
 import one.zerosixteen.stackconnect.feature.code.list.NotImportedRepositories
 import one.zerosixteen.stackconnect.feature.code.list.RepositoryListPanes
 import one.zerosixteen.stackconnect.feature.code.people.Contributors
+import one.zerosixteen.stackconnect.feature.code.pulls.Pull
+import one.zerosixteen.stackconnect.feature.code.pulls.PullPanes
 import one.zerosixteen.stackconnect.feature.code.refs.Branches
 import one.zerosixteen.stackconnect.feature.code.refs.Tags
 import one.zerosixteen.stackconnect.feature.code.settings.RepositorySettings
@@ -64,6 +68,18 @@ internal class CodeEntry : FeatureEntry {
         composable<TagsRoute> { entry -> entry.toRoute<TagsRoute>().let { Tags(RepositoryRef(it.accountId, it.repositoryId), navigator) } }
         files(navigator)
         about(navigator)
+        pullRequests(navigator)
+    }
+
+    private fun NavGraphBuilder.pullRequests(navigator: Navigator) {
+        composable<PullRequestsRoute> { entry ->
+            entry.toRoute<PullRequestsRoute>().let { PullPanes(RepositoryRef(it.accountId, it.repositoryId), navigator) }
+        }
+        composable<PullRequestRoute> { entry ->
+            entry.toRoute<PullRequestRoute>().let {
+                Pull(RepositoryRef(it.accountId, it.repositoryId), it.number, navigator, navigator::back, it.commentId)
+            }
+        }
     }
 
     private fun NavGraphBuilder.files(navigator: Navigator) {

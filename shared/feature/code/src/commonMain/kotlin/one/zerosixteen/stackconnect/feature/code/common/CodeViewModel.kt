@@ -32,6 +32,7 @@ import one.zerosixteen.stackconnect.core.providers.codehosts.CodeHostConnection
 import one.zerosixteen.stackconnect.core.providers.codehosts.CodeHostErrors.Operation
 import one.zerosixteen.stackconnect.core.providers.codehosts.CodeHostWrite
 import one.zerosixteen.stackconnect.core.resources.UiText
+import one.zerosixteen.stackconnect.core.sync.appstore.isAmbiguous
 import one.zerosixteen.stackconnect.feature.code.diff.change
 import org.jetbrains.compose.resources.StringResource
 
@@ -140,6 +141,9 @@ abstract class RepositoryViewModel(
     /**
      * Makes a change on the host. When it already refused one of the same kind for the lack of a permission, it is not asked
      * again: the sheet that explains it shows at once.
+     *
+     * @param recover for what must not be made twice: the answer never came, so it reads whether the change was made. Without
+     * an answer the user is told that it may have been.
      */
     protected fun <T> write(
         write: CodeHostWrite,
@@ -147,11 +151,17 @@ abstract class RepositoryViewModel(
         operation: Operation = Operation.READ,
         details: Map<String, AnalyticsValue> = emptyMap(),
         onFailure: (AppError) -> Unit = {},
+        recover: (suspend () -> Outcome<T>?)? = null,
         change: suspend CodeHostConnection.(CodeRepository) -> Outcome<T>,
         onSuccess: suspend (T) -> Unit,
     ) = single {
-        val outcome = ask { repository ->
+        val answer = ask { repository ->
             if (write in deniedWrites.value) Outcome.Failure(AppError.Forbidden()) else change(repository)
+        }
+        val outcome = if (recover != null && answer is Outcome.Failure && answer.error.isAmbiguous) {
+            recover() ?: Outcome.Failure(AppError.Refused(AppError.Refused.Reason.RESULT_UNKNOWN))
+        } else {
+            answer
         }
         track(action, outcome, details)
         when (outcome) {

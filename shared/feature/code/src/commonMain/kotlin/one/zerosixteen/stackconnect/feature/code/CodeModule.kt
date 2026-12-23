@@ -1,5 +1,6 @@
 package one.zerosixteen.stackconnect.feature.code
 
+import one.zerosixteen.stackconnect.core.common.ApplicationScope
 import one.zerosixteen.stackconnect.core.model.CodePushReference
 import one.zerosixteen.stackconnect.core.model.CodeRef
 import one.zerosixteen.stackconnect.core.navigation.FeatureEntry
@@ -9,6 +10,7 @@ import one.zerosixteen.stackconnect.feature.code.browsing.reference
 import one.zerosixteen.stackconnect.feature.code.common.CodeHosts
 import one.zerosixteen.stackconnect.feature.code.common.RepositoryRef
 import one.zerosixteen.stackconnect.feature.code.common.RunLookup
+import one.zerosixteen.stackconnect.feature.code.common.Viewers
 import one.zerosixteen.stackconnect.feature.code.feed.FeedDependencies
 import one.zerosixteen.stackconnect.feature.code.feed.FeedTargets
 import one.zerosixteen.stackconnect.feature.code.feed.FeedViewModel
@@ -33,6 +35,10 @@ import one.zerosixteen.stackconnect.feature.code.list.NotImportedRepositoriesVie
 import one.zerosixteen.stackconnect.feature.code.list.RepositoryListDependencies
 import one.zerosixteen.stackconnect.feature.code.list.RepositoryListViewModel
 import one.zerosixteen.stackconnect.feature.code.people.ContributorsViewModel
+import one.zerosixteen.stackconnect.feature.code.pulls.PullDependencies
+import one.zerosixteen.stackconnect.feature.code.pulls.PullDetailViewModel
+import one.zerosixteen.stackconnect.feature.code.pulls.PullListViewModel
+import one.zerosixteen.stackconnect.feature.code.pulls.PullRequestStore
 import one.zerosixteen.stackconnect.feature.code.refs.BranchesViewModel
 import one.zerosixteen.stackconnect.feature.code.refs.NewTagViewModel
 import one.zerosixteen.stackconnect.feature.code.refs.TagsViewModel
@@ -72,6 +78,11 @@ val codeModule: Module = module {
     viewModel { (target: RepositoryRef, reference: CodeRef, path: String) -> FileViewModel(target, reference, path, get(), get()) }
     viewModel { (target: RepositoryRef) -> ReadmeViewModel(target, get(), get(), get()) }
     viewModel { (target: RepositoryRef) -> ContributorsViewModel(target, get(), get()) }
+    single { Viewers(get()) }
+    single { PullRequestStore(get(), get(), get(ApplicationScope)) }
+    single { PullDependencies(get(), get(), get(), get()) }
+    viewModel { (target: RepositoryRef) -> PullListViewModel(target, get(), get(), get(), get()) }
+    viewModel { (target: RepositoryRef, number: Int) -> PullDetailViewModel(target, number, get(), get(), get()) }
     single { FeedTargets(get()) }
     single { FeedDependencies(get(), get(), get(), get()) }
     viewModel { (accountId: String) -> FeedViewModel(accountId, get(), get()) }

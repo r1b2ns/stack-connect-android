@@ -25,6 +25,11 @@
     <string name="android_azure_merge_semi_linear">Semilinear</string>
     <!-- End of the code repositories -->
 
+    <!-- Code collaboration -->
+    <string name="android_code_permission_request">Oi, preciso desta permissão no %1$s para fazer mudanças pelo StackConnect: %2$s. Você pode concedê-la?</string>
+    <string name="android_code_no_run">Nenhuma execução para este commit</string>
+    <!-- End of code collaboration -->
+
     <!-- Firebase -->
     <string name="android_firebase_edit_order">Editar ordem</string>
     <string name="android_firebase_web">Web</string>

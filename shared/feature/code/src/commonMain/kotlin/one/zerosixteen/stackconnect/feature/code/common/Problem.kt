@@ -9,7 +9,9 @@ import one.zerosixteen.stackconnect.core.providers.category
 import one.zerosixteen.stackconnect.core.providers.codehosts.CodeHostErrors
 import one.zerosixteen.stackconnect.core.providers.errorCategory
 import one.zerosixteen.stackconnect.core.providers.needsReconnection
+import one.zerosixteen.stackconnect.core.resources.Res
 import one.zerosixteen.stackconnect.core.resources.UiText
+import one.zerosixteen.stackconnect.core.resources.code_review_error_title
 import one.zerosixteen.stackconnect.feature.code.refs.with
 import org.jetbrains.compose.resources.StringResource
 
@@ -31,7 +33,13 @@ internal fun AppError.toProblem(
     CodeHostErrors(host).text(this, operation).title,
     errorCategory,
     needsToken = needsReconnection || this is AppError.Unauthorized,
+    title = Res.string.code_review_error_title.takeIf { operation in sending },
 )
+
+private val sending = setOf(CodeHostErrors.Operation.REVIEW, CodeHostErrors.Operation.MERGE)
+
+/** For the analytics of a refresh. */
+internal fun Problem?.outcome(): Outcome<Unit> = if (this == null) Outcome.Success(Unit) else Outcome.Failure(AppError.Unknown())
 
 /** The token is right but may not do this: the answer to a change that was refused for a missing permission. */
 internal val AppError.lacksPermission: Boolean

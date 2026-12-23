@@ -21,6 +21,7 @@ import one.zerosixteen.stackconnect.core.model.CodeCommitDetail
 import one.zerosixteen.stackconnect.core.model.CodeHostKind
 import one.zerosixteen.stackconnect.core.model.CodePipelineRun
 import one.zerosixteen.stackconnect.core.model.CodePipelineStatus
+import one.zerosixteen.stackconnect.core.model.CodePullRequestDetail
 import one.zerosixteen.stackconnect.core.model.CodeRunFilter
 import one.zerosixteen.stackconnect.core.model.id
 import one.zerosixteen.stackconnect.core.model.pipelineStatus
@@ -59,6 +60,16 @@ class CommitCheckReader(private val hosts: CodeHosts, private val rules: CodeHos
             .getOrNull()
             ?.items
             .orEmpty()
+        return of(target, sha, runs)
+    }
+
+    /** Azure DevOps runs the checks of a pull request on a merge of it, not on its last commit. */
+    suspend fun read(target: RepositoryRef, pull: CodePullRequestDetail): CommitChecks? {
+        val runs = hosts.ask(target) { pullRequests.checks(it, pull) }.getOrNull().orEmpty()
+        return if (runs.isEmpty() && pull.headSha == null) null else of(target, pull.headSha.orEmpty(), runs)
+    }
+
+    private suspend fun of(target: RepositoryRef, sha: String, runs: List<CodePipelineRun>): CommitChecks? {
         val latest = runs.sortedByDescending { it.startedAt }.distinctBy { it.workflowId ?: it.name ?: it.id }
         return if (latest.isEmpty()) {
             hosts
