@@ -141,9 +141,7 @@ class FirebaseAccess(
             caller.loginId == null -> other(error)
             area != FirebaseArea.REMOTE_CONFIG && area != FirebaseArea.ANALYTICS -> FirebaseFailure.SignIn(error.text.title)
             flags.isEnabled(FeatureFlag.GOOGLE_SENSITIVE_SCOPES) -> FirebaseFailure.Grant(area, caller.email)
-            area == FirebaseArea.REMOTE_CONFIG ->
-                FirebaseFailure.KeyRequired(UiText.of(Res.string.remote_config_needs_a_firebase_account), caller.email)
-            else -> FirebaseFailure.KeyRequired(UiText.of(Res.string.analytics_needs_a_firebase_account), caller.email)
+            else -> FirebaseFailure.KeyRequired(keyRequired(area), caller.email)
         }
 
         // The API of a Google login belongs to the project of the app: the user cannot turn it on.
@@ -161,6 +159,14 @@ class FirebaseAccess(
 
         else -> other(error)
     }
+
+    private fun keyRequired(area: FirebaseArea): UiText = UiText.of(
+        if (area == FirebaseArea.REMOTE_CONFIG) {
+            Res.string.remote_config_needs_a_firebase_account
+        } else {
+            Res.string.analytics_needs_a_firebase_account
+        },
+    )
 
     private fun disabledText(area: FirebaseArea): UiText? = when (area) {
         FirebaseArea.PROJECTS -> null

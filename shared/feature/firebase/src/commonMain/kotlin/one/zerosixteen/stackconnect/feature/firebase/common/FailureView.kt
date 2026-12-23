@@ -145,7 +145,13 @@ internal fun FailureView(failure: FirebaseFailure, actions: FailureActions, modi
 }
 
 @Composable
-private fun GrantRequest(failure: FirebaseFailure.Grant, actions: FailureActions, onBack: (() -> Unit)?, grant: GrantState, modifier: Modifier) {
+private fun GrantRequest(
+    failure: FirebaseFailure.Grant,
+    actions: FailureActions,
+    onBack: (() -> Unit)?,
+    grant: GrantState,
+    modifier: Modifier,
+) {
     val isAnalytics = failure.area == FirebaseArea.ANALYTICS
     StackPermissionRequest(
         stringResource(if (isAnalytics) Res.string.allow_analytics_access else Res.string.allow_remote_config_access),
