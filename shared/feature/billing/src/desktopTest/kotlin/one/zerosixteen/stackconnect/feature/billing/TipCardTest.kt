@@ -42,8 +42,14 @@ class TipCardTest {
         assertFalse(card.isShown.first(), "nothing was loaded yet")
         sync.value = SyncState(lastRun = SyncState.LastRun(SyncMode.FULL, failedAccountCount = 1))
         assertFalse(card.isShown.first())
+        sync.value = SyncState(isSyncing = true, lastRun = SyncState.LastRun(SyncMode.FULL))
+        assertFalse(card.isShown.first(), "the sync has only begun")
+        sync.value = SyncState(lastRun = SyncState.LastRun(SyncMode.FULL))
+        assertFalse(card.isShown.first(), "there is no account")
         sync.value = synced
         assertTrue(card.isShown.first())
+        sync.value = SyncState(lastRun = SyncState.LastRun(SyncMode.FULL, accountCount = 1, failedAccountCount = 1))
+        assertTrue(card.isShown.first(), "it stays once it showed")
         demo.preferences.set(PreferenceKeys.reviewPromptLaunchCount, 9)
         assertFalse(card.isShown.first())
         demo.preferences.set(PreferenceKeys.reviewPromptLaunchCount, 12)
@@ -54,6 +60,15 @@ class TipCardTest {
     fun closingItIsForGood() = demoTest { demo ->
         sync.value = synced
         card(demo).dismiss()
+        assertFalse(card(demo).isShown.first(), "also after a new start")
+    }
+
+    @Test
+    fun lookingAtTheTipsIsAnAnswerToo() = demoTest { demo ->
+        sync.value = synced
+        val card = card(demo)
+        card.retire()
+        assertFalse(card.isShown.first())
         assertFalse(card(demo).isShown.first(), "also after a new start")
     }
 

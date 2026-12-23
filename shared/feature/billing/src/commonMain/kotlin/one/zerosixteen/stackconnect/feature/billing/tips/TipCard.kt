@@ -4,12 +4,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import one.zerosixteen.stackconnect.core.analytics.AnalyticsEvent
 import one.zerosixteen.stackconnect.core.analytics.AnalyticsTracker
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsAction
@@ -59,12 +61,16 @@ internal class TipCard(
     override val id = "tipCard"
     private val isClosed = MutableStateFlow(false)
     private var isReported = false
+    private var hasSynced = false
 
     private val isEarned: Flow<Boolean> = combine(
         preferences.observe(PreferenceKeys.reviewPromptLaunchCount),
         preferences.observe(PreferenceKeys.tipJarHasRetiredCard),
         jar.hasTipped,
-        sync.map { it.lastRun?.run { mode == SyncMode.FULL && hasSucceeded } == true },
+        sync.map { state ->
+            hasSynced = hasSynced || state.hasEndedWell
+            hasSynced
+        },
     ) { launches, isRetired, hasTipped, hasSynced ->
         launches >= MIN_LAUNCHES && !isReviewLaunch(launches) &&
             !isRetired && !hasTipped && hasSynced
@@ -86,6 +92,7 @@ internal class TipCard(
             onSupport = {
                 tap(AnalyticsButton.OPEN_TIP_CARD)
                 navigator.open(TipJarRoute)
+                val _ = scope.launch { retire() }
             },
             onDismiss = { val _ = scope.launch { dismiss() } },
             modifier,
@@ -101,12 +108,21 @@ internal class TipCard(
 
     internal suspend fun dismiss() {
         tap(AnalyticsButton.DISMISS_TIP_CARD)
+        retire()
+    }
+
+    /** Any answer is one, also a look at the tips. The card leaves the screen while this is saved. */
+    internal suspend fun retire() = withContext(NonCancellable) {
         // Remembered first: the card, and the scope of the tap with it, go when it closes.
         if (!options.isForced) preferences.set(PreferenceKeys.tipJarHasRetiredCard, true)
         isClosed.value = true
     }
 
     private fun tap(button: AnalyticsButton) = analytics.track(AnalyticsEvent.buttonTap(button, AnalyticsScreen.HOME))
+
+    /** The state of a run that has just begun has no failure either. A later run that fails does not take the card away. */
+    private val SyncState.hasEndedWell: Boolean
+        get() = !isSyncing && lastRun?.run { mode == SyncMode.FULL && accountCount > 0 && hasSucceeded } == true
 
     private companion object {
         const val MIN_LAUNCHES = 10
