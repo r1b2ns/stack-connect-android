@@ -85,6 +85,8 @@ internal class ShellNavigator(
 
         override fun backToRoot() {
             controller.popBackStack(TabRoot, inclusive = false)
+            // What is gone may be open in the other tabs too: they start over when they show.
+            controllers.keys.filter { it != tab && it !in pending }.forEach { pending[it] = LinkTarget(it) }
         }
 
         override fun open(target: LinkTarget) = this@ShellNavigator.open(target)

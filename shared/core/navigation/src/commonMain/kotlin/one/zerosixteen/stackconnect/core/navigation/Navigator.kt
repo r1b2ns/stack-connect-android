@@ -12,7 +12,7 @@ interface Navigator {
     /** Leaves the current screen. At the first screen of a tab it does nothing. */
     fun back()
 
-    /** Leaves every screen over the first one of the tab. For when what they show is gone. */
+    /** Leaves every screen over the first one, in all the tabs. For when what they show is gone. */
     fun backToRoot() = back()
 
     /** Goes to a tab as if the user had walked to [LinkTarget.routes] by hand. */

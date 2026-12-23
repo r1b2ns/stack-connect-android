@@ -91,6 +91,7 @@ class AppShellTest {
                 Column {
                     Text("App ${route.appId} of ${route.accountId}")
                     TextButton(navigator::back) { Text("Leave") }
+                    TextButton(navigator::backToRoot) { Text("Delete") }
                 }
             }
         }
@@ -212,6 +213,22 @@ class AppShellTest {
         tab("Projects").performClick()
         tab("Now").performClick()
         shows("Now root")
+    }
+
+    @Test
+    fun whatIsGoneLeavesNoScreenInAnyTab() = shellTest(width = 900f) {
+        onNodeWithText("Open apps").performClick()
+        tab("Projects").performClick()
+        onNodeWithText("Open apps").performClick()
+        onNodeWithText("Apps of a").performClick()
+        onNodeWithText("Delete").performClick()
+        shows("Projects root")
+        tab("Now").performClick()
+        shows("Now root")
+        onNodeWithText("Open apps").performClick()
+        tab("Projects").performClick()
+        tab("Now").performClick()
+        shows("Apps of a")
     }
 
     @Test
