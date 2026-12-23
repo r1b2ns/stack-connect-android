@@ -58,6 +58,9 @@ object PreferenceKeys {
     val submissionsIntroSeen = PreferenceKey.boolean("submissionsIntro.seen")
     val connectionGuideShownAutomatically = PreferenceKey.boolean("connectionGuide.hasShownAutomatically")
     val pushUpdatePromptShown = PreferenceKey.boolean("pushUpdatePrompt.shown")
+
+    /** How the removal of all webhooks goes, until the user closes it. JSON. */
+    val pushWebhookRemoval = PreferenceKey.string("push.webhookRemoval")
     val pushLapsePromptShownAt = PreferenceKey.long("pushSettings.lapsePromptShownAt")
     val accountExpiryWarnedExpiringSoon = PreferenceKey.stringSet("accountExpiry.warnedExpiringSoon")
 

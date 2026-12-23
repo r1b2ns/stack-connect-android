@@ -243,8 +243,8 @@ class CodeWebhookRegistrar(private val parts: CodeWebhookParts) {
 internal val CIPushSubscription.azureProjectId: String?
     get() = externalProjectId?.takeIf { host == CodeHostKind.AZURE_DEV_OPS && it.isNotEmpty() }?.lowercase()
 
-/** Enough of the repository to find its webhooks. */
-internal fun CIPushSubscription.repository() = CodeRepository(
+/** Enough of the repository to find its webhooks, also when the account no longer lists it. */
+fun CIPushSubscription.repository() = CodeRepository(
     host = host,
     externalId = externalId.orEmpty(),
     fullPath = repositoryName,
