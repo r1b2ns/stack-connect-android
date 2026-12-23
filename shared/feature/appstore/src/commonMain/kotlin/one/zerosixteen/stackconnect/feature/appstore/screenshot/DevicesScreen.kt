@@ -27,6 +27,7 @@ import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import one.zerosixteen.stackconnect.core.appstoreui.ScreenshotThumbnail
 import one.zerosixteen.stackconnect.core.appstoreui.inches
 import one.zerosixteen.stackconnect.core.catalog.ScreenshotDisplays
 import one.zerosixteen.stackconnect.core.designsystem.component.ButtonEmphasis

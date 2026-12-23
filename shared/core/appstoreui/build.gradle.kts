@@ -18,6 +18,7 @@ kotlin {
             implementation(projects.shared.core.providers)
             implementation(projects.shared.core.resources)
             implementation(projects.shared.core.sync)
+            implementation(libs.coil.compose)
             implementation(libs.koin.compose.viewmodel)
             implementation(libs.lifecycle.runtime.compose)
             implementation(libs.lifecycle.viewmodel.compose)
