@@ -8,6 +8,7 @@ import one.zerosixteen.stackconnect.core.model.CodeHostKind
 import one.zerosixteen.stackconnect.core.model.CodePushReference
 import one.zerosixteen.stackconnect.core.model.Page
 import one.zerosixteen.stackconnect.core.model.id
+import one.zerosixteen.stackconnect.core.navigation.CommitsRoute
 import one.zerosixteen.stackconnect.core.navigation.IssueRoute
 import one.zerosixteen.stackconnect.core.navigation.PipelineRunRoute
 import one.zerosixteen.stackconnect.core.navigation.PipelineRunsRoute
@@ -17,7 +18,6 @@ import one.zerosixteen.stackconnect.core.navigation.ReleasesRoute
 import one.zerosixteen.stackconnect.core.navigation.RepositoryRoute
 import one.zerosixteen.stackconnect.core.navigation.Route
 import one.zerosixteen.stackconnect.feature.code.CommitRoute
-import one.zerosixteen.stackconnect.feature.code.CommitsRoute
 import one.zerosixteen.stackconnect.feature.code.PushRoute
 import one.zerosixteen.stackconnect.feature.code.browsing.reference
 import one.zerosixteen.stackconnect.feature.code.common.CodeHosts

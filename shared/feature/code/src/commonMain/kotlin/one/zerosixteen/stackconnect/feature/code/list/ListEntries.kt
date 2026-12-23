@@ -13,10 +13,10 @@ import one.zerosixteen.stackconnect.core.designsystem.adaptive.WidthClass
 import one.zerosixteen.stackconnect.core.designsystem.adaptive.currentWidthClass
 import one.zerosixteen.stackconnect.core.designsystem.component.rememberStackSnackbarState
 import one.zerosixteen.stackconnect.core.navigation.AccountSettingsRoute
+import one.zerosixteen.stackconnect.core.navigation.CodeFeedRoute
 import one.zerosixteen.stackconnect.core.navigation.Navigator
 import one.zerosixteen.stackconnect.core.navigation.RepositoryRoute
 import one.zerosixteen.stackconnect.core.navigation.Route
-import one.zerosixteen.stackconnect.feature.code.CodeFeedRoute
 import one.zerosixteen.stackconnect.feature.code.HiddenRepositoriesRoute
 import one.zerosixteen.stackconnect.feature.code.NotImportedRepositoriesRoute
 import one.zerosixteen.stackconnect.feature.code.common.CodeScreen

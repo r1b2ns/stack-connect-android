@@ -9,11 +9,11 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsButton
 import one.zerosixteen.stackconnect.core.designsystem.component.rememberStackSnackbarState
+import one.zerosixteen.stackconnect.core.navigation.CommitsRoute
 import one.zerosixteen.stackconnect.core.navigation.Navigator
 import one.zerosixteen.stackconnect.core.navigation.NewReleaseRoute
 import one.zerosixteen.stackconnect.core.providers.codehosts.CodeHostCapability
 import one.zerosixteen.stackconnect.core.providers.codehosts.capabilities
-import one.zerosixteen.stackconnect.feature.code.CommitsRoute
 import one.zerosixteen.stackconnect.feature.code.browsing.reference
 import one.zerosixteen.stackconnect.feature.code.common.CodeScreen
 import one.zerosixteen.stackconnect.feature.code.common.RepositoryRef

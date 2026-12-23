@@ -14,6 +14,7 @@ import one.zerosixteen.stackconnect.core.designsystem.component.rememberStackSna
 import one.zerosixteen.stackconnect.core.designsystem.markdown.MarkdownAddress
 import one.zerosixteen.stackconnect.core.model.CodeRef
 import one.zerosixteen.stackconnect.core.model.CodeRefKind
+import one.zerosixteen.stackconnect.core.navigation.CommitsRoute
 import one.zerosixteen.stackconnect.core.navigation.IssuesRoute
 import one.zerosixteen.stackconnect.core.navigation.Navigator
 import one.zerosixteen.stackconnect.core.navigation.NewProjectRoute
@@ -25,7 +26,6 @@ import one.zerosixteen.stackconnect.core.navigation.RepositoryRoute
 import one.zerosixteen.stackconnect.core.navigation.Route
 import one.zerosixteen.stackconnect.feature.code.BranchesRoute
 import one.zerosixteen.stackconnect.feature.code.CommitRoute
-import one.zerosixteen.stackconnect.feature.code.CommitsRoute
 import one.zerosixteen.stackconnect.feature.code.ContributorsRoute
 import one.zerosixteen.stackconnect.feature.code.FilesRoute
 import one.zerosixteen.stackconnect.feature.code.ReadmeRoute

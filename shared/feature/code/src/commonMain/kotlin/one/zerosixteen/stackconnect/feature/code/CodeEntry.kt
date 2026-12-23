@@ -3,6 +3,8 @@ package one.zerosixteen.stackconnect.feature.code
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import androidx.navigation.toRoute
+import one.zerosixteen.stackconnect.core.navigation.CodeFeedRoute
+import one.zerosixteen.stackconnect.core.navigation.CommitsRoute
 import one.zerosixteen.stackconnect.core.navigation.FeatureEntry
 import one.zerosixteen.stackconnect.core.navigation.Navigator
 import one.zerosixteen.stackconnect.core.navigation.RepositoriesRoute

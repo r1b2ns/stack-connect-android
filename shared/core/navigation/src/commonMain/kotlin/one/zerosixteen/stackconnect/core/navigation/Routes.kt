@@ -205,6 +205,19 @@ data class PipelineRunsRoute(
     val commitSha: String? = null,
     val onlyFailed: Boolean = false,
 ) : Route
+/** What happened in the repositories of an account, and its inbox. */
+@Serializable
+data class CodeFeedRoute(val accountId: String) : Route
+
+/** The commits of a branch, or of a tag with [refIsTag]. */
+@Serializable
+data class CommitsRoute(
+    val accountId: String,
+    val repositoryId: String,
+    val refName: String,
+    val refIsTag: Boolean = false,
+) : Route
+
 
 @Serializable
 data class PullRequestsRoute(val accountId: String, val repositoryId: String) : Route

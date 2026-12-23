@@ -16,9 +16,6 @@ internal data class HiddenRepositoriesRoute(val accountId: String) : Route
 @Serializable
 internal data class NotImportedRepositoriesRoute(val accountId: String) : Route
 
-@Serializable
-internal data class CodeFeedRoute(val accountId: String) : Route
-
 /** What one git push brought, as the feed named it. */
 @Serializable
 internal data class PushRoute(
@@ -59,14 +56,6 @@ internal data class FileRoute(
     val refName: String,
     val refIsTag: Boolean,
     val path: String,
-) : Route
-
-@Serializable
-internal data class CommitsRoute(
-    val accountId: String,
-    val repositoryId: String,
-    val refName: String,
-    val refIsTag: Boolean = false,
 ) : Route
 
 @Serializable
