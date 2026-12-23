@@ -68,6 +68,7 @@ dependencies {
     implementation(projects.shared.feature.code)
     implementation(projects.shared.feature.firebase)
     implementation(projects.shared.feature.googleplay)
+    implementation(projects.shared.feature.now)
     implementation(projects.shared.feature.onboarding)
     implementation(projects.shared.feature.projects)
     implementation(projects.shared.feature.settings)
