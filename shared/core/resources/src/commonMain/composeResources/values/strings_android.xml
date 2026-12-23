@@ -91,6 +91,7 @@
     <string name="android_rc_search_zones">Search time zones</string>
     <string name="android_rc_pick_date">Choose a date and time</string>
     <string name="android_rc_new_condition_value">Choose a condition</string>
+    <string name="android_rc_from_to">%1$s → %2$s</string>
     <!-- End of Firebase -->
     <string name="android_result_unknown">The change was sent, but no answer came. It may have been made: refresh and check before you try again.</string>
     <string name="android_play_releases_hint">Use the menu of a release to promote it, or to halt, resume or complete its rollout. Opening all tracks or a release briefly opens a Play edit, like the store presence sections below.</string>

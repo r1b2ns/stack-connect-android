@@ -91,6 +91,7 @@
     <string name="android_rc_search_zones">Buscar fusos horários</string>
     <string name="android_rc_pick_date">Escolha uma data e hora</string>
     <string name="android_rc_new_condition_value">Escolha uma condição</string>
+    <string name="android_rc_from_to">%1$s → %2$s</string>
     <!-- End of Firebase -->
     <string name="android_result_unknown">A alteração foi enviada, mas a resposta não chegou. Ela pode ter sido feita: atualize e confira antes de tentar de novo.</string>
     <string name="android_play_releases_hint">Use o menu de uma versão para promovê-la, ou para interromper, retomar ou concluir o lançamento. Abrir todas as faixas ou uma versão abre rapidamente uma edição no Play, como as seções de presença na loja abaixo.</string>
