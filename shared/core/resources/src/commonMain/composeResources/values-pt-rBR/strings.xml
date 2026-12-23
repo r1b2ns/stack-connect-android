@@ -3049,6 +3049,7 @@
     <string name="min_macos">macOS mín.</string>
     <string name="min_os_version">Versão mín. do SO</string>
     <string name="min_visionos">visionOS mín.</string>
+    <string name="minute">Minuto</string>
     <string name="missing">Faltando</string>
     <string name="missing_credentials_for_this_account">Credenciais ausentes para esta conta.</string>
     <string name="missing_export_compliance">Conformidade de exportação ausente</string>
@@ -4027,14 +4028,14 @@
     <string name="push_onb_paywall_perk_devices">Em todos os dispositivos conectados ao seu Apple ID</string>
     <string name="push_onb_paywall_perk_live">Execuções de CI/CD ao vivo em uma notificação</string>
     <string name="push_onb_paywall_perk_review">Status de revisão da App Store como notificação ao vivo</string>
-    <string name="push_onb_paywall_privacy">Política de Privacidade</string>
-    <string name="push_onb_paywall_redeem">Resgatar Código</string>
+    <string name="push_onb_paywall_privacy">Política de privacidade</string>
+    <string name="push_onb_paywall_redeem">Resgatar código</string>
     <string name="push_onb_paywall_redeem_failed">Não foi possível abrir a tela de código. Tente novamente.</string>
-    <string name="push_onb_paywall_restore">Restaurar Compras</string>
+    <string name="push_onb_paywall_restore">Restaurar compras</string>
     <string name="push_onb_paywall_restore_failed">Não foi possível restaurar as compras. Tente novamente.</string>
-    <string name="push_onb_paywall_start_trial">Começar Teste Grátis de %1$d Dias</string>
+    <string name="push_onb_paywall_start_trial">Começar teste grátis de %1$d dias</string>
     <string name="push_onb_paywall_subscribe">Assinar</string>
-    <string name="push_onb_paywall_terms">Termos de Uso</string>
+    <string name="push_onb_paywall_terms">Termos de uso</string>
     <string name="push_onb_paywall_title">StackConnect Push</string>
     <string name="push_onb_permission_allow">Permitir Notificações</string>
     <string name="push_onb_permission_allow_title">Permita as notificações</string>
@@ -4837,6 +4838,7 @@
     <string name="stay_in_the_loop">Fique por dentro</string>
     <string name="stays_on_this_device">Fica só neste aparelho</string>
     <string name="steam_guard_codes_arent_supported">Códigos do Steam Guard não são compatíveis.</string>
+    <string name="step_of">%1$s, passo %2$d de %3$d</string>
     <string name="step_of_2263">Passo %1$d de %2$d · %3$s</string>
     <string name="step_of_276e">Etapa %1$d de %2$d: %3$s</string>
     <string name="step_of_b877">Etapa %1$d de %2$d</string>
@@ -5040,7 +5042,9 @@
     <string name="text_1_language_characters">1 idioma · %1$d caracteres</string>
     <string name="text_28_days">28 dias</string>
     <string name="text_2_repositories">2 repositórios</string>
+    <string name="text_37ad"> (%1$s)</string>
     <string name="text_4413">{}</string>
+    <string name="text_4f88">•</string>
     <string name="text_62ae">%1$s: %2$d</string>
     <string name="text_7198">Texto</string>
     <string name="text_740c">(%1$s)</string>
@@ -5049,6 +5053,7 @@
     <string name="text_a137">·</string>
     <string name="text_b947">%1$s: %2$s</string>
     <string name="text_b992">%1$s</string>
+    <string name="text_bda0">—</string>
     <string name="text_ce12">%1$s · %2$s</string>
     <string name="text_daea">%1$d</string>
     <string name="text_f3e8">%1$d%</string>
@@ -5742,6 +5747,7 @@
     <string name="widget_out_of_5_stars">%1$d de 5 estrelas</string>
     <string name="widget_project_not_available">Projeto indisponível</string>
     <string name="widget_rejecting">Rejeitando…</string>
+    <string name="widget_text">%1$s</string>
     <string name="widget_text_7d_28d">7 d %1$s · 28 d %2$s</string>
     <string name="widget_users_in_the_last_30_minutes_of_a">Usuários dos últimos 30 minutos de um projeto do Firebase.</string>
     <string name="widget_waiting_for_approval">Aguardando aprovação</string>
