@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.add
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -29,6 +31,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
@@ -54,6 +57,8 @@ data class StackAction(
     val isDestructive: Boolean = false,
     /** Set for a choice: the menu shows a check. */
     val isChecked: Boolean? = null,
+    /** What waits behind an icon of the app bar. The label says it in words too. */
+    val badgeCount: Int = 0,
     val onClick: () -> Unit,
 )
 
@@ -137,13 +142,22 @@ private fun BackButton(onBack: () -> Unit) {
     StackIconButton(StackIcons.ArrowBack, stringResource(Res.string.back), onBack)
 }
 
+private fun badgeText(count: Int): String = if (count > MAX_BADGE) "$MAX_BADGE+" else "$count"
+
+private const val MAX_BADGE = 99
+
 @Composable
 private fun BarActions(actions: List<StackAction>, menu: List<List<StackAction>>) {
     actions.forEach { action ->
         if (action.icon == null) {
             StackButton(action.label, action.onClick, emphasis = ButtonEmphasis.TEXT, enabled = action.isEnabled)
         } else {
-            StackIconButton(action.icon, action.label, action.onClick, enabled = action.isEnabled)
+            val button = @Composable { StackIconButton(action.icon, action.label, action.onClick, enabled = action.isEnabled) }
+            if (action.badgeCount == 0) {
+                button()
+            } else {
+                BadgedBox(badge = { Badge(Modifier.clearAndSetSemantics { }) { Text(badgeText(action.badgeCount)) } }) { button() }
+            }
         }
     }
     if (menu.any { it.isNotEmpty() }) StackOverflowMenu(menu)

@@ -4,6 +4,7 @@ account_balance
 account_circle
 add
 add_circle
+adjust
 admin_panel_settings
 apartment_filled
 apps_filled
@@ -35,18 +36,22 @@ close
 closed_caption
 cloud_filled
 code
+commit
+compare_arrows
 content_copy
 content_paste
 contrast
 credit_card_filled
 dark_mode
 delete
+description
 description_filled
 desktop_windows
 directions_car_filled
 directions_run
 dns
 do_not_disturb_on
+done_all
 download
 download_for_offline
 drag_handle
@@ -66,6 +71,7 @@ flag_filled
 flashlight_off_filled
 flashlight_on_filled
 flight
+folder
 folder_filled
 format_size
 forum_filled
@@ -118,6 +124,7 @@ no_photography
 notifications_filled
 notifications_off
 open_in_new
+package_2
 palette_filled
 pause_circle
 pending_filled
@@ -147,6 +154,7 @@ schedule_filled
 school_filled
 science
 search
+sell
 send
 send_filled
 sensors
@@ -188,3 +196,4 @@ warning_filled
 watch
 wifi_off
 work_filled
+wrap_text
