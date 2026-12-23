@@ -8,6 +8,7 @@ import androidx.compose.ui.test.SkikoComposeUiTest
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -43,6 +44,7 @@ import org.koin.compose.KoinIsolatedContext
 import java.util.Locale
 import kotlin.test.BeforeTest
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /** Every screen draws what the demo has: on a phone, with the largest text and on a wide window. */
@@ -134,6 +136,7 @@ class ScreensTest {
             onNodeWithText("App Store Connect").performClick()
             see("Search apps")
             assertTrue(navigator.routes.isEmpty())
+            assertEquals(1, onAllNodesWithContentDescription("Back").fetchSemanticsNodes().size, "only the list goes back")
         }
 
     @Test

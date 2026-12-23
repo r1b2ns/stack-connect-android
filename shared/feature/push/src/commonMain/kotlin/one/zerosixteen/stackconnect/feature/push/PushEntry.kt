@@ -123,7 +123,7 @@ private fun HubPanes(navigator: Navigator, onSeePlans: () -> Unit) {
         StackListDetail(
             list = { selected, onOpen -> Hub(navigator, onSeePlans, selected?.let(ProviderType::fromRaw)) { onOpen(it.raw) } },
             detail = { provider, onBack ->
-                key(provider) { ScreenScope { ProviderPush(PushTarget(provider), navigator, onBack ?: navigator::back, onSeePlans) } }
+                key(provider) { ScreenScope { ProviderPush(PushTarget(provider), navigator, onBack, onSeePlans) } }
             },
         )
     } else {

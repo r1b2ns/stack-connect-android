@@ -54,7 +54,12 @@ internal fun AskOnce(screen: AnalyticsScreen) {
 }
 
 @Composable
-internal fun ProviderPush(target: PushTarget, navigator: Navigator, onBack: () -> Unit, onSeePlans: () -> Unit) = when (target.provider) {
+internal fun ProviderPush(
+    target: PushTarget,
+    navigator: Navigator,
+    onBack: (() -> Unit)?,
+    onSeePlans: () -> Unit,
+) = when (target.provider) {
     ProviderType.APPLE -> AppStoreProvider(target, navigator, onBack, onSeePlans)
     ProviderType.GOOGLE_PLAY -> PlayProvider(target, navigator, onBack, onSeePlans)
     else -> CodeProvider(target, navigator, onBack, onSeePlans)
@@ -64,7 +69,7 @@ internal fun ProviderPush(target: PushTarget, navigator: Navigator, onBack: () -
 private fun providerActions(
     viewModel: ProviderViewModel,
     navigator: Navigator,
-    onBack: () -> Unit,
+    onBack: (() -> Unit)?,
     onSeePlans: () -> Unit,
 ): ProviderActions {
     val access = koinInject<PushAccess>()
@@ -94,7 +99,7 @@ private fun providerActions(
 }
 
 @Composable
-private fun AppStoreProvider(target: PushTarget, navigator: Navigator, onBack: () -> Unit, onSeePlans: () -> Unit) {
+private fun AppStoreProvider(target: PushTarget, navigator: Navigator, onBack: (() -> Unit)?, onSeePlans: () -> Unit) {
     val viewModel = koinViewModel<AppStorePushViewModel> { parametersOf(target) }
     val alerts by viewModel.state.collectAsStateWithLifecycle()
     val conditions by viewModel.conditions.collectAsStateWithLifecycle()
@@ -110,7 +115,7 @@ private fun AppStoreProvider(target: PushTarget, navigator: Navigator, onBack: (
 }
 
 @Composable
-private fun PlayProvider(target: PushTarget, navigator: Navigator, onBack: () -> Unit, onSeePlans: () -> Unit) {
+private fun PlayProvider(target: PushTarget, navigator: Navigator, onBack: (() -> Unit)?, onSeePlans: () -> Unit) {
     val viewModel = koinViewModel<PlayPushViewModel> { parametersOf(target) }
     val alerts by viewModel.state.collectAsStateWithLifecycle()
     val conditions by viewModel.conditions.collectAsStateWithLifecycle()
@@ -154,7 +159,7 @@ private fun SetupSheet(setup: PlaySetup, viewModel: PlayPushViewModel) {
 }
 
 @Composable
-private fun CodeProvider(target: PushTarget, navigator: Navigator, onBack: () -> Unit, onSeePlans: () -> Unit) {
+private fun CodeProvider(target: PushTarget, navigator: Navigator, onBack: (() -> Unit)?, onSeePlans: () -> Unit) {
     val viewModel = koinViewModel<CodePushViewModel> { parametersOf(target) }
     val alerts by viewModel.state.collectAsStateWithLifecycle()
     val conditions by viewModel.conditions.collectAsStateWithLifecycle()

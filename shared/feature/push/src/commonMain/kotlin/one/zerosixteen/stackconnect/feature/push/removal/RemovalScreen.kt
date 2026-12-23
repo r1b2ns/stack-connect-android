@@ -2,8 +2,12 @@ package one.zerosixteen.stackconnect.feature.push.removal
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.windowInsetsTopHeight
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -159,7 +163,7 @@ private fun RemovalResult(progress: RemovalProgress, onRetry: () -> Unit, onClos
     val text = progress.result
     val isDone = text.tone == StatusTone.SUCCESS
     StackScaffold(
-        topBar = { },
+        topBar = { Spacer(Modifier.windowInsetsTopHeight(WindowInsets.statusBars)) },
         bottomBar = {
             StackFlowActions(
                 stringResource(if (isDone) Res.string.done else Res.string.try_again),

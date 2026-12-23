@@ -31,7 +31,8 @@ import org.jetbrains.compose.resources.stringResource
 /** What the screens of all the providers can do. */
 class ProviderActions(
     val conditions: ConditionActions = ConditionActions(),
-    val onBack: () -> Unit = {},
+    /** `null` beside the list it was opened from. */
+    val onBack: (() -> Unit)? = {},
     val onRefresh: () -> Unit = {},
     val onConnect: () -> Unit = {},
     val onRetry: (String) -> Unit = {},
