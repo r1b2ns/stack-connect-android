@@ -33,6 +33,8 @@ import one.zerosixteen.stackconnect.core.analytics.AnalyticsTracker
 import one.zerosixteen.stackconnect.core.designsystem.adaptive.WidthClass
 import one.zerosixteen.stackconnect.core.designsystem.adaptive.widthClass
 import one.zerosixteen.stackconnect.core.designsystem.analytics.LocalAnalyticsTracker
+import one.zerosixteen.stackconnect.core.designsystem.component.LocalOpenWindows
+import one.zerosixteen.stackconnect.core.designsystem.component.OpenWindows
 import one.zerosixteen.stackconnect.core.designsystem.component.StackBackHandler
 import one.zerosixteen.stackconnect.core.designsystem.component.StackOfflineBanner
 import one.zerosixteen.stackconnect.core.designsystem.search.FindShortcuts
@@ -65,7 +67,10 @@ fun StackConnectApp() {
     val overlays = remember { koin.getAll<AppOverlay>() }
     val restarts by koinInject<AppRestart>().count.collectAsStateWithLifecycle()
     StackTheme(dynamicColor = state.usesDynamicColor) {
-        CompositionLocalProvider(LocalAnalyticsTracker provides koinInject<AnalyticsTracker>()) {
+        CompositionLocalProvider(
+            LocalAnalyticsTracker provides koinInject<AnalyticsTracker>(),
+            LocalOpenWindows provides koinInject<OpenWindows>(),
+        ) {
             AppLockGate(koinInject<AppLock>()) {
                 // Another key is another navigator: every tab starts from its first screen.
                 key(restarts) { AppShell(features, state.isOffline, viewModel::nextLink, viewModel::onEvent, overlays) }

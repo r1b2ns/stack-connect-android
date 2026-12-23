@@ -1,6 +1,8 @@
 package one.zerosixteen.stackconnect.feature.shell
 
 import kotlinx.coroutines.flow.StateFlow
+import one.zerosixteen.stackconnect.core.designsystem.component.OpenWindows
+import one.zerosixteen.stackconnect.core.navigation.AccountFileInbox
 import one.zerosixteen.stackconnect.core.navigation.AppRestart
 import one.zerosixteen.stackconnect.core.security.AppLock
 import one.zerosixteen.stackconnect.core.security.securityModule
@@ -23,5 +25,7 @@ val shellModule: Module = module {
     single { LinkResolver(get(), get(), get(), getOrNull(), getOrNull()) }
     single { LinkInbox(get(), get(), get(AppLockState)) }
     single { AppRestart() }
+    single { AccountFileInbox() }
+    single { OpenWindows() }
     viewModelOf(::ShellViewModel)
 }
