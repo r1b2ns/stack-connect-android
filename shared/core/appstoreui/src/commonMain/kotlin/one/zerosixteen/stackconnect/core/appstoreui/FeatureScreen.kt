@@ -91,7 +91,7 @@ fun ProblemDialog(problem: Problem, onClose: () -> Unit, onTap: (AnalyticsButton
             message = message,
             confirmText = problem.link.text.asString(),
             onConfirm = {
-                onTap(AnalyticsButton.OPEN_APP_STORE_CONNECT)
+                onTap(problem.link.button)
                 browser.openUri(problem.link.url)
                 onClose()
             },

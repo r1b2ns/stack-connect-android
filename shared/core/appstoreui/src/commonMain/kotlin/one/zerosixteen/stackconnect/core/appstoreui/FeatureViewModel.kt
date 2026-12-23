@@ -50,7 +50,7 @@ data class Problem(
     val link: Link? = null,
 ) {
     /** The page that can do what the app could not. */
-    data class Link(val text: UiText, val url: String)
+    data class Link(val text: UiText, val url: String, val button: AnalyticsButton = AnalyticsButton.OPEN_APP_STORE_CONNECT)
 }
 
 fun AppError.toProblem(): Problem {
