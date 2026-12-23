@@ -40,6 +40,7 @@ import one.zerosixteen.stackconnect.core.secrets.SecretAuthenticatorRepository
 import one.zerosixteen.stackconnect.core.secrets.SecretStore
 import one.zerosixteen.stackconnect.core.secrets.createAndroidSecretStore
 import one.zerosixteen.stackconnect.core.sync.deletion.InterruptedDeletion
+import one.zerosixteen.stackconnect.core.sync.deletion.ResetStep
 import one.zerosixteen.stackconnect.feature.accounts.platform.SharedExports
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.module.Module
@@ -111,6 +112,7 @@ val appModule: Module = module {
     single(named("oldExports")) { StartupTask { get<SharedExports>().deleteOld() } } bind StartupTask::class
     single { SharedFiles(androidContext(), get(), get<AppDispatchers>().io) }
     single(named("oldSharedFiles")) { StartupTask { get<SharedFiles>().deleteOld() } } bind StartupTask::class
+    single { DeviceReset(androidContext(), get<AppDispatchers>().io) } bind ResetStep::class
     single {
         // Created with the app, not with the first event: until it has read the user's choice, Firebase collects nothing.
         get<AnalyticsService>()
