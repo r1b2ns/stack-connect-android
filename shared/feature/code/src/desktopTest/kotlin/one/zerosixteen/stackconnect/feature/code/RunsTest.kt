@@ -132,7 +132,7 @@ class RunsTest {
                 }
             }
         })
-        val model = run(target, failed.id, hosts = CodeHosts(connections, koin.get()))
+        val model = run(target, failed.id, hosts = CodeHosts(connections, koin.get(), koin.get()))
         model.ready()
         model.answer(RunQuestion.RestartFailed)
         model.state.until { it.run.value?.isLive == true }
@@ -237,7 +237,7 @@ class RunsTest {
                 }
             }
         })
-        val model = form(target, CodeHosts(connections, koin.get()))
+        val model = form(target, CodeHosts(connections, koin.get(), koin.get()))
         val version = model.state
             .until { it.inputs.isNotEmpty() }
             .inputs

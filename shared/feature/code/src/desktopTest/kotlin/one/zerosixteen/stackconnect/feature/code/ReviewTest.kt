@@ -169,7 +169,7 @@ class ReviewTest {
                 }
             }
         })
-        val hosts = CodeHosts(connections, koin.get())
+        val hosts = CodeHosts(connections, koin.get(), koin.get())
         val reviews = koin.get<CodeReviewRepository>()
         val key = target.pull(number)
         koin.get<PullRequestStore>().of(target, number).readThreads()
@@ -201,7 +201,7 @@ class ReviewTest {
         })
         val pull = koin.get<PullRequestStore>().of(target, 42)
         val before = assertNotNull(pull.readThreads().getOrNull()).size
-        val model = keep(ComposerViewModel(target, 42, CodeHosts(connections, koin.get()), koin.get(), tracker))
+        val model = keep(ComposerViewModel(target, 42, CodeHosts(connections, koin.get(), koin.get()), koin.get(), tracker))
         val position = CodeReviewLinePosition("Trailhead/Map.swift", newLine = 3, side = CodeReviewLineSide.NEW)
         var told = 0
         model.send(ComposerRequest.NewComment(position, null), "Is this used?") { told++ }

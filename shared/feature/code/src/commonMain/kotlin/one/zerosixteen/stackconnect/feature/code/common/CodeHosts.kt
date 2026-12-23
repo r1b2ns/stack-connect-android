@@ -3,6 +3,7 @@ package one.zerosixteen.stackconnect.feature.code.common
 import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.remember
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -12,9 +13,12 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import one.zerosixteen.stackconnect.core.common.Outcome
+import one.zerosixteen.stackconnect.core.common.getOrNull
 import one.zerosixteen.stackconnect.core.common.onSuccess
 import one.zerosixteen.stackconnect.core.model.CodeHostKind
 import one.zerosixteen.stackconnect.core.model.CodeRepository
@@ -22,6 +26,7 @@ import one.zerosixteen.stackconnect.core.model.codeHost
 import one.zerosixteen.stackconnect.core.model.id
 import one.zerosixteen.stackconnect.core.providers.codehosts.CodeHostConnection
 import one.zerosixteen.stackconnect.core.providers.codehosts.CodeHostConnections
+import one.zerosixteen.stackconnect.core.providers.codehosts.CodeHostWrite
 import one.zerosixteen.stackconnect.core.providers.codehosts.codeRepositoryIdsMatch
 import one.zerosixteen.stackconnect.core.secrets.SecretKeys
 import one.zerosixteen.stackconnect.core.secrets.SecretStore
@@ -43,7 +48,11 @@ data class RepositoryRef(val accountId: String, val id: String) {
  * The repositories of the screens. One that the account imports comes from the device; any other, from a search or a fork,
  * is asked for once and remembered while the app runs.
  */
-class CodeHosts(private val connections: CodeHostConnections, private val repositories: CodeRepositoryRepository) {
+class CodeHosts(
+    private val connections: CodeHostConnections,
+    private val repositories: CodeRepositoryRepository,
+    private val secrets: SecretStore,
+) {
     private val read = MutableStateFlow<Map<RepositoryRef, CodeRepository>>(emptyMap())
 
     /** After a rename the routes that are open keep the old id. */
@@ -109,6 +118,15 @@ class CodeHosts(private val connections: CodeHostConnections, private val reposi
     }
 
     suspend fun connection(accountId: String): Outcome<CodeHostConnection> = connections.codeHost(accountId)
+
+    /** Each time the account got another token: what the old one was refused has to be asked again. */
+    fun newTokens(accountId: String): Flow<Unit> = secrets.changesOfToken(accountId)
+
+    /** The changes the token was already refused. Another token starts without any. */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    fun deniedWrites(accountId: String): Flow<Set<CodeHostWrite>> = secrets.versions(SecretKeys.credentials(accountId)).flatMapLatest {
+        connection(accountId).getOrNull()?.deniedWrites ?: flowOf(emptySet())
+    }
 
     suspend fun <T> ask(accountId: String, question: suspend CodeHostConnection.() -> Outcome<T>): Outcome<T> =
         when (val connection = connections.codeHost(accountId)) {

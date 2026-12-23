@@ -91,6 +91,7 @@ class NewTagViewModel(target: RepositoryRef, hosts: CodeHosts, private val rules
 
     init {
         load()
+        viewModelScope.launch { hosts.newTokens(accountId).collect { load() } }
         viewModelScope.launch { snapshotFlow { name.text.toString() }.collectLatest(::nameChanged) }
     }
 
@@ -104,7 +105,7 @@ class NewTagViewModel(target: RepositoryRef, hosts: CodeHosts, private val rules
                     ask { repository -> Outcome.Success(repositories.writeAccess(repository)) }.getOrNull() == CodeHostWriteAccess.READ_ONLY
                 val wasRefused =
                     hosts.connection(accountId).getOrNull()?.let { CodeHostWrite.TAGS_AND_RELEASES in it.deniedWrites.value } == true
-                if (isReadOnly || wasRefused) current.update { it.copy(isReadOnly = true) }
+                current.update { it.copy(isReadOnly = isReadOnly || wasRefused) }
             }
         }
     }

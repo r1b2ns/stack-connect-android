@@ -82,8 +82,7 @@ class NewIssueViewModel(
             current.update { it.copy(me = me) }
         }
         viewModelScope.launch {
-            val denied = hosts.connection(accountId).getOrNull()?.deniedWrites ?: return@launch
-            denied.collect { writes -> current.update { it.copy(isReadOnly = CodeHostWrite.ISSUES in writes) } }
+            hosts.deniedWrites(accountId).collect { writes -> current.update { it.copy(isReadOnly = CodeHostWrite.ISSUES in writes) } }
         }
         if (!host.isAzure) loadLabels()
     }

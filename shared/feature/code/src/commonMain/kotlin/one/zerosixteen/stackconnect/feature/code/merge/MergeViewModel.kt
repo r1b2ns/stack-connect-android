@@ -133,8 +133,7 @@ class MergeViewModel(
             prefill()
         }
         viewModelScope.launch {
-            val denied = hosts.connection(accountId).getOrNull()?.deniedWrites ?: return@launch
-            denied.collect { writes -> form.update { it.copy(isReadOnly = CodeHostWrite.MERGE in writes) } }
+            hosts.deniedWrites(accountId).collect { writes -> form.update { it.copy(isReadOnly = CodeHostWrite.MERGE in writes) } }
         }
     }
 

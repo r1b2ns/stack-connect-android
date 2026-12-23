@@ -155,6 +155,7 @@ class NewReleaseViewModel(
 
     init {
         load()
+        viewModelScope.launch { hosts.newTokens(accountId).collect { load() } }
         viewModelScope.launch { snapshotFlow { name.text.toString() }.collectLatest(::nameChanged) }
     }
 
@@ -187,9 +188,8 @@ class NewReleaseViewModel(
                     ?.deniedWrites
                     ?.value
                     .orEmpty()
-                if (access == CodeHostWriteAccess.READ_ONLY || CodeHostWrite.TAGS_AND_RELEASES in denied) {
-                    current.update { it.copy(isReadOnly = true) }
-                }
+                val isReadOnly = access == CodeHostWriteAccess.READ_ONLY || CodeHostWrite.TAGS_AND_RELEASES in denied
+                current.update { it.copy(isReadOnly = isReadOnly) }
             }
         }
     }

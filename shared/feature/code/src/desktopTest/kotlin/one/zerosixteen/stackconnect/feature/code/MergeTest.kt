@@ -150,7 +150,7 @@ class MergeTest {
                 }
             }
         })
-        val model = merge(target, ready(target), CodeHosts(connections, koin.get()))
+        val model = merge(target, ready(target), CodeHosts(connections, koin.get(), koin.get()))
         model.state.until { it.canMerge }
         model.merge()
         assertIs<MergePhase.Merged>(model.state.until { it.phase is MergePhase.Merged }.phase)
@@ -202,5 +202,7 @@ class MergeTest {
         model.merge()
         assertEquals(CodeHostWrite.MERGE, model.missingPermission.until { it != null }?.write)
         assertTrue(model.state.until { it.isReadOnly && it.phase == MergePhase.Editing }.isReadOnly)
+        useToken(GITHUB, "fake-token")
+        model.state.until { !it.isReadOnly }
     }
 }

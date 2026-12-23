@@ -181,7 +181,7 @@ class IssuesTest {
                 }
             }
         })
-        val model = issue(target, number, CodeHosts(connections, koin.get()))
+        val model = issue(target, number, CodeHosts(connections, koin.get(), koin.get()))
         val before = model.state
             .until { it.comments.value != null }
             .comments.value
@@ -222,7 +222,7 @@ class IssuesTest {
                 }
             }
         })
-        val model = newIssue(target, CodeHosts(connections, koin.get()))
+        val model = newIssue(target, CodeHosts(connections, koin.get(), koin.get()))
         model.create()
         assertTrue(model.state.value.showsProblems, "it needs a title")
         val label = model.state
@@ -290,6 +290,8 @@ class IssuesTest {
 
         val form = newIssue(target)
         form.state.until { it.isReadOnly }
+        useToken(GITHUB, "fake-token")
+        form.state.until { !it.isReadOnly }
     }
 
     @Test

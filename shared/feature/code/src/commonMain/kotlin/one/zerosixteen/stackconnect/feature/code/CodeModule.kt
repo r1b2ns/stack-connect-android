@@ -71,7 +71,7 @@ import org.koin.dsl.module
 /** The code hosts: repositories, their code and history, the feed and the settings. */
 val codeModule: Module = module {
     single { CodeEntry() } bind FeatureEntry::class
-    single { CodeHosts(get(), get()) }
+    single { CodeHosts(get(), get(), get()) }
     single { InboxCounts(get(), get(), get()) }
     single { RefSelections() }
     single { RepositoryHomeDependencies(get(), get(), get(), get(), get(), get()) }

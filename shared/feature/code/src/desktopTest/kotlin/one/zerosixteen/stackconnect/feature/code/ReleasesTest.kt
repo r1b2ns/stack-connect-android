@@ -96,7 +96,7 @@ class ReleasesTest {
                 }
             }
         })
-        val model = wizard(target, hosts = CodeHosts(connections, koin.get()))
+        val model = wizard(target, hosts = CodeHosts(connections, koin.get(), koin.get()))
         val name = model.ready().newName
         // The title follows the tag, right after the state.
         withContext(Dispatchers.Default) { withTimeout(5.seconds) { while (model.title.text.toString() != name) delay(10.milliseconds) } }
@@ -195,6 +195,8 @@ class ReleasesTest {
         model.next()
         assertEquals(NewReleasePhase.Editing, model.state.value.phase)
         assertEquals(0, tracker.count(AnalyticsAction.CREATE_RELEASE))
+        useToken(GITHUB, "fake-token")
+        model.state.until { !it.isReadOnly }
     }
 
     @Test

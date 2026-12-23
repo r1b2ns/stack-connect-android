@@ -127,5 +127,9 @@ class RefsTest {
         form.state.until { it.isReadOnly }
         form.create()
         assertEquals(0, tracker.count(AnalyticsAction.CREATE_TAG))
+        form.name.setTextAndPlaceCursorAtEnd("typed-before")
+        useToken(GITLAB, "fake-token")
+        form.state.until { !it.isReadOnly }
+        assertEquals("typed-before", form.name.text.toString())
     }
 }
