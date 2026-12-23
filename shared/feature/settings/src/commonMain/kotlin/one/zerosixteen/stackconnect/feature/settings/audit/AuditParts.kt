@@ -35,6 +35,7 @@ import one.zerosixteen.stackconnect.core.designsystem.theme.Spacing
 import one.zerosixteen.stackconnect.core.designsystem.theme.StatusTone
 import one.zerosixteen.stackconnect.core.designsystem.theme.TintPair
 import one.zerosixteen.stackconnect.core.designsystem.theme.colors
+import one.zerosixteen.stackconnect.core.designsystem.theme.isLargeText
 import one.zerosixteen.stackconnect.core.designsystem.theme.monospace
 import one.zerosixteen.stackconnect.core.networkaudit.AuditCategory
 import one.zerosixteen.stackconnect.core.networkaudit.AuditDirection
@@ -130,6 +131,9 @@ internal fun EventRow(
     val sent = stringResource(Res.string.sent_c16b)
     val received = stringResource(Res.string.received)
     val status = statusText(event)
+    val time: @Composable () -> Unit = { Text(event.date.asTime(), style = MaterialTheme.typography.labelMedium) }
+    // The time would leave no room for the host.
+    val isTimeBelow = isLargeText
     StackRow(
         action = onClick?.let { RowAction.Click(isSelected, it) } ?: RowAction.None,
         position = position,
@@ -138,13 +142,13 @@ internal fun EventRow(
         } else {
             { DirectionBadge(event.direction, if (event.direction == AuditDirection.OUTBOUND) sent else received) }
         },
-        trailing = { Text(event.date.asTime(), style = MaterialTheme.typography.labelMedium) },
+        trailing = time.takeUnless { isTimeBelow },
         supporting = {
             Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
                 Text(
                     event.path,
                     style = MaterialTheme.typography.bodySmall.monospace(),
-                    maxLines = 1,
+                    maxLines = if (isTimeBelow) 2 else 1,
                     overflow = TextOverflow.Ellipsis,
                 )
                 FlowRow(
@@ -161,6 +165,7 @@ internal fun EventRow(
                         )
                     }
                     if (!isCompact) Text(sizesText(event), style = MaterialTheme.typography.labelMedium)
+                    if (isTimeBelow) time()
                 }
             }
         },
@@ -171,7 +176,7 @@ internal fun EventRow(
                 append("  ")
                 append(event.host)
             },
-            maxLines = 2,
+            maxLines = if (isTimeBelow) 4 else 2,
             overflow = TextOverflow.Ellipsis,
         )
     }
