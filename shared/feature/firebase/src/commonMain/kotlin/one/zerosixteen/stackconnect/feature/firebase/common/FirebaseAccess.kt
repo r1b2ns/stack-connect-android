@@ -1,0 +1,201 @@
+package one.zerosixteen.stackconnect.feature.firebase.common
+
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import one.zerosixteen.stackconnect.core.common.AppError
+import one.zerosixteen.stackconnect.core.common.AppError.Refused.Reason
+import one.zerosixteen.stackconnect.core.flags.FeatureFlag
+import one.zerosixteen.stackconnect.core.flags.FeatureFlags
+import one.zerosixteen.stackconnect.core.model.AccountModel
+import one.zerosixteen.stackconnect.core.model.FirebaseCredentials
+import one.zerosixteen.stackconnect.core.model.GoogleLoginGrant
+import one.zerosixteen.stackconnect.core.model.ProviderType
+import one.zerosixteen.stackconnect.core.preferences.PreferenceKeys
+import one.zerosixteen.stackconnect.core.preferences.PreferenceStore
+import one.zerosixteen.stackconnect.core.providers.AccountIssue
+import one.zerosixteen.stackconnect.core.providers.errorCategory
+import one.zerosixteen.stackconnect.core.providers.errors.text
+import one.zerosixteen.stackconnect.core.providers.errors.withoutSecrets
+import one.zerosixteen.stackconnect.core.providers.google.GoogleAccountSignIn
+import one.zerosixteen.stackconnect.core.providers.google.GoogleLogin
+import one.zerosixteen.stackconnect.core.providers.google.GoogleSignInResult
+import one.zerosixteen.stackconnect.core.providers.google.ServiceAccountFile
+import one.zerosixteen.stackconnect.core.resources.Res
+import one.zerosixteen.stackconnect.core.resources.UiText
+import one.zerosixteen.stackconnect.core.resources.analytics_needs_a_firebase_account
+import one.zerosixteen.stackconnect.core.resources.firebase_access_remote_config_message
+import one.zerosixteen.stackconnect.core.resources.google_didnt_grant_the_permission_its
+import one.zerosixteen.stackconnect.core.resources.remote_config_api_disabled_message
+import one.zerosixteen.stackconnect.core.resources.remote_config_needs_a_firebase_account
+import one.zerosixteen.stackconnect.core.resources.remote_config_rate_limited_message
+import one.zerosixteen.stackconnect.core.resources.the_fcm_data_api_is_not_enabled_for_this
+import one.zerosixteen.stackconnect.core.resources.the_google_analytics_data_api_is_not
+import one.zerosixteen.stackconnect.core.resources.the_google_sign_in_for_expired_or_was_803f
+import one.zerosixteen.stackconnect.core.resources.this_account_doesnt_have_access_to
+import one.zerosixteen.stackconnect.core.resources.this_account_doesnt_have_access_to_cloud
+import one.zerosixteen.stackconnect.core.resources.this_feature_is_temporarily_unavailable
+import one.zerosixteen.stackconnect.core.resources.your_google_sign_in_expired_or_was_16fd
+import one.zerosixteen.stackconnect.core.secrets.SecretKeys
+import one.zerosixteen.stackconnect.core.secrets.SecretRead
+import one.zerosixteen.stackconnect.core.secrets.SecretStore
+import one.zerosixteen.stackconnect.core.secrets.readObject
+import one.zerosixteen.stackconnect.core.sync.data.AccountRepository
+import one.zerosixteen.stackconnect.core.sync.data.credentials
+import kotlin.time.Clock
+
+/** How a Firebase account signs in, what is wrong with it, and what a refusal of Google means for it. */
+class FirebaseAccess(
+    private val accounts: AccountRepository,
+    private val secrets: SecretStore,
+    private val preferences: PreferenceStore,
+    private val flags: FeatureFlags,
+    private val signIn: GoogleAccountSignIn,
+    private val clock: Clock,
+) {
+    /** The banner over the screens of the account. */
+    fun observeIssue(accountId: String): Flow<AccountIssue?> = combine(
+        accounts.observe(accountId),
+        secrets.versions(SecretKeys.credentials(accountId)),
+        preferences.observe(PreferenceKeys.expiredGoogleLoginIds),
+    ) { account, _, expired -> account?.let { AccountIssue.of(it, session(it, expired), clock.now()) } }.distinctUntilChanged()
+
+    private suspend fun session(account: AccountModel, expired: Set<String>): AccountIssue.Session =
+        when (val stored = accounts.credentials<FirebaseCredentials>(account.id)) {
+            is SecretRead.Found -> {
+                val login = stored.value.googleLoginId
+                when {
+                    login == null -> AccountIssue.Session.VALID
+                    login in expired -> AccountIssue.Session.EXPIRED
+                    secrets.read(SecretKeys.googleLogin(login)) is SecretRead.Missing -> AccountIssue.Session.MISSING
+                    else -> AccountIssue.Session.VALID
+                }
+            }
+
+            is SecretRead.Missing -> {
+                AccountIssue.Session.MISSING
+            }
+
+            // The device may be locked: that says nothing about the account.
+            is SecretRead.Unreadable -> {
+                if (stored.reason == SecretRead.Reason.LOCKED) AccountIssue.Session.VALID else AccountIssue.Session.MISSING
+            }
+        }
+
+    /** @param loginId `null` for a service account. */
+    private class Caller(val email: String?, val loginId: String?)
+
+    private suspend fun caller(accountId: String): Caller {
+        val credentials = (accounts.credentials<FirebaseCredentials>(accountId) as? SecretRead.Found)?.value
+        val login = credentials?.googleLoginId ?: return Caller(
+            credentials?.serviceAccountJson?.let(ServiceAccountFile::parse)?.clientEmail,
+            loginId = null,
+        )
+        val grant = secrets.readObject<GoogleLoginGrant>(SecretKeys.googleLogin(login)) as? SecretRead.Found
+        return Caller(grant?.value?.email, login)
+    }
+
+    /** @param projectId the project that was asked, where the access is given. */
+    suspend fun explain(accountId: String, error: AppError, area: FirebaseArea, projectId: String? = null): FirebaseFailure {
+        val caller = caller(accountId)
+        return when {
+            error is AppError.Refused -> {
+                refusal(error, caller, area)
+            }
+
+            error is AppError.Forbidden && projectId != null -> {
+                missingRole(error, caller, area, projectId)
+            }
+
+            error is AppError.RateLimited && area == FirebaseArea.REMOTE_CONFIG -> {
+                other(error, UiText.of(Res.string.remote_config_rate_limited_message))
+            }
+
+            else -> {
+                other(error)
+            }
+        }
+    }
+
+    private fun refusal(error: AppError.Refused, caller: Caller, area: FirebaseArea): FirebaseFailure = when (error.reason) {
+        Reason.GOOGLE_SESSION_EXPIRED -> FirebaseFailure.SignIn(
+            caller.email?.let { UiText.of(Res.string.the_google_sign_in_for_expired_or_was_803f, it) }
+                ?: UiText.of(Res.string.your_google_sign_in_expired_or_was_16fd),
+        )
+
+        Reason.SCOPE_MISSING -> when {
+            caller.loginId == null -> other(error)
+            area != FirebaseArea.REMOTE_CONFIG && area != FirebaseArea.ANALYTICS -> FirebaseFailure.SignIn(error.text.title)
+            flags.isEnabled(FeatureFlag.GOOGLE_SENSITIVE_SCOPES) -> FirebaseFailure.Grant(area)
+            area == FirebaseArea.REMOTE_CONFIG -> FirebaseFailure.KeyRequired(UiText.of(Res.string.remote_config_needs_a_firebase_account))
+            else -> FirebaseFailure.KeyRequired(UiText.of(Res.string.analytics_needs_a_firebase_account))
+        }
+
+        // The API of a Google login belongs to the project of the app: the user cannot turn it on.
+        Reason.API_DISABLED -> if (caller.loginId != null) {
+            other(error, UiText.of(Res.string.this_feature_is_temporarily_unavailable))
+        } else {
+            FirebaseFailure.Refused(
+                disabledText(area) ?: error.text.title,
+                error.errorCategory,
+                link = error.link?.takeIf { it.startsWith("https://") }?.let(ConsoleLink::enableApi),
+            )
+        }
+
+        Reason.MISSING_CREDENTIALS -> FirebaseFailure.Other(error.text.title, error.errorCategory, isDisconnected = true)
+
+        else -> other(error)
+    }
+
+    private fun disabledText(area: FirebaseArea): UiText? = when (area) {
+        FirebaseArea.PROJECTS -> null
+        FirebaseArea.REMOTE_CONFIG -> UiText.of(Res.string.remote_config_api_disabled_message)
+        FirebaseArea.MESSAGING -> UiText.of(Res.string.the_fcm_data_api_is_not_enabled_for_this)
+        FirebaseArea.ANALYTICS -> UiText.of(Res.string.the_google_analytics_data_api_is_not)
+    }
+
+    private fun missingRole(error: AppError.Forbidden, caller: Caller, area: FirebaseArea, projectId: String): FirebaseFailure {
+        val (message, kind) = when (area) {
+            FirebaseArea.PROJECTS -> return other(error)
+            FirebaseArea.REMOTE_CONFIG -> Res.string.firebase_access_remote_config_message to AccessRequest.Kind.REMOTE_CONFIG
+            FirebaseArea.MESSAGING -> Res.string.this_account_doesnt_have_access_to_cloud to AccessRequest.Kind.MESSAGING
+            FirebaseArea.ANALYTICS -> Res.string.this_account_doesnt_have_access_to to AccessRequest.Kind.ANALYTICS
+        }
+        return FirebaseFailure.Refused(
+            UiText.of(message),
+            error.errorCategory,
+            link = ConsoleLink.iam(projectId),
+            email = caller.email,
+            request = AccessRequest(kind, projectId, caller.email),
+        )
+    }
+
+    private fun other(error: AppError, message: UiText? = null): FirebaseFailure.Other {
+        val words = error.text
+        return FirebaseFailure.Other(message ?: words.title, error.errorCategory, words.detail?.let(::withoutSecrets))
+    }
+
+    /** Asks Google for what is missing. */
+    suspend fun grant(accountId: String): GrantResult {
+        val caller = caller(accountId)
+        val login = GoogleLogin(caller.loginId ?: return GrantResult.Refused(null), caller.email, isNew = false)
+        return when (val result = signIn.grantMissingAccess(login, ProviderType.FIREBASE)) {
+            is GoogleSignInResult.SignedIn -> if (result.login.missingFeatures.isEmpty()) {
+                GrantResult.Granted
+            } else {
+                GrantResult.Refused(UiText.of(Res.string.google_didnt_grant_the_permission_its))
+            }
+
+            GoogleSignInResult.Cancelled -> GrantResult.Refused(null)
+
+            is GoogleSignInResult.Failed -> GrantResult.Refused(result.message)
+        }
+    }
+}
+
+sealed interface GrantResult {
+    data object Granted : GrantResult
+
+    /** @param message `null` when the user closed the page: there is nothing to say. */
+    data class Refused(val message: UiText?) : GrantResult
+}
