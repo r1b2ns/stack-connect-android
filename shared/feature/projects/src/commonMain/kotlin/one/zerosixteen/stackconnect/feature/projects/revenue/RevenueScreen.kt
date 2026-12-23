@@ -143,6 +143,8 @@ internal fun RevenueScreen(
     modifier: Modifier = Modifier,
 ) {
     StackScaffold(
+        // Its column is narrower than a list.
+        fillsWidth = true,
         topBar = { StackTopAppBar(stringResource(Res.string.revenue), onBack = actions.onBack, scrollBehavior = it) },
         modifier = modifier,
         snackbar = snackbar,

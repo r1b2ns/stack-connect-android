@@ -177,6 +177,7 @@ internal fun RepositoryHomeScreen(
 ) {
     var isRestarting by rememberSaveable { mutableStateOf(false) }
     StackScaffold(
+        fillsWidth = true,
         topBar = { behavior ->
             val pin = stringResource(if (state.isPinned) Res.string.pin_item_action_unpin else Res.string.pin_item_action_pin)
             StackTopAppBar(

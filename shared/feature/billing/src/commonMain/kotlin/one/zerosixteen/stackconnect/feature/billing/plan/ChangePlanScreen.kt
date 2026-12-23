@@ -77,6 +77,8 @@ internal fun ChangePlan(navigator: Navigator) {
 
 @Composable
 internal fun ChangePlanScreen(state: ChangePlanState, actions: ChangePlanActions, modifier: Modifier = Modifier) = StackScaffold(
+    // Its column is narrower than a list.
+    fillsWidth = true,
     topBar = { StackTopAppBar(stringResource(Res.string.android_billing_change_plan), onBack = actions.onBack, scrollBehavior = it) },
     modifier = modifier,
     bottomBar = { Buttons(state, actions) },

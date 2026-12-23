@@ -176,6 +176,7 @@ internal fun PullDetailScreen(
     val pager = rememberPagerState(if (focusedComment == null) 0 else 1) { PullTab.entries.size }
     val reference = state.host.pullReference(state.number)
     StackScaffold(
+        fillsWidth = showsBoth,
         topBar = { scroll ->
             val openLabel = stringResource(Res.string.open_on_9e23, state.host.displayName)
             StackTopAppBar(

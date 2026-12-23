@@ -182,6 +182,8 @@ internal class WizardFrameActions(val onBack: () -> Unit = {}, val onCancel: () 
 internal fun WizardFrame(state: WizardState, actions: WizardFrameActions, content: @Composable (PaddingValues) -> Unit) {
     val nextText = nextText(state)
     StackScaffold(
+        // Its columns are narrower than a list.
+        fillsWidth = true,
         topBar = { behavior ->
             // The bar is the same in every step. Without this it stays as the content of the last one left it.
             LaunchedEffect(state.step) { behavior.state.contentOffset = 0f }

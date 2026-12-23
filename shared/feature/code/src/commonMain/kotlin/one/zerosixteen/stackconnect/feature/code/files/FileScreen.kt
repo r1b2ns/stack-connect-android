@@ -70,6 +70,7 @@ internal class FileActions(
 internal fun FileScreen(target: RepositoryRef, state: FileState, actions: FileActions, snackbar: StackSnackbarState) {
     val content = state.content.value
     StackScaffold(
+        fillsWidth = true,
         topBar = { FileBar(state, actions, it) },
         snackbar = snackbar,
     ) { padding ->

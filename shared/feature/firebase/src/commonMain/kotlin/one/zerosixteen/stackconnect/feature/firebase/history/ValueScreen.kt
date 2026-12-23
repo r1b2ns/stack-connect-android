@@ -95,6 +95,7 @@ internal fun ValueScreen(state: ValueState, actions: ValueActions, snackbar: Sta
     val failure = state.load.blocking(hasContent = state.after != null || state.before != null)
     val copied = state.after ?: state.before
     StackScaffold(
+        fillsWidth = true,
         topBar = {
             val wrap = StackAction(stringResource(Res.string.code_diff_wrap_lines), isChecked = wrapsLines) {
                 wrapsLines = !wrapsLines

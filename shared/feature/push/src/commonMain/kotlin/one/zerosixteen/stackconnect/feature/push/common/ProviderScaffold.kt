@@ -57,6 +57,7 @@ internal fun ProviderScaffold(
     side: (LazyListScope.() -> Unit)? = null,
     content: (LazyListScope.() -> Unit)?,
 ) = StackScaffold(
+    fillsWidth = side != null,
     topBar = { behavior ->
         StackTopAppBar(
             title,

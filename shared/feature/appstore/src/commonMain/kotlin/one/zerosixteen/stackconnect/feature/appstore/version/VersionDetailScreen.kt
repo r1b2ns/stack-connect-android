@@ -142,6 +142,7 @@ internal fun VersionDetailScreen(
     val isWide = maxWidth >= TWO_COLUMNS
     val onBack = actions.onBack?.let { rememberGuardedClose(form.hasChanges, it) }
     StackScaffold(
+        fillsWidth = true,
         topBar = {
             StackTopAppBar(
                 state.name ?: stringResource(Res.string.version),

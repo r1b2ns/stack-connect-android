@@ -123,6 +123,7 @@ internal fun FileDiffScreen(
     onReview: () -> Unit = {},
     header: (@Composable () -> Unit)? = null,
 ) = StackScaffold(
+    fillsWidth = true,
     topBar = { scroll ->
         val openLabel = stringResource(Res.string.open_on_9e23, state.host.displayName)
         StackTopAppBar(

@@ -109,6 +109,8 @@ internal class DeliveryActions(
 @Composable
 internal fun DeliveryScreen(state: DeliveryUiState, now: () -> Instant, actions: DeliveryActions, modifier: Modifier = Modifier) {
     StackScaffold(
+        // Its column is narrower than a list.
+        fillsWidth = true,
         topBar = {
             StackTopAppBar(
                 stringResource(Res.string.today_delivery_tracker_title),

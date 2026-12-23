@@ -130,6 +130,7 @@ internal fun HomeScreen(
     OnTabReselected { grid.animateScrollToItem(0) }
     val hasAccounts = state.accounts.isNotEmpty()
     StackScaffold(
+        fillsWidth = true,
         topBar = {
             StackTopAppBar(
                 stringResource(Res.string.today_all_apps_title),

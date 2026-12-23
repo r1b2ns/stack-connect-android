@@ -189,6 +189,7 @@ internal fun NowScreen(
     val grid = rememberLazyStaggeredGridState()
     OnTabReselected { grid.animateScrollToItem(0) }
     StackScaffold(
+        fillsWidth = true,
         topBar = {
             val canArrange = !state.isLoading && state.hasAccounts
             StackLargeTopAppBar(
@@ -345,11 +346,11 @@ private fun LazyStaggeredGridScope.accountRows(state: NowState, actions: NowActi
 }
 
 @Composable
-private fun AccountRow(account: AccountModel, title: String, position: RowPosition, trailing: @Composable () -> Unit) = StackListRow(
+private fun AccountRow(account: AccountModel, title: String, position: RowPosition, end: @Composable () -> Unit) = StackListRow(
     title,
     subtitle = account.providerType.style.name,
     leading = { StackProviderTile(account.providerType, size = 40.dp) },
-    trailing = trailing,
+    badge = end,
     position = position,
 )
 

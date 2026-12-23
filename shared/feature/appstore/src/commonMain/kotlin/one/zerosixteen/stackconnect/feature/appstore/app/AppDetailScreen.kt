@@ -121,6 +121,7 @@ internal fun AppDetailScreen(
     modifier: Modifier = Modifier,
     isActing: Boolean = false,
 ) = StackScaffold(
+    fillsWidth = true,
     topBar = { AppBar(state, actions, it) },
     modifier = modifier,
     kind = ScreenKind.TOP_LEVEL,
@@ -251,6 +252,7 @@ private fun VersionItem(row: VersionRow, position: RowPosition, actions: AppDeta
             supporting = row.line?.let { { StackStatusLine(it.text.asString(), it.tone) } },
             onLongClick = if (menu.isEmpty()) null else ({ isMenuOpen = true }),
             onLongClickLabel = stringResource(Res.string.android_more_options),
+            name = row.name,
         ) { Text(row.name) }
         Box(Modifier.align(Alignment.BottomStart).padding(start = screenMargin() + Spacing.l)) {
             StackMenu(isMenuOpen, onDismiss = { isMenuOpen = false }, listOf(menu))
