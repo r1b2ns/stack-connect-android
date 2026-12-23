@@ -147,6 +147,16 @@ The app finishes a deletion that the system killed at the next launch (`Interrup
 
 A table with an `accountId` foreign key is cleaned by the database. Anything else needs a step.
 
+## Projects, deliveries and revenue
+
+- Projects: `ProjectRepository` stores projects, groups and their order. `ProjectInventory` lists what an account offers and
+  resolves the links of a project; a link whose item is gone stays and resolves to a missing one. Rules without storage are in
+  `ProjectRules` and `ProjectSuggestions`.
+- Deliveries (`core/deliveries`): `DeliverySource.deliveries(now)` joins a CI run with the build it brought to a store.
+  `DeliveryCorrelator` is plain code: change the matching there, with a test.
+- Revenue: push calls `RevenueRecorder.record` before it shows a notification, because the push service keeps no copy.
+  Read with `RevenueRepository.observe` and add up with `RevenueSummary`.
+
 ## Export and import
 
 - One account: `AccountExporter.export(AccountExportRequest)` and `AccountImporter.import(bytes, password, options)`.
@@ -168,5 +178,5 @@ SQLite and the core load on the desktop JVM only, so tests that need them go to 
 ## Not there yet
 
 - CI runs are not reported to the push service, and no `CodeRepositoryHooks` is bound: both belong to push.
-- Push, notifications, widgets and deliveries: only the extension points above. Push settings of an imported backup
+- Push, notifications and widgets: only the extension points above. Push settings of an imported backup
   wait in `CacheTypes.backupPendingPush`.
