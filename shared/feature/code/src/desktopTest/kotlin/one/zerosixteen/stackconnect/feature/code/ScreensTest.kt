@@ -1,0 +1,205 @@
+package one.zerosixteen.stackconnect.feature.code
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.ComposeTimeoutException
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.SkikoComposeUiTest
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.v2.runSkikoComposeUiTest
+import androidx.compose.ui.test.waitUntilAtLeastOneExists
+import androidx.compose.ui.unit.Density
+import androidx.lifecycle.ViewModelStore
+import androidx.lifecycle.ViewModelStoreOwner
+import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.setMain
+import one.zerosixteen.stackconnect.core.designsystem.theme.StackTheme
+import one.zerosixteen.stackconnect.core.fakedata.FakeDataMode
+import one.zerosixteen.stackconnect.core.model.CodeRef
+import one.zerosixteen.stackconnect.core.model.CodeRefKind
+import one.zerosixteen.stackconnect.core.navigation.LinkTarget
+import one.zerosixteen.stackconnect.core.navigation.Navigator
+import one.zerosixteen.stackconnect.core.navigation.Route
+import one.zerosixteen.stackconnect.feature.code.common.RepositoryRef
+import one.zerosixteen.stackconnect.feature.code.feed.Feed
+import one.zerosixteen.stackconnect.feature.code.files.FilePanes
+import one.zerosixteen.stackconnect.feature.code.files.Readme
+import one.zerosixteen.stackconnect.feature.code.history.CommitPanes
+import one.zerosixteen.stackconnect.feature.code.history.route
+import one.zerosixteen.stackconnect.feature.code.home.RepositoryHome
+import one.zerosixteen.stackconnect.feature.code.list.HiddenRepositories
+import one.zerosixteen.stackconnect.feature.code.list.RepositoryListPanes
+import one.zerosixteen.stackconnect.feature.code.people.Contributors
+import one.zerosixteen.stackconnect.feature.code.refs.Branches
+import one.zerosixteen.stackconnect.feature.code.refs.Tags
+import one.zerosixteen.stackconnect.feature.code.settings.RepositorySettings
+import org.koin.compose.KoinIsolatedContext
+import java.util.Locale
+import kotlin.test.BeforeTest
+import kotlin.test.Test
+
+/** Every screen draws what the demo has: on a phone, with the largest text and on a wide window. */
+@OptIn(ExperimentalTestApi::class, ExperimentalCoroutinesApi::class)
+class ScreensTest {
+    private class Opened : Navigator {
+        val routes = mutableListOf<Route>()
+        var backs = 0
+
+        override fun open(route: Route) {
+            routes += route
+        }
+
+        override fun back() {
+            backs++
+        }
+
+        override fun open(target: LinkTarget) = Unit
+    }
+
+    private val navigator = Opened()
+
+    @BeforeTest
+    fun speakEnglish() = Locale.setDefault(Locale.US)
+
+    private fun screen(size: Size = PHONE, fontScale: Float = 1f, content: @Composable () -> Unit, block: SkikoComposeUiTest.() -> Unit) {
+        Dispatchers.setMain(Dispatchers.Unconfined)
+        val mode = FakeDataMode(isEnabled = true)
+        val demo = Demo(mode)
+        runBlocking { demo.seed(mode) }
+        try {
+            runSkikoComposeUiTest(size, Density(1f, fontScale)) {
+                val owner = object : ViewModelStoreOwner {
+                    override val viewModelStore = ViewModelStore()
+                }
+                setContent {
+                    KoinIsolatedContext(demo.application) {
+                        CompositionLocalProvider(LocalViewModelStoreOwner provides owner) { StackTheme { content() } }
+                    }
+                }
+                block()
+                owner.viewModelStore.clear()
+            }
+        } finally {
+            demo.close()
+            Dispatchers.resetMain()
+        }
+    }
+
+    /** Says what was on screen when the text never comes: a timeout alone does not. */
+    private fun SkikoComposeUiTest.waitFor(text: String) = try {
+        waitUntilAtLeastOneExists(hasText(text, substring = true), timeoutMillis = 20_000)
+    } catch (timeout: ComposeTimeoutException) {
+        throw AssertionError("\"$text\" is not in ${texts()}", timeout)
+    }
+
+    private fun SkikoComposeUiTest.texts(): List<String> = onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.Text))
+        .fetchSemanticsNodes()
+        .flatMap { node -> node.config[SemanticsProperties.Text].map { it.text } }
+
+    private fun everywhere(shows: String, content: @Composable () -> Unit) {
+        screen(content = content) { waitFor(shows) }
+        screen(fontScale = 2f, content = content) { waitFor(shows) }
+        screen(WIDE, content = content) { waitFor(shows) }
+    }
+
+    private val gitHub = RepositoryRef(GITHUB, "github:northwind-labs/trailhead-ios")
+    private val gitLab = RepositoryRef(GITLAB, "gitlab:northwind/mobile/trailhead-android")
+    private val azure = RepositoryRef(AZURE, "azureDevOps:northwind/Mobile/Trailhead")
+    private val main = CodeRef("main", CodeRefKind.BRANCH)
+
+    @Test
+    fun theLists() {
+        everywhere("trailhead-ios") { RepositoryListPanes(GITHUB, navigator) }
+        everywhere("api-gateway") { RepositoryListPanes(GITLAB, navigator) }
+        everywhere("Trailhead") { RepositoryListPanes(AZURE, navigator) }
+        everywhere("No hidden repositories") { HiddenRepositories(GITHUB, navigator) }
+    }
+
+    @Test
+    fun theHomeOnEachHost() {
+        for (target in listOf(gitHub, gitLab, azure)) everywhere("Code") { RepositoryHome(target, navigator, navigator::back) }
+    }
+
+    @Test
+    fun theHistory() {
+        everywhere("Map style picker") { CommitPanes(gitHub, main, navigator) }
+        everywhere("Default") { Branches(gitHub, navigator) }
+        everywhere("v3.") { Tags(gitLab, navigator) }
+        everywhere("mateus-r") { Contributors(gitHub, navigator) }
+    }
+
+    @Test
+    fun theFiles() {
+        everywhere("README.md") { FilePanes(gitHub, main, "", navigator) }
+        everywhere("Trailhead") { Readme(gitHub, navigator) }
+    }
+
+    @Test
+    fun theFeedAndTheInbox() {
+        everywhere("Activity") { Feed(GITHUB, navigator) }
+        everywhere("Activity") { Feed(GITLAB, navigator) }
+        everywhere("Work items") { Feed(AZURE, navigator) }
+    }
+
+    @Test
+    fun theSettingsOnEachHost() {
+        everywhere("Description") { RepositorySettings(gitHub, navigator) }
+        everywhere("Description") { RepositorySettings(gitLab, navigator) }
+        everywhere("Default branch") { RepositorySettings(azure, navigator) }
+    }
+
+    @Test
+    fun aSettingOpensItsEditorAndSaves() = screen(content = { RepositorySettings(gitLab, navigator) }) {
+        waitFor("trailhead-android")
+        onNodeWithText("Name").performClick()
+        waitFor("the repository's address stays the same")
+        onNodeWithText("Cancel").performClick()
+        onNodeWithText("Topics").performClick()
+        waitFor("Tap × to remove")
+        onNode(hasSetTextAction()).performTextInput("trails,")
+        waitFor("trails")
+        onNodeWithText("Save").performClick()
+        waitFor("maps, offline +2")
+    }
+
+    @Test
+    fun theDefaultBranchIsPickedFromEveryBranch() = screen(content = { RepositorySettings(azure, navigator) }) {
+        waitFor("Default branch")
+        onNodeWithText("Default branch").performClick()
+        waitFor("spike/icons")
+        onNode(hasSetTextAction()).performTextInput("spike")
+        onNode(hasText("spike/icons") and hasClickAction()).performClick()
+        onNodeWithText("Save").performClick()
+        waitFor("Saved on Azure DevOps")
+    }
+
+    @Test
+    fun aNewTagPicksItsBranchFromADialog() = screen(content = { Tags(gitHub, navigator) }) {
+        waitFor("v3.")
+        onNodeWithText("Create", useUnmergedTree = true).performClick()
+        onNodeWithText("New tag").performClick()
+        waitFor("From")
+        waitUntilAtLeastOneExists(hasText("main ·", substring = true), timeoutMillis = 20_000)
+        onNode(hasText("main ·", substring = true) and hasClickAction()).performClick()
+        waitFor("Choose a branch")
+    }
+
+    private companion object {
+        val PHONE = Size(420f, 900f)
+        val WIDE = Size(1280f, 900f)
+    }
+}
