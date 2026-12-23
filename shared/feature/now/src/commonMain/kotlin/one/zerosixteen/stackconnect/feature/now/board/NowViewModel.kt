@@ -40,6 +40,8 @@ import one.zerosixteen.stackconnect.core.now.data.NowLiveRefresher
 import one.zerosixteen.stackconnect.core.now.data.NowSnapshot
 import one.zerosixteen.stackconnect.core.now.isList
 import one.zerosixteen.stackconnect.core.now.totalBucket
+import one.zerosixteen.stackconnect.core.resources.Res
+import one.zerosixteen.stackconnect.core.resources.apple_account_reconnected
 import one.zerosixteen.stackconnect.core.sync.SyncState
 import one.zerosixteen.stackconnect.feature.now.AllAppsRoute
 import one.zerosixteen.stackconnect.feature.now.EditNowRoute
@@ -110,6 +112,10 @@ internal class NowViewModel(private val now: NowDependencies, tracker: Analytics
         now.screen.sync.state,
         ::state,
     ).flowOn(Dispatchers.Default).stateIn(viewModelScope, whileShown, NowState())
+
+    init {
+        viewModelScope.launch { now.banners.reconnected.collect { tell(Res.string.apple_account_reconnected) } }
+    }
 
     private fun state(
         snapshot: NowSnapshot,

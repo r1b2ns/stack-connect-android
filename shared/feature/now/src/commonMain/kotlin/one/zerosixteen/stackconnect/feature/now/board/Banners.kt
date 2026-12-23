@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import one.zerosixteen.stackconnect.core.appstoreui.rememberTextSharer
@@ -93,6 +94,10 @@ internal class BannerSource(
         closedAgreements,
     ) { accounts, issues, appleIds, signInsClosed, agreementsClosed ->
         val code = code(accounts, appleIds)
+        // Who signed in and is signed out again is told again.
+        closedSignIns.update { closed ->
+            closed.filterTo(mutableSetOf()) { id -> accounts.any { it.id == id && it.needsSignIn(issues[id]) } }
+        }
         val signedOut = accounts.filter { it.needsSignIn(issues[it.id]) && it.id != code?.accountId }
         Banners(
             reconnecting = appleIds.filterValues { it is AppleAutoSignInState.Reconnecting }.keys.sorted(),
@@ -102,6 +107,9 @@ internal class BannerSource(
             agreements = accounts.filter { issues[it.id] == AccountIssue.PENDING_AGREEMENTS && it.id !in agreementsClosed },
         )
     }.distinctUntilChanged()
+
+    /** The app signed in again by itself, and the user may name it. */
+    val reconnected: Flow<String> = automatic.renewed.filter { flags.isEnabled(FeatureFlag.APPLE_ID_SIGN_IN) }
 
     private suspend fun code(accounts: List<AccountModel>, states: Map<String, AppleAutoSignInState>): Banners.WaitingCode? {
         val (appleId, state) = states.entries.firstOrNull { it.value is AppleAutoSignInState.AwaitingCode } ?: return null

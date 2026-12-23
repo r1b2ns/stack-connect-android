@@ -9,8 +9,11 @@ import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.update
@@ -103,6 +106,11 @@ class AppleAutoSignIn(
     /** By normalized Apple ID; absent while nothing happens. */
     val states: StateFlow<Map<String, AppleAutoSignInState>> = current.asStateFlow()
 
+    private val renewals = MutableSharedFlow<String>(extraBufferCapacity = 1)
+
+    /** Each Apple ID the app just signed in again by itself. */
+    val renewed: SharedFlow<String> = renewals.asSharedFlow()
+
     fun start() {
         scope.launch { status.expired.collect { launch { onExpired(it) } } }
         scope.launch {
@@ -186,7 +194,10 @@ class AppleAutoSignIn(
         }
         track(attempt)
         log.i { "The automatic sign-in ended: ${attempt.outcome.analyticsValue}" }
-        if (attempt.outcome == AppleAutoSignInOutcome.DONE) host.onRenewed(id)
+        if (attempt.outcome == AppleAutoSignInOutcome.DONE) {
+            renewals.emit(id)
+            host.onRenewed(id)
+        }
     }
 
     @Suppress("TooGenericExceptionCaught")

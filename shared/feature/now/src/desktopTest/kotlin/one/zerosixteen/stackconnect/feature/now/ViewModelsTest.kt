@@ -1,11 +1,14 @@
 package one.zerosixteen.stackconnect.feature.now
 
+import io.github.r1b2ns.stackcore.AppleIdSignInInterface
+import io.github.r1b2ns.stackcore.AppleSignInStep
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withTimeout
 import one.zerosixteen.stackconnect.core.analytics.analytics
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsAction
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsParameterKey
+import one.zerosixteen.stackconnect.core.fakedata.FakeAppleSignIn
 import one.zerosixteen.stackconnect.core.fakedata.FakeDataMode
 import one.zerosixteen.stackconnect.core.model.HomeWidgetKind
 import one.zerosixteen.stackconnect.core.model.NowWidgetKind
@@ -23,6 +26,12 @@ import one.zerosixteen.stackconnect.core.now.data.NowReadStates
 import one.zerosixteen.stackconnect.core.now.isList
 import one.zerosixteen.stackconnect.core.now.needsSignIn
 import one.zerosixteen.stackconnect.core.providers.AccountIssue
+import one.zerosixteen.stackconnect.core.providers.appstore.AppleAutoSignIn
+import one.zerosixteen.stackconnect.core.providers.appstore.AppleAutoSignInOutcome
+import one.zerosixteen.stackconnect.core.providers.appstore.ApplePasswordStore
+import one.zerosixteen.stackconnect.core.providers.appstore.AppleSessionStatus
+import one.zerosixteen.stackconnect.core.providers.appstore.AppleSignInFactory
+import one.zerosixteen.stackconnect.core.resources.resolve
 import one.zerosixteen.stackconnect.core.sync.data.AccountRepository
 import one.zerosixteen.stackconnect.feature.now.board.NowState
 import one.zerosixteen.stackconnect.feature.now.board.NowViewModel
@@ -36,6 +45,7 @@ import one.zerosixteen.stackconnect.feature.now.home.HomeViewModel
 import one.zerosixteen.stackconnect.feature.now.list.ListSubject
 import one.zerosixteen.stackconnect.feature.now.list.WidgetListViewModel
 import org.koin.core.parameter.parametersOf
+import org.koin.dsl.module
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -286,5 +296,39 @@ class ViewModelsTest {
             tracker.of(AnalyticsAction.REFRESH).single()
         }
         assertEquals("success".analytics, event[AnalyticsParameterKey.RESULT])
+    }
+
+    @Test
+    fun aClosedSignInBannerComesBackWhenItExpiresAgain() = demoTest(FakeDataMode(isEnabled = true, seedsAppleIdSession = true)) {
+        val account = koin
+            .get<AccountRepository>()
+            .accounts
+            .first()
+            .first { it.needsSignIn(AccountIssue.SIGN_IN_EXPIRED) }
+        val expired = mapOf(account.id to AccountIssue.SIGN_IN_EXPIRED)
+        issues.value = expired
+        val model = now()
+        model.state.until { it.banners.signIns.isNotEmpty() }
+        model.closeSignIns()
+        model.state.until { it.banners.signIns.isEmpty() && it.signIns.isNotEmpty() }
+        issues.value = emptyMap()
+        model.state.until { it.signIns.isEmpty() }
+        issues.value = expired
+        model.state.until { it.banners.signIns.isNotEmpty() }
+    }
+
+    @Test
+    fun itTellsWhenItSignedInAgainByItself() = demoTest {
+        // Apple asks for no code on a device it knows.
+        val withoutCode = object : AppleIdSignInInterface by FakeAppleSignIn() {
+            override suspend fun start(email: String, password: String) = AppleSignInStep.Done(emptyList())
+        }
+        koin.loadModules(listOf(module { single<AppleSignInFactory> { AppleSignInFactory { withoutCode } } }))
+        val model = now()
+        model.loaded()
+        koin.get<ApplePasswordStore>().save("dana@example.com", "secret")
+        koin.get<AppleSessionStatus>().markExpired("dana@example.com")
+        assertEquals(AppleAutoSignInOutcome.DONE, koin.get<AppleAutoSignIn>().onExpired("dana@example.com"))
+        assertEquals("Apple account reconnected", withTimeout(20.seconds) { model.notices.first() }.text.resolve())
     }
 }
