@@ -1,5 +1,5 @@
 plugins {
-    id("stackconnect.kmp.library")
+    id("stackconnect.kmp.compose")
 }
 
 kotlin {
