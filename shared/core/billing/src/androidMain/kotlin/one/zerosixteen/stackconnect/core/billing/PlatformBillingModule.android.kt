@@ -53,8 +53,8 @@ private class AndroidPlayScreen(
         (activity ?: context).startActivity(
             Intent(Intent.ACTION_VIEW, url.toUri()).apply { if (activity == null) addFlags(Intent.FLAG_ACTIVITY_NEW_TASK) },
         )
-    } catch (error: ActivityNotFoundException) {
-        StackLog.tag("PlayStore").w(error) { "Nothing opens the page of Google Play" }
+    } catch (_: ActivityNotFoundException) {
+        StackLog.tag("PlayStore").w { "Nothing opens the page of Google Play" }
     }
 }
 

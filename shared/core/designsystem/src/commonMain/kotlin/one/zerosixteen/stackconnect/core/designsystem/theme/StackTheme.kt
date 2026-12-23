@@ -8,6 +8,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.platform.LocalUriHandler
 
 /**
  * The theme of every screen, dialog and preview.
@@ -23,10 +24,12 @@ fun StackTheme(
     val brand = if (isDark) BrandDarkColorScheme else BrandLightColorScheme
     val scheme = (if (dynamicColor) dynamicColorScheme(isDark) else null) ?: brand
     val extended = remember(scheme.primary, isDark) { extendedColors(scheme.primary, isDark) }
+    val links = LocalUriHandler.current.let { system -> remember(system) { system as? LinkHandler ?: LinkHandler(system) } }
     CompositionLocalProvider(
         LocalIsDarkTheme provides isDark,
         LocalExtendedColors provides extended,
         LocalReducedMotion provides rememberReducedMotion(),
+        LocalUriHandler provides links,
     ) {
         MaterialTheme(colorScheme = scheme, motionScheme = MotionScheme.standard(), content = content)
     }

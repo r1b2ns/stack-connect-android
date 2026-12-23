@@ -41,6 +41,7 @@ import one.zerosixteen.stackconnect.core.designsystem.component.StackSnackbarSta
 import one.zerosixteen.stackconnect.core.designsystem.icon.generated.StackIcons
 import one.zerosixteen.stackconnect.core.designsystem.theme.Spacing
 import one.zerosixteen.stackconnect.core.designsystem.theme.StatusTone
+import one.zerosixteen.stackconnect.core.designsystem.theme.opens
 import one.zerosixteen.stackconnect.core.designsystem.theme.screenMargin
 import one.zerosixteen.stackconnect.core.model.GooglePlayReleaseModel
 import one.zerosixteen.stackconnect.core.model.GooglePlayReleaseStatus
@@ -139,7 +140,7 @@ internal fun rememberPageOpener(snackbar: StackSnackbarState): (String) -> Unit 
     val browser = LocalUriHandler.current
     val scope = rememberCoroutineScope()
     val failed = stringResource(Res.string.android_play_no_app_opens_it)
-    return { address -> if (runCatching { browser.openUri(address) }.isFailure) scope.launch { snackbar.show(failed) } }
+    return { address -> if (!browser.opens(address)) scope.launch { snackbar.show(failed) } }
 }
 
 /** The bar and the words of a rollout. The words carry the value: the bar only shows it. */

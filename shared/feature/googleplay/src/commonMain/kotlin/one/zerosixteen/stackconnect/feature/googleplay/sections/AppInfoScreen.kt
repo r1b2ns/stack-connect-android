@@ -39,6 +39,7 @@ import one.zerosixteen.stackconnect.core.designsystem.icon.generated.StackIcons
 import one.zerosixteen.stackconnect.core.designsystem.theme.PreviewTheme
 import one.zerosixteen.stackconnect.core.designsystem.theme.Spacing
 import one.zerosixteen.stackconnect.core.designsystem.theme.StackScreenPreview
+import one.zerosixteen.stackconnect.core.designsystem.theme.opens
 import one.zerosixteen.stackconnect.core.model.AccountModel
 import one.zerosixteen.stackconnect.core.model.GooglePlayAppDetailsModel
 import one.zerosixteen.stackconnect.core.model.matches
@@ -86,8 +87,7 @@ internal class AppInfoViewModel(
     override suspend fun read(account: AccountModel) = apps.refreshDetails(account, packageName)
 
     fun open(browser: UriHandler, address: String) {
-        val isOpen = runCatching { browser.openUri(address) }.isSuccess
-        if (!isOpen) tell(Res.string.android_play_no_app_opens_it)
+        if (!browser.opens(address)) tell(Res.string.android_play_no_app_opens_it)
     }
 }
 

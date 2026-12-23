@@ -21,6 +21,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import one.zerosixteen.stackconnect.core.common.StackLog
+import one.zerosixteen.stackconnect.core.common.isOpenableLink
 import one.zerosixteen.stackconnect.core.security.AppLock
 import org.koin.compose.koinInject
 import java.io.IOException
@@ -38,12 +39,13 @@ private class AndroidActions(private val context: Context) : SystemActions {
 
     /** With an empty session the browser opens a tab over the app. One that has no such tabs opens the page as usual. */
     override fun openLink(url: String) {
+        if (!isOpenableLink(url)) return
         val intent = Intent(Intent.ACTION_VIEW, url.toUri())
             .putExtras(Bundle().apply { putBinder("android.support.customtabs.extra.SESSION", null) })
         try {
             context.startActivity(intent)
-        } catch (error: ActivityNotFoundException) {
-            log.w(error) { "No browser can open the page" }
+        } catch (_: ActivityNotFoundException) {
+            log.w { "No browser can open the page" }
         }
     }
 

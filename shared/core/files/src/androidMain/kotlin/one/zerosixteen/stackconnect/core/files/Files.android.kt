@@ -26,6 +26,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import one.zerosixteen.stackconnect.core.common.StackLog
+import one.zerosixteen.stackconnect.core.common.isOpenableLink
 import one.zerosixteen.stackconnect.core.security.AppLock
 import org.koin.compose.koinInject
 import java.io.IOException
@@ -125,15 +126,18 @@ private inline fun AppLock.aroundSystemScreen(launch: () -> Unit) {
 actual fun rememberLinkOpener(): (String) -> Unit {
     val context = LocalContext.current
     return remember(context) {
-        { url ->
-            val intent = Intent(Intent.ACTION_VIEW, url.toUri())
-                .putExtras(Bundle().apply { putBinder("android.support.customtabs.extra.SESSION", null) })
-            try {
-                context.startActivity(intent)
-            } catch (error: ActivityNotFoundException) {
-                log.w(error) { "No browser can open the page" }
-            }
-        }
+        { url -> if (isOpenableLink(url)) context.openPage(url) else log.w { "An address of another kind was not opened" } }
+    }
+}
+
+private fun Context.openPage(url: String) {
+    val intent = Intent(Intent.ACTION_VIEW, url.toUri())
+        .putExtras(Bundle().apply { putBinder("android.support.customtabs.extra.SESSION", null) })
+    try {
+        startActivity(intent)
+    } catch (_: ActivityNotFoundException) {
+        // What the error says quotes the address.
+        log.w { "No browser can open the page" }
     }
 }
 
