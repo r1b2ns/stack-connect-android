@@ -1,0 +1,195 @@
+package one.zerosixteen.stackconnect.feature.appstore
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelStore
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.setMain
+import kotlinx.coroutines.withTimeout
+import kotlinx.serialization.json.put
+import one.zerosixteen.stackconnect.core.analytics.AnalyticsEvent
+import one.zerosixteen.stackconnect.core.analytics.AnalyticsTracker
+import one.zerosixteen.stackconnect.core.analytics.analytics
+import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsAction
+import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsParameterKey
+import one.zerosixteen.stackconnect.core.common.ApplicationScope
+import one.zerosixteen.stackconnect.core.common.Connectivity
+import one.zerosixteen.stackconnect.core.common.Outcome
+import one.zerosixteen.stackconnect.core.database.CacheStore
+import one.zerosixteen.stackconnect.core.database.StackDatabase
+import one.zerosixteen.stackconnect.core.database.createInMemoryDatabase
+import one.zerosixteen.stackconnect.core.fakedata.FakeAppStoreRatings
+import one.zerosixteen.stackconnect.core.fakedata.FakeCatalog
+import one.zerosixteen.stackconnect.core.fakedata.FakeClock
+import one.zerosixteen.stackconnect.core.fakedata.FakeCoreConnector
+import one.zerosixteen.stackconnect.core.fakedata.FakeDataMode
+import one.zerosixteen.stackconnect.core.fakedata.FakeDataSeeder
+import one.zerosixteen.stackconnect.core.flags.FeatureFlag
+import one.zerosixteen.stackconnect.core.flags.FeatureFlags
+import one.zerosixteen.stackconnect.core.flags.FlagSnapshot
+import one.zerosixteen.stackconnect.core.flags.FlagSource
+import one.zerosixteen.stackconnect.core.flags.ResolvedFlag
+import one.zerosixteen.stackconnect.core.model.AccountRules
+import one.zerosixteen.stackconnect.core.model.AppStoreState
+import one.zerosixteen.stackconnect.core.model.providerType
+import one.zerosixteen.stackconnect.core.network.AppStoreRatings
+import one.zerosixteen.stackconnect.core.preferences.PreferenceStore
+import one.zerosixteen.stackconnect.core.providers.AccountConnections
+import one.zerosixteen.stackconnect.core.providers.CoreConnectionDependencies
+import one.zerosixteen.stackconnect.core.providers.CoreConnectionFactory
+import one.zerosixteen.stackconnect.core.providers.StoredAccountConnections
+import one.zerosixteen.stackconnect.core.providers.appstore.AppleSessionStatus
+import one.zerosixteen.stackconnect.core.providers.google.GoogleAccessTokens
+import one.zerosixteen.stackconnect.core.providers.reviews.CustomerReviewsProvider
+import one.zerosixteen.stackconnect.core.rustcore.AppleSessionStore
+import one.zerosixteen.stackconnect.core.secrets.SecretStore
+import one.zerosixteen.stackconnect.core.sync.SyncDependencies
+import one.zerosixteen.stackconnect.core.sync.SyncMode
+import one.zerosixteen.stackconnect.core.sync.SyncService
+import one.zerosixteen.stackconnect.core.sync.appstore.AppStoreAccountSync
+import one.zerosixteen.stackconnect.core.sync.data.AccountRepository
+import one.zerosixteen.stackconnect.core.sync.data.AppStoreAppRepository
+import one.zerosixteen.stackconnect.core.sync.syncModule
+import one.zerosixteen.stackconnect.core.testing.FakeConnectivity
+import one.zerosixteen.stackconnect.core.testing.FakePreferenceStore
+import one.zerosixteen.stackconnect.core.testing.FakeSecretStore
+import one.zerosixteen.stackconnect.feature.appstore.common.RemoteFiles
+import org.koin.core.Koin
+import org.koin.dsl.koinApplication
+import org.koin.dsl.module
+import kotlin.time.Clock
+import kotlin.time.Duration.Companion.seconds
+
+const val STUDIO = "fake.asc.northwind"
+const val TRAILHEAD = "6479201101"
+const val LEDGER = "6479201102"
+const val MOSAIC = "6479201103"
+
+class RecordingTracker : AnalyticsTracker {
+    val events = mutableListOf<AnalyticsEvent>()
+
+    override fun track(event: AnalyticsEvent) {
+        synchronized(events) { events += event }
+    }
+
+    fun count(action: AnalyticsAction): Int = synchronized(events) {
+        events.count { it.parameters[AnalyticsParameterKey.ACTION_NAME] == action.value.analytics }
+    }
+}
+
+private object AllFlags : FeatureFlags {
+    override val changes = MutableStateFlow(
+        FlagSnapshot(FeatureFlag.entries.associateWith { ResolvedFlag(isEnabled = true, FlagSource.OVERRIDE) }),
+    )
+}
+
+/** This area as the app wires it, on the services of the demo. */
+class Demo(mode: FakeDataMode) {
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    private val connectivity = FakeConnectivity()
+    private val models = ViewModelStore()
+    val tracker = RecordingTracker()
+
+    val koin: Koin = koinApplication {
+        modules(
+            syncModule,
+            appStoreModule,
+            module {
+                single(ApplicationScope) { scope }
+                single<Clock> { Clock.System }
+                single<Connectivity> { connectivity }
+                single<StackDatabase> { createInMemoryDatabase(Dispatchers.Default) }
+                single { CacheStore(get<StackDatabase>().cacheBlobDao(), get()) }
+                single<SecretStore> { FakeSecretStore() }
+                single<PreferenceStore> { FakePreferenceStore() }
+                single<AnalyticsTracker> { tracker }
+                single { AppleSessionStatus(get()) }
+                single { CustomerReviewsProvider(get(), get()) }
+                single<FeatureFlags> { AllFlags }
+                single<AppStoreRatings> { FakeAppStoreRatings(FakeCatalog(mode, FakeClock(Clock.System.now()))) }
+                single<RemoteFiles> { RemoteFiles { Outcome.Success(it.encodeToByteArray()) } }
+                // Only this area: the other accounts have nothing on its screens.
+                single {
+                    val database: StackDatabase = get()
+                    val dependencies = SyncDependencies(
+                        accounts = database.accountDao(),
+                        syncs = listOf(get<AppStoreAccountSync>()),
+                        steps = emptyList(),
+                        notifications = get(),
+                        expiredSessions = get(),
+                        connectivity = connectivity,
+                        analytics = tracker,
+                        firstAppsLoaded = get(),
+                        clock = get(),
+                    )
+                    SyncService(dependencies, scope)
+                }
+                single<AccountConnections> { StoredAccountConnections(get(), CoreConnectionFactory(core(mode, get(), get()))) }
+            },
+        )
+    }.koin
+
+    private fun core(mode: FakeDataMode, secrets: SecretStore, status: AppleSessionStatus) = CoreConnectionDependencies(
+        connector = FakeCoreConnector(FakeCatalog(mode, FakeClock(Clock.System.now())), mode, Clock.System),
+        connectivity = connectivity,
+        sessions = AppleSessionStore(secrets),
+        sessionStatus = status,
+        googleTokens = object : GoogleAccessTokens {
+            override suspend fun accessToken(loginId: String) = "token"
+
+            override suspend fun invalidate(loginId: String) = Unit
+        },
+        io = Dispatchers.IO,
+    )
+
+    suspend fun seed(mode: FakeDataMode) {
+        FakeDataSeeder(koin.get(), koin.get(), mode, koin.get()).seed()
+        koin.get<SyncService>().sync().join()
+    }
+
+    fun <T : ViewModel> keep(model: T): T = model.also { models.put(it.toString(), it) }
+
+    /** Every version of an app, as stored. */
+    suspend fun versions(appId: String) = koin.get<AppStoreAppRepository>().observeVersions(STUDIO, appId).first()
+
+    suspend fun version(appId: String, state: AppStoreState) = versions(appId).first { it.appStoreState == state }
+
+    suspend fun setRules(change: (AccountRules) -> AccountRules) {
+        val accounts = koin.get<AccountRepository>()
+        accounts.find(STUDIO)?.let { accounts.update(it.copy(rules = change(it.rules))) }
+    }
+
+    fun close() {
+        models.clear()
+        scope.cancel()
+        koin.get<StackDatabase>().close()
+        koin.close()
+    }
+}
+
+@OptIn(ExperimentalCoroutinesApi::class)
+fun demoTest(mode: FakeDataMode = FakeDataMode(isEnabled = true), test: suspend Demo.() -> Unit) {
+    Dispatchers.setMain(Dispatchers.Unconfined)
+    val demo = Demo(mode)
+    try {
+        runBlocking {
+            demo.seed(mode)
+            demo.test()
+        }
+    } finally {
+        demo.close()
+        Dispatchers.resetMain()
+    }
+}
+
+/** Real threads work here: a state is waited for. */
+suspend fun <T> Flow<T>.until(isReached: (T) -> Boolean): T = withTimeout(20.seconds) { first(isReached) }
