@@ -28,6 +28,7 @@ import one.zerosixteen.stackconnect.core.resources.Res
 import one.zerosixteen.stackconnect.core.resources.UiText
 import one.zerosixteen.stackconnect.core.resources.activating_your_subscription
 import one.zerosixteen.stackconnect.core.resources.active
+import one.zerosixteen.stackconnect.core.resources.android_billing_change_plan
 import one.zerosixteen.stackconnect.core.resources.android_push_paused_text
 import one.zerosixteen.stackconnect.core.resources.android_push_subscription_paused
 import one.zerosixteen.stackconnect.core.resources.asString
@@ -84,11 +85,12 @@ private fun PushEntitlement.Suspended.text() = if (isPaused) {
     )
 }
 
-/** @param onSeePlans `null` where nothing is for sale */
+/** [onSeePlans] and [onChangePlan] are `null` where nothing is for sale. */
 internal class SubscriptionActions(
     val onManage: () -> Unit,
     val onRestore: () -> Unit,
     val onSeePlans: (() -> Unit)?,
+    val onChangePlan: (() -> Unit)?,
 )
 
 internal fun LazyListScope.subscriptionSection(state: SubscriptionState, actions: SubscriptionActions) {
@@ -97,11 +99,22 @@ internal fun LazyListScope.subscriptionSection(state: SubscriptionState, actions
     if (entitlement == PushEntitlement.NotConfigured) return
     item(key = "subscription") { StackSectionHeader(stringResource(Res.string.push_settings_sub_header)) }
     val (rows, warning) = when (entitlement) {
-        is PushEntitlement.Active -> ownedRows(entitlement.plan, entitlement.text(), onManage) to entitlement.text().warning
+        is PushEntitlement.Active -> ownedRows(
+            entitlement.plan,
+            entitlement.text(),
+            onManage,
+            // One that was canceled or was not paid is solved on Google Play first.
+            actions.onChangePlan.takeIf { entitlement.end is PushEntitlement.End.Renews },
+        ) to entitlement.text().warning
+
         is PushEntitlement.Suspended -> ownedRows(entitlement.plan, entitlement.text(), onManage) to entitlement.text().warning
+
         is PushEntitlement.Unreadable -> listOf(manageRow(onManage)) to UiText.of(Res.string.push_settings_sub_unavailable)
+
         PushEntitlement.Activating -> listOf(waitingRow(Res.string.activating_your_subscription)) to null
+
         PushEntitlement.Loading, PushEntitlement.NotConfigured -> listOf(waitingRow(Res.string.loading)) to null
+
         PushEntitlement.None, is PushEntitlement.Lapsed -> unownedRows(state, actions) to state.problem
     }
     if (state.isWaitingForPayment) {
@@ -125,7 +138,12 @@ internal fun LazyListScope.subscriptionSection(state: SubscriptionState, actions
     rowGroup(rows)
 }
 
-private fun ownedRows(plan: PushPlan?, text: SubscriptionText, onManage: () -> Unit): List<GroupRow> = listOfNotNull(
+private fun ownedRows(
+    plan: PushPlan?,
+    text: SubscriptionText,
+    onManage: () -> Unit,
+    onChangePlan: (() -> Unit)? = null,
+): List<GroupRow> = listOfNotNull(
     plan?.let {
         val name = if (it == PushPlan.YEARLY) Res.string.push_onb_plan_yearly else Res.string.push_onb_plan_monthly
         GroupRow("subscription.plan") { position ->
@@ -133,6 +151,7 @@ private fun ownedRows(plan: PushPlan?, text: SubscriptionText, onManage: () -> U
         }
     },
     GroupRow("subscription.status") { StackListRow(stringResource(text.label), value = text.value.asString(), position = it) },
+    onChangePlan?.let(::changePlanRow),
     manageRow(onManage),
 )
 
@@ -147,6 +166,15 @@ private fun plansRow(onSeePlans: () -> Unit) = GroupRow("subscription.plans") {
         stringResource(Res.string.push_onb_see_plans),
         leading = { StackIconTile(StackIcons.CreditCardFilled, TileColors.blue) },
         onClick = onSeePlans,
+        position = it,
+    )
+}
+
+private fun changePlanRow(onChangePlan: () -> Unit) = GroupRow("subscription.change") {
+    StackListRow(
+        stringResource(Res.string.android_billing_change_plan),
+        leading = { StackIconTile(StackIcons.SwapVert, TileColors.blue) },
+        onClick = onChangePlan,
         position = it,
     )
 }

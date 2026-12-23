@@ -154,7 +154,7 @@ class WaitingStore(service: FakePushService) : PushStore by service {
 /** What the billing feature gives. */
 object TestPaywall : PushPaywallPage {
     @Composable
-    override fun Content(onEnd: (PushPaywallResult) -> Unit) = Text("The plans")
+    override fun Content(source: String?, onEnd: (PushPaywallResult) -> Unit) = Text("The plans")
 }
 
 /** This module as the app wires it, on the services of the demo. */

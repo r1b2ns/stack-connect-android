@@ -15,7 +15,10 @@ enum class PushPaywallResult {
  * the flow ends there and says that push is not for sale in this build. The flow draws the top bar and the way back.
  */
 interface PushPaywallPage {
-    /** @param onEnd call it once */
+    /**
+     * @param source where the flow was opened from, as analytics names it; `null` in the onboarding
+     * @param onEnd call it once
+     */
     @Composable
-    fun Content(onEnd: (PushPaywallResult) -> Unit)
+    fun Content(source: String?, onEnd: (PushPaywallResult) -> Unit)
 }

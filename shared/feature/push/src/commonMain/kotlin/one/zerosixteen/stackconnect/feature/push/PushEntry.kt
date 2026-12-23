@@ -34,6 +34,7 @@ import one.zerosixteen.stackconnect.core.navigation.AccountPushSettingsRoute
 import one.zerosixteen.stackconnect.core.navigation.AppPushSettingsRoute
 import one.zerosixteen.stackconnect.core.navigation.FeatureEntry
 import one.zerosixteen.stackconnect.core.navigation.Navigator
+import one.zerosixteen.stackconnect.core.navigation.PushPlanRoute
 import one.zerosixteen.stackconnect.core.navigation.PushSettingsRoute
 import one.zerosixteen.stackconnect.core.navigation.PushSubscriptionRoute
 import one.zerosixteen.stackconnect.core.navigation.RepositoryPushSettingsRoute
@@ -133,7 +134,7 @@ private fun HubPanes(navigator: Navigator, onSeePlans: () -> Unit) {
 
 @Composable
 private fun Hub(navigator: Navigator, onSeePlans: () -> Unit, selected: ProviderType?, onProvider: (ProviderType) -> Unit) {
-    val hub = hubPane(isInFlow = false, onProvider, navigator::back, onSeePlans)
+    val hub = hubPane(isInFlow = false, onProvider, navigator::back, onSeePlans, onChangePlan = { navigator.open(PushPlanRoute) })
     val snackbar = rememberStackSnackbarState()
     FeatureScreen(hub.viewModel, snackbar) { HubScreen(hub.state, hub.actions, snackbar, selected = selected) }
 }
@@ -147,6 +148,7 @@ internal fun hubPane(
     onProvider: (ProviderType) -> Unit,
     onBack: () -> Unit = {},
     onSeePlans: () -> Unit = {},
+    onChangePlan: () -> Unit = {},
 ): HubPane {
     val isForSale = koinInject<PaywallSlot>().page != null
     val viewModel = koinViewModel<HubViewModel>(key = "hub.$isInFlow") { parametersOf(isInFlow) }
@@ -168,6 +170,7 @@ internal fun hubPane(
             onManage = viewModel::onManage,
             onRestore = viewModel::onRestore,
             onSeePlans = onSeePlans.takeIf { isForSale },
+            onChangePlan = onChangePlan.takeIf { isForSale },
             onOpenNotificationSettings = viewModel::onOpenNotificationSettings,
             onBackgroundChecks = viewModel::onBackgroundChecks,
         ),

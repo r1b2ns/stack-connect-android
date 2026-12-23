@@ -9,6 +9,7 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
@@ -30,6 +31,9 @@ import one.zerosixteen.stackconnect.core.fakedata.push.FakePushPlan
 import one.zerosixteen.stackconnect.core.navigation.LinkTarget
 import one.zerosixteen.stackconnect.core.navigation.LocalNavigator
 import one.zerosixteen.stackconnect.core.navigation.Navigator
+import one.zerosixteen.stackconnect.core.navigation.OnboardingPushResult
+import one.zerosixteen.stackconnect.core.navigation.PushPlanRoute
+import one.zerosixteen.stackconnect.core.navigation.PushSubscriptionPages
 import one.zerosixteen.stackconnect.core.navigation.PushSubscriptionRoute
 import one.zerosixteen.stackconnect.core.navigation.Route
 import one.zerosixteen.stackconnect.core.push.relay.PushRelay
@@ -173,6 +177,29 @@ class ScreensTest {
         assertTrue(onAllNodes(hasText("No subscription", substring = true)).fetchSemanticsNodes().isEmpty())
         onNodeWithText("See plans").performClick()
         assertTrue(PushSubscriptionRoute in navigator.routes)
+    }
+
+    @Test
+    fun aPlanThatRenewsCanBeChanged() {
+        screen(isForSale = true, content = { PushSettings(managesSubscription = false, navigator) }) {
+            see("Renews on")
+            onNodeWithText("Change plan").performClick()
+            assertTrue(PushPlanRoute in navigator.routes)
+        }
+        screen(plan = FakePushPlan.CANCELED, isForSale = true, content = { PushSettings(managesSubscription = false, navigator) }) {
+            see("Expires")
+            assertTrue(onAllNodes(hasText("Change plan")).fetchSemanticsNodes().isEmpty())
+        }
+    }
+
+    @Test
+    fun theOfferOfASupportSheetIsTheSamePages() {
+        var result: OnboardingPushResult? = null
+        screen(plan = FakePushPlan.NONE, content = { it.koin.get<PushSubscriptionPages>().Content(navigator) { end -> result = end } }) {
+            see("1 of 3")
+            onNodeWithContentDescription("Close").performClick()
+            waitUntil(timeoutMillis = WAIT) { result != null }
+        }
     }
 
     @Test

@@ -38,6 +38,7 @@ import one.zerosixteen.stackconnect.core.navigation.NoticeTrigger
 import one.zerosixteen.stackconnect.core.navigation.OnboardingPushPages
 import one.zerosixteen.stackconnect.core.navigation.OnboardingPushResult
 import one.zerosixteen.stackconnect.core.navigation.PushPaywallPage
+import one.zerosixteen.stackconnect.core.navigation.PushSubscriptionPages
 import one.zerosixteen.stackconnect.core.navigation.Route
 import one.zerosixteen.stackconnect.core.navigation.TopLevelDestination
 import one.zerosixteen.stackconnect.core.preferences.PreferenceKeys
@@ -92,7 +93,7 @@ internal fun PushFlow(source: FlowSource, onEnd: (OnboardingPushResult) -> Unit)
                 onClose = viewModel::onClose,
             ),
             FlowSlots(
-                offer = paywall?.let { page -> { page.Content(viewModel::onOffer) } },
+                offer = paywall?.let { page -> { page.Content(source.value, viewModel::onOffer) } },
                 configure = { Configure() },
                 isConfigured = access.isConfigured,
             ),
@@ -153,24 +154,38 @@ internal class UpdatePrompt(private val access: PushAccess, private val preferen
             preferences.set(PreferenceKeys.pushUpdatePromptShown, true)
             navigator.open(LinkTarget(TopLevelDestination.NOW))
         }
-        // The last page opens screens of the app, below this cover: it makes room for them.
-        var isAway by rememberSaveable { mutableStateOf(false) }
-        val opening = remember(navigator) {
-            object : Navigator by navigator {
-                override fun open(route: Route) {
-                    isAway = true
-                    navigator.open(route)
-                }
+        FlowCover(FlowSource.UPDATE, navigator) { end() }
+    }
+}
+
+/** The pages over whatever shows, for the offers of the support sheets. */
+internal class SubscriptionPages : PushSubscriptionPages {
+    @Composable
+    override fun Content(
+        navigator: Navigator,
+        onEnd: (OnboardingPushResult) -> Unit,
+    ) = FlowCover(FlowSource.SUPPORT_SHEET, navigator, onEnd)
+}
+
+/** The last page opens screens of the app, below this cover: it makes room for them. */
+@Composable
+private fun FlowCover(source: FlowSource, navigator: Navigator, onEnd: (OnboardingPushResult) -> Unit) {
+    var isAway by rememberSaveable { mutableStateOf(false) }
+    val opening = remember(navigator) {
+        object : Navigator by navigator {
+            override fun open(route: Route) {
+                isAway = true
+                navigator.open(route)
             }
         }
-        LaunchedEffect(navigator, isAway) {
-            if (!isAway) return@LaunchedEffect
-            val _ = navigator.hasOpenScreens.dropWhile { !it }.first { !it }
-            isAway = false
-        }
-        if (isAway) return
-        StackCover(onBack = {}) {
-            CompositionLocalProvider(LocalNavigator provides opening) { PushFlow(FlowSource.UPDATE) { end() } }
-        }
+    }
+    LaunchedEffect(navigator, isAway) {
+        if (!isAway) return@LaunchedEffect
+        val _ = navigator.hasOpenScreens.dropWhile { !it }.first { !it }
+        isAway = false
+    }
+    if (isAway) return
+    StackCover(onBack = {}) {
+        CompositionLocalProvider(LocalNavigator provides opening) { PushFlow(source, onEnd) }
     }
 }

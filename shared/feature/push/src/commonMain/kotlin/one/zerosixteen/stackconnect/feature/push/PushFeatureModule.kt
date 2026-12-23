@@ -8,6 +8,7 @@ import one.zerosixteen.stackconnect.core.navigation.LaunchNotice
 import one.zerosixteen.stackconnect.core.navigation.OnboardingPushPages
 import one.zerosixteen.stackconnect.core.navigation.ProjectPushLink
 import one.zerosixteen.stackconnect.core.navigation.PushPaywallPage
+import one.zerosixteen.stackconnect.core.navigation.PushSubscriptionPages
 import one.zerosixteen.stackconnect.core.push.hooks.PushAccountHooks
 import one.zerosixteen.stackconnect.feature.push.appstore.AppStoreParts
 import one.zerosixteen.stackconnect.feature.push.appstore.AppStorePushViewModel
@@ -25,6 +26,7 @@ import one.zerosixteen.stackconnect.feature.push.flow.FlowSource
 import one.zerosixteen.stackconnect.feature.push.flow.FlowViewModel
 import one.zerosixteen.stackconnect.feature.push.flow.OnboardingPages
 import one.zerosixteen.stackconnect.feature.push.flow.PaywallSlot
+import one.zerosixteen.stackconnect.feature.push.flow.SubscriptionPages
 import one.zerosixteen.stackconnect.feature.push.flow.UpdatePrompt
 import one.zerosixteen.stackconnect.feature.push.googleplay.PlayParts
 import one.zerosixteen.stackconnect.feature.push.googleplay.PlayPushViewModel
@@ -58,6 +60,7 @@ val pushFeatureModule: Module = module {
     single { PushEntry() } bind FeatureEntry::class
     single { ProjectPushLink(::ProjectPushRoute) }
     single { OnboardingPages(get()) } bind OnboardingPushPages::class
+    single { SubscriptionPages() } bind PushSubscriptionPages::class
     single { UpdatePrompt(get(), get()) } bind LaunchNotice::class
     single { RestoredAlerts() } bind BackupFollowUp::class
     includes(platformRemovalModule)
