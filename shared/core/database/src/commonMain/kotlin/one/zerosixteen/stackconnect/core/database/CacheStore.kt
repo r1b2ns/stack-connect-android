@@ -14,6 +14,7 @@ import one.zerosixteen.stackconnect.core.model.AppleSigningAssetsSnapshot
 import one.zerosixteen.stackconnect.core.model.BackupPendingPush
 import one.zerosixteen.stackconnect.core.model.CodeHostAccountSnapshot
 import one.zerosixteen.stackconnect.core.model.CodeHostRepositorySnapshot
+import one.zerosixteen.stackconnect.core.model.CodeRepositoryListState
 import one.zerosixteen.stackconnect.core.model.CodeRepositorySummary
 import one.zerosixteen.stackconnect.core.model.DeliveryAppDistributionReleases
 import one.zerosixteen.stackconnect.core.model.DeliveryMemory
@@ -53,6 +54,7 @@ object CacheTypes {
     val playQuotaCooldown = type<GooglePlayQuotaCooldown>("GooglePlayQuotaCooldown")
     val playReviewRotation = type<GooglePlayReviewRotation>("GooglePlayReviewRotation")
     val firebaseMenuOrder = type<FirebaseProjectMenuOrder>("FirebaseProjectMenuOrder")
+    val codeRepositoryList = type<CodeRepositoryListState>("CodeRepositoryListState")
     val codeRepositorySummaries = type<Map<String, CodeRepositorySummary>>("CodeRepositorySummaries")
     val codeHostAccount = type<CodeHostAccountSnapshot>("CodeHostAccountSnapshot")
     val codeHostRepository = type<CodeHostRepositorySnapshot>("CodeHostRepositorySnapshot")
@@ -69,7 +71,6 @@ object CacheTypes {
 
 /** Identifiers of the cache rows, as on iOS. */
 object CacheIds {
-    const val PULL_REQUEST_COMMENTS_READ = "today.pullRequestComments.readState"
     const val DELIVERY_MEMORY = "today.deliveries"
     const val APP_STORE_DELIVERY_RECOVERY = "ascpush.recovery"
     const val BACKUP_PENDING_PUSH = "backup.pendingPush"
@@ -104,9 +105,14 @@ object CacheIds {
 
     fun codeRepositorySummaries(accountId: String) = "coderepos.$accountId"
 
+    fun codeRepositoryList(accountId: String) = "coderepos.$accountId.state"
+
     fun codeHostAccount(accountId: String) = "codehost.$accountId.account"
 
     fun codeHostRepository(accountId: String, repositoryId: String) = "codehost.$accountId.$repositoryId.snapshot"
+
+    /** One row for each account, so that it goes with the account. */
+    fun pullRequestCommentsRead(accountId: String) = "today.pullRequestComments.readState.$accountId"
 
     fun deliveryTestFlight(accountId: String, appId: String) = "delivery.testflight.$accountId.$appId"
 
