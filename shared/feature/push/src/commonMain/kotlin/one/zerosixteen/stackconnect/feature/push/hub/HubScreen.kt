@@ -103,7 +103,7 @@ internal fun HubContent(
             ConditionCard(stringResource(Res.string.push_isnt_configured_in_this_build_of), button = null, onButton = {})
         }
     }
-    providers("stores", Res.string.stores, storeProviders, state, actions, selected)
+    providers("stores", Res.string.stores, state.stores, state, actions, selected)
     providers("hosts", Res.string.code_hosts, hostProviders, state, actions, selected)
     if (state.isConfigured && state.switches.isAvailable) backgroundChecks(state, actions)
 }

@@ -13,6 +13,7 @@ import one.zerosixteen.stackconnect.core.push.hooks.AppStoreHook
 import one.zerosixteen.stackconnect.core.resources.UiText
 import one.zerosixteen.stackconnect.core.sync.data.PlayApp
 import one.zerosixteen.stackconnect.feature.push.common.AlertSwitchesState
+import one.zerosixteen.stackconnect.feature.push.common.storeProviders
 
 /** What a provider sends. */
 sealed interface ProviderAlerts {
@@ -28,6 +29,7 @@ data class HubState(
     val subscription: SubscriptionState? = null,
     /** Empty until read. */
     val providers: Map<ProviderType, ProviderAlerts> = emptyMap(),
+    val stores: List<ProviderType> = storeProviders,
     val isConfigured: Boolean = true,
     val areNotificationsAllowed: Boolean = true,
     val switches: AlertSwitchesState = AlertSwitchesState(),
@@ -57,6 +59,8 @@ data class HubSources(
     val appStoreRevenueHooks: List<PushHook>,
     val playRevenueHooks: List<PushHook>,
     val repositories: List<CIPushSubscription>,
+    /** Google Play is there while it can be added, or has an account. */
+    val stores: List<ProviderType> = storeProviders,
 ) {
     fun alerts(provider: ProviderType): ProviderAlerts {
         val ids = accounts.filter { it.providerType == provider }.map { it.id }.toSet()

@@ -73,7 +73,7 @@ internal fun ProviderScaffold(
         when {
             content == null -> StackSkeletonRows(Modifier.padding(padding))
 
-            noAccount != null -> NoAccount(noAccount, actions.onConnect, Modifier.padding(padding))
+            noAccount != null -> NoAccount(noAccount, actions.onConnect.takeIf { conditions.canConnect }, Modifier.padding(padding))
 
             side == null -> LazyColumn(Modifier.fillMaxSize(), contentPadding = padding.withExtra(bottom = Spacing.xl), content = content)
 
@@ -87,14 +87,14 @@ internal fun ProviderScaffold(
 }
 
 @Composable
-private fun NoAccount(text: NoAccountText, onConnect: () -> Unit, modifier: Modifier) {
+private fun NoAccount(text: NoAccountText, onConnect: (() -> Unit)?, modifier: Modifier) {
     val name = text.provider.style.name
     StackEmptyState(
         stringResource(Res.string.no_account, name),
         modifier,
         message = stringResource(text.message),
         icon = StackIcons.NotificationsOff,
-        actionText = stringResource(Res.string.connect_account, name),
+        actionText = onConnect?.let { stringResource(Res.string.connect_account, name) },
         onAction = onConnect,
     )
 }

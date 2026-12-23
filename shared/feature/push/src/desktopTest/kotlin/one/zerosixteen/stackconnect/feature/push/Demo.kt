@@ -13,6 +13,7 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.job
 import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.runBlocking
@@ -42,6 +43,11 @@ import one.zerosixteen.stackconnect.core.fakedata.FakeDataSeeder
 import one.zerosixteen.stackconnect.core.fakedata.push.FAKE_PUSH_ADDRESS
 import one.zerosixteen.stackconnect.core.fakedata.push.FakePushPlan
 import one.zerosixteen.stackconnect.core.fakedata.push.FakePushService
+import one.zerosixteen.stackconnect.core.flags.FeatureFlag
+import one.zerosixteen.stackconnect.core.flags.FeatureFlags
+import one.zerosixteen.stackconnect.core.flags.FlagSnapshot
+import one.zerosixteen.stackconnect.core.flags.FlagSource
+import one.zerosixteen.stackconnect.core.flags.ResolvedFlag
 import one.zerosixteen.stackconnect.core.model.AccountModel
 import one.zerosixteen.stackconnect.core.model.CodeRepository
 import one.zerosixteen.stackconnect.core.navigation.PushPaywallPage
@@ -151,6 +157,12 @@ class WaitingStore(service: FakePushService) : PushStore by service {
     override val isPending = MutableStateFlow(false)
 }
 
+class TestFlags : FeatureFlags {
+    override val changes = MutableStateFlow(FlagSnapshot(FeatureFlag.entries.associateWith { ResolvedFlag(true, FlagSource.DEFAULT) }))
+
+    fun set(flag: FeatureFlag, isOn: Boolean) = changes.update { FlagSnapshot(it.flags + (flag to ResolvedFlag(isOn, FlagSource.DEFAULT))) }
+}
+
 /** What the billing feature gives. */
 object TestPaywall : PushPaywallPage {
     @Composable
@@ -169,6 +181,7 @@ class Demo(mode: FakeDataMode, plan: FakePushPlan, isForSale: Boolean = false) {
     var syncRequests = 0
 
     val access = TestAccess()
+    val flags = TestFlags()
     val properties = mutableMapOf<AnalyticsUserProperty, String>()
     private val models = ViewModelStore()
     private val kept = mutableListOf<ViewModel>()
@@ -222,6 +235,7 @@ class Demo(mode: FakeDataMode, plan: FakePushPlan, isForSale: Boolean = false) {
                     }
                 }
                 single<PushTokens> { service }
+                single<FeatureFlags> { flags }
                 single<PushStore> { store }
                 if (isForSale) single<PushPaywallPage> { TestPaywall }
                 single { RelayAccess(relay, FAKE_PUSH_ADDRESS) }

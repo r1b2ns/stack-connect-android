@@ -11,6 +11,7 @@ import kotlinx.coroutines.launch
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsButton
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsScreen
 import one.zerosixteen.stackconnect.core.appstoreui.FeatureViewModel
+import one.zerosixteen.stackconnect.core.flags.FeatureFlags
 import one.zerosixteen.stackconnect.core.model.CodeHostKind
 import one.zerosixteen.stackconnect.core.model.ProviderType
 import one.zerosixteen.stackconnect.core.model.PushAlertCategory
@@ -24,19 +25,21 @@ import one.zerosixteen.stackconnect.core.resources.push_onb_paywall_restore_fail
 import one.zerosixteen.stackconnect.core.sync.data.AccountRepository
 import one.zerosixteen.stackconnect.core.sync.data.PlayAppRepository
 import one.zerosixteen.stackconnect.feature.push.common.PushServices
+import one.zerosixteen.stackconnect.feature.push.common.canConnect
 import one.zerosixteen.stackconnect.feature.push.common.hostProviders
 import one.zerosixteen.stackconnect.feature.push.common.storeProviders
 
 /** Everything that says which apps and repositories send alerts. */
-class HubReader(accounts: AccountRepository, playApps: PlayAppRepository, push: PushSources) {
+class HubReader(accounts: AccountRepository, playApps: PlayAppRepository, push: PushSources, flags: FeatureFlags) {
     val sources: Flow<HubSources> = combine(
         combine(accounts.accounts, playApps.observeApps(), accounts.releaseAlertAccountIds, ::Triple),
         push.appStore.apps,
         push.appStoreRevenue.hooks,
         push.playRevenue.hooks,
-        push.code.subscriptions,
-    ) { (accounts, apps, alerts), appStore, appStoreRevenue, playRevenue, repositories ->
-        HubSources(accounts, apps, alerts, appStore, appStoreRevenue, playRevenue, repositories)
+        combine(push.code.subscriptions, flags.changes, ::Pair),
+    ) { (accounts, apps, alerts), appStore, appStoreRevenue, playRevenue, (repositories, flags) ->
+        val stores = storeProviders.filter { provider -> flags.canConnect(provider) || accounts.any { it.providerType == provider } }
+        HubSources(accounts, apps, alerts, appStore, appStoreRevenue, playRevenue, repositories, stores)
     }
 }
 
@@ -57,6 +60,7 @@ class HubViewModel(isInFlow: Boolean, reader: HubReader, private val services: P
         HubState(
             subscription = if (isInFlow) null else SubscriptionState(entitlement, restore.isRunning, restore.problem, isPending),
             providers = (storeProviders + hostProviders).associateWith(sources::alerts),
+            stores = sources.stores,
             isConfigured = services.access.isConfigured,
             areNotificationsAllowed = isAllowed,
             switches = switches,
@@ -78,21 +82,7 @@ class HubViewModel(isInFlow: Boolean, reader: HubReader, private val services: P
         }
     }
 
-    fun onProvider(provider: ProviderType) = tap(
-        when (provider.codeHost) {
-            CodeHostKind.GITHUB -> AnalyticsButton.PUSH_SETTINGS_GIT_HUB
-
-            CodeHostKind.GITLAB -> AnalyticsButton.PUSH_SETTINGS_GIT_LAB
-
-            CodeHostKind.AZURE_DEV_OPS -> AnalyticsButton.PUSH_SETTINGS_AZURE_DEV_OPS
-
-            else -> if (provider == ProviderType.APPLE) {
-                AnalyticsButton.PUSH_SETTINGS_APP_STORE_CONNECT
-            } else {
-                AnalyticsButton.PUSH_SETTINGS_GOOGLE_PLAY
-            }
-        },
-    )
+    fun onProvider(provider: ProviderType) = tap(provider.pushButton)
 
     fun onManage() {
         tap(AnalyticsButton.PUSH_SUBSCRIPTION_MANAGE)
@@ -124,3 +114,20 @@ class HubViewModel(isInFlow: Boolean, reader: HubReader, private val services: P
     fun onBackgroundChecks(isOn: Boolean) =
         services.switches.set(viewModelScope, screen, PushAlertCategory.BACKGROUND_SYNC, isOn)
 }
+
+internal val ProviderType.pushButton: AnalyticsButton
+    get() = when (codeHost) {
+        CodeHostKind.GITHUB -> AnalyticsButton.PUSH_SETTINGS_GIT_HUB
+
+        CodeHostKind.GITLAB -> AnalyticsButton.PUSH_SETTINGS_GIT_LAB
+
+        CodeHostKind.AZURE_DEV_OPS -> AnalyticsButton.PUSH_SETTINGS_AZURE_DEV_OPS
+
+        else -> if (this ==
+            ProviderType.APPLE
+        ) {
+            AnalyticsButton.PUSH_SETTINGS_APP_STORE_CONNECT
+        } else {
+            AnalyticsButton.PUSH_SETTINGS_GOOGLE_PLAY
+        }
+    }

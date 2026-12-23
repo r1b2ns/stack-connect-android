@@ -49,8 +49,8 @@ val pushFeatureModule: Module = module {
     single { AlertSwitches(get(), get(), get(), get()) }
     single { NotificationPermission(get(), get(), get(), get()) }
     single { AdminRequests(get<AppInfo>().storePage) }
-    single { PushServices(get(), get(), get(), get(), get(), get()) }
-    single { HubReader(get(), get(), get()) }
+    single { PushServices(get(), get(), get(), get(), get(), get(), get()) }
+    single { HubReader(get(), get(), get(), get()) }
     single { AppStoreParts(get(), get(), get(), get(), get()) }
     single { PlayParts(get(), get(), get(), get()) }
     single { CodeParts(get(), get(), get(), get(), get()) }

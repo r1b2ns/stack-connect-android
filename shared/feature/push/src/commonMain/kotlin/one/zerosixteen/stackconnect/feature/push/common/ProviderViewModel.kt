@@ -11,6 +11,10 @@ import one.zerosixteen.stackconnect.core.analytics.AnalyticsTracker
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsButton
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsScreen
 import one.zerosixteen.stackconnect.core.appstoreui.FeatureViewModel
+import one.zerosixteen.stackconnect.core.flags.AccountPolicies
+import one.zerosixteen.stackconnect.core.flags.FeatureFlags
+import one.zerosixteen.stackconnect.core.flags.FlagSnapshot
+import one.zerosixteen.stackconnect.core.model.ProviderType
 import one.zerosixteen.stackconnect.core.model.PushAlertCategory
 import one.zerosixteen.stackconnect.core.push.notify.Notifier
 import one.zerosixteen.stackconnect.core.push.notify.PushChannel
@@ -23,6 +27,7 @@ class PushServices(
     val notifier: Notifier,
     val requests: AdminRequests,
     val tracker: AnalyticsTracker,
+    val flags: FeatureFlags,
 )
 
 /** What holds for every row of a screen: the subscription, the permission and the kinds of alerts. */
@@ -35,6 +40,8 @@ data class PushConditions(
     val isLiveBlocked: Boolean = false,
     val switches: AlertSwitchesState = AlertSwitchesState(),
     val isRefreshing: Boolean = false,
+    /** An account of this provider can be added. */
+    val canConnect: Boolean = true,
     val rows: RowsState = RowsState(),
 )
 
@@ -50,13 +57,13 @@ abstract class ProviderViewModel(
 
     val conditions: StateFlow<PushConditions> = combine(
         combine(services.access.status, services.access.canTurnOn, services.permission.isAllowed, ::Triple),
-        isLiveBlocked,
+        combine(isLiveBlocked, services.flags.changes) { isBlocked, flags -> isBlocked to flags.canConnect(target.provider) },
         services.switches.state,
         isRefreshing,
         changes.state,
-    ) { (status, canTurnOn, isAllowed), isBlocked, switches, isRefreshing, rows ->
+    ) { (status, canTurnOn, isAllowed), (isBlocked, canConnect), switches, isRefreshing, rows ->
         // Without any notification the note about one kind of them says nothing.
-        PushConditions(status, canTurnOn, isAllowed, isBlocked && isAllowed, switches, isRefreshing, rows)
+        PushConditions(status, canTurnOn, isAllowed, isBlocked && isAllowed, switches, isRefreshing, canConnect, rows)
     }.stateIn(viewModelScope, whileShown, PushConditions())
 
     /** Reads what the providers say of the rows. Never throws. */
@@ -104,3 +111,6 @@ abstract class ProviderViewModel(
 
     fun onConnect() = tap(AnalyticsButton.PUSH_SETTINGS_CONNECT_ACCOUNT)
 }
+
+/** Google sign-in is not asked about here. */
+internal fun FlagSnapshot.canConnect(provider: ProviderType) = AccountPolicies(this, hasGoogleOAuthClient = false).canAddAccounts(provider)
