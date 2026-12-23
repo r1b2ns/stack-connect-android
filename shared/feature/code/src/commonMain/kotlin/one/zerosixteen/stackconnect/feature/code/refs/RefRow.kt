@@ -44,7 +44,6 @@ import one.zerosixteen.stackconnect.core.resources.code_branches_protected
 import one.zerosixteen.stackconnect.core.resources.code_branches_view_commits
 import one.zerosixteen.stackconnect.core.resources.code_new_release_open
 import one.zerosixteen.stackconnect.core.resources.code_tags_release
-import one.zerosixteen.stackconnect.core.resources.selected_57fd
 import one.zerosixteen.stackconnect.feature.code.browsing.CiIcon
 import one.zerosixteen.stackconnect.feature.code.browsing.CiState
 import one.zerosixteen.stackconnect.feature.code.browsing.reference
@@ -132,7 +131,7 @@ internal fun RefItem(
     trailing = {
         Row(verticalAlignment = Alignment.CenterVertically) {
             if (isSelected) {
-                StackIcon(StackIcons.Check, stringResource(Res.string.selected_57fd), tint = MaterialTheme.colorScheme.primary)
+                StackIcon(StackIcons.Check, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
             }
             if (onOpenCommits != null) {
                 val label = stringResource(Res.string.code_branches_view_commits)
@@ -149,6 +148,7 @@ internal fun RefItem(
         }
     },
     supporting = { RefFacts(row) },
+    name = row.name,
 ) { Text(row.name) }
 
 @Composable

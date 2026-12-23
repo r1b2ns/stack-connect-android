@@ -94,7 +94,7 @@ private fun HiddenRows(state: HiddenAppsState, padding: PaddingValues, onOpen: (
                 RowAction.Click { onOpen(row.id) },
                 position,
                 leading = { StackAppIcon(row.iconUrl, size = ICON) },
-                trailing = {
+                badge = {
                     StackButton(
                         stringResource(Res.string.hide_item_action_show),
                         { onShow(row.id) },
@@ -102,6 +102,7 @@ private fun HiddenRows(state: HiddenAppsState, padding: PaddingValues, onOpen: (
                     )
                 },
                 supporting = { AppStates(row) },
+                name = row.name,
             ) { Text(row.name) }
         }
     }

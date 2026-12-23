@@ -284,7 +284,7 @@ private fun Summary(rows: List<SummaryRow>) {
             StackListRow(
                 row.title.asString(),
                 value = row.value.asString().takeIf { row.tone == StatusTone.NEUTRAL },
-                trailing = if (row.tone == StatusTone.NEUTRAL) null else ({ StackStatusLabel(row.value.asString(), row.tone) }),
+                badge = if (row.tone == StatusTone.NEUTRAL) null else ({ StackStatusLabel(row.value.asString(), row.tone) }),
                 position = RowPosition(index, rows.size),
             )
         }

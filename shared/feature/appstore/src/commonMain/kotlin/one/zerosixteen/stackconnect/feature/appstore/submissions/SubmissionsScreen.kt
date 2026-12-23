@@ -255,6 +255,7 @@ private fun SubmissionItem(
                 supporting = { SubmissionFacts(row) },
                 onLongClick = if (menu.isEmpty()) null else ({ isMenuOpen = true }),
                 onLongClickLabel = stringResource(Res.string.android_more_options),
+                name = row.submission.name(),
             ) { Text(row.submission.name()) }
             Box(Modifier.align(Alignment.BottomStart).padding(start = screenMargin() + Spacing.l)) {
                 StackMenu(isMenuOpen, onDismiss = { isMenuOpen = false }, listOf(menu))

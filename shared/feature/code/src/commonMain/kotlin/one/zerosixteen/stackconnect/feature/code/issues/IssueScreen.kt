@@ -226,7 +226,8 @@ private fun LazyListScope.body(issue: CodeIssue, state: IssueState, isWriting: B
                     segment.text,
                     segment.isDone,
                     { actions.onSetDone(segment, it) },
-                    Modifier.padding(start = Spacing.l * segment.depth),
+                    // The row has a side padding of its own. The rest of the margin puts the box under the text above.
+                    Modifier.padding(horizontal = screenMargin() - Spacing.l).padding(start = Spacing.l * segment.depth),
                     enabled = !isWriting && !state.host.isAzure,
                 )
             }

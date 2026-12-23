@@ -142,6 +142,7 @@ internal fun TestersScreen(
                 swipe = remove,
                 action = RowAction.None,
                 position = position,
+                name = tester.displayName,
                 isBusy = isBusy,
                 leading = { StackAvatar(tester.initials) },
                 supporting = { TesterFacts(tester) },

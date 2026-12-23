@@ -148,7 +148,7 @@ class ScreensTest {
         everywhere("Condition values") { ParameterDetail(NORTHWIND, TRAILHEAD, "welcome_message", navigator, navigator::back) }
         everywhere("Beta testers") { ConditionList(NORTHWIND, TRAILHEAD, navigator) }
         everywhere("Applies if") { ConditionEditor(NORTHWIND, TRAILHEAD, "Brazil", navigator) { } }
-        everywhere("Create condition") { ConditionEditor(NORTHWIND, TRAILHEAD, null, navigator) { } }
+        everywhere("New condition") { ConditionEditor(NORTHWIND, TRAILHEAD, null, navigator) { } }
     }
 
     @Test

@@ -384,6 +384,7 @@ private fun CodeListRow(
                 RowAction.Click(options.selectedId?.let { it == row.id }) { actions.onOpen(row.id) }
             },
             position = position,
+            name = row.name,
             leading = { StackIssuerTile(row.name) },
             trailing = handle ?: {
                 Row(verticalAlignment = Alignment.CenterVertically) {

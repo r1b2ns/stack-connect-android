@@ -142,7 +142,7 @@ private fun NeedsAttention(rows: List<AccountToFix>, isChecking: Boolean, onFix:
             row.account.name,
             subtitle = stringResource(row.reason.text),
             leading = { StackProviderTile(row.account.providerType) },
-            trailing = row.reason.button?.let { button ->
+            badge = row.reason.button?.let { button ->
                 { StackButton(stringResource(button), { onFix(row) }, emphasis = ButtonEmphasis.TEXT) }
             },
             position = RowPosition(index, count),

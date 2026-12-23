@@ -10,10 +10,12 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import one.zerosixteen.stackconnect.core.designsystem.component.ButtonEmphasis
 import one.zerosixteen.stackconnect.core.designsystem.component.ButtonSize
+import one.zerosixteen.stackconnect.core.designsystem.component.LocalItemName
 import one.zerosixteen.stackconnect.core.designsystem.component.StackButton
 import one.zerosixteen.stackconnect.core.designsystem.component.StackStatusLabel
 import one.zerosixteen.stackconnect.core.designsystem.icon.StackIcon
@@ -65,7 +67,7 @@ internal fun CommentCard(
         } else {
             SelectionContainer { StackMarkdown(comment.body) }
         }
-        actions?.invoke()
+        actions?.let { CompositionLocalProvider(LocalItemName provides comment.authorName, it) }
     }
 }
 

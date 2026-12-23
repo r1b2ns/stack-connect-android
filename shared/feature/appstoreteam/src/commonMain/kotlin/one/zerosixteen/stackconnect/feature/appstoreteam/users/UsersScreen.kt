@@ -193,6 +193,7 @@ private fun UserItem(
         swipe = remove,
         action = RowAction.Click(isSelected) { actions.onOpen(user.id) },
         position = position,
+        name = user.displayName,
         isBusy = isBusy,
         leading = { StackAvatar(user.initials) },
         supporting = { UserFacts(user) },

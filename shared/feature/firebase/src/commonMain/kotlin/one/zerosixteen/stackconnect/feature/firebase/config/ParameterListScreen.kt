@@ -286,7 +286,7 @@ private fun ParameterRow(item: ParameterItem, action: RowAction, position: RowPo
         action = action,
         position = position,
         leading = { ValueTypeTile(item.type) },
-        trailing = if (item.isEdited) ({ StackStatusLabel(stringResource(Res.string.edited), StatusTone.WARNING) }) else null,
+        badge = if (item.isEdited) ({ StackStatusLabel(stringResource(Res.string.edited), StatusTone.WARNING) }) else null,
         supporting = {
             Column {
                 Text(item.value.asString(), maxLines = 1, overflow = TextOverflow.Ellipsis)

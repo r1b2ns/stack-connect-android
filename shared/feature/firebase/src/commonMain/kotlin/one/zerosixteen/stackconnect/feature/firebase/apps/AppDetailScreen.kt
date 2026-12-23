@@ -2,7 +2,6 @@ package one.zerosixteen.stackconnect.feature.firebase.apps
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -33,6 +32,7 @@ import one.zerosixteen.stackconnect.core.designsystem.component.StackListRow
 import one.zerosixteen.stackconnect.core.designsystem.component.StackLoading
 import one.zerosixteen.stackconnect.core.designsystem.component.StackNameDialog
 import one.zerosixteen.stackconnect.core.designsystem.component.StackProgress
+import one.zerosixteen.stackconnect.core.designsystem.component.StackRowButtons
 import one.zerosixteen.stackconnect.core.designsystem.component.StackScaffold
 import one.zerosixteen.stackconnect.core.designsystem.component.StackSectionFooter
 import one.zerosixteen.stackconnect.core.designsystem.component.StackSectionHeader
@@ -246,7 +246,7 @@ private fun ConfigRow(config: ConfigFile, actions: AppDetailActions) = when (con
             config.name,
             leading = { StackIcon(StackIcons.DescriptionFilled, contentDescription = null) },
             trailing = {
-                Row {
+                StackRowButtons {
                     actions.onShareConfig?.let { StackIconButton(StackIcons.Share, stringResource(Res.string.share), it) }
                     StackIconButton(StackIcons.Save, stringResource(Res.string.save), actions.onSaveConfig)
                 }

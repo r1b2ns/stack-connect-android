@@ -173,7 +173,7 @@ private fun RolloutStatus(release: GooglePlayReleaseModel, actions: RolloutActio
     StackSectionHeader(stringResource(Res.string.rollout_status))
     StackRow(
         position = RowPosition(0, 2),
-        trailing = {
+        badge = {
             StackStatusLabel(
                 release.status.label.text
                     .asString(),

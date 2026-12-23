@@ -201,6 +201,7 @@ private fun LazyListScope.reports(reports: List<CatalogReport>, place: ReportPla
             if (isHidden) listOf(hide) else listOf(pin, hide),
             RowAction.Click(selectedName?.let { it == report.name }) { actions.onOpen(report) },
             position,
+            name = stringResource(report.title),
             swipe = hide,
             startSwipe = pin,
             supporting = { Text(stringResource(report.subtitle), maxLines = 2, overflow = TextOverflow.Ellipsis) },

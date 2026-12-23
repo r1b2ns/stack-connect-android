@@ -339,7 +339,7 @@ private fun ColumnScope.FileForm(state: WizardState, connector: FileConnector, v
         StackListRow(
             stringResource(Res.string.file),
             subtitle = name ?: stringResource(Res.string.no_file_chosen),
-            trailing = {
+            badge = {
                 StackButton(
                     stringResource(if (name == null) Res.string.choose else Res.string.change),
                     pick,

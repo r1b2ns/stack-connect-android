@@ -254,6 +254,7 @@ private fun CampaignEntry(campaign: CampaignRecord, position: RowPosition, onDel
             leading = { StatusIcon(campaign.status) },
             trailing = { StackOverflowMenu(listOf(listOf(delete))) },
             supporting = { CampaignFacts(campaign) },
+            name = campaign.title,
         ) { Text(campaign.title) }
     }
 }

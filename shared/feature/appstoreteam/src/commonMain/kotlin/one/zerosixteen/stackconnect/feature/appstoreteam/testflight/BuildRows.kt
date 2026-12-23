@@ -78,6 +78,7 @@ internal fun BuildItem(
         swipe = if (rights.canRemove) remove else expire,
         action = RowAction.Click(isSelected) { actions.onOpen(build) },
         position = position,
+        name = title,
         isBusy = isBusy,
         supporting = {
             Column(verticalArrangement = Arrangement.spacedBy(Spacing.xxs)) {

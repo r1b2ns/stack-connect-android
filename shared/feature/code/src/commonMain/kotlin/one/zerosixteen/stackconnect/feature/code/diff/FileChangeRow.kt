@@ -29,19 +29,17 @@ internal fun FileChangeItem(
     menu: (@Composable () -> Unit)? = null,
 ) {
     val folder = file.path.substringBeforeLast('/', "")
+    val name = file.path.substringAfterLast('/')
+    val additions = file.additions
+    val deletions = file.deletions
     StackRow(
         modifier,
         RowAction.Click(isSelected, onOpen),
         position,
         leading = { StackFileChangeBadge(file.kind.change) },
-        trailing = {
-            val additions = file.additions
-            val deletions = file.deletions
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                if (additions != null && deletions != null) StackLineCounts(additions, deletions)
-                menu?.invoke()
-            }
-        },
+        trailing = menu,
+        badge = if (additions != null && deletions != null) ({ StackLineCounts(additions, deletions) }) else null,
+        name = name,
         supporting = if (folder.isEmpty() && facts == null) {
             null
         } else {
@@ -52,7 +50,7 @@ internal fun FileChangeItem(
                 }
             }
         },
-    ) { Text(file.path.substringAfterLast('/')) }
+    ) { Text(name) }
 }
 
 internal val CodeFileChangeKind.change: FileChange

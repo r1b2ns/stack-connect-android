@@ -157,8 +157,10 @@ private fun TracksScaffold(
     state: SectionState<List<TrackBlock>>,
     snackbar: StackSnackbarState,
     actions: TracksActions,
+    fillsWidth: Boolean = false,
     content: @Composable (List<TrackBlock>, PaddingValues, header: LazyListScope.() -> Unit) -> Unit,
 ) = StackScaffold(
+    fillsWidth = fillsWidth,
     topBar = { behavior ->
         StackTopAppBar(
             stringResource(Res.string.tracks_releases),
@@ -242,7 +244,7 @@ internal fun TracksBoard(state: SectionState<List<TrackBlock>>, snackbar: StackS
     val row = state.content?.firstNotNullOfOrNull { block -> block.releases.firstOrNull { it.key == selected } }
 
     @Composable
-    fun Board(onShowPane: (() -> Unit)?) = TracksScaffold(state, snackbar, actions) { blocks, padding, header ->
+    fun Board(onShowPane: (() -> Unit)?) = TracksScaffold(state, snackbar, actions, fillsWidth = true) { blocks, padding, header ->
         Column(Modifier.padding(padding)) {
             LazyColumn { header() }
             LazyRow(

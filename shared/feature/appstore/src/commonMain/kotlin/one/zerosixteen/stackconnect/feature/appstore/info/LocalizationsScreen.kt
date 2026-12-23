@@ -193,20 +193,15 @@ private fun LanguageRow(
 ) = StackListRow(
     languageName(text.locale),
     subtitle = listOfNotNull(text.name, text.subtitle).filter { it.isNotEmpty() }.joinToString("\n").ifEmpty { MISSING },
-    trailing = when {
-        isPrimary -> ({ StackTag(stringResource(Res.string.primary)) })
-
-        canRemove -> (
-            {
-                StackOverflowMenu(
-                    listOf(
-                        listOf(StackAction(stringResource(Res.string.remove), StackIcons.Delete, isDestructive = true) { onRemove(text) }),
-                    ),
-                )
-            }
-        )
-
-        else -> null
+    badge = if (isPrimary) ({ StackTag(stringResource(Res.string.primary)) }) else null,
+    trailing = if (canRemove && !isPrimary) {
+        {
+            StackOverflowMenu(
+                listOf(listOf(StackAction(stringResource(Res.string.remove), StackIcons.Delete, isDestructive = true) { onRemove(text) })),
+            )
+        }
+    } else {
+        null
     },
     onClick = { onEdit(text) },
     enabled = canEdit,

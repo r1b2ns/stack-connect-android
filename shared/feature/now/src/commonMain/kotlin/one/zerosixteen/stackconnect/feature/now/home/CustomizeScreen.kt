@@ -1,7 +1,6 @@
 package one.zerosixteen.stackconnect.feature.now.home
 
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -27,6 +26,7 @@ import one.zerosixteen.stackconnect.core.designsystem.component.StackListRow
 import one.zerosixteen.stackconnect.core.designsystem.component.StackLoading
 import one.zerosixteen.stackconnect.core.designsystem.component.StackPlaceholderRow
 import one.zerosixteen.stackconnect.core.designsystem.component.StackReorderHandle
+import one.zerosixteen.stackconnect.core.designsystem.component.StackRowButtons
 import one.zerosixteen.stackconnect.core.designsystem.component.StackScaffold
 import one.zerosixteen.stackconnect.core.designsystem.component.StackSectionHeader
 import one.zerosixteen.stackconnect.core.designsystem.component.StackTopAppBar
@@ -180,7 +180,7 @@ private fun ActiveRow(
         subtitle = widget.firebaseProject?.displayName,
         leading = { StackIcon(widget.kind.icon, contentDescription = null) },
         trailing = {
-            Row {
+            StackRowButtons {
                 StackIconButton(
                     StackIcons.Delete,
                     stringResource(Res.string.now_widget_remove_label, name),

@@ -226,13 +226,20 @@ internal fun SigningHeader(icon: DrawableResource, title: String, subtitle: Stri
     }
 }
 
-/** Keeps the file of something, or gives it to another app. */
+/** Keeps the file of something, or gives it to another app. [isFinal]: nothing else on the screen is its main action. */
 @Composable
-internal fun FileActions(isBusy: Boolean, enabled: Boolean, onFile: (saves: Boolean) -> Unit, modifier: Modifier = Modifier) =
+internal fun FileActions(
+    isBusy: Boolean,
+    enabled: Boolean,
+    onFile: (saves: Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+    isFinal: Boolean = true,
+) =
     FlowRow(modifier.padding(horizontal = screenMargin(), vertical = Spacing.l), Arrangement.spacedBy(Spacing.s)) {
         StackButton(
             stringResource(Res.string.android_save_to_device),
             { onFile(true) },
+            emphasis = if (isFinal) ButtonEmphasis.FILLED else ButtonEmphasis.TONAL,
             icon = StackIcons.Download,
             enabled = enabled,
             isBusy = isBusy,
@@ -240,7 +247,7 @@ internal fun FileActions(isBusy: Boolean, enabled: Boolean, onFile: (saves: Bool
         StackButton(
             stringResource(Res.string.share),
             { onFile(false) },
-            emphasis = ButtonEmphasis.TONAL,
+            emphasis = if (isFinal) ButtonEmphasis.TONAL else ButtonEmphasis.OUTLINED,
             icon = StackIcons.Share,
             enabled = enabled && !isBusy,
         )

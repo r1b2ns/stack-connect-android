@@ -17,6 +17,7 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -192,7 +193,7 @@ class ScreensTest {
         content = { Tracks(GooglePlayTracksRoute(NORTHWIND, TRAILHEAD), navigator) },
     ) {
         waitFor("Staged rollout: 20")
-        onAllNodesWithContentDescription("More options")[0].performClick()
+        onAllNodesWithContentDescription("More options, 4.2.0").onFirst().performClick()
         waitFor("Increase rollout")
         onNodeWithText("Increase rollout").performClick()
         waitFor("Release method")

@@ -236,6 +236,7 @@ private fun AppItem(row: AppRow, position: RowPosition, actions: AppListActions,
                 supporting = { AppStates(row) },
                 onLongClick = { isMenuOpen = true },
                 onLongClickLabel = stringResource(Res.string.android_more_options),
+                name = row.name,
             ) { Text(row.name) }
             Box(Modifier.align(Alignment.BottomStart).padding(start = screenMargin() + Spacing.l)) {
                 StackMenu(isMenuOpen, onDismiss = { isMenuOpen = false }, listOf(listOf(pin, hide)))

@@ -193,7 +193,7 @@ private fun NotImportedRows(
     item(key = "search") { SimpleRepositorySearch(rows, onOpen) }
     state.part.problem?.let { item(key = "problem") { ProblemRow(it, Modifier.padding(horizontal = screenMargin()), onRefresh) } }
     stackGroup(rows, key = RepositoryRow::id) { row, position ->
-        RepositoryItem(row, onOpen = { onOpen(row.id) }, position = position, trailing = {
+        RepositoryItem(row, onOpen = { onOpen(row.id) }, position = position, badge = {
             StackButton(
                 stringResource(Res.string.code_repositories_import_action),
                 { onImport(row.id) },

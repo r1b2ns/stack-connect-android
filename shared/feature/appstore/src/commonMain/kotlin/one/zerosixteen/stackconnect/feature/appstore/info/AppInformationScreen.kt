@@ -234,7 +234,7 @@ private fun Names(state: InformationState, actions: AppInformationActions) {
             text.name ?: MISSING,
             subtitle = text.subtitle?.ifEmpty { null },
             overline = languageName(text.locale),
-            trailing = if (text.locale == state.primaryLocale) ({ StackTag(stringResource(Res.string.primary)) }) else null,
+            badge = if (text.locale == state.primaryLocale) ({ StackTag(stringResource(Res.string.primary)) }) else null,
             position = RowPosition(index, count),
         )
     }

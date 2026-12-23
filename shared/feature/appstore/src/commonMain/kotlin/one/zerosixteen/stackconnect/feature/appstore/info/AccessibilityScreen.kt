@@ -10,6 +10,7 @@ import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
 import androidx.compose.foundation.lazy.staggeredgrid.items
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -30,6 +31,7 @@ import one.zerosixteen.stackconnect.core.appstoreui.FeatureScreen
 import one.zerosixteen.stackconnect.core.designsystem.analytics.TrackedScreen
 import one.zerosixteen.stackconnect.core.designsystem.component.ButtonEmphasis
 import one.zerosixteen.stackconnect.core.designsystem.component.ButtonSize
+import one.zerosixteen.stackconnect.core.designsystem.component.LocalItemName
 import one.zerosixteen.stackconnect.core.designsystem.component.RowPosition
 import one.zerosixteen.stackconnect.core.designsystem.component.StackAction
 import one.zerosixteen.stackconnect.core.designsystem.component.StackBottomSheet
@@ -229,12 +231,14 @@ private fun DeclarationCard(declaration: AccessibilityDeclarationModel, state: A
             AccessibilityFeature.entries.forEach { FeatureLabel(it, it.isOn(declaration)) }
         }
         if (state.canEdit) {
-            StackButton(
-                stringResource(Res.string.edit),
-                { actions.onEdit(declaration) },
-                Modifier.align(Alignment.End),
-                ButtonEmphasis.TEXT,
-            )
+            CompositionLocalProvider(LocalItemName provides familyName(declaration)) {
+                StackButton(
+                    stringResource(Res.string.edit),
+                    { actions.onEdit(declaration) },
+                    Modifier.align(Alignment.End),
+                    ButtonEmphasis.TEXT,
+                )
+            }
         }
     }
 }

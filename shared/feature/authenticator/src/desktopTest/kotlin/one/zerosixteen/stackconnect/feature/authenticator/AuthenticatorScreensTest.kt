@@ -85,7 +85,7 @@ class AuthenticatorScreensTest {
     @Test
     fun aRowOpensAndItsButtonCopies() = uiTest({ Codes(someCodes) }) {
         onNodeWithText("Northwind ID").performClick()
-        onAllNodesWithContentDescription("Copy code").onFirst().performClick()
+        onNodeWithContentDescription("Copy code, Northwind ID").performClick()
         onNodeWithContentDescription("1 2 3 4 5 6", useUnmergedTree = true).assertExists()
         onNodeWithContentDescription("Add code").assertExists()
 

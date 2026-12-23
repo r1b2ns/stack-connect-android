@@ -245,7 +245,7 @@ private fun UserItem(row: UserRow, position: RowPosition, actions: UsersActions,
         position = position,
         action = RowAction.Click(isSelected) { actions.onOpen(row) },
         leading = { StackAvatar(row.user.initials) },
-        trailing = {
+        badge = {
             if (row.isBusy) StackProgress(stringResource(Res.string.android_play_saving))
         },
         supporting = {

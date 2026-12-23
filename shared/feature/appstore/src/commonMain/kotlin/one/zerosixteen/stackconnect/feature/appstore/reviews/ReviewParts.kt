@@ -88,6 +88,7 @@ internal fun ReviewRow(
             if (below != null) Box(Modifier.align(Alignment.End)) { below() }
         }
     },
+    name = review.title?.ifBlank { null } ?: review.reviewerNickname,
 ) {
     // Google Play reviews have no title.
     review.title?.ifBlank { null }?.let { Text(it, maxLines = 2, overflow = TextOverflow.Ellipsis) }

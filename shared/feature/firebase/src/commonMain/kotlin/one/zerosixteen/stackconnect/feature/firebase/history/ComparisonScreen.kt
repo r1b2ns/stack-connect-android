@@ -223,7 +223,7 @@ private fun LazyListScope.rows(title: StringResource, cards: List<ChangeCard>, s
         StackListRow(
             card.title.asString(),
             subtitle = card.summary.asString().ifEmpty { null },
-            trailing = { ChangeBadge(card.kind) },
+            badge = { ChangeBadge(card.kind) },
             onClick = { onOpen(card.key) },
             isSelected = selected?.let { it == card.key },
             position = position,

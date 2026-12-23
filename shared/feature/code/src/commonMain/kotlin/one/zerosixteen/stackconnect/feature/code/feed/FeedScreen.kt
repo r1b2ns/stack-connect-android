@@ -278,7 +278,7 @@ private val MARK_OUTSIDE = 4.dp
 @Composable
 private fun Inbox(state: FeedState, actions: FeedActions, padding: PaddingValues) {
     if (state.isInboxUnavailable) {
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(screenMargin())) {
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = screenMargin(), vertical = Spacing.l)) {
             StackMessageCard(
                 stringResource(Res.string.code_feed_notifications_unavailable_message),
                 title = stringResource(Res.string.code_feed_notifications_unavailable_title),

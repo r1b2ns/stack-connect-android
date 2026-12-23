@@ -1,7 +1,6 @@
 package one.zerosixteen.stackconnect.feature.code.settings
 
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
@@ -13,7 +12,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -37,6 +35,7 @@ import one.zerosixteen.stackconnect.core.designsystem.component.StackListRow
 import one.zerosixteen.stackconnect.core.designsystem.component.StackLoading
 import one.zerosixteen.stackconnect.core.designsystem.component.StackMessageCard
 import one.zerosixteen.stackconnect.core.designsystem.component.StackRow
+import one.zerosixteen.stackconnect.core.designsystem.component.StackRowButtons
 import one.zerosixteen.stackconnect.core.designsystem.component.StackSectionHeader
 import one.zerosixteen.stackconnect.core.designsystem.component.StackTag
 import one.zerosixteen.stackconnect.core.designsystem.icon.StackIcon
@@ -504,7 +503,7 @@ internal fun CounterRow(
 ) = StackRow(
     position = position,
     trailing = {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        StackRowButtons {
             StackIconButton(
                 StackIcons.Remove,
                 stringResource(Res.string.android_decrease),
@@ -526,6 +525,7 @@ internal fun CounterRow(
         }
     },
     supporting = problem?.let { { Text(it, color = MaterialTheme.colorScheme.error) } },
+    name = title,
 ) { Text(title) }
 
 private val REVIEWERS = 1..10

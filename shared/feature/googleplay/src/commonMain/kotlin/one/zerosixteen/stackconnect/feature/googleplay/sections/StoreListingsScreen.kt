@@ -214,7 +214,7 @@ private fun ListingSearch(rows: List<ListingRow>, onOpen: (String) -> Unit) {
 private fun ListingItem(row: ListingRow, onOpen: () -> Unit, position: RowPosition? = null, isSelected: Boolean? = null) = StackRow(
     action = RowAction.Click(isSelected, onOpen),
     position = position,
-    trailing = if (row.isDefault) ({ StackTag(stringResource(Res.string.default_text)) }) else null,
+    badge = if (row.isDefault) ({ StackTag(stringResource(Res.string.default_text)) }) else null,
     supporting = { Text(listOfNotNull(row.listing.title?.ifBlank { null }, row.language).joinToString("\n")) },
 ) { Text(row.name) }
 
@@ -256,7 +256,7 @@ private fun ListingTexts(row: ListingRow, padding: PaddingValues, onOpen: (Strin
     ) {
         StackRow(
             position = RowPosition(0, 1),
-            trailing = if (row.isDefault) ({ StackTag(stringResource(Res.string.default_text)) }) else null,
+            badge = if (row.isDefault) ({ StackTag(stringResource(Res.string.default_text)) }) else null,
             supporting = { Text(row.language) },
         ) { Text(stringResource(Res.string.language)) }
         TextSection(Res.string.title, listing.title, onCopy)
@@ -283,6 +283,7 @@ private fun TextSection(title: StringResource, text: String?, onCopy: (String) -
     StackSectionHeader(stringResource(title))
     StackRow(
         position = RowPosition(0, 1),
+        name = stringResource(title),
         trailing = text?.ifBlank { null }?.let { { StackCopyButton({ onCopy(it) }) } },
     ) {
         if (text.isNullOrBlank()) Text(stringResource(Res.string.not_set)) else SelectionContainer { Text(text) }

@@ -194,6 +194,7 @@ internal fun RepositoryItem(
     isSelected: Boolean? = null,
     actions: List<List<StackAction>> = emptyList(),
     trailing: (@Composable () -> Unit)? = null,
+    badge: (@Composable () -> Unit)? = null,
 ) {
     var isMenuOpen by remember { mutableStateOf(false) }
     val hasMenu = actions.isNotEmpty()
@@ -203,6 +204,8 @@ internal fun RepositoryItem(
             position = position,
             leading = { StackProviderTile(row.host.providerType, size = TILE) },
             trailing = trailing,
+            badge = badge,
+            name = row.name,
             supporting = { RepositoryFacts(row) },
             onLongClick = if (hasMenu) ({ isMenuOpen = true }) else null,
             onLongClickLabel = if (hasMenu) stringResource(Res.string.android_more_options) else null,

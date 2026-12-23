@@ -180,7 +180,7 @@ internal fun FactRow(fact: Fact, position: RowPosition) = if (fact.tone == null)
 } else {
     StackListRow(
         stringResource(fact.title),
-        trailing = { StackStatusLabel(fact.value.asString(), fact.tone) },
+        badge = { StackStatusLabel(fact.value.asString(), fact.tone) },
         position = position,
     )
 }

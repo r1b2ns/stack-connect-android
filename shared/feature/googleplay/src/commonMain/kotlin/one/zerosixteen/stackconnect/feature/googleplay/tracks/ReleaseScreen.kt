@@ -255,7 +255,7 @@ private fun Summary(row: ReleaseRow) = Column {
     val status = row.release.status.label
     StackRow(
         position = RowPosition(0, 2),
-        trailing = { StackStatusLabel(status.text.asString(), status.tone) },
+        badge = { StackStatusLabel(status.text.asString(), status.tone) },
         supporting = row.lifecycle?.let { { Text(stringResource(Res.string.review_status, it.label.text.asString())) } },
     ) { Text(stringResource(Res.string.status)) }
     StackListRow(

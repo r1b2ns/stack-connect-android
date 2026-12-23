@@ -2,7 +2,7 @@ package one.zerosixteen.stackconnect.feature.appstore.templates
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
@@ -130,10 +130,14 @@ internal fun TemplateList(
     modifier: Modifier = Modifier,
     snackbar: StackSnackbarState = rememberStackSnackbarState(),
 ) = Column(modifier.fillMaxWidth()) {
-    Row(Modifier.padding(horizontal = Spacing.l), Arrangement.spacedBy(Spacing.s), Alignment.CenterVertically) {
+    FlowRow(
+        Modifier.fillMaxWidth().padding(horizontal = Spacing.l),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        itemVerticalAlignment = Alignment.CenterVertically,
+    ) {
         Text(
             stringResource(Res.string.reply_templates),
-            Modifier.weight(1f).semantics { heading() },
+            Modifier.semantics { heading() },
             style = MaterialTheme.typography.titleLarge,
         )
         if (state.templates.isNotEmpty()) {
@@ -184,6 +188,7 @@ private fun Templates(templates: List<ReplyTemplateModel>, actions: TemplateActi
                     )
                 },
                 supporting = { Text(template.body, maxLines = 2, overflow = TextOverflow.Ellipsis) },
+                name = template.title,
             ) { Text(template.title) }
         }
     }

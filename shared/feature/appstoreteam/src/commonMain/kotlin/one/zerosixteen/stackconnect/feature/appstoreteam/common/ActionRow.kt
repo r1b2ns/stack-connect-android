@@ -35,6 +35,7 @@ internal fun ActionRow(
     actions: List<StackAction>,
     action: RowAction,
     position: RowPosition,
+    name: String,
     modifier: Modifier = Modifier,
     swipe: StackAction? = null,
     startSwipe: StackAction? = null,
@@ -63,6 +64,7 @@ internal fun ActionRow(
                 onLongClick = if (actions.isEmpty()) null else ({ isMenuOpen = true }),
                 onLongClickLabel = stringResource(Res.string.android_more_options),
                 title = title,
+                name = name,
             )
             Box(Modifier.align(Alignment.BottomStart).padding(start = screenMargin() + Spacing.l)) {
                 StackMenu(isMenuOpen, onDismiss = { isMenuOpen = false }, listOf(actions))

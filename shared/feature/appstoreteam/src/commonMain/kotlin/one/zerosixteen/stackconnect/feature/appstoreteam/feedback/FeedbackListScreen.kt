@@ -3,7 +3,7 @@ package one.zerosixteen.stackconnect.feature.appstoreteam.feedback
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -49,6 +49,7 @@ import one.zerosixteen.stackconnect.core.designsystem.theme.Spacing
 import one.zerosixteen.stackconnect.core.designsystem.theme.StackScreenPreview
 import one.zerosixteen.stackconnect.core.designsystem.theme.StatusTone
 import one.zerosixteen.stackconnect.core.designsystem.theme.colors
+import one.zerosixteen.stackconnect.core.designsystem.theme.isLargeText
 import one.zerosixteen.stackconnect.core.model.BetaFeedbackKind
 import one.zerosixteen.stackconnect.core.model.BetaFeedbackModel
 import one.zerosixteen.stackconnect.core.model.canDelete
@@ -248,6 +249,7 @@ private fun FeedbackItem(
         startSwipe = share,
         action = RowAction.Click(isSelected) { actions.onOpen(feedback) },
         position = position,
+        name = feedback.name(),
         isBusy = isBusy,
         leading = { FeedbackMark(feedback) },
         supporting = { FeedbackSummary(feedback) },
@@ -277,13 +279,17 @@ private fun FeedbackMark(feedback: BetaFeedbackModel) {
 internal fun BetaFeedbackModel.imageKey(index: Int): String = "feedback-$id-$index"
 
 @Composable
-private fun FeedbackTitle(feedback: BetaFeedbackModel) = Row(
+private fun BetaFeedbackModel.name(): String = testerDisplayName ?: stringResource(Res.string.anonymous_tester)
+
+@Composable
+private fun FeedbackTitle(feedback: BetaFeedbackModel) = FlowRow(
     horizontalArrangement = Arrangement.spacedBy(Spacing.s),
-    verticalAlignment = Alignment.CenterVertically,
+    itemVerticalAlignment = Alignment.CenterVertically,
 ) {
     Text(
-        feedback.testerDisplayName ?: stringResource(Res.string.anonymous_tester),
-        Modifier.weight(1f),
+        feedback.name(),
+        // With large text the date goes below the name.
+        if (isLargeText) Modifier else Modifier.weight(1f),
         maxLines = 2,
         overflow = TextOverflow.Ellipsis,
     )

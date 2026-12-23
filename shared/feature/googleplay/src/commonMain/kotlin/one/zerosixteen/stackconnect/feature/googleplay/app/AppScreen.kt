@@ -365,7 +365,7 @@ private fun ReleaseItem(track: String, release: AppRelease, position: RowPositio
         listOf(menu),
         position = position,
         action = RowAction.Click { actions.onOpenRelease(track, release) },
-        trailing = known
+        badge = known
             ?.release
             ?.status
             ?.label

@@ -328,7 +328,7 @@ private fun AccountRows(accounts: List<OnboardingAccount>, isBusy: Boolean, onRe
             account.name,
             subtitle = account.providerType.style.name,
             leading = { StackProviderTile(account.providerType) },
-            trailing = {
+            badge = {
                 val (mark, text) = when (status) {
                     AccountSyncStatus.SYNCING -> SyncStatus.SYNCING to Res.string.onboarding_account_syncing
                     AccountSyncStatus.SYNCED -> SyncStatus.SYNCED to Res.string.onboarding_account_synced

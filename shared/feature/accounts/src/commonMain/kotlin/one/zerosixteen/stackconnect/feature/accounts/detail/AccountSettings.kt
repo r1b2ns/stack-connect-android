@@ -247,7 +247,11 @@ private fun General(account: AccountModel, isExpired: Boolean, actions: AccountS
         StackListRow(
             stringResource(Res.string.expiration_date),
             value = date.asDateAndTime().takeIf { !isExpired },
-            trailing = if (isExpired) ({ StackStatusLabel(date.asDateAndTime(), StatusTone.ERROR, icon = StackIcons.WarningFilled) }) else null,
+            badge = if (isExpired) {
+                { StackStatusLabel(date.asDateAndTime(), StatusTone.ERROR, icon = StackIcons.WarningFilled) }
+            } else {
+                null
+            },
             position = RowPosition(index, total),
         )
     }

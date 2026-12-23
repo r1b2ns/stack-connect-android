@@ -23,6 +23,7 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -164,6 +165,7 @@ internal fun WidgetHeader(
             } else {
                 Modifier.combinedClickable(
                     onClickLabel = actionText,
+                    role = Role.Button,
                     onLongClickLabel = stringResource(Res.string.now_edit_enter),
                     onLongClick = onLongClick,
                     onClick = onAction,

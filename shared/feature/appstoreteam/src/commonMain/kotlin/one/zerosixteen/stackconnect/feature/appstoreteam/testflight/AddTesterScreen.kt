@@ -269,6 +269,7 @@ private fun ImportRow(row: TesterRow, position: RowPosition, isKnown: Boolean, c
             if (isKnown) Text(stringResource(Res.string.already_in_group))
         }
     },
+    name = row.displayName,
 ) { Text(row.displayName) }
 
 /** @param onClose gets what to tell, `null` when nothing was sent. */

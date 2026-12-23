@@ -204,7 +204,7 @@ internal fun DevicesScreen(
                 action = action,
                 position = position,
                 leading = { StackIcon(deviceIcon(device.deviceClass), contentDescription = null) },
-                trailing = { StatusLabelView(device.label) },
+                badge = { StatusLabelView(device.label) },
                 supporting = { Text(deviceClassName(device.deviceClass)) },
             ) { Text(device.name) }
         },

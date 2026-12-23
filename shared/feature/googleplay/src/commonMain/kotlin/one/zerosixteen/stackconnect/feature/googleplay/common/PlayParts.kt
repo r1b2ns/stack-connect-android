@@ -176,7 +176,7 @@ internal fun MenuRow(
     position: RowPosition? = null,
     action: RowAction = RowAction.None,
     leading: (@Composable () -> Unit)? = null,
-    trailing: (@Composable () -> Unit)? = null,
+    badge: (@Composable () -> Unit)? = null,
     supporting: (@Composable () -> Unit)? = null,
     enabled: Boolean = true,
 ) {
@@ -188,16 +188,9 @@ internal fun MenuRow(
             position = position,
             enabled = enabled,
             leading = leading,
-            trailing = if (trailing == null && groups.isEmpty()) {
-                null
-            } else {
-                {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        trailing?.invoke()
-                        if (groups.isNotEmpty()) StackMoreButton({ isMenuOpen = true })
-                    }
-                }
-            },
+            trailing = if (groups.isEmpty()) null else ({ StackMoreButton({ isMenuOpen = true }) }),
+            badge = badge,
+            name = title,
             supporting = supporting,
             onLongClick = if (groups.isEmpty()) null else ({ isMenuOpen = true }),
             onLongClickLabel = stringResource(Res.string.android_more_options),

@@ -295,6 +295,7 @@ private fun LazyListScope.groups(
             swipe = delete,
             action = RowAction.Click(selected?.let { it == GROUP + group.id }) { actions.onOpenGroup(group) },
             position = position,
+            name = group.name,
             isBusy = isBusy,
             leading = { StackIcon(group.icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
             supporting = { GroupFacts(group) },
