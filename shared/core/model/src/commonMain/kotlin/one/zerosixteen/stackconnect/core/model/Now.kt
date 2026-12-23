@@ -186,6 +186,8 @@ data class TestFlightSummary(
     val groupCount: Int,
     val externalGroupCount: Int,
     val testerCount: Int? = null,
+    /** The newest crashes and screenshots; `null` when the account cannot read them. */
+    val latestFeedback: List<BetaFeedbackModel>? = null,
 )
 
 @Serializable

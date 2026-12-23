@@ -20,6 +20,7 @@ import one.zerosixteen.stackconnect.core.model.DeliveryAppDistributionReleases
 import one.zerosixteen.stackconnect.core.model.DeliveryMemory
 import one.zerosixteen.stackconnect.core.model.DeliveryTestFlightBuilds
 import one.zerosixteen.stackconnect.core.model.FirebaseAppsCache
+import one.zerosixteen.stackconnect.core.model.FirebaseNumbers
 import one.zerosixteen.stackconnect.core.model.FirebaseProjectMenuOrder
 import one.zerosixteen.stackconnect.core.model.FirebaseProjectsCache
 import one.zerosixteen.stackconnect.core.model.GooglePlayAppDetailsCache
@@ -58,6 +59,7 @@ object CacheTypes {
     val firebaseMenuOrder = type<FirebaseProjectMenuOrder>("FirebaseProjectMenuOrder")
     val firebaseProjects = type<FirebaseProjectsCache>("FirebaseProjectsCache")
     val firebaseApps = type<FirebaseAppsCache>("FirebaseAppsCache")
+    val firebaseNumbers = type<FirebaseNumbers>("FirebaseNumbers")
     val codeRepositoryList = type<CodeRepositoryListState>("CodeRepositoryListState")
     val codeRepositorySummaries = type<Map<String, CodeRepositorySummary>>("CodeRepositorySummaries")
     val codeHostAccount = type<CodeHostAccountSnapshot>("CodeHostAccountSnapshot")
@@ -110,6 +112,8 @@ object CacheIds {
     fun firebaseProjects(accountId: String) = "firebase-projects.$accountId"
 
     fun firebaseApps(accountId: String, projectId: String) = "firebase-apps.$accountId.$projectId"
+
+    fun firebaseNumbers(accountId: String, projectId: String) = "firebase-numbers.$accountId.$projectId"
 
     fun codeRepositorySummaries(accountId: String) = "coderepos.$accountId"
 

@@ -31,6 +31,9 @@ interface NowCardDao {
     )
     suspend fun trimDismissed(limit: Int)
 
+    @Query("UPDATE now_card_state SET dismissed_at = NULL WHERE card_id = :cardId")
+    suspend fun clearDismissed(cardId: String)
+
     @Query("DELETE FROM now_card_state WHERE seen_at IS NULL AND dismissed_at IS NULL")
     suspend fun deleteEmpty()
 
@@ -46,6 +49,13 @@ interface NowCardDao {
     suspend fun dismiss(cardId: String, now: Long) {
         upsertDismissed(cardId, now)
         trimDismissed(MAX_DISMISSED)
+        deleteEmpty()
+    }
+
+    /** Undoes [dismiss]. */
+    @Transaction
+    suspend fun restore(cardId: String) {
+        clearDismissed(cardId)
         deleteEmpty()
     }
 
