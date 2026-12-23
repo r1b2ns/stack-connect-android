@@ -196,7 +196,11 @@ class SystemNotifierTest {
         val shown = assertNotNull(posted("k"))
         assertTrue(shown.flags and Notification.FLAG_ONGOING_EVENT != 0)
         assertEquals(75, shown.extras.getInt(Notification.EXTRA_PROGRESS))
-        assertTrue("Test, step 2 of 2" in shown.extras.getCharSequence(Notification.EXTRA_BIG_TEXT).toString())
+        val text = shown.extras.getCharSequence(Notification.EXTRA_BIG_TEXT).toString()
+        assertTrue("Test, step 2 of 2" in text)
+        // A small one with a bar puts the summary on the line of the title, which has no room for both.
+        assertEquals(null, shown.extras.getCharSequence(Notification.EXTRA_SUMMARY_TEXT))
+        assertTrue(text.lines().last().endsWith("demo"), text)
         notifier.cancel("k")
         assertNull(posted("k"))
     }

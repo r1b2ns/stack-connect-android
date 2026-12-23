@@ -39,8 +39,9 @@ internal class LiveStyle(private val context: Context) {
             // With a clock, the time that passes says more than the word.
             if (since == null) builder.setShortCriticalText(live.chip.resolve())
         } else {
-            val text = (listOf(status) + live.details.map { it.resolve() }).joinToString("\n")
-            builder.setStyle(NotificationCompat.BigTextStyle().bigText(text).setSummaryText(live.subText.resolve()))
+            // No summary: with a progress bar it is on the line of the title when small, and cuts it.
+            val lines = listOf(status) + live.details.map { it.resolve() } + live.subText.resolve()
+            builder.setStyle(NotificationCompat.BigTextStyle().bigText(lines.filter { it.isNotEmpty() }.joinToString("\n")))
             if (!live.isFinal) builder.setProgress(MAX, ((live.progress ?: 0.0) * MAX).roundToInt(), live.progress == null)
         }
     }
