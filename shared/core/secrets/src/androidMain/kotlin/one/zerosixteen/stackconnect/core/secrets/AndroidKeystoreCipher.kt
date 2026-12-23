@@ -30,7 +30,7 @@ private class AndroidKeyRing(
 
     override fun newest(): Int {
         val store = store()
-        return generateSequence(1) { it + 1 }.takeWhile { store.containsAlias(alias(it)) }.lastOrNull() ?: 0
+        return (1..KeyRing.MAX_KEYS).takeWhile { store.containsAlias(alias(it)) }.size
     }
 
     override fun key(number: Int): SecretKey? = store().getKey(alias(number), null) as? SecretKey

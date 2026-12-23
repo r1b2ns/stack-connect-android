@@ -27,6 +27,11 @@ internal interface KeyRing {
 
         UNUSABLE,
     }
+
+    companion object {
+        /** A store that is broken for good must not fill up with keys. */
+        const val MAX_KEYS = 8
+    }
 }
 
 /**
@@ -48,7 +53,7 @@ internal class KeyRingCipher(private val keys: KeyRing) : SecretCipher {
         when (keys.reasonOf(failure)) {
             KeyRing.Failure.LOCKED -> throw SecretLockedException(failure)
             KeyRing.Failure.TRANSIENT -> throw failure
-            KeyRing.Failure.UNUSABLE -> if (newest < MAX_KEYS) seal(keys.create(newest + 1), name, plain) else throw failure
+            KeyRing.Failure.UNUSABLE -> if (newest < KeyRing.MAX_KEYS) seal(keys.create(newest + 1), name, plain) else throw failure
         }
     }
 
@@ -89,7 +94,6 @@ internal class KeyRingCipher(private val keys: KeyRing) : SecretCipher {
         const val TRANSFORMATION = "AES/GCM/NoPadding"
         const val TAG_BITS = 128
         const val IV_BYTES = 12
-        const val MAX_KEYS = 8
         val lock = Any()
     }
 }
