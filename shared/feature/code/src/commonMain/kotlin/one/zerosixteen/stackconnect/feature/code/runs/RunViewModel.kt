@@ -58,6 +58,7 @@ import one.zerosixteen.stackconnect.core.resources.deployment_approved
 import one.zerosixteen.stackconnect.core.resources.the_deployment_was_approved_but_its_job
 import one.zerosixteen.stackconnect.core.resources.this_deployment_is_waiting_for_someone
 import one.zerosixteen.stackconnect.core.resources.this_deployment_was_already_reviewed_or
+import one.zerosixteen.stackconnect.core.sync.code.RunJobsListener
 import one.zerosixteen.stackconnect.feature.code.common.CodeHosts
 import one.zerosixteen.stackconnect.feature.code.common.Part
 import one.zerosixteen.stackconnect.feature.code.common.RepositoryRef
@@ -122,6 +123,8 @@ class RunViewModel(
     private val store: RunStore,
     private val rules: CodeHostRules,
     tracker: AnalyticsTracker,
+    /** What follows runs outside of the app hears of the jobs. */
+    private val listener: RunJobsListener? = null,
 ) : RepositoryViewModel(hosts, tracker, AnalyticsScreen.PIPELINE_RUN_DETAIL, target) {
     private val current = MutableStateFlow(
         RunState(host, target.path, runId, Part(store.runs.value[RunKey(target, runId)]), openJobId = jobId),
@@ -165,7 +168,11 @@ class RunViewModel(
 
     private suspend fun readJobs(run: CodePipelineRun, isSilent: Boolean) = coroutineScope {
         launch {
-            val overview = ask { pipelines.jobs(it, run) }.map { rules.runOverview(run, it) }
+            val overview = ask { repository ->
+                pipelines.jobs(repository, run).also { read ->
+                    read.getOrNull()?.let { listener?.onJobsRead(target.accountId, repository, run, it) }
+                }
+            }.map { rules.runOverview(run, it) }
             if (current.value.runId != run.id || (isSilent && overview is Outcome.Failure)) return@launch
             current.update { it.copy(jobs = it.jobs.with(overview, host)) }
             overview.getOrNull()?.let { openFirst(it) }

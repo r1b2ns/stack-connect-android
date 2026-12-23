@@ -127,7 +127,7 @@ val codeModule: Module = module {
         RunsViewModel(target, scope, onlyFailed, get(), get(), get(), get())
     }
     viewModel { (target: RepositoryRef, id: String, job: String) ->
-        RunViewModel(target, id, job.ifEmpty { null }, get(), get(), get(), get())
+        RunViewModel(target, id, job.ifEmpty { null }, get(), get(), get(), get(), getOrNull())
     }
     viewModel { (target: RepositoryRef, reference: CodeRef) -> RunWorkflowViewModel(target, reference, get(), get(), get(), get()) }
     single { FeedTargets(get()) }
