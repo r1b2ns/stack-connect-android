@@ -50,14 +50,15 @@ import one.zerosixteen.stackconnect.core.providers.codehosts.CodeHostConnections
 import one.zerosixteen.stackconnect.core.providers.errors.AppStoreErrors
 import one.zerosixteen.stackconnect.core.sync.SyncRequest
 import one.zerosixteen.stackconnect.core.sync.SyncService
+import one.zerosixteen.stackconnect.core.sync.code.RunJobsListener
 import one.zerosixteen.stackconnect.core.sync.data.AccountRepository
 import one.zerosixteen.stackconnect.feature.projects.common.isAvailable
 import kotlin.time.Clock
 
 /** Where the button of a store leads. */
 sealed interface DeliveryLink {
-    /** The builds of the app, inside the app. */
-    data class TestFlight(val accountId: String, val appId: String) : DeliveryLink
+    /** The build, inside the app. */
+    data class TestFlight(val accountId: String, val appId: String, val buildId: String) : DeliveryLink
 
     data class PlayConsole(val url: String) : DeliveryLink
 
@@ -88,6 +89,8 @@ internal class DeliveryDependencies(
     val caches: CacheStore,
     val sync: SyncService,
     val clock: Clock,
+    /** Passes the jobs on to the live notification of the run. */
+    val jobs: RunJobsListener? = null,
 )
 
 /** One release from the commit to the testers. It only reads. */
@@ -153,6 +156,7 @@ internal class DeliveryViewModel(
             ?.jobs(delivery.repository, delivery.run)
             ?.getOrNull() ?: return
         askedJobsOf = delivery.run
+        dependencies.jobs?.onJobsRead(delivery.accountId, delivery.repository, delivery.run, jobs)
         val job = jobs.firstOrNull { it.pipelineStatus == CodePipelineStatus.RUNNING }
             ?: jobs.firstOrNull { it.pipelineStatus == CodePipelineStatus.FAILED }
             ?: jobs.lastOrNull()
@@ -176,7 +180,7 @@ internal class DeliveryViewModel(
             val app = target.app
             when (target.store) {
                 DeliveryStore.TEST_FLIGHT -> {
-                    DeliveryLink.TestFlight(app.accountId, app.appId).takeIf {
+                    DeliveryLink.TestFlight(app.accountId, app.appId, target.build.id).takeIf {
                         delivery.state == DeliveryState.READY &&
                             app.accountId in accounts
                     }

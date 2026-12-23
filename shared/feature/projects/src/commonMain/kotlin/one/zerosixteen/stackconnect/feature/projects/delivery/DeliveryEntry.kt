@@ -11,10 +11,10 @@ import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsButton
 import one.zerosixteen.stackconnect.core.deliveries.repositoryId
 import one.zerosixteen.stackconnect.core.designsystem.analytics.TrackedScreen
 import one.zerosixteen.stackconnect.core.files.rememberLinkOpener
+import one.zerosixteen.stackconnect.core.navigation.BuildRoute
 import one.zerosixteen.stackconnect.core.navigation.DeliveryRoute
 import one.zerosixteen.stackconnect.core.navigation.Navigator
 import one.zerosixteen.stackconnect.core.navigation.PipelineRunRoute
-import one.zerosixteen.stackconnect.core.navigation.TestFlightRoute
 import one.zerosixteen.stackconnect.feature.projects.common.rememberNow
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
@@ -45,7 +45,7 @@ internal fun DeliveryTracker(route: DeliveryRoute, navigator: Navigator) {
                 onLink = { link ->
                     viewModel.tap(link.button)
                     when (link) {
-                        is DeliveryLink.TestFlight -> navigator.open(TestFlightRoute(link.accountId, link.appId))
+                        is DeliveryLink.TestFlight -> navigator.open(BuildRoute(link.accountId, link.appId, link.buildId))
                         is DeliveryLink.PlayConsole -> openLink(link.url)
                         is DeliveryLink.Firebase -> openLink(link.url)
                         is DeliveryLink.CodeHost -> openLink(link.url)

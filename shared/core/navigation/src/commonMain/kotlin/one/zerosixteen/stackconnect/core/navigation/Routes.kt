@@ -101,6 +101,10 @@ data class AnalyticsReportsRoute(val accountId: String, val appId: String) : Rou
 @Serializable
 data class TestFlightRoute(val accountId: String, val appId: String) : Route
 
+/** One build of an app in TestFlight. */
+@Serializable
+data class BuildRoute(val accountId: String, val appId: String, val buildId: String) : Route
+
 /** One thing a tester sent. @param areCrashes it is a crash, or else screenshots. */
 @Serializable
 data class FeedbackDetailRoute(val accountId: String, val appId: String, val areCrashes: Boolean, val feedbackId: String) : Route

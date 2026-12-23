@@ -46,6 +46,7 @@ import one.zerosixteen.stackconnect.core.model.BetaGroupModel
 import one.zerosixteen.stackconnect.core.model.canDelete
 import one.zerosixteen.stackconnect.core.model.canEdit
 import one.zerosixteen.stackconnect.core.model.displayVersion
+import one.zerosixteen.stackconnect.core.navigation.BuildRoute
 import one.zerosixteen.stackconnect.core.navigation.Navigator
 import one.zerosixteen.stackconnect.core.resources.Res
 import one.zerosixteen.stackconnect.core.resources.add_build
@@ -74,7 +75,6 @@ import one.zerosixteen.stackconnect.core.resources.test_information_required
 import one.zerosixteen.stackconnect.core.resources.testers_0674
 import one.zerosixteen.stackconnect.core.resources.type
 import one.zerosixteen.stackconnect.core.resources.you_must_complete_the_test_information
-import one.zerosixteen.stackconnect.feature.appstoreteam.BuildRoute
 import one.zerosixteen.stackconnect.feature.appstoreteam.TestInformationRoute
 import one.zerosixteen.stackconnect.feature.appstoreteam.TestersRoute
 import one.zerosixteen.stackconnect.feature.appstoreteam.common.LoadState

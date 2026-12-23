@@ -323,8 +323,7 @@ private fun TestFlightSummary.text(): String = listOfNotNull(
 
 @Composable
 private fun Reason(delivery: Delivery) {
-    val commit = delivery.run.commitSha?.take(SHORT_SHA) ?: return
-    if (delivery.targets.isEmpty()) return
+    val commit = delivery.run.commitSha?.take(SHORT_SHA) ?: "—"
     val run = delivery.run.runNumber ?: delivery.run.id
     StackSectionFooter(stringResource(Res.string.today_delivery_tracker_footnote_name, commit, run))
 }

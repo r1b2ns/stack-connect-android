@@ -84,7 +84,7 @@ private fun ReadyDeliveryPreview() = PreviewDelivery(
         previewDelivery(DeliveryState.READY),
         job = "Archive and upload to TestFlight",
         testers = TestFlightSummary(groupCount = 2, externalGroupCount = 1, testerCount = 18),
-        links = listOf(DeliveryLink.TestFlight("a", "1"), DeliveryLink.CodeHost(ProviderType.GITHUB, "https://github.com")),
+        links = listOf(DeliveryLink.TestFlight("a", "1", "42"), DeliveryLink.CodeHost(ProviderType.GITHUB, "https://github.com")),
     ),
 )
 

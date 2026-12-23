@@ -45,6 +45,7 @@ import one.zerosixteen.stackconnect.core.designsystem.theme.screenMargin
 import one.zerosixteen.stackconnect.core.model.AppPlatform
 import one.zerosixteen.stackconnect.core.model.BuildModel
 import one.zerosixteen.stackconnect.core.model.displayVersion
+import one.zerosixteen.stackconnect.core.navigation.BuildRoute
 import one.zerosixteen.stackconnect.core.navigation.Navigator
 import one.zerosixteen.stackconnect.core.resources.Res
 import one.zerosixteen.stackconnect.core.resources.UiText
@@ -61,7 +62,6 @@ import one.zerosixteen.stackconnect.core.resources.other
 import one.zerosixteen.stackconnect.core.resources.search_by_version_or_build
 import one.zerosixteen.stackconnect.core.resources.syncing
 import one.zerosixteen.stackconnect.core.resources.version_69ea
-import one.zerosixteen.stackconnect.feature.appstoreteam.BuildRoute
 import one.zerosixteen.stackconnect.feature.appstoreteam.common.LoadState
 import one.zerosixteen.stackconnect.feature.appstoreteam.common.LoadedList
 import one.zerosixteen.stackconnect.feature.appstoreteam.common.Panes

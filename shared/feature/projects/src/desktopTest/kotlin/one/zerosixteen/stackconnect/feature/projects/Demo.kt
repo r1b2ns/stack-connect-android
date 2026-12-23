@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.resetMain
@@ -59,6 +60,7 @@ import one.zerosixteen.stackconnect.core.providers.reviews.CustomerReviewsProvid
 import one.zerosixteen.stackconnect.core.rustcore.AppleSessionStore
 import one.zerosixteen.stackconnect.core.secrets.SecretStore
 import one.zerosixteen.stackconnect.core.sync.SyncService
+import one.zerosixteen.stackconnect.core.sync.code.RunJobsListener
 import one.zerosixteen.stackconnect.core.sync.data.ProjectPhotoStore
 import one.zerosixteen.stackconnect.core.sync.syncModule
 import one.zerosixteen.stackconnect.core.testing.FakeConnectivity
@@ -97,6 +99,9 @@ class Demo(mode: FakeDataMode) {
     private val connectivity = FakeConnectivity()
     private val models = ViewModelStore()
     val tracker = RecordingTracker()
+
+    /** The runs whose jobs a screen passed on. */
+    val reportedRuns = MutableStateFlow(emptyList<String>())
     val photos: File = createTempDirectory("projects").toFile()
 
     val application = koinApplication {
@@ -113,6 +118,7 @@ class Demo(mode: FakeDataMode) {
                 single<SecretStore> { FakeSecretStore() }
                 single<PreferenceStore> { FakePreferenceStore() }
                 single<AnalyticsTracker> { tracker }
+                single<RunJobsListener> { RunJobsListener { _, _, run, _ -> reportedRuns.update { it + run.id } } }
                 single { AppleSessionStatus(get()) }
                 single { GoogleLoginStatus(get()) }
                 single { CustomerReviewsProvider(get(), get()) }

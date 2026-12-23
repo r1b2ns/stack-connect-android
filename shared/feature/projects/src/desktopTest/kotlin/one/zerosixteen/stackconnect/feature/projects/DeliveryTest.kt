@@ -44,7 +44,12 @@ class DeliveryTest {
         assertEquals(DeliveryState.READY, state.delivery?.state)
         assertEquals("Archive and upload to TestFlight", state.job)
         assertNotNull(state.testers)
-        assertIs<DeliveryLink.TestFlight>(state.links.first())
+        val build = assertNotNull(state.delivery)
+            .targets
+            .single()
+            .build.id
+        assertEquals(build, assertIs<DeliveryLink.TestFlight>(state.links.first()).buildId)
+        assertEquals(listOf("8119"), reportedRuns.value)
         assertIs<DeliveryLink.CodeHost>(state.links.last())
         assertEquals(1, tracker.count(AnalyticsAction.DELIVERY_OPENED))
     }

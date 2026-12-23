@@ -21,9 +21,6 @@ internal data class TestInformationRoute(val accountId: String, val appId: Strin
 @Serializable
 internal data class BuildsRoute(val accountId: String, val appId: String, val platform: String? = null) : Route
 
-@Serializable
-internal data class BuildRoute(val accountId: String, val appId: String, val buildId: String) : Route
-
 /** What testers sent. @param areCrashes crashes, or else screenshots. */
 @Serializable
 internal data class FeedbackRoute(val accountId: String, val appId: String, val areCrashes: Boolean) : Route

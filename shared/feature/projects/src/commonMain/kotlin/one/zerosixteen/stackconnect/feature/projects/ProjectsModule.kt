@@ -37,7 +37,7 @@ val projectsModule: Module = module {
 
     single<DeliveryLookup> { StoredDeliveryLookup(get(), get()) }
     viewModel { (route: DeliveryRoute) ->
-        DeliveryViewModel(route, DeliveryDependencies(get(), get(), get(), get(), get(), get(), get(), get()), get())
+        DeliveryViewModel(route, DeliveryDependencies(get(), get(), get(), get(), get(), get(), get(), get(), getOrNull()), get())
     }
     viewModel { (route: RevenueRoute) -> RevenueViewModel(route, RevenueDependencies(get(), get(), get(), get(), get()), get()) }
 }

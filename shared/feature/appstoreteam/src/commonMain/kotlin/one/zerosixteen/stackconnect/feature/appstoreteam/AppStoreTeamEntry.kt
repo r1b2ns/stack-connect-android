@@ -8,6 +8,7 @@ import one.zerosixteen.stackconnect.core.model.AppPlatform
 import one.zerosixteen.stackconnect.core.model.BetaFeedbackKind
 import one.zerosixteen.stackconnect.core.navigation.AnalyticsReportsRoute
 import one.zerosixteen.stackconnect.core.navigation.AppStoreUsersRoute
+import one.zerosixteen.stackconnect.core.navigation.BuildRoute
 import one.zerosixteen.stackconnect.core.navigation.CertificateRoute
 import one.zerosixteen.stackconnect.core.navigation.CertificatesRoute
 import one.zerosixteen.stackconnect.core.navigation.DevicesRoute

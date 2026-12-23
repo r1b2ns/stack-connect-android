@@ -56,6 +56,7 @@ import one.zerosixteen.stackconnect.core.model.canAdd
 import one.zerosixteen.stackconnect.core.model.canDelete
 import one.zerosixteen.stackconnect.core.model.canView
 import one.zerosixteen.stackconnect.core.model.displayVersion
+import one.zerosixteen.stackconnect.core.navigation.BuildRoute
 import one.zerosixteen.stackconnect.core.navigation.Navigator
 import one.zerosixteen.stackconnect.core.navigation.Route
 import one.zerosixteen.stackconnect.core.resources.Res
@@ -79,7 +80,6 @@ import one.zerosixteen.stackconnect.core.resources.syncing
 import one.zerosixteen.stackconnect.core.resources.testers
 import one.zerosixteen.stackconnect.core.resources.testflight
 import one.zerosixteen.stackconnect.feature.appstoreteam.BetaGroupRoute
-import one.zerosixteen.stackconnect.feature.appstoreteam.BuildRoute
 import one.zerosixteen.stackconnect.feature.appstoreteam.BuildsRoute
 import one.zerosixteen.stackconnect.feature.appstoreteam.FeedbackRoute
 import one.zerosixteen.stackconnect.feature.appstoreteam.common.ActionRow
