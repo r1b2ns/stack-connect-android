@@ -83,6 +83,17 @@ class ContrastTest {
                 check("diff number $index", scheme.onSurfaceVariant, pair.background, TEXT)
             }
         }
+        val themes = listOf(
+            Triple(CodeColors.Light, DiffColors.Light, BrandLightColorScheme),
+            Triple(CodeColors.Dark, DiffColors.Dark, BrandDarkColorScheme),
+        )
+        for ((code, diff, scheme) in themes) {
+            listOf(code.keyword, code.string, code.number, code.comment).forEachIndexed { index, color ->
+                for (background in listOf(diff.added.background, diff.removed.background, scheme.surface)) {
+                    check("code part $index", color, background, TEXT)
+                }
+            }
+        }
         listOf(AuditColors.Light, AuditColors.Dark).forEach { audit ->
             listOf(audit.blue, audit.orange, audit.purple, audit.green, audit.red).forEachIndexed { index, pair ->
                 check("audit $index", pair.text, pair.background, TEXT)

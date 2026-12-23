@@ -24,7 +24,7 @@ data class DiffRow(val id: Int, val kind: Kind, val oldNumber: Int?, val newNumb
 
 /** The rows of a file. Build it once, off the main thread. */
 @Immutable
-class DiffRows private constructor(val all: List<DiffRow>) {
+class DiffRows private constructor(val all: List<DiffRow>, private val spans: Map<Int, List<CodeSpan>> = emptyMap()) {
     /** Headers and changed lines. */
     val changes: List<DiffRow> = all.filter { it.kind != DiffRow.Kind.CONTEXT }
     val additions: Int = all.count { it.kind == DiffRow.Kind.ADDED }
@@ -40,6 +40,40 @@ class DiffRows private constructor(val all: List<DiffRow>) {
             .orEmpty()
             .length,
     )
+
+    fun spansOf(row: DiffRow): List<CodeSpan> = spans[row.id].orEmpty()
+
+    /**
+     * The same rows with the colors of the language of [fileName]. Off the main thread as well. The old and the new text are
+     * read apart: a comment that a change opens does not color what it replaced.
+     */
+    fun highlighted(fileName: String): DiffRows {
+        val highlighter = CodeHighlighter.of(fileName)?.takeIf { all.size <= CodeHighlighter.MAX_LINES } ?: return this
+        val colored = mutableMapOf<Int, List<CodeSpan>>()
+
+        fun color(rows: List<DiffRow>) = highlighter.spans(rows.map { it.text }).forEachIndexed { index, spans ->
+            if (spans.isNotEmpty()) colored[rows[index].id] = spans
+        }
+        for (hunk in hunks()) {
+            color(hunk.filter { it.kind != DiffRow.Kind.ADDED })
+            color(hunk.filter { it.kind != DiffRow.Kind.REMOVED })
+        }
+        return DiffRows(all, colored)
+    }
+
+    /** What lies between two headers. */
+    private fun hunks(): List<List<DiffRow>> = buildList {
+        var current = mutableListOf<DiffRow>()
+        for (row in all) {
+            if (row.kind == DiffRow.Kind.HUNK) {
+                add(current)
+                current = mutableListOf()
+            } else {
+                current += row
+            }
+        }
+        add(current)
+    }
 
     companion object {
         fun of(hunks: List<DiffHunk>): DiffRows {

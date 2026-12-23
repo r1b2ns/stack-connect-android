@@ -241,9 +241,7 @@ private fun ImageOrText(image: MarkdownImage) {
     if (image.isVector) return ImageLabel(image, open)
     val model = when (val source = image.source) {
         is MarkdownImageSource.Remote -> source.url
-
-        // The code feature adds the loader that reads it with the account.
-        is MarkdownImageSource.Repository -> source
+        is MarkdownImageSource.Repository -> LocalRepositoryImages.current?.invoke(source.path) ?: source
     }
     SubcomposeAsyncImage(
         model = model,

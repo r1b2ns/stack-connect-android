@@ -1,6 +1,7 @@
 package one.zerosixteen.stackconnect.core.designsystem.markdown
 
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import one.zerosixteen.stackconnect.core.model.full
 
@@ -41,6 +42,12 @@ data class MarkdownText(val text: String, val spans: List<MarkdownSpan> = emptyL
 data class MarkdownSpan(val start: Int, val end: Int, val styles: Set<Style>, val link: String? = null) {
     enum class Style { BOLD, ITALIC, STRIKE, CODE }
 }
+
+/**
+ * What Coil loads for the image at a path of the repository on screen. Without it such an image shows its text: only the
+ * screens of a repository know the account that reads it.
+ */
+val LocalRepositoryImages = staticCompositionLocalOf<((path: String) -> Any)?> { null }
 
 sealed interface MarkdownImageSource {
     data class Remote(val url: String) : MarkdownImageSource

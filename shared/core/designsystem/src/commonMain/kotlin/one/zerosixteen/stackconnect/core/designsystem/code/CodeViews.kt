@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -22,11 +23,13 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.selection.DisableSelection
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -35,15 +38,20 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 import one.zerosixteen.stackconnect.core.designsystem.component.StackCopyButton
 import one.zerosixteen.stackconnect.core.designsystem.icon.scaledWithText
 import one.zerosixteen.stackconnect.core.designsystem.theme.CodeBlockColors
+import one.zerosixteen.stackconnect.core.designsystem.theme.CodeColors
 import one.zerosixteen.stackconnect.core.designsystem.theme.DiffColors
 import one.zerosixteen.stackconnect.core.designsystem.theme.PreviewTheme
 import one.zerosixteen.stackconnect.core.designsystem.theme.Spacing
@@ -165,7 +173,7 @@ fun StackDiffLines(
             items(shown.size, key = { shown[it].id }) { index ->
                 val row = shown[index]
                 Column {
-                    DiffLineRow(row, style, gutter, wrapsLines, row.id == selectedId, selectLabel, onSelect)
+                    DiffLineRow(row, rows.spansOf(row), style, gutter, wrapsLines, row.id == selectedId, selectLabel, onSelect)
                     if (annotation != null) Box(pinned) { annotation(row) }
                 }
             }
@@ -175,9 +183,83 @@ fun StackDiffLines(
 
 private const val SAMPLE = 20
 
+/**
+ * The text of a file with its line numbers, which stay in view while the lines scroll sideways.
+ *
+ * Only the lines on screen can be selected: offer a copy of the whole text as well.
+ */
+@Composable
+fun StackCodeLines(
+    rows: DiffRows,
+    modifier: Modifier = Modifier,
+    wrapsLines: Boolean = false,
+    contentPadding: PaddingValues = PaddingValues(),
+    listState: LazyListState = rememberLazyListState(),
+) {
+    val style = MaterialTheme.typography.bodySmall.monospace()
+    val measurer = rememberTextMeasurer()
+    val charWidth = with(LocalDensity.current) { (measurer.measure("0".repeat(SAMPLE), style).size.width / SAMPLE.toFloat()).toDp() }
+    val gutter = charWidth * rows.numberDigits + Spacing.l
+    BoxWithConstraints(modifier) {
+        val lineWidth = if (wrapsLines) maxWidth else maxOf(maxWidth, gutter + charWidth * (rows.widestColumns + 1) + Spacing.l)
+        val sideways = rememberScrollState()
+        SelectionContainer {
+            LazyColumn(
+                if (wrapsLines) Modifier.fillMaxSize() else Modifier.fillMaxHeight().horizontalScroll(sideways).width(lineWidth),
+                state = listState,
+                contentPadding = contentPadding,
+            ) {
+                items(rows.all.size, key = { it }) { index ->
+                    val row = rows.all[index]
+                    // The lines have one height, so that the gutter has no gaps between them.
+                    Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
+                        DisableSelection {
+                            Box(
+                                Modifier
+                                    .zIndex(1f)
+                                    .graphicsLayer { translationX = if (wrapsLines) 0f else sideways.value.toFloat() }
+                                    .fillMaxHeight()
+                                    .background(MaterialTheme.colorScheme.surfaceContainerLow)
+                                    .clearAndSetSemantics {},
+                            ) { LineNumber(row.newNumber, gutter, style) }
+                        }
+                        Text(
+                            row.text.colored(rows.spansOf(row)),
+                            Modifier.padding(start = Spacing.s).then(if (wrapsLines) Modifier.weight(1f) else Modifier),
+                            style = style,
+                            softWrap = wrapsLines,
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun String.colored(spans: List<CodeSpan>): AnnotatedString {
+    if (spans.isEmpty()) return AnnotatedString(this)
+    val colors = CodeColors.current
+    return remember(this, spans, colors) {
+        buildAnnotatedString {
+            append(this@colored)
+            for (span in spans) {
+                val color = when (span.token) {
+                    CodeToken.KEYWORD -> colors.keyword
+                    CodeToken.STRING -> colors.string
+                    CodeToken.NUMBER -> colors.number
+                    CodeToken.COMMENT -> colors.comment
+                }
+                addStyle(SpanStyle(color = color), span.start, span.end)
+            }
+        }
+    }
+}
+
 @Composable
 private fun DiffLineRow(
     row: DiffRow,
+    spans: List<CodeSpan>,
     style: TextStyle,
     gutter: Dp,
     wraps: Boolean,
@@ -224,7 +306,13 @@ private fun DiffLineRow(
             else -> " " to scheme.onSurfaceVariant
         }
         Text("$sign ", style = style, color = signColor)
-        Text(row.text, if (wraps) Modifier.weight(1f) else Modifier, style = style, color = scheme.onSurface, softWrap = wraps)
+        Text(
+            row.text.colored(spans),
+            if (wraps) Modifier.weight(1f) else Modifier,
+            style = style,
+            color = scheme.onSurface,
+            softWrap = wraps,
+        )
     }
 }
 
@@ -306,5 +394,6 @@ private fun CodePreview() = PreviewTheme {
         }
         StackDiffLines(rows, Modifier.height(140.dp))
         StackDiffPreview(rows)
+        StackCodeLines(DiffRows.ofText("// A route.\nval route = Route(3, \"North\")").highlighted("Route.kt"), Modifier.height(60.dp))
     }
 }

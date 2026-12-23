@@ -38,6 +38,20 @@ data class DiffColors(val added: TintPair, val removed: TintPair, val hunk: Tint
     }
 }
 
+/** The parts of code. They are read on the screen and on the backgrounds of [DiffColors]. */
+@Immutable
+data class CodeColors(val keyword: Color, val string: Color, val number: Color, val comment: Color) {
+    companion object {
+        val Light = CodeColors(Color(0xFF8E2A8B), Color(0xFF9A3B10), Color(0xFF1C4FA0), Color(0xFF4F5B66))
+        val Dark = CodeColors(Color(0xFFFF9BD2), Color(0xFFFFB68A), Color(0xFFA9C9FF), Color(0xFFB2BCC6))
+
+        val current: CodeColors
+            @Composable
+            @ReadOnlyComposable
+            get() = if (LocalIsDarkTheme.current) Dark else Light
+    }
+}
+
 /** Background and text of a block of code, the same in light and dark. */
 object CodeBlockColors {
     val background = Color(0xFF1C1C1E)
