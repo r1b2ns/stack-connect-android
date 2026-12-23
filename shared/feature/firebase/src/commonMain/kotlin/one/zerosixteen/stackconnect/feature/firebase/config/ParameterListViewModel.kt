@@ -18,6 +18,7 @@ import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsScreen
 import one.zerosixteen.stackconnect.core.appstoreui.asDateTime
 import one.zerosixteen.stackconnect.core.common.AppError
 import one.zerosixteen.stackconnect.core.common.AppError.Refused.Reason
+import one.zerosixteen.stackconnect.core.designsystem.search.StackSearch
 import one.zerosixteen.stackconnect.core.resources.Res
 import one.zerosixteen.stackconnect.core.resources.UiText
 import one.zerosixteen.stackconnect.core.resources.android_rc_latest_loaded
@@ -40,6 +41,10 @@ data class ParameterItem(
     val description: String?,
     val isEdited: Boolean,
 )
+
+/** By name, value or description. */
+internal fun List<ParameterItem>.matching(query: String): List<ParameterItem> =
+    StackSearch.filter(this, query) { listOf(it.name, (it.value as? UiText.Plain)?.value, it.description) }
 
 @Immutable
 data class LastPublished(val number: String, val author: String?, val time: Instant?)

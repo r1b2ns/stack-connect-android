@@ -53,7 +53,6 @@ import one.zerosixteen.stackconnect.core.designsystem.component.stackGroup
 import one.zerosixteen.stackconnect.core.designsystem.component.withExtra
 import one.zerosixteen.stackconnect.core.designsystem.icon.StackIconTile
 import one.zerosixteen.stackconnect.core.designsystem.icon.generated.StackIcons
-import one.zerosixteen.stackconnect.core.designsystem.search.StackSearch
 import one.zerosixteen.stackconnect.core.designsystem.search.StackSearchBar
 import one.zerosixteen.stackconnect.core.designsystem.theme.PreviewTheme
 import one.zerosixteen.stackconnect.core.designsystem.theme.Spacing
@@ -305,7 +304,7 @@ private fun ParameterSearch(parameters: List<ParameterItem>, onOpen: (String) ->
     val query = rememberTextFieldState()
     StackSearchBar(query, stringResource(Res.string.search_parameters), Modifier.padding(bottom = Spacing.s)) { close ->
         val text = query.text.trim().toString()
-        val found = StackSearch.filter(parameters, text) { listOf(it.name, it.description) }
+        val found = parameters.matching(text)
         TrackSearch(text, found.size)
         if (found.isEmpty()) {
             StackNoResults(text)

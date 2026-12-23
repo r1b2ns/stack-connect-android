@@ -35,6 +35,7 @@ import one.zerosixteen.stackconnect.core.resources.config_published
 import one.zerosixteen.stackconnect.feature.firebase.config.ConditionEditorViewModel
 import one.zerosixteen.stackconnect.feature.firebase.config.ConditionForm
 import one.zerosixteen.stackconnect.feature.firebase.config.ConditionListViewModel
+import one.zerosixteen.stackconnect.feature.firebase.config.ParameterItem
 import one.zerosixteen.stackconnect.feature.firebase.config.ParameterListViewModel
 import one.zerosixteen.stackconnect.feature.firebase.config.ParameterViewModel
 import one.zerosixteen.stackconnect.feature.firebase.config.PublishIssue
@@ -42,6 +43,7 @@ import one.zerosixteen.stackconnect.feature.firebase.config.RemoteConfigEdit
 import one.zerosixteen.stackconnect.feature.firebase.config.RemoteConfigRepository
 import one.zerosixteen.stackconnect.feature.firebase.config.RuleForm
 import one.zerosixteen.stackconnect.feature.firebase.config.StoredDraft
+import one.zerosixteen.stackconnect.feature.firebase.config.matching
 import one.zerosixteen.stackconnect.feature.firebase.config.withoutParameter
 import org.koin.core.parameter.parametersOf
 import kotlin.test.Test
@@ -98,6 +100,15 @@ class RemoteConfigTest {
 
     private class WithoutEtag(private val real: FirebaseConnection) : FirebaseConnection by real {
         override suspend fun template(projectId: String) = real.template(projectId).map { it.copy(etag = null) }
+    }
+
+    @Test
+    fun aParameterIsFoundByItsValueToo() {
+        fun item(name: String, value: String, description: String? = null) =
+            ParameterItem(name, null, UiText.Plain(value), 0, description, isEdited = false)
+        val items = listOf(item("map_style", "Topographic"), item("limit", "12", "How many maps"), item("theme", "auto"))
+        assertEquals(listOf("map_style"), items.matching(" topo ").map { it.name })
+        assertEquals(listOf("map_style", "limit"), items.matching("map").map { it.name })
     }
 
     @Test
