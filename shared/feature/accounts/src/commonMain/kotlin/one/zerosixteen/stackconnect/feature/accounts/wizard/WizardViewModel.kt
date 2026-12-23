@@ -44,6 +44,7 @@ import one.zerosixteen.stackconnect.core.preferences.PreferenceKeys
 import one.zerosixteen.stackconnect.core.preferences.PreferenceStore
 import one.zerosixteen.stackconnect.core.preferences.get
 import one.zerosixteen.stackconnect.core.providers.appstore.AppStoreKeyType
+import one.zerosixteen.stackconnect.core.providers.google.GoogleSignInResult
 import one.zerosixteen.stackconnect.core.resources.Res
 import one.zerosixteen.stackconnect.core.resources.UiText
 import one.zerosixteen.stackconnect.core.resources.account_name_is_required
@@ -89,6 +90,8 @@ internal data class WizardState(
     val selected: Set<String> = emptySet(),
     val review: List<ReviewRow> = emptyList(),
     val role: AccountRole = AccountRole.UNSPECIFIED,
+    /** Google was asked and gave enough to go on. */
+    val isGoogleReady: Boolean = false,
     val asksRescue: Boolean = false,
     /** Closing loses what was typed. */
     val asksDiscard: Boolean = false,
@@ -302,7 +305,9 @@ internal class WizardViewModel(
         name.clearText()
         developerId.clearText()
         wasNameTyped = false
-        change { it.copy(role = AccountRole.UNSPECIFIED, items = emptyList(), selected = emptySet(), keyHint = null) }
+        change {
+            it.copy(role = AccountRole.UNSPECIFIED, items = emptyList(), selected = emptySet(), keyHint = null, isGoogleReady = false)
+        }
     }
 
     /** From the first step it closes the wizard. */
@@ -351,7 +356,7 @@ internal class WizardViewModel(
         change { it.copy(isWorking = true, activity = activity, problem = null) }
         viewModelScope.launch {
             val result = block()
-            change { it.copy(isWorking = false, activity = null) }
+            change { it.copy(isWorking = false, activity = null, isGoogleReady = (connector as? GoogleConnector)?.isReady == true) }
             handle(result)
         }
     }
@@ -429,7 +434,7 @@ internal class WizardViewModel(
 
     private fun leaveItems(now: WizardState, connector: AccountConnector) {
         // An empty list can be added, and so can teams that are all here: that renews their sign-in.
-        if (now.selected.isEmpty() && now.selectable.isNotEmpty()) {
+        if (now.selected.isEmpty() && (now.selectable.isNotEmpty() || now.method == WizardMethod.GOOGLE)) {
             val text = when {
                 now.method == WizardMethod.APPLE_ID -> Res.string.android_select_one_team
                 now.kind == WizardKind.GOOGLE_PLAY -> Res.string.select_at_least_one_app
@@ -614,6 +619,14 @@ internal class WizardViewModel(
         work(google.activity) { google.grantAccess() }
     }
 
+    private val googleListener = object : GoogleConnector.Listener {
+        override fun onSignInStarted() = report.onGoogleStarted(current.value)
+
+        override fun onSignInEnded(result: GoogleSignInResult) = report.onGoogleEnded(current.value, result)
+
+        override fun onListing(activity: UiText) = change { it.copy(activity = activity) }
+    }
+
     fun onAppleIdTyped() {
         val appleId = connector as? AppleIdConnector ?: return
         viewModelScope.launch { appleId.onEmailChanged() }
@@ -650,7 +663,7 @@ internal class WizardViewModel(
                 WizardMethod.APPLE_ID -> all.appleId(now.reconnecting)
                 WizardMethod.TEAM_KEY, WizardMethod.INDIVIDUAL_KEY -> all.appStoreKey
                 WizardMethod.SERVICE_ACCOUNT -> all.serviceAccount(checkNotNull(provider))
-                WizardMethod.GOOGLE -> all.google(checkNotNull(provider), now.reconnecting)
+                WizardMethod.GOOGLE -> all.google(checkNotNull(provider), now.reconnecting).also { it.listener = googleListener }
                 WizardMethod.ACCESS_TOKEN -> all.token(checkNotNull(provider), now.reconnecting)
                 WizardMethod.EXPORT_FILE -> all.file(now.reconnecting)
             }
@@ -665,7 +678,11 @@ internal class WizardViewModel(
     override fun onCleared() {
         connectors.values.forEach { it.clear() }
         val appleIds = connectors.values.filterIsInstance<AppleIdConnector>()
-        dependencies.scope.launch { appleIds.forEach { it.release() } }
+        val googleLogins = connectors.values.filterIsInstance<GoogleConnector>()
+        dependencies.scope.launch {
+            appleIds.forEach { it.release() }
+            googleLogins.forEach { it.release() }
+        }
     }
 
     private companion object {

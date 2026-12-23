@@ -15,6 +15,7 @@ import one.zerosixteen.stackconnect.core.model.AccountAuthMethod
 import one.zerosixteen.stackconnect.core.model.ProviderType
 import one.zerosixteen.stackconnect.core.navigation.ConnectAccountRoute
 import one.zerosixteen.stackconnect.core.providers.category
+import one.zerosixteen.stackconnect.core.providers.google.GoogleSignInResult
 
 /** What the wizard tells analytics: never what was typed, the name of a file or the text of an error. */
 internal class WizardReport(private val route: ConnectAccountRoute, private val analytics: AnalyticsTracker) {
@@ -63,6 +64,29 @@ internal class WizardReport(private val route: ConnectAccountRoute, private val 
             else -> null
         }
         if (action != null) analytics.track(AnalyticsEvent.action(action, AnalyticsResult.FAILURE, screen, kind(state) + error(problem)))
+    }
+
+    fun onGoogleStarted(state: WizardState) =
+        analytics.track(AnalyticsEvent.action(AnalyticsAction.GOOGLE_SIGN_IN_STARTED, null, screen, kind(state)))
+
+    /** A failure is a problem of the step, and a repair counts when it is saved. */
+    fun onGoogleEnded(state: WizardState, result: GoogleSignInResult) {
+        val (outcome, details) = when (result) {
+            GoogleSignInResult.Cancelled -> {
+                AnalyticsResult.CANCELLED to emptyMap()
+            }
+
+            is GoogleSignInResult.SignedIn -> {
+                val left = AnalyticsParameterKey.MISSING_SCOPE_COUNT to result.login.missingFeatures.size.analytics
+                AnalyticsResult.SUCCESS to mapOf(left)
+            }
+
+            is GoogleSignInResult.Failed -> {
+                return
+            }
+        }
+        if (outcome == AnalyticsResult.SUCCESS && state.isReconnect) return
+        analytics.track(AnalyticsEvent.action(AnalyticsAction.GOOGLE_SIGN_IN, outcome, screen, kind(state) + details))
     }
 
     fun onSaved(state: WizardState, count: Int) {

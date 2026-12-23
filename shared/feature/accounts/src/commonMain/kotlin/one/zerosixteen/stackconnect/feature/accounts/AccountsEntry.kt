@@ -33,6 +33,7 @@ import one.zerosixteen.stackconnect.core.designsystem.analytics.TrackedScreen
 import one.zerosixteen.stackconnect.core.designsystem.component.StackCover
 import one.zerosixteen.stackconnect.core.designsystem.component.StackSnackbarState
 import one.zerosixteen.stackconnect.core.designsystem.component.rememberStackSnackbarState
+import one.zerosixteen.stackconnect.core.navigation.AccountPushSettingsRoute
 import one.zerosixteen.stackconnect.core.navigation.AccountRoute
 import one.zerosixteen.stackconnect.core.navigation.AccountSettingsRoute
 import one.zerosixteen.stackconnect.core.navigation.AccountsRoute
@@ -44,7 +45,6 @@ import one.zerosixteen.stackconnect.core.navigation.FeatureEntry
 import one.zerosixteen.stackconnect.core.navigation.IdentifiersRoute
 import one.zerosixteen.stackconnect.core.navigation.Navigator
 import one.zerosixteen.stackconnect.core.navigation.ProfilesRoute
-import one.zerosixteen.stackconnect.core.navigation.PushSettingsRoute
 import one.zerosixteen.stackconnect.core.navigation.Route
 import one.zerosixteen.stackconnect.core.resources.UiText
 import one.zerosixteen.stackconnect.core.resources.resolve
@@ -193,7 +193,7 @@ private fun AccountPlace.route(accountId: String): Route = when (this) {
     AccountPlace.PROFILES -> ProfilesRoute(accountId)
     AccountPlace.SETTINGS, AccountPlace.EXPORT -> AccountSettingsRoute(accountId)
     AccountPlace.CREDENTIALS -> AccountCredentialsRoute(accountId)
-    AccountPlace.PUSH -> PushSettingsRoute()
+    AccountPlace.PUSH -> AccountPushSettingsRoute(accountId)
 }
 
 @Composable

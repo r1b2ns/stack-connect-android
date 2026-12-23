@@ -56,7 +56,6 @@ import one.zerosixteen.stackconnect.core.resources.Res
 import one.zerosixteen.stackconnect.core.resources.UiText
 import one.zerosixteen.stackconnect.core.resources.access_not_granted
 import one.zerosixteen.stackconnect.core.resources.accounts_added_with_sign_in_with_google
-import one.zerosixteen.stackconnect.core.resources.android_googles_page_opens_in_browser
 import one.zerosixteen.stackconnect.core.resources.android_open_on_target_device
 import one.zerosixteen.stackconnect.core.resources.android_paste
 import one.zerosixteen.stackconnect.core.resources.asString
@@ -69,6 +68,8 @@ import one.zerosixteen.stackconnect.core.resources.file
 import one.zerosixteen.stackconnect.core.resources.file_password
 import one.zerosixteen.stackconnect.core.resources.gitlab_address
 import one.zerosixteen.stackconnect.core.resources.go_to_settings_accounts_and_tap_import
+import one.zerosixteen.stackconnect.core.resources.google_account
+import one.zerosixteen.stackconnect.core.resources.googles_page_opens_in_a_secure_system
 import one.zerosixteen.stackconnect.core.resources.grant_access
 import one.zerosixteen.stackconnect.core.resources.how_it_works
 import one.zerosixteen.stackconnect.core.resources.how_stackconnect_handles_your
@@ -103,6 +104,7 @@ import one.zerosixteen.stackconnect.core.resources.these_stay_off_because_their_
 import one.zerosixteen.stackconnect.core.resources.use_another_google_account
 import one.zerosixteen.stackconnect.core.resources.what_the_token_needs
 import one.zerosixteen.stackconnect.core.resources.you_approve_the_access_and_the_sign_in
+import one.zerosixteen.stackconnect.core.resources.you_signed_in_again_as_accounts_already
 import one.zerosixteen.stackconnect.feature.accounts.platform.FileKind
 import one.zerosixteen.stackconnect.feature.accounts.platform.rememberFilePicker
 import one.zerosixteen.stackconnect.feature.accounts.platform.rememberSystemActions
@@ -216,7 +218,7 @@ private fun ColumnScope.GoogleForm(state: WizardState, connector: GoogleConnecto
     val google by connector.state.collectAsStateWithLifecycle()
     StackTrustCard(
         listOf(
-            TrustFact(StackIcons.Language, stringResource(Res.string.android_googles_page_opens_in_browser)),
+            TrustFact(StackIcons.Language, stringResource(Res.string.googles_page_opens_in_a_secure_system)),
             TrustFact(StackIcons.VisibilityOff, stringResource(Res.string.stackconnect_never_sees_your_google)),
             TrustFact(StackIcons.LockFilled, stringResource(Res.string.you_approve_the_access_and_the_sign_in)),
         ),
@@ -231,7 +233,7 @@ private fun ColumnScope.GoogleForm(state: WizardState, connector: GoogleConnecto
         ),
     )
     if (google.isSignedIn) {
-        StackCard(title = stringResource(Res.string.signed_in_as), subtitle = google.email) {
+        StackCard(title = stringResource(Res.string.signed_in_as), subtitle = google.email ?: stringResource(Res.string.google_account)) {
             StackButton(
                 stringResource(Res.string.use_another_google_account),
                 { viewModel.googleSignIn(choosesAccount = true) },
@@ -240,11 +242,24 @@ private fun ColumnScope.GoogleForm(state: WizardState, connector: GoogleConnecto
             )
         }
     }
+    if (google.revivesAccounts) {
+        val name = google.email ?: stringResource(Res.string.google_account)
+        StackNoticeRow(
+            stringResource(Res.string.you_signed_in_again_as_accounts_already, name),
+            icon = StackIcons.CheckCircleFilled,
+            tone = StatusTone.SUCCESS,
+        )
+    }
     if (google.missingFeatures.isNotEmpty()) {
         StackCard(title = stringResource(Res.string.access_not_granted)) {
             google.missingFeatures.forEach { StackNoticeRow(it.asString(), icon = StackIcons.WarningFilled, tone = StatusTone.WARNING) }
             StackSectionFooter(stringResource(Res.string.these_stay_off_because_their_checkbox))
-            StackButton(stringResource(Res.string.grant_access), viewModel::grantGoogleAccess, emphasis = ButtonEmphasis.TONAL)
+            StackButton(
+                stringResource(Res.string.grant_access),
+                viewModel::grantGoogleAccess,
+                emphasis = ButtonEmphasis.TONAL,
+                enabled = !state.isWorking,
+            )
         }
     }
     GuideRow(state, viewModel::openGuide)

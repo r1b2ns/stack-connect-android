@@ -37,6 +37,8 @@ import one.zerosixteen.stackconnect.core.resources.connection
 import one.zerosixteen.stackconnect.core.resources.google_account
 import one.zerosixteen.stackconnect.core.resources.google_didnt_grant_the_access
 import one.zerosixteen.stackconnect.core.resources.google_didnt_grant_the_access_61a6
+import one.zerosixteen.stackconnect.core.resources.looking_for_your_firebase_projects
+import one.zerosixteen.stackconnect.core.resources.looking_for_your_google_play_apps
 import one.zerosixteen.stackconnect.core.resources.selected
 import one.zerosixteen.stackconnect.core.resources.sign_in_with_google_first
 import one.zerosixteen.stackconnect.core.resources.stored
@@ -56,7 +58,13 @@ import kotlin.time.Clock
 
 /** What the step shows of the Google login. */
 @Immutable
-internal data class GoogleState(val email: String? = null, val isSignedIn: Boolean = false, val missingFeatures: List<UiText> = emptyList())
+internal data class GoogleState(
+    val email: String? = null,
+    val isSignedIn: Boolean = false,
+    val missingFeatures: List<UiText> = emptyList(),
+    /** The accounts that already use this login work again. */
+    val revivesAccounts: Boolean = false,
+)
 
 /** An account of Google Play or Firebase through a Google login. The page of Google is behind [GoogleAccountSignIn]. */
 internal class GoogleConnector(
@@ -74,25 +82,51 @@ internal class GoogleConnector(
     private var read: List<WizardItem> = emptyList()
     private val isPlay = provider == ProviderType.GOOGLE_PLAY
 
+    /** Signed in for the first time here: they go again if nothing is added with them. */
+    private val newLogins = mutableSetOf<String>()
+
+    /** Hears what happens while a step runs. */
+    var listener: Listener? = null
+
+    /** "Continue" goes on with the login, without the page of Google. */
+    val isReady: Boolean get() = login?.isMissingRequiredAccess == false
+
+    interface Listener {
+        fun onSignInStarted()
+
+        /** Not told about a failure: that is the result of the step. */
+        fun onSignInEnded(result: GoogleSignInResult)
+
+        /** The page of Google is closed and the app asks the service. */
+        fun onListing(activity: UiText)
+    }
+
     override val items: List<WizardItem> get() = read
-    override val startsWithAll: Boolean get() = false
     override val hasInput: Boolean get() = login != null
     override val activity: UiText get() = UiText.of(Res.string.waiting_for_google)
     override val suggestedName: String? get() = login?.email
 
     override suspend fun check(): StepResult {
-        val known = login ?: return signIn(choosesAccount = false)
-        return if (known.isMissingRequiredAccess) refusedAccess() else use(known)
+        // Without the access to list anything, the way on is the page of Google.
+        val known = login?.takeUnless { it.isMissingRequiredAccess } ?: return signIn(choosesAccount = false)
+        return use(known)
     }
 
     suspend fun signIn(choosesAccount: Boolean): StepResult {
         val expected = reconnecting?.let { storedLogin(it) }
-        return after(google.signIn(provider, expected, choosesAccount))
+        return ask { google.signIn(provider, expected, choosesAccount) }
     }
 
     suspend fun grantAccess(): StepResult {
         val known = login ?: return signIn(choosesAccount = false)
-        return after(google.grantMissingAccess(known, provider))
+        return ask { google.grantMissingAccess(known, provider) }
+    }
+
+    private suspend fun ask(page: suspend () -> GoogleSignInResult): StepResult {
+        listener?.onSignInStarted()
+        val result = page()
+        if (result !is GoogleSignInResult.Failed) listener?.onSignInEnded(result)
+        return after(result)
     }
 
     private suspend fun after(result: GoogleSignInResult): StepResult = when (result) {
@@ -105,11 +139,23 @@ internal class GoogleConnector(
         }
 
         is GoogleSignInResult.SignedIn -> {
-            login = result.login
-            current.value = GoogleState(result.login.email, isSignedIn = true, result.login.missingFeatures)
-            if (result.login.isMissingRequiredAccess) refusedAccess() else use(result.login)
+            val before = login
+            val signedIn = result.login
+            if (signedIn.isNew) newLogins += signedIn.loginId
+            login = signedIn
+            current.value = GoogleState(signedIn.email, isSignedIn = true, signedIn.missingFeatures, revives(signedIn))
+            when {
+                signedIn.isMissingRequiredAccess -> refusedAccess()
+
+                // Said once, here: the user can allow it now or go on without it.
+                signedIn.missingFeatures.isNotEmpty() && before?.missingFeatures != signedIn.missingFeatures -> StepResult.Stay
+
+                else -> use(signedIn)
+            }
         }
     }
+
+    private suspend fun revives(login: GoogleLogin) = reconnecting == null && !login.isNew && accountsUsing(login.loginId).isNotEmpty()
 
     private fun refusedAccess(): StepResult {
         val text = if (reconnecting == null) {
@@ -138,10 +184,12 @@ internal class GoogleConnector(
     }
 
     private suspend fun list(loginId: String): Outcome<List<WizardItem>> = if (isPlay) {
+        listener?.onListing(UiText.of(Res.string.looking_for_your_google_play_apps))
         connections.play(GooglePlayCredentials("", loginId)).use { play ->
             play.apps().map { apps -> apps.map { WizardItem(it.packageName, it.displayName, it.packageName) } }
         }
     } else {
+        listener?.onListing(UiText.of(Res.string.looking_for_your_firebase_projects))
         connections.firebase(FirebaseCredentials("", loginId)).use { firebase ->
             firebase.projects().map { all -> all.map { WizardItem(it.projectId, it.displayName, it.projectId) } }
         }
@@ -156,6 +204,8 @@ internal class GoogleConnector(
         val scope = account.appsBundles.orEmpty()
         val isReached = if (scope.isEmpty()) reached.isNotEmpty() else scope.any { it in reached }
         if (!isReached) {
+            // Another person may have the access: the next try asks who.
+            forget()
             val text = if (isPlay) Res.string.this_google_account_cant_see_this else Res.string.this_google_account_cant_open_this
             return problem(UiText.of(text), category = AnalyticsErrorCategory.FORBIDDEN)
         }
@@ -167,8 +217,9 @@ internal class GoogleConnector(
         return if (saved is Outcome.Success) StepResult.Saved(listOf(account.name)) else notSaved
     }
 
-    private suspend fun accountsUsing(loginId: String): List<AccountModel> =
-        accounts.all().filter { it.providerType == provider && storedLogin(it) == loginId }
+    private suspend fun accountsUsing(loginId: String, anyProvider: Boolean = false): List<AccountModel> = accounts.all().filter {
+        it.authMethod == AccountAuthMethod.GOOGLE_SIGN_IN && (anyProvider || it.providerType == provider) && storedLogin(it) == loginId
+    }
 
     // Both services store the same.
     private suspend fun storedLogin(account: AccountModel): String? =
@@ -227,7 +278,16 @@ internal class GoogleConnector(
         ReviewRow(UiText.of(Res.string.stored), UiText.of(Res.string.the_sign_in_in_this_devices_keychain)),
     )
 
-    override fun clear() {
+    /** Ends the logins that this wizard made and no account uses. Call it when the wizard is gone. */
+    suspend fun release() {
+        val unused = newLogins.filter { id -> accountsUsing(id, anyProvider = true).isEmpty() }
+        newLogins.clear()
+        unused.forEach { google.signOut(it) }
+    }
+
+    override fun clear() = forget()
+
+    private fun forget() {
         login = null
         read = emptyList()
         current.value = GoogleState()

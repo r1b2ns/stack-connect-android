@@ -248,6 +248,7 @@ private fun nextText(state: WizardState): String? = when (state.step) {
     WizardStep.CREDENTIALS -> stringResource(
         when {
             state.isReconnect && state.method == WizardMethod.EXPORT_FILE -> Res.string.import_again
+            state.isGoogleReady -> Res.string.continue_text
             state.isReconnect && state.method != WizardMethod.ACCESS_TOKEN -> Res.string.sign_in_again
             state.method == WizardMethod.GOOGLE -> Res.string.continue_with_google
             else -> Res.string.continue_text
