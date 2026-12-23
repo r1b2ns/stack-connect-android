@@ -25,12 +25,15 @@ import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.ModalBottomSheetProperties
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SheetValue
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -54,6 +57,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import one.zerosixteen.stackconnect.core.designsystem.adaptive.WidthClass
 import one.zerosixteen.stackconnect.core.designsystem.adaptive.currentWidthClass
 import one.zerosixteen.stackconnect.core.designsystem.icon.StackIcon
@@ -89,6 +93,7 @@ fun StackConfirmDialog(
     isDestructive: Boolean = false,
     dismissText: String = stringResource(Res.string.cancel),
 ) {
+    CountsAsOpenWindow()
     AlertDialog(
         onDismissRequest = onDismiss,
         confirmButton = { StackButton(confirmText, onConfirm, emphasis = ButtonEmphasis.TEXT, isDestructive = isDestructive) },
@@ -108,6 +113,7 @@ fun StackErrorDialog(
     modifier: Modifier = Modifier,
     onShare: (() -> Unit)? = null,
 ) {
+    CountsAsOpenWindow()
     AlertDialog(
         onDismissRequest = onDismiss,
         confirmButton = { StackButton(stringResource(Res.string.ok), onDismiss, emphasis = ButtonEmphasis.TEXT) },
@@ -141,6 +147,7 @@ fun StackNameDialog(
         if (!isMissing) onSave(trimmed)
     }
     LaunchedEffect(Unit) { focus.requestFocus() }
+    CountsAsOpenWindow()
     AlertDialog(
         onDismissRequest = onDismiss,
         confirmButton = { StackButton(confirmText, save, emphasis = ButtonEmphasis.TEXT) },
@@ -174,6 +181,7 @@ fun StackFieldsDialog(
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    CountsAsOpenWindow()
     AlertDialog(
         onDismissRequest = onDismiss,
         confirmButton = { StackButton(confirmText, onConfirm, emphasis = ButtonEmphasis.TEXT) },
@@ -255,6 +263,7 @@ fun StackFormDialog(
     val isCompact = currentWidthClass() == WidthClass.COMPACT
     val noInsets = WindowInsets(0.dp, 0.dp, 0.dp, 0.dp)
     val requestClose = remember { mutableStateOf({}) }
+    CountsAsOpenWindow()
     Dialog(
         onDismissRequest = { requestClose.value() },
         properties = fullScreenDialogProperties(),
@@ -307,6 +316,7 @@ fun StackFormDialog(
 /** Fills the window, above everything that was open before it: a camera, the lock of the app. Back calls [onBack]. */
 @Composable
 fun StackCover(onBack: () -> Unit, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    CountsAsOpenWindow()
     Dialog(onBack, fullScreenDialogProperties()) {
         FullScreenDialogSystemBars()
         Surface(modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface, content = content)
@@ -321,6 +331,7 @@ fun StackBottomSheet(
     title: String? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    CountsAsOpenWindow()
     ModalBottomSheet(onDismiss, modifier) {
         if (title != null) {
             Text(
@@ -331,6 +342,54 @@ fun StackBottomSheet(
         }
         CompositionLocalProvider(LocalRowContainer provides Color.Transparent) {
             Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(bottom = Spacing.l), content = content)
+        }
+    }
+}
+
+/**
+ * What the app shows on its own and the user has to answer with a button: no handle, no swipe, no tap outside. A sheet on
+ * a narrow window, a dialog in the middle of a wide one.
+ *
+ * @param onBack `null` when back does nothing.
+ * @param footer stays at the bottom while [content] scrolls.
+ */
+@Composable
+fun StackNoticeSheet(
+    onBack: (() -> Unit)?,
+    footer: @Composable () -> Unit,
+    modifier: Modifier = Modifier,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    CountsAsOpenWindow()
+    val body = @Composable {
+        CompositionLocalProvider(LocalRowContainer provides Color.Transparent) {
+            Column {
+                Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()), content = content)
+                footer()
+            }
+        }
+    }
+    if (currentWidthClass() == WidthClass.COMPACT) {
+        val state = rememberBottomSheetState(SheetValue.Hidden, setOf(SheetValue.Hidden, SheetValue.Expanded))
+        ModalBottomSheet(
+            onDismissRequest = {},
+            modifier = modifier,
+            sheetState = state,
+            sheetGesturesEnabled = false,
+            dragHandle = null,
+            properties = ModalBottomSheetProperties(shouldDismissOnBackPress = false, shouldDismissOnClickOutside = false),
+        ) {
+            StackBackHandler { onBack?.invoke() }
+            body()
+        }
+    } else {
+        Dialog({ onBack?.invoke() }, DialogProperties(dismissOnClickOutside = false)) {
+            Surface(
+                modifier.widthIn(max = Sizes.maxDialogWidth).heightIn(max = Sizes.maxDialogHeight),
+                shape = MaterialTheme.shapes.extraLarge,
+                color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                content = body,
+            )
         }
     }
 }

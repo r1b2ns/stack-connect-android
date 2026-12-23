@@ -530,6 +530,7 @@ fun StackKeyFileField(
 @Composable
 fun StackDateDialog(epochMillis: Long?, onPick: (Long) -> Unit, onDismiss: () -> Unit, modifier: Modifier = Modifier) {
     val state = rememberDatePickerState(initialSelectedDateMillis = epochMillis)
+    CountsAsOpenWindow()
     DatePickerDialog(
         onDismissRequest = onDismiss,
         confirmButton = {
@@ -555,6 +556,7 @@ fun StackTimeDialog(
     modifier: Modifier = Modifier,
 ) {
     val state = rememberTimePickerState(hour, minute)
+    CountsAsOpenWindow()
     TimePickerDialog(
         onDismissRequest = onDismiss,
         confirmButton = {

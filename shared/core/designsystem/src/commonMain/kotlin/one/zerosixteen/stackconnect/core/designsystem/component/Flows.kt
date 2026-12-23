@@ -217,6 +217,7 @@ fun StackIntroSheet(
     fun closeThen(action: () -> Unit) {
         scope.launch { sheet.hide() }.invokeOnCompletion { action() }
     }
+    CountsAsOpenWindow()
     ModalBottomSheet(onDismiss, modifier, sheet) {
         Row(
             Modifier.fillMaxWidth().padding(horizontal = screenMargin()),
@@ -319,7 +320,11 @@ fun StackPriceCard(
 @Immutable
 data class BlockingStep(val id: String, val title: String, val state: StepState, val stateLabel: String, val detail: String? = null)
 
-/** An operation that must not be interrupted. Back and taps outside do nothing until it ends. */
+/**
+ * An operation that must not be interrupted. Back and taps outside do nothing until it ends.
+ *
+ * @param extra above the steps, such as the items the running step goes through.
+ */
 @Composable
 fun StackBlockingTask(
     title: String,
@@ -330,7 +335,9 @@ fun StackBlockingTask(
     footer: String,
     modifier: Modifier = Modifier,
     leading: (@Composable () -> Unit)? = null,
+    extra: (@Composable () -> Unit)? = null,
 ) {
+    CountsAsOpenWindow()
     Dialog(onDismissRequest = {
     }, fullScreenDialogProperties(dismissOnBackPress = false)) {
         FullScreenDialogSystemBars()
@@ -347,6 +354,7 @@ fun StackBlockingTask(
                         Text(counterText, Modifier.padding(top = Spacing.s), style = MaterialTheme.typography.labelMedium.tabularNumbers())
                     }
                     Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
+                        extra?.invoke()
                         steps.forEach { StackProgressStepRow(it.title, it.state, it.stateLabel, detail = it.detail) }
                     }
                     Text(footer, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
