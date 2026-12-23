@@ -113,7 +113,8 @@ val syncModule: Module = module {
     single { AppRatingRepository(get(), get(), get()) }
     single { FirebaseProjectRepository(get(), get(), get()) }
     single { ProjectRepository(get<StackDatabase>().projectDao()) }
-    single { ProjectInventory(get(), get(), get(), get(), get()) }
+    single { ProjectInventory(get(), get(), get(), get(), get(), get()) }
+    single { RevenueRepository(get<StackDatabase>().revenueEventDao(), get<StackDatabase>().pushDao(), get()) } bind RevenueRecorder::class
     single { ReplyTemplateRepository(get<StackDatabase>().replyTemplateDao(), get()) }
     single {
         PlayAppRepository(PlayAppDependencies(get<StackDatabase>().playAppDao(), get(), get(), get(), get(), get(), get(), get()))
