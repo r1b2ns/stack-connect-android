@@ -15,4 +15,10 @@ internal data class FirebaseAppRoute(val accountId: String, val projectId: Strin
 internal data class NewFirebaseAppRoute(val accountId: String, val projectId: String) : Route
 
 @Serializable
+internal data class RemoteConfigParameterRoute(val accountId: String, val projectId: String, val name: String) : Route
+
+@Serializable
+internal data class RemoteConfigConditionsRoute(val accountId: String, val projectId: String) : Route
+
+@Serializable
 internal data class MessagingRoute(val accountId: String, val projectId: String) : Route

@@ -1,12 +1,18 @@
 package one.zerosixteen.stackconnect.feature.firebase
 
 import one.zerosixteen.stackconnect.core.appstoreui.appStoreUiModule
+import one.zerosixteen.stackconnect.core.common.ApplicationScope
 import one.zerosixteen.stackconnect.core.navigation.FeatureEntry
 import one.zerosixteen.stackconnect.feature.firebase.apps.AppDetailViewModel
 import one.zerosixteen.stackconnect.feature.firebase.apps.AppEvents
 import one.zerosixteen.stackconnect.feature.firebase.apps.AppListViewModel
 import one.zerosixteen.stackconnect.feature.firebase.apps.NewAppViewModel
 import one.zerosixteen.stackconnect.feature.firebase.common.FirebaseAccess
+import one.zerosixteen.stackconnect.feature.firebase.config.ConditionEditorViewModel
+import one.zerosixteen.stackconnect.feature.firebase.config.ConditionListViewModel
+import one.zerosixteen.stackconnect.feature.firebase.config.ParameterListViewModel
+import one.zerosixteen.stackconnect.feature.firebase.config.ParameterViewModel
+import one.zerosixteen.stackconnect.feature.firebase.config.RemoteConfigRepository
 import one.zerosixteen.stackconnect.feature.firebase.data.ServiceOrder
 import one.zerosixteen.stackconnect.feature.firebase.project.ProjectDetailViewModel
 import one.zerosixteen.stackconnect.feature.firebase.projects.ProjectListViewModel
@@ -22,6 +28,7 @@ val firebaseModule: Module = module {
     single { FirebaseAccess(get(), get(), get(), get(), get(), get()) }
     single { ServiceOrder(get()) }
     single { AppEvents() }
+    single { RemoteConfigRepository(get(), get(), get(ApplicationScope)) }
     viewModel { (accountId: String) -> ProjectListViewModel(accountId, get(), get(), get(), get()) }
     viewModel { (accountId: String, projectId: String) -> ProjectDetailViewModel(accountId, projectId, get(), get(), get(), get()) }
     viewModel { (accountId: String, projectId: String) -> AppListViewModel(accountId, projectId, get(), get(), get(), get(), get()) }
@@ -29,4 +36,12 @@ val firebaseModule: Module = module {
         AppDetailViewModel(accountId, projectId, appId, get(), get(), get(), get())
     }
     viewModel { (accountId: String, projectId: String) -> NewAppViewModel(accountId, projectId, get(), get(), get(), get()) }
+    viewModel { (accountId: String, projectId: String) -> ParameterListViewModel(accountId, projectId, get(), get(), get()) }
+    viewModel { parameters ->
+        ParameterViewModel(parameters[0], parameters[1], parameters.values[2] as String?, get(), get(), get())
+    }
+    viewModel { (accountId: String, projectId: String) -> ConditionListViewModel(accountId, projectId, get(), get(), get()) }
+    viewModel { parameters ->
+        ConditionEditorViewModel(parameters[0], parameters[1], parameters.values[2] as String?, get(), get(), get(), get())
+    }
 }
