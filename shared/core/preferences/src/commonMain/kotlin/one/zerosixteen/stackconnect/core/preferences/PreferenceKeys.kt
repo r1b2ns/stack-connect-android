@@ -58,6 +58,9 @@ object PreferenceKeys {
     val backupLastExportAt = PreferenceKey.long("backup.lastExportAt")
     val backupRestoredAccounts = PreferenceKey.stringSet("backup.restoredAccounts")
 
+    /** The account that is being deleted, `*` for all of them, empty for none. Left over only when the process died. */
+    val pendingAccountDeletion = PreferenceKey.string("accountDeletion.pending")
+
     // State of services
     val expiredAppleIds = PreferenceKey.stringSet("appleSession.expiredAppleIds")
     val appleAutoReauthAttempts = PreferenceKey.string("appleSession.autoReauthAttempts")
@@ -95,6 +98,8 @@ object PreferenceKeys {
         tipJarReportedTransactionIds,
         pushSubscriptionReportedTransactionIds,
         analyticsEnabled,
+        // It is what says that the reset has to go on. The reset removes it at the very end.
+        pendingAccountDeletion,
     ).mapTo(mutableSetOf()) { it.name }
 
     /** What "Delete All Accounts" leaves in place. */

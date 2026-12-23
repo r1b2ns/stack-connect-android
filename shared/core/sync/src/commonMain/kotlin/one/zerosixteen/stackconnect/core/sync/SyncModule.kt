@@ -21,8 +21,10 @@ import one.zerosixteen.stackconnect.core.sync.deletion.LocalFilesReset
 import one.zerosixteen.stackconnect.core.sync.deletion.LocalGoogleSignOut
 import one.zerosixteen.stackconnect.core.sync.deletion.ResetStep
 import one.zerosixteen.stackconnect.core.sync.play.ConnectedPlaySources
+import one.zerosixteen.stackconnect.core.sync.deletion.DeletionRunner
 import one.zerosixteen.stackconnect.core.sync.play.PlayAccountSync
 import one.zerosixteen.stackconnect.core.sync.play.PlayAppList
+import one.zerosixteen.stackconnect.core.sync.deletion.InterruptedDeletion
 import one.zerosixteen.stackconnect.core.sync.play.PlayReleaseSummaries
 import one.zerosixteen.stackconnect.core.sync.play.PlayReleaseWriter
 import one.zerosixteen.stackconnect.core.sync.play.PlaySources
@@ -80,6 +82,8 @@ val syncModule: Module = module {
             steps = getAll(),
             notifications = get(),
             expiredSessions = get(),
+    single { InterruptedDeletion(get<StackDatabase>().accountDao(), get(), get(), get(), get()) }
+    single { DeletionRunner(get(), get(), get(), get(), get(ApplicationScope)) }
             connectivity = get(),
             analytics = get(),
             firstAppsLoaded = get(),

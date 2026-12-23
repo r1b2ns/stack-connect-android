@@ -32,6 +32,7 @@ import one.zerosixteen.stackconnect.core.secrets.InMemorySecretStore
 import one.zerosixteen.stackconnect.core.secrets.SecretAuthenticatorRepository
 import one.zerosixteen.stackconnect.core.secrets.SecretStore
 import one.zerosixteen.stackconnect.core.secrets.createAndroidSecretStore
+import one.zerosixteen.stackconnect.core.sync.deletion.InterruptedDeletion
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.module.Module
 import org.koin.dsl.binds
@@ -93,6 +94,14 @@ val appModule: Module = module {
     single {
         // Created with the app, not with the first event: until it has read the user's choice, Firebase collects nothing.
         get<AnalyticsService>()
-        AppStartup(get(ApplicationScope), get(), get(), get(), getAll(), data = { get<DataStartup>() })
+        AppStartup(
+            get(ApplicationScope),
+            get(),
+            get(),
+            get(),
+            getAll(),
+            finishDeletion = { get<InterruptedDeletion>().finish() },
+            data = { get<DataStartup>() },
+        )
     }
 }
