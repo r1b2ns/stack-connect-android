@@ -38,7 +38,6 @@ import org.koin.core.module.Module
 import org.koin.core.module.dsl.viewModel
 import org.koin.core.scope.Scope
 import org.koin.dsl.bind
-import org.koin.dsl.binds
 import org.koin.dsl.module
 
 /** Needs the core modules. The app gives nothing of its own. */
@@ -47,7 +46,7 @@ val accountsModule: Module = module {
     single { AccountsEntry() } bind FeatureEntry::class
     single { DeletionOverlay(get(), get()) } bind AppOverlay::class
     single { ExpiredSessions(get(), get(), get(), get(), get()) }
-    single { SessionPromptNotice(get()) } binds arrayOf(AppOverlay::class, LaunchNotice::class)
+    single { SessionPromptNotice(get()) } bind LaunchNotice::class
 
     single { AccountStatuses(get(), get(), get(), get<AppleAutoSignIn>().states, get()) } bind AccountAttention::class
     single { ExportableApps(get(), get()) }

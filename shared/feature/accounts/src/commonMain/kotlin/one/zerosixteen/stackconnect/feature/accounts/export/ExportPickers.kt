@@ -64,7 +64,7 @@ internal fun PermissionPicker(
     chosen: List<AccountPermission>?,
     onChosen: (List<AccountPermission>?) -> Unit,
     onDismiss: () -> Unit,
-) = StackBottomSheet(onDismiss, title = resource.title().asString()) {
+) = StackBottomSheet(onDismiss, title = resource.title().asString(), opensFully = true) {
     val tracker = LocalAnalyticsTracker.current
     TrackedScreen(AnalyticsScreen.PERMISSION_PICKER) {
         PermissionChoice(chosen, { tracker?.track(AnalyticsEvent.buttonTap(it, AnalyticsScreen.PERMISSION_PICKER)) }, onChosen)

@@ -45,7 +45,6 @@ import one.zerosixteen.stackconnect.core.flags.FeatureFlag
 import one.zerosixteen.stackconnect.core.flags.FeatureFlags
 import one.zerosixteen.stackconnect.core.model.id
 import one.zerosixteen.stackconnect.core.model.isAppleIdSession
-import one.zerosixteen.stackconnect.core.navigation.AppOverlay
 import one.zerosixteen.stackconnect.core.navigation.ConnectAccountRoute
 import one.zerosixteen.stackconnect.core.navigation.ConnectSource
 import one.zerosixteen.stackconnect.core.navigation.LaunchNotice
@@ -136,17 +135,14 @@ internal class SessionPromptViewModel(private val sessions: ExpiredSessions, pri
     private fun tap(button: AnalyticsButton) = analytics.track(AnalyticsEvent.buttonTap(button, AnalyticsScreen.APPLE_SESSION_EXPIRED))
 }
 
-/** Asks to sign in again. An overlay too until the notice center shows the notices. */
-internal class SessionPromptNotice(private val sessions: ExpiredSessions) : LaunchNotice, AppOverlay {
+/** Asks to sign in again. */
+internal class SessionPromptNotice(private val sessions: ExpiredSessions) : LaunchNotice {
     override val id = "appleSession"
     override val level = NoticeLevel.REQUIRED
     override val trigger = NoticeTrigger.ANY_TIME
     override val changes: Flow<Unit> = sessions.next.map { }
 
     override suspend fun isDue(): Boolean = sessions.next.first() != null
-
-    @Composable
-    override fun Content(navigator: Navigator) = Content(navigator, onEnd = {})
 
     @Composable
     override fun Content(navigator: Navigator, onEnd: () -> Unit) {
@@ -158,7 +154,11 @@ internal class SessionPromptNotice(private val sessions: ExpiredSessions) : Laun
         }
         val session = viewModel.state.collectAsStateWithLifecycle().value ?: return
         TrackedScreen(AnalyticsScreen.APPLE_SESSION_EXPIRED) {
-            StackBottomSheet(onDismiss = { viewModel.onNotNow(session) }, title = stringResource(Res.string.sign_in_to_apple_again)) {
+            StackBottomSheet(
+                onDismiss = { viewModel.onNotNow(session) },
+                title = stringResource(Res.string.sign_in_to_apple_again),
+                opensFully = true,
+            ) {
                 SessionPrompt(
                     session.appleId,
                     onSignIn = {
