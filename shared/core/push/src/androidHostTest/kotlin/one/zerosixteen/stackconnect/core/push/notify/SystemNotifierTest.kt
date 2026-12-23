@@ -141,6 +141,17 @@ class SystemNotifierTest {
         notifier.show(alert("t-2", "github:octo-org/demo"))
         val summary = manager.activeNotifications.map { it.notification }.single { it.flags and Notification.FLAG_GROUP_SUMMARY != 0 }
         assertEquals("github:octo-org/demo", summary.group)
+        notifier.cancel("t-1")
+        assertEquals(2, manager.activeNotifications.size)
+        notifier.cancel("t-2")
+        assertEquals(0, manager.activeNotifications.size, "no summary of nothing stays")
+    }
+
+    @Test
+    fun runsAreNeverHiddenUnderOneLine() = runTest {
+        notifier.show(live())
+        notifier.show(live().copy(key = "k2"))
+        assertEquals(listOf("k", "k2"), manager.activeNotifications.map { it.notification.group })
     }
 
     @Test

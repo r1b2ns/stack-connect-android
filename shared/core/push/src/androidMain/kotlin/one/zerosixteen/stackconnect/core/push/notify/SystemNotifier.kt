@@ -102,12 +102,21 @@ internal class SystemNotifier(
             .setDeleteIntent(intents.dismissed(notification.key))
             .setLargeIcon(images.bitmap(notification.image))
             .setOnlyAlertOnce(true)
+            // Alone in its group: Android would hide the progress and the buttons of several under one line.
+            .setGroup(notification.key)
         live.apply(builder, notification)
         notification.approval?.let { addAnswers(builder, it) }
         post(notification.key, builder.build())
     }
 
-    override fun cancel(tag: String) = manager.cancel(tag, ID)
+    override fun cancel(tag: String) {
+        val shown = manager.activeNotifications
+        manager.cancel(tag, ID)
+        // The line above the group would stay without anything below it.
+        val group = shown.find { it.tag == tag }?.notification?.group ?: return
+        val isEmpty = shown.none { it.notification.group == group && it.tag != tag && it.tag != "$SUMMARY$group" }
+        if (isEmpty) manager.cancel("$SUMMARY$group", ID)
+    }
 
     override fun scheduleStale(key: String, at: Instant) = stale(key, at)
 
