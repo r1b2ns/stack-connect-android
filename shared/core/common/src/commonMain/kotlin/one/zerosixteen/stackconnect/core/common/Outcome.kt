@@ -21,6 +21,12 @@ inline fun <T> outcomeOf(block: () -> T): Outcome<T> = try {
 
 fun <T> Outcome<T>.getOrNull(): T? = (this as? Outcome.Success)?.value
 
+/** For work made of several steps, inside an [outcomeOf]. */
+fun <T> Outcome<T>.getOrThrow(): T = when (this) {
+    is Outcome.Success -> value
+    is Outcome.Failure -> throw error
+}
+
 fun Outcome<*>.errorOrNull(): AppError? = (this as? Outcome.Failure)?.error
 
 inline fun <T, R> Outcome<T>.map(transform: (T) -> R): Outcome<R> = when (this) {
