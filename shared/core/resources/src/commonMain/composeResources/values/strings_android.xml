@@ -112,26 +112,49 @@
         <item quantity="one">%1$s rating</item>
         <item quantity="other">%1$s ratings</item>
     </plurals>
-    <!-- Code repositories -->
-    <string name="android_fork_name_invalid">Enter a name without a slash.</string>
-    <string name="android_show_more">Show more</string>
-    <string name="android_view_rendered">Rendered</string>
-    <string name="android_view_source">Source</string>
-    <string name="android_copy_file">Copy file</string>
-    <string name="android_choose_branch">Choose a branch</string>
-    <string name="android_check_status">%1$s: %2$s</string>
-    <string name="android_tag_message_empty">Write a message, or create a lightweight tag.</string>
-    <string name="android_tag_pick_commit">Choose the commit to tag.</string>
-    <string name="android_tag_reads_only_hint">Permission: %1$s</string>
-    <string name="android_contributors_footer">By commits.</string>
-    <string name="android_feed_inbox_footer_github">Tapping opens the pull request, issue, release or run and marks the thread read on GitHub. Swipe to mark it read. Touch and hold to mute the thread.</string>
-    <plurals name="android_push_files_changed">
-        <item quantity="one">%1$d file changed.</item>
-        <item quantity="other">%1$d files changed.</item>
-    </plurals>
-    <string name="android_topics_remove_hint">Tap × to remove a topic.</string>
-    <string name="android_checks_remove_hint">Type a check's name as it appears on pull requests. Tap × to remove one.</string>
-    <string name="android_name_does_not_match">The name doesn't match.</string>
-    <string name="android_azure_merge_semi_linear">Semi-linear</string>
-    <!-- End of the code repositories -->
+    <!-- Settings and notices -->
+    <string name="android_require_screen_lock">Require screen lock</string>
+    <string name="android_set_screen_lock_title">Set a screen lock first</string>
+    <string name="android_set_screen_lock_message">StackConnect opens with the lock of your device: a PIN, a pattern, a password, your fingerprint or your face. Set one in the device's settings, then turn this on.</string>
+    <string name="android_appearance">Appearance</string>
+    <string name="android_dynamic_color">Dynamic color</string>
+    <string name="android_dynamic_color_note">Uses the colors of your wallpaper</string>
+    <string name="android_open_source_licenses">Open-source licenses</string>
+    <string name="android_open_source_message">StackConnect is built with these open-source libraries.</string>
+    <string name="android_backup_saved">Backup saved.</string>
+    <string name="android_backup_not_saved">The backup could not be saved there. Try another place.</string>
+    <string name="android_backup_shared">Check that the app you chose has the file before you leave.</string>
+    <string name="android_backup_where">Choose where to keep the file. StackConnect holds no copy of it.</string>
+    <string name="android_backup_leave_message">Save it or share it to keep it. If you leave now, it is gone.</string>
+    <string name="android_leave_without_saving">Leave without saving</string>
+    <string name="android_open_google_play">Open Google Play</string>
+    <string name="android_backup_push_kept">The push settings of the backup were kept. Alerts start once push notifications are set up on this phone.</string>
+    <string name="android_milliseconds">%1$d ms</string>
+    <string name="android_reveal_with_lock">Reveal with screen lock</string>
+    <string name="android_reveal_needs_lock">Set a screen lock on this device to reveal its tokens.</string>
+    <string name="android_audit_tokens_footer">Tokens are stored encrypted and only appear after your fingerprint, face or screen lock. Copying while hidden copies the masked version, and exports always mask them. Only cURL can carry a short-lived token, with the same check and while it is still valid.</string>
+    <string name="android_audit_app_values">Some values identify or protect StackConnect itself (its app ID, Firebase project, keys and tokens), not your data. They're never shown, copied or exported, not even with your screen lock. Everything about you and your accounts stays visible.</string>
+    <string name="android_audit_always_masked">This can't be turned off, even for what you revealed:</string>
+    <string name="android_audit_asc_token">App Store Connect JWT · asks for your screen lock</string>
+    <string name="android_audit_google_token">Google access token · asks for your screen lock</string>
+    <string name="android_audit_curl_hint">A command to repeat the request in a terminal.</string>
+    <string name="android_audit_har_hint">HTTP Archive format: opens in Chrome, Charles and Proxyman.</string>
+    <string name="android_audit_har_event_hint">HTTP Archive with one entry: opens in Chrome, Charles and Proxyman.</string>
+    <string name="android_audit_encrypted">Encrypted by Android, and tokens are encrypted again with a key kept in this device's Keystore.</string>
+    <string name="android_audit_copy_clears">The copy is marked as sensitive and StackConnect tries to clear it in 2 minutes.</string>
+    <string name="android_audit_destinations_footer">Every destination StackConnect itself contacted shows up here. Google's libraries send analytics and crash reports on their own: what StackConnect hands them is listed under Telemetry, except a crash of the app itself.</string>
+    <string name="android_audit_telemetry_recorded">What is handed to Google</string>
+    <string name="android_audit_handed">Handed to the Firebase SDK</string>
+    <string name="android_audit_analytics_purpose">StackConnect analytics: screens visited and buttons tapped. Turn it off in Settings › Security &amp; privacy.</string>
+    <string name="android_audit_crash_purpose">A problem StackConnect reported, without your data.</string>
+    <string name="android_audit_requests">%1$d req.</string>
+    <string name="android_audit_own_values">StackConnect's own identifiers, keys and tokens (app ID, Firebase project)</string>
+    <string name="android_file_saved">File saved</string>
+    <string name="android_support_mit_license">MIT license</string>
+    <string name="android_support_repository">stack-connect repository on GitHub, MIT license</string>
+    <string name="android_list_and">%1$s and %2$s</string>
+    <string name="android_turn_on_app_lock">Turn on app lock</string>
+    <!-- End of settings and notices -->
+    <string name="android_field_required">Fill in this field.</string>
+    <string name="android_one_role_stays">This person has several roles. Saving keeps only the one you choose.</string>
 </resources>

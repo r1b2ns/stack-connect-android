@@ -113,26 +113,49 @@
         <item quantity="one">%1$s avaliação</item>
         <item quantity="other">%1$s avaliações</item>
     </plurals>
-    <!-- Code repositories -->
-    <string name="android_fork_name_invalid">Digite um nome sem barra.</string>
-    <string name="android_show_more">Mostrar mais</string>
-    <string name="android_view_rendered">Formatado</string>
-    <string name="android_view_source">Código-fonte</string>
-    <string name="android_copy_file">Copiar arquivo</string>
-    <string name="android_choose_branch">Escolha um branch</string>
-    <string name="android_check_status">%1$s: %2$s</string>
-    <string name="android_tag_message_empty">Escreva uma mensagem ou crie uma tag leve.</string>
-    <string name="android_tag_pick_commit">Escolha o commit que recebe a tag.</string>
-    <string name="android_tag_reads_only_hint">Permissão: %1$s</string>
-    <string name="android_contributors_footer">Por commits.</string>
-    <string name="android_feed_inbox_footer_github">Tocar abre o pull request, a issue, a release ou a execução e marca a conversa como lida no GitHub. Deslize para marcar como lida. Toque e segure para silenciar a conversa.</string>
-    <plurals name="android_push_files_changed">
-        <item quantity="one">%1$d arquivo alterado.</item>
-        <item quantity="other">%1$d arquivos alterados.</item>
-    </plurals>
-    <string name="android_topics_remove_hint">Toque em × para remover um tópico.</string>
-    <string name="android_checks_remove_hint">Digite o nome da verificação como aparece nos pull requests. Toque em × para remover uma.</string>
-    <string name="android_name_does_not_match">O nome não confere.</string>
-    <string name="android_azure_merge_semi_linear">Semilinear</string>
-    <!-- End of the code repositories -->
+    <!-- Settings and notices -->
+    <string name="android_require_screen_lock">Exigir bloqueio de tela</string>
+    <string name="android_set_screen_lock_title">Defina um bloqueio de tela primeiro</string>
+    <string name="android_set_screen_lock_message">O StackConnect abre com o bloqueio do aparelho: PIN, padrão, senha, impressão digital ou rosto. Defina um nas configurações do aparelho e depois ative esta opção.</string>
+    <string name="android_appearance">Aparência</string>
+    <string name="android_dynamic_color">Cores dinâmicas</string>
+    <string name="android_dynamic_color_note">Usa as cores do seu papel de parede</string>
+    <string name="android_open_source_licenses">Licenças de código aberto</string>
+    <string name="android_open_source_message">O StackConnect é feito com estas bibliotecas de código aberto.</string>
+    <string name="android_backup_saved">Backup salvo.</string>
+    <string name="android_backup_not_saved">Não foi possível salvar o backup aí. Tente outro lugar.</string>
+    <string name="android_backup_shared">Confira se o app escolhido recebeu o arquivo antes de sair.</string>
+    <string name="android_backup_where">Escolha onde guardar o arquivo. O StackConnect não fica com uma cópia.</string>
+    <string name="android_backup_leave_message">Salve ou compartilhe o arquivo para não perdê-lo. Se você sair agora, ele será descartado.</string>
+    <string name="android_leave_without_saving">Sair sem salvar</string>
+    <string name="android_open_google_play">Abrir o Google Play</string>
+    <string name="android_backup_push_kept">As configurações de push do backup foram guardadas. Os alertas começam quando as notificações push forem configuradas neste celular.</string>
+    <string name="android_milliseconds">%1$d ms</string>
+    <string name="android_reveal_with_lock">Revelar com o bloqueio de tela</string>
+    <string name="android_reveal_needs_lock">Defina um bloqueio de tela neste dispositivo para revelar os tokens.</string>
+    <string name="android_audit_tokens_footer">Os tokens são guardados criptografados e só aparecem com sua digital, seu rosto ou o bloqueio de tela. Copiar enquanto estão ocultos copia a versão mascarada, e as exportações sempre os mascaram. Só o cURL pode levar um token de curta duração, com a mesma verificação e enquanto for válido.</string>
+    <string name="android_audit_app_values">Alguns valores identificam ou protegem o próprio StackConnect (ID do app, projeto Firebase, chaves e tokens), não os seus dados. Eles nunca são mostrados, copiados ou exportados, nem com o bloqueio de tela. Tudo sobre você e suas contas continua visível.</string>
+    <string name="android_audit_always_masked">Isso não pode ser desativado, nem para o que você revelou:</string>
+    <string name="android_audit_asc_token">JWT do App Store Connect · pede o bloqueio de tela</string>
+    <string name="android_audit_google_token">Token de acesso do Google · pede o bloqueio de tela</string>
+    <string name="android_audit_curl_hint">Um comando para repetir a requisição em um terminal.</string>
+    <string name="android_audit_har_hint">Formato HTTP Archive: abre no Chrome, no Charles e no Proxyman.</string>
+    <string name="android_audit_har_event_hint">HTTP Archive com uma entrada: abre no Chrome, no Charles e no Proxyman.</string>
+    <string name="android_audit_encrypted">Criptografado pelo Android, e os tokens são criptografados de novo com uma chave guardada no Keystore deste dispositivo.</string>
+    <string name="android_audit_copy_clears">A cópia é marcada como sensível e o StackConnect tenta apagá-la em 2 minutos.</string>
+    <string name="android_audit_destinations_footer">Todos os destinos que o próprio StackConnect acessou aparecem aqui. As bibliotecas do Google enviam análises e relatórios de falhas por conta própria: o que o StackConnect entrega a elas aparece em Telemetria, exceto uma falha do próprio app.</string>
+    <string name="android_audit_telemetry_recorded">O que é entregue ao Google</string>
+    <string name="android_audit_handed">Entregue ao SDK do Firebase</string>
+    <string name="android_audit_analytics_purpose">Análises do StackConnect: telas visitadas e botões tocados. Desative em Ajustes › Segurança e privacidade.</string>
+    <string name="android_audit_crash_purpose">Um problema relatado pelo StackConnect, sem os seus dados.</string>
+    <string name="android_audit_requests">%1$d req.</string>
+    <string name="android_audit_own_values">Identificadores, chaves e tokens do próprio StackConnect (ID do app, projeto Firebase)</string>
+    <string name="android_file_saved">Arquivo salvo</string>
+    <string name="android_support_mit_license">Licença MIT</string>
+    <string name="android_support_repository">Repositório stack-connect no GitHub, licença MIT</string>
+    <string name="android_list_and">%1$s e %2$s</string>
+    <string name="android_turn_on_app_lock">Ativar o bloqueio do app</string>
+    <!-- End of settings and notices -->
+    <string name="android_field_required">Preencha este campo.</string>
+    <string name="android_one_role_stays">Esta pessoa tem várias funções. Ao salvar, fica só a que você escolher.</string>
 </resources>
