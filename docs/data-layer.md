@@ -1,0 +1,101 @@
+# The data layer for feature developers
+
+Everything here has no UI. A feature gets it from Koin and never talks to a service, the database or the secrets itself.
+
+| Module | What it gives |
+|---|---|
+| `shared/core/sync` | repositories, the sync, deleting an account or everything |
+| `shared/core/providers` | connections to the services, what an account may do, error texts |
+| `shared/core/backup` | `.scexport` (one account) and `.scbackup` (the whole app), as on iOS |
+| `shared/core/network`, `shared/core/networkaudit` | HTTP for what the Rust core does not do, and the log of every request |
+| `shared/core/fakedata` | the demo. Debug builds only |
+
+## Show data
+
+Stored data first: collect a `Flow` from a repository, then refresh. A refresh returns an `Outcome` and writes to the
+database, and the flow brings the change.
+
+```kotlin
+val apps = playApps.observeApps(account.id)          // what is stored, at once
+playApps.refreshApps(account).onFailure { error -> show(PlayErrors.text(error, …)) }
+```
+
+| Repository | Holds |
+|---|---|
+| `AccountRepository` | accounts, their credentials, release alerts, the result of the last sync |
+| `AppStoreAppRepository` | apps, versions, builds, phased releases |
+| `PlayAppRepository` | apps, details, listings, tracks, release summaries |
+| `PlayUserRepository` | users and permissions |
+| `CustomerReviewRepository` | reviews of both stores, replies |
+| `AppAnnotations` | favorite and archived. They are the user's and survive every sync |
+
+`PlayReleaseWriter` changes releases, and only when the flag `GOOGLE_PLAY_RELEASE_WRITES` allows it.
+
+## Call a service directly
+
+For what no repository stores, ask `AccountConnections` for the account's connection:
+
+```kotlin
+when (val connection = connections.appStore(account.id)) {
+    is Outcome.Success -> connection.value.…
+    is Outcome.Failure -> …                          // no credentials, or they cannot be read
+}
+```
+
+- `appStore`, `play` and `firebase` give small interfaces. Take the smallest one as a parameter: tests get simple.
+- To check credentials before they are stored, use `ConnectionFactory`.
+- `ProviderType.capabilities` and the permissions of the account say what to show. Do not compare provider types.
+- Texts come from `AppError.text`, `AppStoreErrors`, `PlayErrors` and `CodeHostErrors`. Never show the message of an error.
+- `AppError.needsReconnection` tells an expired sign-in from a failure. `AppleAutoSignIn` renews Apple ID sessions; when
+  Apple asks for a code, `challenge(appleId)` has the sign-in that waits for it.
+- Never log a record of the core: its `toString()` can hold a secret.
+
+## Sync
+
+`SyncService.state` drives progress. `sync()` starts a run or joins the one in progress. `syncAgain()` is for after a
+change the current run may have missed, such as a new account. Android also syncs each time the app comes to the front,
+and with WorkManager (`SyncWorker`) while it is not visible. The desktop has no background sync.
+
+Bind these in the Koin module of a feature to take part:
+
+| Bind | To |
+|---|---|
+| `AccountSync` | sync another kind of account |
+| `PostSyncStep` | work after a sync, in the order of `PostSyncPhase` |
+| `SyncNotifications` | tell the user about status changes and new reviews. Replaces `NoSyncNotifications` |
+| `AccountHooks` | remove webhooks when an account is deleted |
+| `ResetStep` | clear what a feature keeps when everything is deleted |
+
+`getAll()` finds the first, second, fourth and fifth, so bind each with its own implementation type:
+`single { MySync(get()) } bind AccountSync::class`.
+
+## Delete
+
+- `AccountDeleter.delete(account) { event -> … }` starts with the plan and reports each step. Webhooks that could not be
+  removed are in the result, with the page to remove them on.
+- `FactoryReset.run { event -> … }` deletes everything, remote parts first.
+
+A table with an `accountId` foreign key is cleaned by the database. Anything else needs a step.
+
+## Export and import
+
+- One account: `AccountExporter.export(AccountExportRequest)` and `AccountImporter.import(bytes, password, options)`.
+- The app: `BackupExporter.export`, `BackupReader.open` (gives a preview and the conflicts), `BackupRestorer.restore`.
+
+These work with bytes. The screen picks and writes the file, and sets `backup.lastExportAt` after it wrote it. Call
+`SyncService.syncAgain()` after an import. Never log a decrypted backup.
+
+## Demo and tests
+
+With fake data on, only `CoreConnector` and `AppStoreRatings` are replaced: the connections, the repositories and the sync are
+the real ones. A new call to the core needs an answer in `FakeCoreConnector`.
+
+SQLite and the core load on the desktop JVM only, so tests that need them go to `desktopTest`.
+
+## Not there yet
+
+- Code hosts: the interfaces are in `providers/codehosts`, without an implementation, a demo or a sync. They wait for core 1.8.0.
+- Firebase: connections, Remote Config drafts and the demo are there. Its accounts are not part of the sync.
+- "Sign in with Google": `NoGoogleSignIn` stands in for it, so only service accounts connect.
+- Push, notifications, widgets and deliveries: only the extension points above. Push settings of an imported backup
+  wait in `CacheTypes.backupPendingPush`.

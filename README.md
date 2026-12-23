@@ -67,6 +67,10 @@ adb shell am start -S -n one.zerosixteen.stackconnect.debug/one.zerosixteen.stac
 ./gradlew :shared:core:secrets:connectedAndroidDeviceTest   # Android Keystore, needs a device
 ```
 
+## Develop
+
+[docs/data-layer.md](docs/data-layer.md) explains how a feature reads, syncs, changes and exports data.
+
 ## License
 
 See [LICENSE](LICENSE). The icons come from [Material Symbols](https://github.com/google/material-design-icons)
