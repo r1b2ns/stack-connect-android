@@ -98,6 +98,9 @@ interface AppStoreVersions {
 
     suspend fun reviewContact(versionId: String): Outcome<ReviewContactModel?>
 
+    /** For a version whose [reviewContact] is `null`; App Store Connect refuses a second one. The id of [contact] is not used. */
+    suspend fun createReviewContact(versionId: String, contact: ReviewContactModel): Outcome<ReviewContactModel>
+
     suspend fun updateReviewContact(contact: ReviewContactModel): Outcome<Unit>
 }
 

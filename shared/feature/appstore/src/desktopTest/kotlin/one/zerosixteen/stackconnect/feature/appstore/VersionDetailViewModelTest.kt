@@ -10,9 +10,11 @@ import one.zerosixteen.stackconnect.core.model.AppStoreVersionModel
 import one.zerosixteen.stackconnect.core.model.PhasedReleaseStatus
 import one.zerosixteen.stackconnect.core.resources.Res
 import one.zerosixteen.stackconnect.core.resources.UiText
+import one.zerosixteen.stackconnect.core.resources.android_review_details_exist
 import one.zerosixteen.stackconnect.core.resources.build_selection
 import one.zerosixteen.stackconnect.core.sync.appstore.AppStoreVersionWriter
 import one.zerosixteen.stackconnect.core.sync.data.AccountRepository
+import one.zerosixteen.stackconnect.core.sync.data.AppStoreMetadataRepository
 import one.zerosixteen.stackconnect.feature.appstore.submit.MissingPiece
 import one.zerosixteen.stackconnect.feature.appstore.submit.VersionAction
 import one.zerosixteen.stackconnect.feature.appstore.submit.VersionPrompt
@@ -181,6 +183,54 @@ class VersionDetailViewModelTest {
         picker.pick(build)
         assertEquals(build.id, picker.state.until { it.pickedId != null || picker.problem.value != null }.pickedId)
         assertEquals(1, tracker.count(AnalyticsAction.SELECT_BUILD))
+    }
+
+    private suspend fun Demo.versionWithoutContact(): AppStoreVersionModel {
+        val account = checkNotNull(koin.get<AccountRepository>().find(STUDIO))
+        return koin.get<AppStoreVersionWriter>().create(account, TRAILHEAD, AppPlatform.TV_OS, "1.0.0").getOrThrow()
+    }
+
+    private suspend fun Demo.contact(versionId: String) = keep(koin.get<ReviewContactViewModel> { parametersOf(STUDIO, versionId) })
+        .also { model -> assertNull(model.state.until { !it.isLoading }.error) }
+
+    @Test
+    fun theFirstSaveCreatesTheContactOfAppReview() = demoTest {
+        val version = versionWithoutContact()
+        val contact = contact(version.id)
+        assertFalse(contact.form.hasChanges)
+        contact.form.email.state
+            .setTextAndPlaceCursorAtEnd("review@example.com")
+        contact.save()
+        assertTrue(contact.state.until { it.isSaved || it.failure != null }.isSaved)
+
+        val saved = koin.get<AppStoreMetadataRepository>().reviewContact(STUDIO, version.id).getOrThrow()
+        assertEquals("review@example.com" to null, saved?.email to saved?.firstName)
+    }
+
+    @Test
+    fun aContactThatWasMadeMeanwhileIsShownWithWhatTheUserTyped() = demoTest {
+        val version = versionWithoutContact()
+        val late = contact(version.id)
+        val first = contact(version.id)
+        first.form.firstName.state
+            .setTextAndPlaceCursorAtEnd("Dana")
+        first.form.email.state
+            .setTextAndPlaceCursorAtEnd("dana@example.com")
+        first.save()
+        assertTrue(first.state.until { it.isSaved || it.failure != null }.isSaved)
+
+        late.form.email.state
+            .setTextAndPlaceCursorAtEnd("review@example.com")
+        late.save()
+        assertEquals(UiText.of(Res.string.android_review_details_exist), late.state.until { it.isSaved || it.failure != null }.failure)
+        assertEquals("Dana" to "review@example.com", late.form.firstName.text to late.form.email.text)
+        assertEquals("dana@example.com", late.form.email.saved)
+
+        late.isWriting.until { !it }
+        late.save()
+        assertTrue(late.state.until { it.isSaved || it.failure != null }.isSaved)
+        val saved = koin.get<AppStoreMetadataRepository>().reviewContact(STUDIO, version.id).getOrThrow()
+        assertEquals("Dana" to "review@example.com", saved?.firstName to saved?.email)
     }
 
     @Test

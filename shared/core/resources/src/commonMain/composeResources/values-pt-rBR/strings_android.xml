@@ -149,7 +149,7 @@
     <string name="android_no_languages">Esta versão ainda não tem idiomas.</string>
     <string name="android_date_in_past">Escolha uma data no futuro.</string>
     <string name="android_release_time">Horário do lançamento</string>
-    <string name="android_no_review_details">Esta versão ainda não tem informações de revisão, e o app não consegue criá-las. Abra-as uma vez no App Store Connect na web.</string>
+    <string name="android_review_details_exist">Esta versão já tem informações de revisão. O que você digitou continua aqui: confira e salve de novo.</string>
     <string name="android_email_invalid">Digite um endereço de e-mail completo.</string>
     <string name="android_phone_invalid">Comece com + e o código do país.</string>
     <string name="android_build_not_ready">Só é possível selecionar um build pronto.</string>

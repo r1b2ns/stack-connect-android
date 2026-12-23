@@ -3,12 +3,14 @@ package one.zerosixteen.stackconnect.core.fakedata
 import io.github.r1b2ns.stackcore.WebhookCreate
 import io.github.r1b2ns.stackcore.WebhookEventType
 import kotlinx.coroutines.test.runTest
+import one.zerosixteen.stackconnect.core.common.AppError
 import one.zerosixteen.stackconnect.core.common.errorOrNull
 import one.zerosixteen.stackconnect.core.model.AppPlatform
 import one.zerosixteen.stackconnect.core.model.AppStoreState
 import one.zerosixteen.stackconnect.core.model.AppleCredentials
 import one.zerosixteen.stackconnect.core.model.BetaFeedbackKind
 import one.zerosixteen.stackconnect.core.model.PhasedReleaseStatus
+import one.zerosixteen.stackconnect.core.model.ReviewContactModel
 import one.zerosixteen.stackconnect.core.providers.appstore.AppCategorySelection
 import one.zerosixteen.stackconnect.core.providers.appstore.BetaGroupChange
 import one.zerosixteen.stackconnect.core.providers.appstore.NewBetaGroup
@@ -19,6 +21,7 @@ import kotlin.test.Test
 import kotlin.test.assertContains
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertIs
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -140,6 +143,18 @@ class FakeAppStoreConnectTest {
                 .whatsNew,
         )
         assertNotNull(connection.reviewContact(created.id).value)
+    }
+
+    @Test
+    fun aVersionGetsItsReviewDetailsOnce() = runTest {
+        val connection = demo.appStore()
+        val created = connection.createVersion(trailhead, AppPlatform.TV_OS, "1.0").value
+        assertNull(connection.reviewContact(created.id).value)
+        val contact = ReviewContactModel("", firstName = "Dana", lastName = "", isDemoAccountRequired = false)
+        val saved = connection.createReviewContact(created.id, contact).value
+        assertEquals("Dana" to null, saved.firstName to saved.lastName)
+        assertEquals(saved, connection.reviewContact(created.id).value)
+        assertEquals(409, assertIs<AppError.Server>(connection.createReviewContact(created.id, contact).errorOrNull()).status)
     }
 
     @Test

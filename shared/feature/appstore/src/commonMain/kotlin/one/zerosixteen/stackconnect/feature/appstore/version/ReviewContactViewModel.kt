@@ -19,9 +19,13 @@ import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsScreen
 import one.zerosixteen.stackconnect.core.appstoreui.DraftField
 import one.zerosixteen.stackconnect.core.appstoreui.FeatureViewModel
 import one.zerosixteen.stackconnect.core.appstoreui.StoreAccess
+import one.zerosixteen.stackconnect.core.common.AppError
+import one.zerosixteen.stackconnect.core.common.Outcome
 import one.zerosixteen.stackconnect.core.common.errorOrNull
 import one.zerosixteen.stackconnect.core.common.getOrNull
+import one.zerosixteen.stackconnect.core.common.map
 import one.zerosixteen.stackconnect.core.common.onFailure
+import one.zerosixteen.stackconnect.core.model.AccountModel
 import one.zerosixteen.stackconnect.core.model.ReviewContactModel
 import one.zerosixteen.stackconnect.core.model.matches
 import one.zerosixteen.stackconnect.core.providers.errors.AppStoreErrors
@@ -29,6 +33,7 @@ import one.zerosixteen.stackconnect.core.resources.Res
 import one.zerosixteen.stackconnect.core.resources.UiText
 import one.zerosixteen.stackconnect.core.resources.android_email_invalid
 import one.zerosixteen.stackconnect.core.resources.android_phone_invalid
+import one.zerosixteen.stackconnect.core.resources.android_review_details_exist
 import one.zerosixteen.stackconnect.core.resources.required
 import one.zerosixteen.stackconnect.core.sync.data.AppStoreMetadataRepository
 
@@ -48,9 +53,11 @@ class ReviewContactForm {
     private val fields get() = listOf(demoName, demoPassword, firstName, lastName, email, phone, notes)
     val hasChanges: Boolean get() = isDemoRequired != savedDemoRequired || fields.any { it.isChanged }
 
+    /** What the service has. What the user changed stays. */
     fun load(contact: ReviewContactModel) {
-        savedDemoRequired = contact.isDemoAccountRequired == true
-        isDemoRequired = savedDemoRequired
+        val isRequired = contact.isDemoAccountRequired == true
+        if (isDemoRequired == savedDemoRequired) isDemoRequired = isRequired
+        savedDemoRequired = isRequired
         demoName.load(contact.demoAccountName)
         demoPassword.load(contact.demoAccountPassword)
         firstName.load(contact.firstName)
@@ -92,8 +99,6 @@ class ReviewContactForm {
 data class ReviewContactState(
     val isLoading: Boolean = true,
     val error: UiText? = null,
-    /** App Store Connect has no record for the version, and the app cannot create one. */
-    val isMissing: Boolean = false,
     val failure: UiText? = null,
     val isSaved: Boolean = false,
 )
@@ -106,6 +111,8 @@ class ReviewContactViewModel(
     tracker: AnalyticsTracker,
 ) : FeatureViewModel(tracker, AnalyticsScreen.APP_REVIEW_INFO) {
     private val current = MutableStateFlow(ReviewContactState())
+
+    /** `null` while the version has no record: the first save creates it. */
     private var id: String? = null
 
     val state: StateFlow<ReviewContactState> = current.asStateFlow()
@@ -119,23 +126,44 @@ class ReviewContactViewModel(
         current.value = ReviewContactState()
         viewModelScope.launch {
             val outcome = metadata.reviewContact(accountId, versionId)
-            val contact = outcome.getOrNull()
-            id = contact?.id
-            contact?.let(form::load)
+            showContact(outcome.getOrNull())
             val error = outcome.errorOrNull()?.let(AppStoreErrors::text)
-            current.value = ReviewContactState(isLoading = false, error = error, isMissing = error == null && contact == null)
+            current.value = ReviewContactState(isLoading = false, error = error)
         }
     }
 
     fun save() {
-        val id = id ?: return
         tap(AnalyticsButton.SAVE)
         if (!form.check()) return
         current.update { it.copy(failure = null) }
+        val isNew = id == null
         write(
             AnalyticsAction.UPDATE_APP_REVIEW_INFO,
-            onFailure = { error -> current.update { it.copy(failure = AppStoreErrors.text(error)) } },
-            change = { access.withAccount(accountId) { metadata.updateReviewContact(it, form.toContact(id)) } },
+            onFailure = { error ->
+                val isThereAlready = isNew && id != null
+                val text = if (isThereAlready) UiText.of(Res.string.android_review_details_exist) else AppStoreErrors.text(error)
+                current.update { it.copy(failure = text) }
+            },
+            change = { access.withAccount(accountId) { send(it) } },
         ) { current.update { it.copy(isSaved = true) } }
+    }
+
+    private suspend fun send(account: AccountModel): Outcome<Unit> {
+        id?.let { return metadata.updateReviewContact(account, form.toContact(it)) }
+        val answer = metadata.createReviewContact(account, versionId, form.toContact(id = ""))
+        // Somebody made the record since it was read: it is shown, and the next save changes it.
+        if (answer.errorOrNull()?.isConflict == true) showContact(metadata.reviewContact(accountId, versionId).getOrNull())
+        return answer.map { }
+    }
+
+    private fun showContact(contact: ReviewContactModel?) {
+        id = contact?.id
+        contact?.let(form::load)
+    }
+
+    private val AppError.isConflict: Boolean get() = this is AppError.Server && status == CONFLICT
+
+    private companion object {
+        const val CONFLICT = 409
     }
 }

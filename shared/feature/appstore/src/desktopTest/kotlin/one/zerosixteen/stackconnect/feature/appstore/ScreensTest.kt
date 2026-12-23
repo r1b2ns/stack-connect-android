@@ -2,12 +2,14 @@ package one.zerosixteen.stackconnect.feature.appstore
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ComposeTimeoutException
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SkikoComposeUiTest
+import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -44,6 +46,9 @@ import one.zerosixteen.stackconnect.feature.appstore.reviews.AllReviewsPanes
 import one.zerosixteen.stackconnect.feature.appstore.reviews.AppReviewsPanes
 import one.zerosixteen.stackconnect.feature.appstore.submissions.SubmissionsPanes
 import one.zerosixteen.stackconnect.feature.appstore.templates.ReplyTemplates
+import one.zerosixteen.stackconnect.feature.appstore.version.ReviewContactDialog
+import one.zerosixteen.stackconnect.feature.appstore.version.ReviewContactForm
+import one.zerosixteen.stackconnect.feature.appstore.version.ReviewContactState
 import one.zerosixteen.stackconnect.feature.appstore.version.VersionDetail
 import one.zerosixteen.stackconnect.feature.appstore.version.VersionListPanes
 import org.koin.compose.KoinIsolatedContext
@@ -143,6 +148,17 @@ class ScreensTest {
             waitFor("Release time")
             onNodeWithText("can't be read", substring = true).assertDoesNotExist()
         }
+    }
+
+    @Test
+    fun aVersionWithoutReviewDetailsShowsAnEmptyFormToSave() = screen(
+        content = {
+            val form = remember { ReviewContactForm() }
+            ReviewContactDialog(ReviewContactState(isLoading = false), form, isSaving = false, {}, {}, {}, {})
+        },
+    ) {
+        waitFor("Contact information")
+        onNodeWithText("Save").assertIsEnabled()
     }
 
     @Test

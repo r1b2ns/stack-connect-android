@@ -186,6 +186,32 @@ internal class AscVersions(private val team: FakeStore<AscState>) : AppStoreVers
         changed.also { reviewDetails[version] = it }
     }
 
+    override suspend fun createAppReviewDetail(
+        versionId: String,
+        contactFirstName: String?,
+        contactLastName: String?,
+        contactEmail: String?,
+        contactPhone: String?,
+        notes: String?,
+        demoAccountName: String?,
+        demoAccountPassword: String?,
+        isDemoAccountRequired: Boolean?,
+    ): AppReviewDetailInfo = team.use {
+        version(versionId)
+        if (versionId in reviewDetails) throw FakeErrors.conflict("This version already has review details.")
+        AppReviewDetailInfo(
+            id = fakeId("ard"),
+            contactFirstName = contactFirstName,
+            contactLastName = contactLastName,
+            contactEmail = contactEmail,
+            contactPhone = contactPhone,
+            notes = notes,
+            demoAccountName = demoAccountName,
+            demoAccountPassword = demoAccountPassword,
+            isDemoAccountRequired = isDemoAccountRequired,
+        ).also { reviewDetails[versionId] = it }
+    }
+
     override suspend fun fetchPhasedRelease(versionId: String): PhasedReleaseInfo? = team.use { phasedReleases[versionId] }
 
     override suspend fun createPhasedRelease(versionId: String, state: String): PhasedReleaseInfo = team.use {

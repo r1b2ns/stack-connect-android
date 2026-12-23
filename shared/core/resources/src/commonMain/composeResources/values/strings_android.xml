@@ -149,7 +149,7 @@
     <string name="android_no_languages">This version has no languages yet.</string>
     <string name="android_date_in_past">Pick a date in the future.</string>
     <string name="android_release_time">Release time</string>
-    <string name="android_no_review_details">This version has no review information yet, and the app can't create it. Open it once in App Store Connect on the web.</string>
+    <string name="android_review_details_exist">This version already has review information. What you typed is still here: check it and save again.</string>
     <string name="android_email_invalid">Enter a full email address.</string>
     <string name="android_phone_invalid">Start with + and the country code.</string>
     <string name="android_build_not_ready">Only a build that is ready can be selected.</string>

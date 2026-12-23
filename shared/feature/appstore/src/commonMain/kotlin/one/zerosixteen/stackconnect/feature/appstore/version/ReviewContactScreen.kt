@@ -25,7 +25,6 @@ import one.zerosixteen.stackconnect.core.appstoreui.rememberCopy
 import one.zerosixteen.stackconnect.core.designsystem.analytics.TrackedScreen
 import one.zerosixteen.stackconnect.core.designsystem.component.RowPosition
 import one.zerosixteen.stackconnect.core.designsystem.component.StackCopyButton
-import one.zerosixteen.stackconnect.core.designsystem.component.StackEmptyState
 import one.zerosixteen.stackconnect.core.designsystem.component.StackErrorState
 import one.zerosixteen.stackconnect.core.designsystem.component.StackFormColumn
 import one.zerosixteen.stackconnect.core.designsystem.component.StackFormDialog
@@ -34,13 +33,13 @@ import one.zerosixteen.stackconnect.core.designsystem.component.StackLoading
 import one.zerosixteen.stackconnect.core.designsystem.component.StackSecretField
 import one.zerosixteen.stackconnect.core.designsystem.component.StackTextField
 import one.zerosixteen.stackconnect.core.designsystem.component.StackToggleRow
-import one.zerosixteen.stackconnect.core.designsystem.icon.generated.StackIcons
 import one.zerosixteen.stackconnect.core.designsystem.icon.style
 import one.zerosixteen.stackconnect.core.designsystem.theme.PreviewTheme
 import one.zerosixteen.stackconnect.core.designsystem.theme.StackScreenPreview
 import one.zerosixteen.stackconnect.core.model.ReviewContactModel
 import one.zerosixteen.stackconnect.core.resources.Res
-import one.zerosixteen.stackconnect.core.resources.android_no_review_details
+import one.zerosixteen.stackconnect.core.resources.UiText
+import one.zerosixteen.stackconnect.core.resources.android_review_details_exist
 import one.zerosixteen.stackconnect.core.resources.app_review_information
 import one.zerosixteen.stackconnect.core.resources.asString
 import one.zerosixteen.stackconnect.core.resources.contact_information
@@ -86,7 +85,7 @@ internal fun ReviewContactDialog(
 ) = StackFormDialog(
     stringResource(Res.string.app_review_information),
     onClose,
-    stringResource(Res.string.save).takeIf { !state.isLoading && state.error == null && !state.isMissing },
+    stringResource(Res.string.save).takeIf { !state.isLoading && state.error == null },
     onSave,
     form.hasChanges,
     isSaving = isSaving,
@@ -98,15 +97,6 @@ internal fun ReviewContactDialog(
 
         state.error != null -> {
             StackErrorState(state.error.asString(), Modifier.padding(padding), onRetry)
-        }
-
-        state.isMissing -> {
-            StackEmptyState(
-                stringResource(Res.string.app_review_information),
-                Modifier.padding(padding),
-                stringResource(Res.string.android_no_review_details),
-                StackIcons.VerifiedUser,
-            )
         }
 
         else -> {
@@ -220,4 +210,5 @@ private fun ReviewContactErrorsPreview() = PreviewContact(ReviewContactState(isL
 
 @StackScreenPreview
 @Composable
-private fun MissingReviewContactPreview() = PreviewContact(ReviewContactState(isLoading = false, isMissing = true))
+private fun ExistingReviewContactPreview() =
+    PreviewContact(ReviewContactState(isLoading = false, failure = UiText.of(Res.string.android_review_details_exist)))

@@ -202,6 +202,13 @@ class AppStoreMetadataRepository(private val caches: CacheStore, private val con
     suspend fun reviewContact(accountId: String, versionId: String): Outcome<ReviewContactModel?> =
         outcomeOf { connection(accountId).reviewContact(versionId).getOrThrow() }
 
+    /** For a version without a record: App Store Connect refuses a second one with a 409. */
+    suspend fun createReviewContact(account: AccountModel, versionId: String, contact: ReviewContactModel): Outcome<ReviewContactModel> =
+        outcomeOf {
+            account.require(AccountModel::canEdit, AccountRuleResource.VERSION)
+            connection(account.id).createReviewContact(versionId, contact).getOrThrow()
+        }
+
     suspend fun updateReviewContact(account: AccountModel, contact: ReviewContactModel): Outcome<Unit> = outcomeOf {
         account.require(AccountModel::canEdit, AccountRuleResource.VERSION)
         connection(account.id).updateReviewContact(contact).getOrThrow()

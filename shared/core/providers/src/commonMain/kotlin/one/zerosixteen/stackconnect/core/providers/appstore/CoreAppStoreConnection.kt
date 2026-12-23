@@ -118,6 +118,23 @@ internal class CoreAppStoreConnection(private val session: CoreSession<Provider>
         Provider::appStoreVersions,
     ) { appStoreVersions -> appStoreVersions.fetchAppReviewDetail(versionId)?.toModel() }
 
+    override suspend fun createReviewContact(versionId: String, contact: ReviewContactModel) = write(
+        Provider::appStoreVersions,
+    ) { appStoreVersions ->
+        appStoreVersions
+            .createAppReviewDetail(
+                versionId,
+                contact.firstName.orAbsent(),
+                contact.lastName.orAbsent(),
+                contact.email.orAbsent(),
+                contact.phone.orAbsent(),
+                contact.notes.orAbsent(),
+                contact.demoAccountName.orAbsent(),
+                contact.demoAccountPassword.orAbsent(),
+                contact.isDemoAccountRequired,
+            ).toModel()
+    }
+
     override suspend fun updateReviewContact(contact: ReviewContactModel) = write(Provider::appStoreVersions) { appStoreVersions ->
         appStoreVersions.updateAppReviewDetail(
             contact.id,
@@ -673,3 +690,6 @@ private val bundleIdPlatforms = setOf("IOS", "MAC_OS", "UNIVERSAL", "SERVICES")
 
 private fun requireOneOf(field: String, value: String, allowed: Set<String>): String =
     if (value in allowed) value else throw AppError.Validation(field, "Unknown $field")
+
+/** A new record only gets the fields that were filled in. */
+private fun String?.orAbsent(): String? = this?.ifBlank { null }
