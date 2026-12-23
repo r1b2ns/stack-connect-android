@@ -2,9 +2,11 @@ package one.zerosixteen.stackconnect.core.files
 
 import android.content.ActivityNotFoundException
 import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContract
@@ -16,6 +18,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
+import androidx.core.content.getSystemService
 import androidx.core.net.toUri
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -29,12 +32,12 @@ private val log = StackLog.tag("Files")
 
 /** Choosing a file takes the app off the screen, but it is not leaving it: the lock is told. */
 @Composable
-actual fun rememberFilePicker(onChosen: (ChosenFile) -> Unit): () -> Unit {
+actual fun rememberFilePicker(onCancel: () -> Unit, onChosen: (ChosenFile) -> Unit): () -> Unit {
     val context = LocalContext.current.applicationContext
     val lock = koinInject<AppLock>()
     val launcher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         lock.onSystemScreenClosed()
-        if (uri != null) onChosen(DocumentFile(context, uri))
+        if (uri != null) onChosen(DocumentFile(context, uri)) else onCancel()
     }
     return { lock.aroundSystemScreen { launcher.launch(arrayOf("*/*")) } }
 }
@@ -138,5 +141,31 @@ actual fun KeepScreenOn() {
     DisposableEffect(view) {
         view.keepScreenOn = true
         onDispose { view.keepScreenOn = false }
+    }
+}
+
+@Composable
+actual fun rememberStoreOpener(): () -> Unit {
+    val context = LocalContext.current
+    val openLink = rememberLinkOpener()
+    return {
+        // A debug build has no page of its own.
+        val id = context.packageName.removeSuffix(".debug")
+        try {
+            context.startActivity(Intent(Intent.ACTION_VIEW, "market://details?id=$id".toUri()))
+        } catch (_: ActivityNotFoundException) {
+            openLink("https://play.google.com/store/apps/details?id=$id")
+        }
+    }
+}
+
+@Composable
+actual fun rememberTextCopier(): (String) -> Boolean {
+    val context = LocalContext.current
+    return remember(context) {
+        { text ->
+            context.getSystemService<ClipboardManager>()?.setPrimaryClip(ClipData.newPlainText(null, text))
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+        }
     }
 }

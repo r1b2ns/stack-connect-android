@@ -19,11 +19,12 @@ enum class FileType(val mime: String) {
     BACKUP("application/x-stackconnect-backup"),
     JSON("application/json"),
     CSV("text/csv"),
+    TEXT("text/plain"),
 }
 
 /** Opens the file picker of the system, for any file: storage apps give those of StackConnect no useful type. */
 @Composable
-expect fun rememberFilePicker(onChosen: (ChosenFile) -> Unit): () -> Unit
+expect fun rememberFilePicker(onCancel: () -> Unit = {}, onChosen: (ChosenFile) -> Unit): () -> Unit
 
 /** Asks where to save the file. [onDone] gets whether it was written; nothing when the user cancels. */
 @Composable
@@ -40,3 +41,11 @@ expect fun rememberLinkOpener(): (String) -> Unit
 /** While it shows, the screen does not turn off by itself. */
 @Composable
 expect fun KeepScreenOn()
+
+/** Opens the page where the user gets a new version of the app, or rates it. */
+@Composable
+expect fun rememberStoreOpener(): () -> Unit
+
+/** Copies text that is no secret. It answers whether the system tells the user: if not, the screen does. */
+@Composable
+expect fun rememberTextCopier(): (String) -> Boolean

@@ -10,14 +10,22 @@ import kotlinx.coroutines.withContext
 import java.awt.Desktop
 import java.awt.FileDialog
 import java.awt.Frame
+import java.awt.Toolkit
+import java.awt.datatransfer.StringSelection
 import java.io.File
 import java.io.IOException
 import java.net.URI
 
 @Composable
-actual fun rememberFilePicker(onChosen: (ChosenFile) -> Unit): () -> Unit {
+actual fun rememberFilePicker(onCancel: () -> Unit, onChosen: (ChosenFile) -> Unit): () -> Unit {
     val chosen = rememberUpdatedState(onChosen)
-    return remember { { chooseFile(FileDialog.LOAD, name = null)?.let { chosen.value(LocalFile(it)) } } }
+    val cancelled = rememberUpdatedState(onCancel)
+    return remember {
+        {
+            val file = chooseFile(FileDialog.LOAD, name = null)
+            if (file != null) chosen.value(LocalFile(file)) else cancelled.value()
+        }
+    }
 }
 
 @Composable
@@ -68,5 +76,20 @@ private class LocalFile(private val file: File) : ChosenFile {
         } catch (_: IOException) {
             null
         }
+    }
+}
+
+/** The desktop app is in no store. */
+@Composable
+actual fun rememberStoreOpener(): () -> Unit {
+    val openLink = rememberLinkOpener()
+    return { openLink("https://github.com/r1b2ns/stack-connect/releases") }
+}
+
+@Composable
+actual fun rememberTextCopier(): (String) -> Boolean = remember {
+    { text ->
+        Toolkit.getDefaultToolkit().systemClipboard.setContents(StringSelection(text), null)
+        false
     }
 }
