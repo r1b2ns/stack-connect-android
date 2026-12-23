@@ -13,6 +13,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -27,6 +28,7 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertHeightIsEqualTo
 import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
@@ -46,6 +48,7 @@ import androidx.compose.ui.unit.height
 import androidx.compose.ui.unit.width
 import one.zerosixteen.stackconnect.core.designsystem.chart.ChartSeries
 import one.zerosixteen.stackconnect.core.designsystem.chart.StackBarChart
+import one.zerosixteen.stackconnect.core.designsystem.component.LocalRowContainer
 import one.zerosixteen.stackconnect.core.designsystem.component.RowPosition
 import one.zerosixteen.stackconnect.core.designsystem.component.StackAction
 import one.zerosixteen.stackconnect.core.designsystem.component.StackActionBar
@@ -98,6 +101,19 @@ class ComponentAccessibilityTest {
         assertEquals("Hide", action.label)
         assertTrue(action.action())
         assertEquals(1, hidden)
+    }
+
+    @Test
+    fun aRowThatIsOffKeepsTheColorOfItsCard() = stackUiTest {
+        setContent {
+            StackTheme {
+                CompositionLocalProvider(LocalRowContainer provides Color.Red) {
+                    StackListRow("Off", Modifier.testTag("row"), onClick = {}, enabled = false)
+                }
+            }
+        }
+        val pixels = onNodeWithTag("row").captureToImage().toPixelMap()
+        assertEquals(Color.Red, pixels[pixels.width - 4, pixels.height / 2])
     }
 
     @Test
