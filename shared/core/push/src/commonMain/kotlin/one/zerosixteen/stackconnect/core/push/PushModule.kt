@@ -8,6 +8,8 @@ import one.zerosixteen.stackconnect.core.push.entitlement.NoPushStore
 import one.zerosixteen.stackconnect.core.push.entitlement.PushEntitlements
 import one.zerosixteen.stackconnect.core.push.entitlement.PushStore
 import one.zerosixteen.stackconnect.core.push.entitlement.RelayPushEntitlements
+import one.zerosixteen.stackconnect.core.push.hooks.hooksModule
+import one.zerosixteen.stackconnect.core.push.notify.notifyModule
 import one.zerosixteen.stackconnect.core.push.relay.KtorRelayTransport
 import one.zerosixteen.stackconnect.core.push.relay.PushRelay
 import one.zerosixteen.stackconnect.core.push.relay.RelayClient
@@ -23,11 +25,16 @@ import org.koin.dsl.binds
 import org.koin.dsl.module
 
 /** What carries the calls to the push service; without an address there is none. The demo replaces it. */
-class RelayAccess(val transport: RelayTransport?)
+class RelayAccess(
+    val transport: RelayTransport?,
+    /** Tells an address of the push service from the one of somebody else. */
+    val address: String? = null,
+)
 
 val pushModule: Module = module {
-    includes(platformPushModule)
-    single { RelayAccess(ktorTransport()) }
+    includes(platformPushModule, hooksModule, notifyModule)
+    // Without Firebase no message could arrive: then there is nothing to turn on either.
+    single { RelayAccess(if (get<PushTokens>().isAvailable) ktorTransport() else null, get<PrivateConfig>().pushRelayUrl) }
     single { RelayStore(get(), get()) }
     single {
         RelayClient(

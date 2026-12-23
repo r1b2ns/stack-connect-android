@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Shows nothing but the unlock screen of the system. -->
+    <style name="Theme.StackConnect.Unlock" parent="android:Theme.Translucent.NoTitleBar" />
+</resources>

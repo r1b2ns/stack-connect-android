@@ -3,11 +3,14 @@ plugins {
 }
 
 kotlin {
+    // The pictures and colors of the notifications.
+    android { androidResources { enable = true } }
     sourceSets {
         commonMain.dependencies {
             api(projects.shared.core.analytics)
             api(projects.shared.core.common)
             api(projects.shared.core.database)
+            api(projects.shared.core.deliveries)
             api(projects.shared.core.model)
             api(projects.shared.core.navigation)
             api(projects.shared.core.network)

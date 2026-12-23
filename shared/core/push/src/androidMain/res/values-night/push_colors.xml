@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Notifications are drawn by the system, outside the theme of the app. -->
+<resources>
+    <color name="push_brand">#A9C7FF</color>
+    <color name="push_done">#6DD58C</color>
+    <color name="push_running">#A8C7FA</color>
+    <color name="push_failed">#F2B8B5</color>
+    <color name="push_attention">#FFB95C</color>
+    <color name="push_pending">#8E9099</color>
+    <color name="push_on_brand">#00315B</color>
+</resources>
