@@ -42,6 +42,9 @@ interface AppStoreDao {
     @Query("SELECT * FROM app_store_version WHERE account_id = :accountId AND app_id = :appId ORDER BY created_date DESC, version_id")
     fun observeVersions(accountId: String, appId: String): Flow<List<AppStoreVersionEntity>>
 
+    @Query("SELECT * FROM app_store_version WHERE account_id = :accountId AND app_id = :appId ORDER BY created_date DESC, version_id")
+    suspend fun versions(accountId: String, appId: String): List<AppStoreVersionEntity>
+
     @Upsert
     suspend fun saveVersions(versions: List<AppStoreVersionEntity>)
 
@@ -85,6 +88,12 @@ interface CustomerReviewDao {
             "ORDER BY created_date DESC, review_id",
     )
     fun observe(accountId: String, appRef: String): Flow<List<CustomerReviewEntity>>
+
+    @Query("SELECT review_id FROM customer_review WHERE account_id = :accountId AND app_ref = :appRef")
+    suspend fun ids(accountId: String, appRef: String): List<String>
+
+    @Query("SELECT * FROM customer_review WHERE account_id = :accountId AND app_ref = :appRef AND review_id = :reviewId")
+    suspend fun find(accountId: String, appRef: String, reviewId: String): CustomerReviewEntity?
 
     @Upsert
     suspend fun save(reviews: List<CustomerReviewEntity>)

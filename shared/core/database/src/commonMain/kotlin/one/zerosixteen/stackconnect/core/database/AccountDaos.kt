@@ -51,6 +51,9 @@ interface AccountDao {
     @Upsert
     suspend fun saveSyncMetadata(metadata: SyncMetadataEntity)
 
+    @Query("SELECT * FROM sync_metadata WHERE account_id = :accountId")
+    suspend fun syncMetadata(accountId: String): SyncMetadataEntity?
+
     @Query("SELECT * FROM sync_metadata")
     fun observeSyncMetadata(): Flow<List<SyncMetadataEntity>>
 

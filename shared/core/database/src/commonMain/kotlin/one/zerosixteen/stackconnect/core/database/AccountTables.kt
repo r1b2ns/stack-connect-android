@@ -32,7 +32,7 @@ data class AccountEntity(
     @ColumnInfo(name = "apps_bundles") val appsBundles: String?,
     @ColumnInfo(name = "google_play_developer_id") val googlePlayDeveloperId: String?,
     @ColumnInfo(name = "auth_method") val authMethod: String,
-    @ColumnInfo(name = "play_release_alerts", defaultValue = "0") val playReleaseAlerts: Boolean = false,
+    @ColumnInfo(name = "play_release_alerts", defaultValue = "1") val playReleaseAlerts: Boolean = true,
 )
 
 @Entity(
