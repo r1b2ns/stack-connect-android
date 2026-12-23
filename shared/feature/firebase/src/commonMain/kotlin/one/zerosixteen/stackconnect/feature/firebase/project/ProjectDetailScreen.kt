@@ -253,7 +253,7 @@ private fun MoveHandle(reorder: StackReorderState, service: FirebaseService, sta
 
 private val FirebaseService.title: StringResource
     get() = when (this) {
-        FirebaseService.APPS -> Res.string.apps
+        FirebaseService.APPS -> Res.string.apps_89dd
         FirebaseService.REMOTE_CONFIG -> Res.string.remote_config
         FirebaseService.MESSAGING -> Res.string.messaging
         FirebaseService.ANALYTICS -> Res.string.analytics_dashboard

@@ -101,7 +101,7 @@ internal fun AppListScreen(
     StackScaffold(
         topBar = {
             StackTopAppBar(
-                stringResource(Res.string.apps),
+                stringResource(Res.string.apps_89dd),
                 subtitle = state.projectName,
                 onBack = actions.failure.onBack,
                 menu = listOf(listOf(StackAction(stringResource(Res.string.refresh), StackIcons.Refresh, onClick = actions.onRefresh))),
