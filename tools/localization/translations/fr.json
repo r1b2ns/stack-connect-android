@@ -757,6 +757,7 @@
   "settings_backup_footer": "Pour changer de téléphone : exportez ici, ouvrez le fichier sur le nouvel appareil et importez.",
   "settings_backup_import_subtitle": "Tout récupérer depuis un autre téléphone",
   "share_the_generated_scexport_file": "Partagez le fichier .scexport généré (Quick Share, Drive, e-mail, etc.)",
+  "shares_a_message_asking_your_manager_or": "Partage un message demandant à votre responsable ou admin d'accorder cette autorisation.",
   "some_data_couldnt_be_deleted_from_this": "Certaines données n’ont pas pu être supprimées de ce téléphone. Réessayez, ou fermez et réessayez plus tard.",
   "some_values_identify_or_protect": "Certaines valeurs identifient ou protègent StackConnect lui-même (son Bundle ID, son projet Firebase, ses clés et ses jetons), pas vos données. Elles ne sont jamais affichées, copiées ni exportées, même avec la biométrie. Tout ce qui vous concerne, vous et vos comptes, reste visible.",
   "stackconnect_brings_your_stores_and": "StackConnect réunit vos stores et vos analytics pour suivre les avis, les versions et les utilisateurs depuis votre téléphone.",

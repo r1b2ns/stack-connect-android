@@ -4702,7 +4702,7 @@
     <string name="shared">Partagé</string>
     <string name="shareplay_sessions_grouped_by_the">Sessions SharePlay regroupées par activités proposées par votre app.</string>
     <string name="shareplay_usage">Utilisation de SharePlay</string>
-    <string name="shares_a_message_asking_your_manager_or">Partage un message demandant à ton responsable ou admin d'accorder cette autorisation.</string>
+    <string name="shares_a_message_asking_your_manager_or">Partage un message demandant à votre responsable ou admin d'accorder cette autorisation.</string>
     <string name="shares_step_by_step_instructions_for_the">Partage des instructions étape par étape pour la personne qui peut le faire.</string>
     <string name="shares_the_error_message_with_app_and">Partage le message d'erreur avec les détails de l'app et de l'appareil.</string>
     <string name="shares_this_link_with_someone_who_has">Partage ce lien avec une personne qui a accès à la console.</string>
