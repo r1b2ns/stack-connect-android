@@ -34,4 +34,5 @@ dependencies {
     implementation(compose.desktop.currentOs)
     implementation(libs.koin.core)
     implementation(libs.kotlinx.coroutines.swing)
+    testImplementation(kotlin("test"))
 }

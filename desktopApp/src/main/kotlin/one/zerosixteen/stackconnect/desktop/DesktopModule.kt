@@ -54,7 +54,7 @@ val desktopModule: Module = module {
             override val isOnline = MutableStateFlow(true)
         }
     }
-    single<FeatureFlags> { DefaultFeatureFlags(get<AppInfo>().isDebug, NoFlagOverrides, NoRemoteFlags, get(), get(ApplicationScope)) }
+    single<FeatureFlags> { DefaultFeatureFlags(get<AppInfo>().isDebug, NoFlagOverrides, NoRemoteFlags, get(ApplicationScope)) }
     single {
         AnalyticsService(NoOpAnalyticsSender, get(), get(ApplicationScope), get(), flowOf(true))
     } binds arrayOf(AnalyticsTracker::class, UserPropertySetter::class)

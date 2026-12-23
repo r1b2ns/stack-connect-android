@@ -67,7 +67,7 @@ jobs:
         run: ./gradlew ktlintCheck detekt
 
       - name: Unit tests
-        run: ./gradlew desktopTest testAndroidHostTest :androidApp:testDebugUnitTest
+        run: ./gradlew desktopTest testAndroidHostTest :androidApp:testDebugUnitTest :desktopApp:test
 
       - name: Build and lint
         run: ./gradlew :androidApp:assembleDebug :androidApp:assembleRelease :androidApp:lintDebug :desktopApp:compileKotlin
