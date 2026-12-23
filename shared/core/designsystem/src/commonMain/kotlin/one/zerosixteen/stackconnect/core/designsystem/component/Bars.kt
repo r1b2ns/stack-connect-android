@@ -38,6 +38,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
 import one.zerosixteen.stackconnect.core.designsystem.icon.StackIcon
 import one.zerosixteen.stackconnect.core.designsystem.icon.generated.StackIcons
 import one.zerosixteen.stackconnect.core.designsystem.theme.Spacing
@@ -113,7 +114,7 @@ fun StackLargeTopAppBar(
     MediumFlexibleTopAppBar(
         title = { Text(title, Modifier.semantics { heading() }) },
         modifier = modifier,
-        subtitle = subtitle?.let { { Text(it) } },
+        subtitle = subtitle?.let { { Text(it, maxLines = 1, overflow = TextOverflow.Ellipsis) } },
         navigationIcon = { if (onBack != null) BackButton(onBack) },
         actions = { BarActions(actions, menu) },
         windowInsets = barInsets(),

@@ -188,7 +188,9 @@ internal fun TitleLine(title: String, platform: PlatformGlyph?, isNew: Boolean =
         if (isPrivate) {
             StackRepositoryName(title, isPrivate = true, Modifier.weight(1f, fill = false))
         } else {
-            Text(title, Modifier.weight(1f, fill = false), maxLines = 2, overflow = TextOverflow.Ellipsis)
+            // Two lines of large text are not enough for a title that says where something is ready.
+            val lines = if (isLargeText) 4 else 2
+            Text(title, Modifier.weight(1f, fill = false), maxLines = lines, overflow = TextOverflow.Ellipsis)
         }
         if (platform != null) StackPlatformIcon(platform)
         if (isNew) StackNewBadge()
