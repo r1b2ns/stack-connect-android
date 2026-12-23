@@ -82,6 +82,12 @@ class DashboardTest {
     }
 
     @Test
+    fun noTileIsLeftAloneWhenTwoRowsAreEven() {
+        assertEquals(listOf(1, 2, 2, 4, 4), listOf(0.8f, 2.1f, 3.4f, 4f, 9f).map { columnsFor(4, it) })
+        assertEquals(listOf(1, 2, 3), listOf(1f, 2f, 3.2f).map { columnsFor(3, it) })
+    }
+
+    @Test
     fun durationsAndUnknownCurrenciesAreWritten() {
         assertEquals(UiText.of(Res.string.android_ga_minutes, 2, 14), duration(134.2))
         assertEquals(UiText.of(Res.string.android_ga_seconds, 8), duration(8.0))

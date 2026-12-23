@@ -39,7 +39,6 @@ import one.zerosixteen.stackconnect.core.designsystem.chart.StackRankedBars
 import one.zerosixteen.stackconnect.core.designsystem.component.Kpi
 import one.zerosixteen.stackconnect.core.designsystem.component.StackAction
 import one.zerosixteen.stackconnect.core.designsystem.component.StackCard
-import one.zerosixteen.stackconnect.core.designsystem.component.StackKpiRow
 import one.zerosixteen.stackconnect.core.designsystem.component.StackLoading
 import one.zerosixteen.stackconnect.core.designsystem.component.StackNoData
 import one.zerosixteen.stackconnect.core.designsystem.component.StackPullToRefresh
@@ -236,7 +235,7 @@ private fun Overview(metrics: AnalyticsKeyMetricsInfo?, crashFree: Double?) = St
     val none = stringResource(Res.string.no_data_available)
 
     fun kpi(title: String, value: String?, footnote: String? = null) = Kpi(title, value ?: MISSING, if (value == null) none else footnote)
-    StackKpiRow(
+    KpiGrid(
         listOf(
             kpi(stringResource(Res.string.new_users), metrics?.newUsers?.formatted()),
             kpi(
@@ -247,17 +246,19 @@ private fun Overview(metrics: AnalyticsKeyMetricsInfo?, crashFree: Double?) = St
             kpi(stringResource(Res.string.total_revenue), metrics?.let { money(it.totalRevenue, it.currencyCode) }),
             kpi(stringResource(Res.string.crash_free_users), crashFree?.asPercent(decimals = 2)),
         ),
+        MONEY_TILE,
     )
 }
 
 @Composable
 private fun ActiveUsers(latest: AnalyticsActiveUsersDay?) = StackCard(title = stringResource(Res.string.active_users)) {
-    StackKpiRow(
+    KpiGrid(
         listOf(
             Kpi(stringResource(Res.string.today), latest?.daily?.formatted() ?: MISSING, stringResource(Res.string.dau)),
             Kpi(stringResource(Res.string.text_7_days), latest?.weekly?.formatted() ?: MISSING, stringResource(Res.string.wau)),
             Kpi(stringResource(Res.string.text_28_days), latest?.monthly?.formatted() ?: MISSING, stringResource(Res.string.mau)),
         ),
+        COUNT_TILE,
     )
 }
 
@@ -302,6 +303,8 @@ private fun Retention(cohorts: List<AnalyticsCohortInfo>) = StackCard(
 }
 
 private val CARD_WIDTH = 320.dp
+private val MONEY_TILE = 144.dp
+private val COUNT_TILE = 88.dp
 private val REALTIME_HEIGHT = 120.dp
 private val ACTIVITY_HEIGHT = 220.dp
 
