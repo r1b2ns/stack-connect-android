@@ -37,6 +37,9 @@ class PlayUserRepository(private val caches: CacheStore, private val connections
 
     suspend fun remove(accountId: String, email: String) = change(accountId) { users -> users.filterNot { it.matches(email) } }
 
+    /** The account now stands for another developer account. */
+    suspend fun clear(accountId: String) = caches.delete(CacheTypes.playUsers, CacheIds.playUsers(accountId))
+
     private suspend fun change(accountId: String, change: (List<GooglePlayUserModel>) -> List<GooglePlayUserModel>) {
         val stored = caches.find(CacheTypes.playUsers, CacheIds.playUsers(accountId)) ?: return
         save(accountId, change(stored.users))
