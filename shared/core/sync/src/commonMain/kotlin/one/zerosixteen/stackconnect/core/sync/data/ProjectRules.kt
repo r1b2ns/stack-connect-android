@@ -2,7 +2,10 @@ package one.zerosixteen.stackconnect.core.sync.data
 
 import one.zerosixteen.stackconnect.core.model.ProviderType
 import one.zerosixteen.stackconnect.core.model.StackProject
+import one.zerosixteen.stackconnect.core.model.StackProjectColor
 import one.zerosixteen.stackconnect.core.model.StackProjectGroup
+import one.zerosixteen.stackconnect.core.model.StackProjectIcon
+import one.zerosixteen.stackconnect.core.model.StackProjectItem
 
 /** The parts of a project. The code hosts are one. */
 enum class ProjectItemKind {
@@ -30,6 +33,28 @@ data class ProjectContents(val pinned: List<ProjectCandidate>, val groups: Map<P
 
 /** A section of the list of projects. [group] is `null` for the projects that are in none. */
 data class ProjectSection(val group: StackProjectGroup?, val projects: List<StackProject>)
+
+/** What the tile of a project shows. [color] is `null` for the default one. */
+data class ProjectLook(val color: StackProjectColor?, val content: Content) {
+    sealed interface Content {
+        data class Initials(val text: String) : Content
+
+        /** @param name as iOS calls the symbol */
+        data class Symbol(val name: String) : Content
+
+        /** @param fileName in the `ProjectPhotoStore`. The file can be gone. */
+        data class Photo(val fileName: String) : Content
+
+        data class App(val iconUrl: String) : Content
+    }
+
+    companion object {
+        /** The symbol of a project without an icon of its own. */
+        const val DEFAULT_SYMBOL = "square.stack.3d.up.fill"
+
+        val Default = ProjectLook(color = null, Content.Symbol(DEFAULT_SYMBOL))
+    }
+}
 
 /** How projects are ordered, grouped and named. The same rules as iOS, for every screen and widget that shows one. */
 object ProjectRules {
@@ -63,6 +88,44 @@ object ProjectRules {
         val ungrouped = byGroup[null].orEmpty()
         return groups.map { ProjectSection(it, byGroup[it.id].orEmpty()) } +
             listOfNotNull(ProjectSection(null, ungrouped).takeIf { ungrouped.isNotEmpty() })
+    }
+
+    /** The icon of an app only while the app is in the project and has one; until then the default symbol. */
+    fun look(project: StackProject, items: ProjectItems): ProjectLook =
+        look(project.name, project.color, project.icon, project.items) { items.resolve(it)?.iconUrl }
+
+    fun look(
+        name: String,
+        color: StackProjectColor?,
+        icon: StackProjectIcon?,
+        items: List<StackProjectItem>,
+        iconUrl: (StackProjectItem) -> String?,
+    ): ProjectLook {
+        val content = when (icon) {
+            StackProjectIcon.Initials -> {
+                ProjectLook.Content.Initials(initials(name))
+            }
+
+            is StackProjectIcon.Symbol -> {
+                ProjectLook.Content.Symbol(icon.name)
+            }
+
+            is StackProjectIcon.Photo -> {
+                ProjectLook.Content.Photo(icon.fileName)
+            }
+
+            is StackProjectIcon.App -> {
+                icon.item
+                    .takeIf(items::contains)
+                    ?.let(iconUrl)
+                    ?.let(ProjectLook.Content::App)
+            }
+
+            null -> {
+                null
+            }
+        }
+        return ProjectLook(color, content ?: ProjectLook.Default.content)
     }
 
     /** The first letters of the first two words. */

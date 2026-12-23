@@ -5,6 +5,7 @@ import one.zerosixteen.stackconnect.core.model.CodeHostKind
 import one.zerosixteen.stackconnect.core.model.ProviderType
 import one.zerosixteen.stackconnect.core.model.StackProject
 import one.zerosixteen.stackconnect.core.model.StackProjectGroup
+import one.zerosixteen.stackconnect.core.model.StackProjectIcon
 import one.zerosixteen.stackconnect.core.model.StackProjectItem
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -30,6 +31,12 @@ class ProjectRulesTest {
             ProjectCandidate(app.copy(appId = "2"), apple, "Archived", isArchived = true),
         ),
         unread = setOf("z"),
+    )
+
+    private val withIcon = ProjectItems(
+        listOf(apple),
+        listOf(ProjectCandidate(app, apple, "Trailhead", iconUrl = "https://example.com/icon.png")),
+        emptySet(),
     )
 
     private fun project(id: String, vararg items: StackProjectItem, groupId: String? = null) =
@@ -85,6 +92,17 @@ class ProjectRulesTest {
             },
         )
         assertEquals(1, ProjectRules.sections(listOf(project("p")), emptyList()).size)
+    }
+
+    @Test
+    fun `the icon of an app goes with the app`() {
+        fun look(project: StackProject) = ProjectRules.look(project.copy(icon = StackProjectIcon.App(app)), withIcon).content
+        assertEquals(ProjectLook.Content.App("https://example.com/icon.png"), look(project("p", app)))
+        assertEquals(ProjectLook.Default.content, look(project("p", repository)))
+        assertEquals(
+            ProjectLook.Default.content,
+            ProjectRules.look(project("p", app).copy(icon = StackProjectIcon.App(app)), items).content,
+        )
     }
 
     @Test
