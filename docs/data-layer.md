@@ -31,6 +31,8 @@ playApps.refreshApps(account).onFailure { error -> show(PlayErrors.text(error, â
 | `PlayAppRepository` | apps, details, listings, tracks, release summaries |
 | `PlayUserRepository` | users and permissions |
 | `CustomerReviewRepository` | reviews of both stores, replies |
+| `CodeRepositoryRepository` | repositories of the code hosts, the last run and open pull requests of each row, what is imported, the snapshots Now shows |
+| `CodeReviewRepository` | what the host does not know: the pending review, viewed files, the last visit to a conversation |
 | `AppAnnotations` | favorite and archived. They are the user's and survive every sync |
 
 `AppStoreVersionWriter` changes App Store versions: submit, withdraw, release, reject, delete, phased release, build. It reads
@@ -51,12 +53,29 @@ when (val connection = connections.appStore(account.id)) {
 ```
 
 - `appStore`, `play` and `firebase` give small interfaces. Take the smallest one as a parameter: tests get simple.
+- Code hosts have their own `CodeHostConnections`, see below.
 - To check credentials before they are stored, use `ConnectionFactory`.
 - `ProviderType.capabilities` and the permissions of the account say what to show. Do not compare provider types.
 - Texts come from `AppError.text`, `AppStoreErrors`, `PlayErrors` and `CodeHostErrors`. Never show the message of an error.
 - `AppError.needsReconnection` tells an expired sign-in from a failure. `AppleAutoSignIn` renews Apple ID sessions; when
   Apple asks for a code, `challenge(appleId)` has the sign-in that waits for it.
 - Never log a record of the core: its `toString()` can hold a secret.
+
+### Code hosts
+
+GitHub, GitLab and Azure DevOps have one interface, `CodeHostConnection`, with an area for each subject (`history`,
+`pipelines`, `pullRequests`â€¦). There is one connection for each account. It remembers what it read, so asking again is cheap:
+do not close it, and ask `CodeHostConnections` each time instead of keeping it. New credentials open another one.
+
+- Show a feature only when it is in `capabilities`. Never compare the host.
+- `deniedWrites` has the changes the token was refused: explain it next to the button.
+- `CodeHostErrors(host).text(error, operation)` has the texts. The operation matters: "not found" means something else when a
+  webhook is created.
+- `CodeHostRules` answers what the core knows without a request: stages of a run, version names, the state of the merge button.
+- To check a new token: `connectionFactory.codeHost(credentials).use { it.currentUser() }`.
+- A host that this version cannot connect to answers `Refused(HOST_NOT_AVAILABLE)`. Today that is GitLab and Azure DevOps.
+- After a merge call `CodeRepositoryRepository.recordMerge`, after a rename `repositoryChanged`.
+- Bind `CodeRepositoryHooks` to remove what a feature made on the host when a repository is no longer imported.
 
 ## Sync
 
@@ -73,6 +92,10 @@ Bind these in the Koin module of a feature to take part:
 | `SyncNotifications` | tell the user about status changes and new reviews. Replaces `NoSyncNotifications` |
 | `AccountHooks` | remove webhooks when an account is deleted |
 | `ResetStep` | clear what a feature keeps when everything is deleted |
+
+Each kind of account has its own part. For a code host it reads the favorite repositories and the five most recent ones: runs,
+open pull requests, tags, comments and activity. What fails for one repository keeps what was stored. When the host asks to
+slow down, the account waits until the time the host gave. Firebase accounts have nothing to sync, by decision D1.
 
 `getAll()` finds the first, second, fourth and fifth, so bind each with its own implementation type:
 `single { MySync(get()) } bind AccountSync::class`.
@@ -98,12 +121,16 @@ These work with bytes. The screen picks and writes the file, and sets `backup.la
 With fake data on, only `CoreConnector` and `AppStoreRatings` are replaced: the connections, the repositories and the sync are
 the real ones. A new call to the core needs an answer in `FakeCoreConnector`.
 
+The demo has the three code hosts, and changes stay in memory until the app closes. Any token opens them, except `fake-invalid`
+(refused) and `fake-read-only` (every change is refused). A run that was started ends after 45 seconds.
+
 SQLite and the core load on the desktop JVM only, so tests that need them go to `desktopTest`.
 
 ## Not there yet
 
-- Code hosts: the interfaces are in `providers/codehosts`, without an implementation, a demo or a sync. They wait for core 1.8.0.
-- Firebase: connections, Remote Config drafts and the demo are there. Its accounts are not part of the sync.
+- Code hosts: only GitHub connects (core 1.8.0). GitLab and Azure DevOps need a newer core and no change in the features. Core
+  1.8.0 has no model for their repository settings, so in the demo these fail with an error.
+- CI runs are not reported to the push service, and no `CodeRepositoryHooks` is bound: both belong to push.
 - "Sign in with Google": `NoGoogleSignIn` stands in for it, so only service accounts connect.
 - Push, notifications, widgets and deliveries: only the extension points above. Push settings of an imported backup
   wait in `CacheTypes.backupPendingPush`.
