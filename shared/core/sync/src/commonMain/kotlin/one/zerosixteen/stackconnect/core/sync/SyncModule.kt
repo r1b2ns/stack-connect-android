@@ -21,16 +21,16 @@ import one.zerosixteen.stackconnect.core.sync.data.PlayUserRepository
 import one.zerosixteen.stackconnect.core.sync.data.ReplyTemplateRepository
 import one.zerosixteen.stackconnect.core.sync.deletion.AccountDeleter
 import one.zerosixteen.stackconnect.core.sync.deletion.AccountDeletionDependencies
+import one.zerosixteen.stackconnect.core.sync.deletion.DeletionRunner
 import one.zerosixteen.stackconnect.core.sync.deletion.FactoryReset
 import one.zerosixteen.stackconnect.core.sync.deletion.GoogleSignOut
+import one.zerosixteen.stackconnect.core.sync.deletion.InterruptedDeletion
 import one.zerosixteen.stackconnect.core.sync.deletion.LocalFilesReset
 import one.zerosixteen.stackconnect.core.sync.deletion.LocalGoogleSignOut
 import one.zerosixteen.stackconnect.core.sync.deletion.ResetStep
 import one.zerosixteen.stackconnect.core.sync.play.ConnectedPlaySources
-import one.zerosixteen.stackconnect.core.sync.deletion.DeletionRunner
 import one.zerosixteen.stackconnect.core.sync.play.PlayAccountSync
 import one.zerosixteen.stackconnect.core.sync.play.PlayAppList
-import one.zerosixteen.stackconnect.core.sync.deletion.InterruptedDeletion
 import one.zerosixteen.stackconnect.core.sync.play.PlayReleaseSummaries
 import one.zerosixteen.stackconnect.core.sync.play.PlayReleaseWriter
 import one.zerosixteen.stackconnect.core.sync.play.PlaySources
@@ -82,6 +82,8 @@ val syncModule: Module = module {
         AccountDeleter(dependencies)
     }
     single { FactoryReset(get(), get(), get(), get(), getAll()) }
+    single { InterruptedDeletion(get<StackDatabase>().accountDao(), get(), get(), get(), get()) }
+    single { DeletionRunner(get(), get(), get(), get(), get(ApplicationScope)) }
     single { LocalFilesReset(get(), get()) } bind ResetStep::class
 
     single<SyncNotifications> { NoSyncNotifications }
@@ -94,8 +96,6 @@ val syncModule: Module = module {
             steps = getAll(),
             notifications = get(),
             expiredSessions = get(),
-    single { InterruptedDeletion(get<StackDatabase>().accountDao(), get(), get(), get(), get()) }
-    single { DeletionRunner(get(), get(), get(), get(), get(ApplicationScope)) }
             connectivity = get(),
             analytics = get(),
             firstAppsLoaded = get(),
