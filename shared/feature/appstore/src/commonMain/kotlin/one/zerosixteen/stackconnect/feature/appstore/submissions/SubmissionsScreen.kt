@@ -347,7 +347,7 @@ internal fun SubmissionDialog(prompt: SubmissionPrompt, onConfirm: () -> Unit, o
 @Composable
 internal fun SubmissionsIntro(
     onContinue: () -> Unit,
-) = StackBottomSheet(onContinue, title = stringResource(Res.string.review_submissions)) {
+) = StackBottomSheet(onContinue, title = stringResource(Res.string.review_submissions), opensFully = true) {
     val facts = listOf(
         Triple(StackIcons.SendFilled, Res.string.manage_submissions, Res.string.track_your_app_store_review_submissions),
         Triple(StackIcons.Undo, Res.string.discard_or_resubmit, Res.string.android_discard_or_resubmit_text),

@@ -128,7 +128,7 @@ internal fun ReleaseSheet(
     onChooseDate: (Instant) -> Unit,
     onSave: () -> Unit,
     onClose: () -> Unit,
-) = StackBottomSheet(onClose, title = stringResource(Res.string.app_store_version_release)) {
+) = StackBottomSheet(onClose, title = stringResource(Res.string.app_store_version_release), opensFully = true) {
     Column(Modifier.selectableGroup()) {
         ReleaseType.entries.forEach { type ->
             StackRadioRow(type.title.asString(), type == options.type, { onChooseType(type) }, enabled = !isSaving)

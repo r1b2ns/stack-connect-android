@@ -125,7 +125,7 @@ internal fun PhasedReleaseSheet(
     onUse: (Boolean) -> Unit,
     onPause: (Boolean) -> Unit,
     onClose: () -> Unit,
-) = StackBottomSheet(onClose, title = stringResource(Res.string.phased_release)) {
+) = StackBottomSheet(onClose, title = stringResource(Res.string.phased_release), opensFully = true) {
     val phased = state.phased
     Column(Modifier.selectableGroup()) {
         StackRadioRow(

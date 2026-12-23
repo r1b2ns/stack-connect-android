@@ -178,7 +178,7 @@ private val VersionAction.question: Question?
 /** A last look before a version goes to Apple. "Submit" sends it: there is no other question. */
 @Composable
 internal fun ReviewChecklistSheet(checklist: ReviewChecklist, isSubmitting: Boolean, onSubmit: () -> Unit, onClose: () -> Unit) =
-    StackBottomSheet(onClose, title = stringResource(Res.string.review_checklist)) {
+    StackBottomSheet(onClose, title = stringResource(Res.string.review_checklist), opensFully = true) {
         Text(
             stringResource(Res.string.review_the_details_below_before),
             Modifier.padding(horizontal = Spacing.l).padding(bottom = Spacing.s),
