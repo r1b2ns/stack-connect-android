@@ -82,6 +82,7 @@ import one.zerosixteen.stackconnect.core.resources.parameters
 import one.zerosixteen.stackconnect.core.resources.published_at
 import one.zerosixteen.stackconnect.core.resources.refresh
 import one.zerosixteen.stackconnect.core.resources.remote_config
+import one.zerosixteen.stackconnect.core.resources.remote_config_history_title
 import one.zerosixteen.stackconnect.core.resources.search_parameters
 import one.zerosixteen.stackconnect.core.resources.syncing_8a04
 import one.zerosixteen.stackconnect.core.resources.unpublished_changes
@@ -90,6 +91,7 @@ import one.zerosixteen.stackconnect.feature.firebase.common.FailureActions
 import one.zerosixteen.stackconnect.feature.firebase.common.FailureView
 import one.zerosixteen.stackconnect.feature.firebase.common.LoadState
 import one.zerosixteen.stackconnect.feature.firebase.common.TILE
+import one.zerosixteen.stackconnect.feature.firebase.history.joined
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Instant
@@ -98,6 +100,7 @@ internal class ParameterListActions(
     val onOpen: (String) -> Unit = {},
     val onAdd: () -> Unit = {},
     val onConditions: () -> Unit = {},
+    val onHistory: () -> Unit = {},
     val onDelete: (String) -> Unit = {},
     val onRefresh: () -> Unit = {},
     val onPublish: () -> Unit = {},
@@ -212,7 +215,19 @@ private fun Parameters(
             },
             leading = { StackIconTile(StackIcons.FilterList, TileColors.indigo, size = TILE) },
             onClick = actions.onConditions,
-            position = RowPosition(0, 1),
+            position = RowPosition(0, 2),
+        )
+    }
+    item(key = "history") {
+        StackListRow(
+            stringResource(Res.string.remote_config_history_title),
+            subtitle = state.lastPublished?.let { last ->
+                joined(UiText.Plain("#${last.number}"), last.time?.let { UiText.Plain(it.asDateTime()) }, last.author?.let(UiText::Plain))
+                    .asString()
+            },
+            leading = { StackIconTile(StackIcons.History, TileColors.teal, size = TILE) },
+            onClick = actions.onHistory,
+            position = RowPosition(1, 2),
         )
     }
     item(key = "header", contentType = "header") {

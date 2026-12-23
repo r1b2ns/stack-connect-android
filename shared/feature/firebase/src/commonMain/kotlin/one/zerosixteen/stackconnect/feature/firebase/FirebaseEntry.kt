@@ -14,6 +14,12 @@ import one.zerosixteen.stackconnect.feature.firebase.apps.NewApp
 import one.zerosixteen.stackconnect.feature.firebase.config.ConditionList
 import one.zerosixteen.stackconnect.feature.firebase.config.ParameterDetail
 import one.zerosixteen.stackconnect.feature.firebase.config.ParameterListPanes
+import one.zerosixteen.stackconnect.feature.firebase.history.ComparisonPanes
+import one.zerosixteen.stackconnect.feature.firebase.history.ValueDetail
+import one.zerosixteen.stackconnect.feature.firebase.history.ValueKey
+import one.zerosixteen.stackconnect.feature.firebase.history.VersionContents
+import one.zerosixteen.stackconnect.feature.firebase.history.VersionDetail
+import one.zerosixteen.stackconnect.feature.firebase.history.VersionListPanes
 import one.zerosixteen.stackconnect.feature.firebase.project.ProjectDetail
 import one.zerosixteen.stackconnect.feature.firebase.projects.ProjectListPanes
 
@@ -34,6 +40,7 @@ internal class FirebaseEntry : FeatureEntry {
             entry.toRoute<NewFirebaseAppRoute>().let { NewApp(it.accountId, it.projectId, navigator::back) }
         }
         remoteConfig(navigator)
+        remoteConfigHistory(navigator)
     }
 }
 
@@ -48,5 +55,34 @@ private fun NavGraphBuilder.remoteConfig(navigator: Navigator) {
     }
     composable<RemoteConfigConditionsRoute> { entry ->
         entry.toRoute<RemoteConfigConditionsRoute>().let { ConditionList(it.accountId, it.projectId, navigator) }
+    }
+}
+
+private fun NavGraphBuilder.remoteConfigHistory(navigator: Navigator) {
+    composable<RemoteConfigHistoryRoute> { entry ->
+        entry.toRoute<RemoteConfigHistoryRoute>().let { VersionListPanes(it.accountId, it.projectId, navigator) }
+    }
+    composable<RemoteConfigVersionRoute> { entry ->
+        entry.toRoute<RemoteConfigVersionRoute>().let {
+            VersionDetail(it.accountId, it.projectId, it.number, navigator, navigator::back)
+        }
+    }
+    composable<RemoteConfigComparisonRoute> { entry ->
+        entry.toRoute<RemoteConfigComparisonRoute>().let { ComparisonPanes(it.accountId, it.projectId, it.from, it.to, navigator) }
+    }
+    composable<RemoteConfigValueRoute> { entry ->
+        entry.toRoute<RemoteConfigValueRoute>().let {
+            ValueDetail(it.accountId, it.projectId, it.from, it.to, ValueKey(it.parameter, it.condition), navigator)
+        }
+    }
+    composable<RemoteConfigContentsRoute> { entry ->
+        entry.toRoute<RemoteConfigContentsRoute>().let {
+            VersionContents(it.accountId, it.projectId, it.number, parameter = null, navigator)
+        }
+    }
+    composable<RemoteConfigVersionParameterRoute> { entry ->
+        entry.toRoute<RemoteConfigVersionParameterRoute>().let {
+            VersionContents(it.accountId, it.projectId, it.number, it.name, navigator)
+        }
     }
 }

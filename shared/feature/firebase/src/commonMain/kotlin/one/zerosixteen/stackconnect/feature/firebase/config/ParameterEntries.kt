@@ -29,6 +29,7 @@ import one.zerosixteen.stackconnect.core.resources.Res
 import one.zerosixteen.stackconnect.core.resources.create
 import one.zerosixteen.stackconnect.core.resources.new_parameter
 import one.zerosixteen.stackconnect.feature.firebase.RemoteConfigConditionsRoute
+import one.zerosixteen.stackconnect.feature.firebase.RemoteConfigHistoryRoute
 import one.zerosixteen.stackconnect.feature.firebase.RemoteConfigParameterRoute
 import one.zerosixteen.stackconnect.feature.firebase.common.failureActions
 import org.jetbrains.compose.resources.stringResource
@@ -107,6 +108,7 @@ private fun ParameterList(
                     isAdding = true
                 },
                 onConditions = { navigator.open(RemoteConfigConditionsRoute(accountId, projectId)) },
+                onHistory = { navigator.open(RemoteConfigHistoryRoute(accountId, projectId)) },
                 onDelete = viewModel::delete,
                 onRefresh = viewModel::refresh,
                 onPublish = viewModel::publish,

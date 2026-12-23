@@ -14,6 +14,12 @@ import one.zerosixteen.stackconnect.feature.firebase.config.ParameterListViewMod
 import one.zerosixteen.stackconnect.feature.firebase.config.ParameterViewModel
 import one.zerosixteen.stackconnect.feature.firebase.config.RemoteConfigRepository
 import one.zerosixteen.stackconnect.feature.firebase.data.ServiceOrder
+import one.zerosixteen.stackconnect.feature.firebase.history.ComparisonViewModel
+import one.zerosixteen.stackconnect.feature.firebase.history.ContentsViewModel
+import one.zerosixteen.stackconnect.feature.firebase.history.RemoteConfigVersions
+import one.zerosixteen.stackconnect.feature.firebase.history.ValueViewModel
+import one.zerosixteen.stackconnect.feature.firebase.history.VersionDetailViewModel
+import one.zerosixteen.stackconnect.feature.firebase.history.VersionListViewModel
 import one.zerosixteen.stackconnect.feature.firebase.project.ProjectDetailViewModel
 import one.zerosixteen.stackconnect.feature.firebase.projects.ProjectListViewModel
 import org.koin.core.module.Module
@@ -28,6 +34,7 @@ val firebaseModule: Module = module {
     single { FirebaseAccess(get(), get(), get(), get(), get(), get()) }
     single { ServiceOrder(get()) }
     single { AppEvents() }
+    single { RemoteConfigVersions(get()) }
     single { RemoteConfigRepository(get(), get(), get(ApplicationScope)) }
     viewModel { (accountId: String) -> ProjectListViewModel(accountId, get(), get(), get(), get()) }
     viewModel { (accountId: String, projectId: String) -> ProjectDetailViewModel(accountId, projectId, get(), get(), get(), get()) }
@@ -43,5 +50,24 @@ val firebaseModule: Module = module {
     viewModel { (accountId: String, projectId: String) -> ConditionListViewModel(accountId, projectId, get(), get(), get()) }
     viewModel { parameters ->
         ConditionEditorViewModel(parameters[0], parameters[1], parameters.values[2] as String?, get(), get(), get(), get())
+    }
+    history()
+}
+
+private fun Module.history() {
+    viewModel { (accountId: String, projectId: String, isPicker: Boolean) ->
+        VersionListViewModel(accountId, projectId, isPicker, get(), get(), get())
+    }
+    viewModel { (accountId: String, projectId: String, number: String) ->
+        VersionDetailViewModel(accountId, projectId, number, get(), get(), get())
+    }
+    viewModel { parameters ->
+        ComparisonViewModel(parameters[0], parameters[1], parameters[2], parameters[3], get(), get(), get())
+    }
+    viewModel { parameters ->
+        ValueViewModel(parameters[0], parameters[1], parameters.values[2] as String?, parameters[3], parameters[4], get(), get(), get())
+    }
+    viewModel { parameters ->
+        ContentsViewModel(parameters[0], parameters[1], parameters[2], parameters.values[3] as String?, get(), get(), get())
     }
 }
