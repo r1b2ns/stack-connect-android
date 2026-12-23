@@ -2,7 +2,6 @@ package one.zerosixteen.stackconnect.feature.firebase.config
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.selection.SelectionContainer
@@ -25,7 +24,6 @@ import io.github.r1b2ns.stackcore.RemoteConfigTagColor
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsButton
 import one.zerosixteen.stackconnect.core.appstoreui.FeatureScreen
 import one.zerosixteen.stackconnect.core.designsystem.component.ButtonEmphasis
-import one.zerosixteen.stackconnect.core.designsystem.component.ButtonSize
 import one.zerosixteen.stackconnect.core.designsystem.component.RowPosition
 import one.zerosixteen.stackconnect.core.designsystem.component.StackButton
 import one.zerosixteen.stackconnect.core.designsystem.component.StackCardSection
@@ -36,6 +34,7 @@ import one.zerosixteen.stackconnect.core.designsystem.component.StackFormColumn
 import one.zerosixteen.stackconnect.core.designsystem.component.StackFormDialog
 import one.zerosixteen.stackconnect.core.designsystem.component.StackLoading
 import one.zerosixteen.stackconnect.core.designsystem.component.StackLogicConnector
+import one.zerosixteen.stackconnect.core.designsystem.component.StackSectionFooter
 import one.zerosixteen.stackconnect.core.designsystem.component.StackSnackbarState
 import one.zerosixteen.stackconnect.core.designsystem.component.StackTextField
 import one.zerosixteen.stackconnect.core.designsystem.component.StackToggleRow
@@ -63,7 +62,6 @@ import one.zerosixteen.stackconnect.core.resources.asString
 import one.zerosixteen.stackconnect.core.resources.color
 import one.zerosixteen.stackconnect.core.resources.complete_every_rule_to_see_the
 import one.zerosixteen.stackconnect.core.resources.create
-import one.zerosixteen.stackconnect.core.resources.create_condition
 import one.zerosixteen.stackconnect.core.resources.description
 import one.zerosixteen.stackconnect.core.resources.edit_condition
 import one.zerosixteen.stackconnect.core.resources.edit_expression_manually
@@ -140,7 +138,6 @@ internal fun ConditionEditorScreen(
     isSaving: Boolean,
     onClose: () -> Unit,
 ) {
-    val save = stringResource(if (isNew) Res.string.create_condition else Res.string.save)
     StackFormDialog(
         stringResource(if (isNew) Res.string.new_condition else Res.string.edit_condition),
         onClose = { if (!isSaving) onClose() },
@@ -162,7 +159,7 @@ internal fun ConditionEditorScreen(
 
             state.form == null -> StackLoading(Modifier.padding(padding))
 
-            else -> ConditionFields(state.form, state.apps, save, actions, isSaving, padding)
+            else -> ConditionFields(state.form, state.apps, actions, isSaving, padding)
         }
         if (state.isUnknown) UnknownDialog(actions)
     }
@@ -182,7 +179,6 @@ private fun UnknownDialog(actions: ConditionEditorActions) = StackConfirmDialog(
 private fun ConditionFields(
     form: ConditionForm,
     apps: AppChoices,
-    save: String,
     actions: ConditionEditorActions,
     isSaving: Boolean,
     padding: PaddingValues,
@@ -210,9 +206,7 @@ private fun ConditionFields(
     }
     if (!form.isManual) Rules(form, apps, actions)
     Expression(form, isSaving)
-    StackCardSection(footer = stringResource(Res.string.the_condition_is_published_to_firebase)) {
-        StackButton(save, actions.onSave, Modifier.fillMaxWidth(), size = ButtonSize.MEDIUM, isBusy = isSaving)
-    }
+    StackSectionFooter(stringResource(Res.string.the_condition_is_published_to_firebase))
 }
 
 @Composable

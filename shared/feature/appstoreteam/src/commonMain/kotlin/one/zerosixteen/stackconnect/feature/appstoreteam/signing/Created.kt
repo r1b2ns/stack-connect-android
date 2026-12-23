@@ -40,7 +40,7 @@ internal fun CreatedStep(
             stringResource(title),
             StatusTone.SUCCESS,
         )
-        FileActions(isDownloading, enabled = true, onFile)
+        FileActions(isDownloading, enabled = true, onFile, isFinal = false)
     }
     signingFacts(facts, onCopy)
 }
