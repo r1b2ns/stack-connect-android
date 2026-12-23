@@ -163,12 +163,11 @@ private fun LiveFrame(example: LiveExample, frame: LiveFrameState) {
             )
         },
         progressLabel = detail,
-        current = if (example == LiveExample.RUN &&
-            !isDone
-        ) {
+        // The label of the stages says the rest already.
+        current = if (example == LiveExample.RUN && !isDone) {
             stringResource(Res.string.push_onb_live_ci_step, frame.done + 1, detail)
         } else {
-            detail
+            null
         },
         elapsed = frame.elapsed,
         origin = stringResource(
