@@ -117,6 +117,8 @@
     <string name="android_play_priority_hint">Google keeps the old value when none is sent, so it can be changed but not removed.</string>
     <string name="android_play_saving">Saving…</string>
     <string name="android_play_never_expires">Never expires</string>
+    <string name="android_play_two">%1$s, %2$s</string>
+    <string name="android_play_two_and_more">%1$s, %2$s +%3$d</string>
     <string name="android_more_options">More options</string>
     <string name="android_code_host_not_available">%1$s accounts can't be connected in this version of the app yet.</string>
     <string name="android_code_host_single_sign_on">Your organization requires single sign-on. Authorize this token for it on the host's website, then try again.</string>
