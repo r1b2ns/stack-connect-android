@@ -5,6 +5,7 @@ import kotlinx.coroutines.runBlocking
 import one.zerosixteen.stackconnect.core.analytics.AnalyticsSender
 import one.zerosixteen.stackconnect.core.analytics.LogAnalyticsSender
 import one.zerosixteen.stackconnect.core.common.ApplicationScope
+import one.zerosixteen.stackconnect.core.common.Outcome
 import one.zerosixteen.stackconnect.core.fakedata.FAKE_APPLE_ID
 import one.zerosixteen.stackconnect.core.fakedata.FakeAppStoreRatings
 import one.zerosixteen.stackconnect.core.fakedata.FakeAppleSignIn
@@ -13,6 +14,7 @@ import one.zerosixteen.stackconnect.core.fakedata.FakeClock
 import one.zerosixteen.stackconnect.core.fakedata.FakeCoreConnector
 import one.zerosixteen.stackconnect.core.fakedata.FakeDataMode
 import one.zerosixteen.stackconnect.core.fakedata.FakeDataSeeder
+import one.zerosixteen.stackconnect.core.fakedata.FakeMedia
 import one.zerosixteen.stackconnect.core.flags.DebugFlagOverrides
 import one.zerosixteen.stackconnect.core.flags.FeatureFlag
 import one.zerosixteen.stackconnect.core.flags.FlagOverrides
@@ -32,6 +34,8 @@ import one.zerosixteen.stackconnect.core.security.AppLockOptions
 import one.zerosixteen.stackconnect.core.security.OwnerAuthenticator
 import one.zerosixteen.stackconnect.core.security.OwnerCheck
 import one.zerosixteen.stackconnect.core.security.allowCapturesOfProtectedWindows
+import one.zerosixteen.stackconnect.feature.appstore.common.HttpRemoteFiles
+import one.zerosixteen.stackconnect.feature.appstore.common.RemoteFiles
 import org.koin.core.Koin
 import org.koin.core.module.Module
 import org.koin.dsl.bind
@@ -90,6 +94,14 @@ val buildTypeModules: List<Module> = listOf(
                 LookupAppStoreRatings(get<HttpClientFactory>().create())
             }
         }
+        single<RemoteFiles> {
+            val network = HttpRemoteFiles(get<HttpClientFactory>().create())
+            if (get<LaunchOptions>().fakeData.isEnabled) {
+                RemoteFiles { url -> FakeMedia.png(url)?.let { Outcome.Success(it) } ?: network.read(url) }
+            } else {
+                network
+            }
+        }
         single<StartupTask> {
             StartupTask {
                 val mode = get<LaunchOptions>().fakeData
@@ -110,6 +122,7 @@ fun readLaunchOptions(intent: Intent, koin: Koin) {
     val options = koin.get<LaunchOptions>()
     options.fakeData = FakeDataMode.parse(switches.toMap())
     if (options.fakeData.isEnabled) {
+        showFakeImages()
         if (intent.getStringExtra("StackAllowCaptures") != null) allowCapturesOfProtectedWindows()
         options.fakeAppLock = intent.getStringExtra("StackFakeAppLock")
         // Before the lock reads it: the app has to start locked.
