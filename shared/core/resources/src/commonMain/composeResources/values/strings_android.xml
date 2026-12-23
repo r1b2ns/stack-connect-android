@@ -50,6 +50,8 @@
     <string name="android_project_photo_no_camera_access">StackConnect may not use the camera. Allow it in the settings of the app, or choose a photo.</string>
     <string name="android_all_ios_apps">All iOS apps</string>
     <string name="android_delivery_not_found">This delivery is no longer on this device.</string>
+    <string name="android_unlink_item">Unlink %1$s</string>
+    <string name="android_open_run">Open run</string>
     <!-- End of Projects -->
 
     <!-- Firebase -->
