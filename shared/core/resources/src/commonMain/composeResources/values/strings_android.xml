@@ -410,4 +410,26 @@
     <string name="android_now_syncing">Syncing %1$d of %2$d</string>
     <string name="android_now_crash">Crash</string>
     <!-- End of Now -->
+
+    <!-- Push -->
+    <string name="android_push_device_not_verified">StackConnect couldn't verify this device with Google Play. Try again in a moment. If it keeps failing, restart your device.</string>
+    <string name="android_push_joined">%1$s · %2$s</string>
+    <string name="android_push_open_to_see">Open StackConnect to see it.</string>
+    <string name="android_push_renewal_failed_text">Google Play couldn’t renew your subscription. Check your payment method to keep push alerts and live run notifications.</string>
+    <string name="android_push_on_hold_text">Push alerts and live run notifications stopped. Fix your payment method in Google Play to turn them back on.</string>
+    <string name="android_push_channel_group_app">StackConnect</string>
+    <string name="android_push_channel_ci">Failed CI runs</string>
+    <string name="android_push_channel_approvals">Deployment approvals</string>
+    <string name="android_push_channel_stars">Stars</string>
+    <string name="android_push_channel_app_status">App status</string>
+    <string name="android_push_channel_live_runs">Live CI runs</string>
+    <string name="android_push_channel_live_reviews">Live App Store reviews</string>
+    <string name="android_push_channel_deliveries">Deliveries</string>
+    <string name="android_push_channel_accounts">Accounts</string>
+    <string name="android_push_app_line">%1$s — %2$s</string>
+    <plurals name="android_push_new_reviews">
+        <item quantity="one">%1$s — %2$d new review</item>
+        <item quantity="other">%1$s — %2$d new reviews</item>
+    </plurals>
+    <!-- End of push -->
 </resources>
