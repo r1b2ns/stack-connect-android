@@ -1,4 +1,5 @@
 # Add a name, then run: python3 tools/icons/sync.py
+accessibility_new
 account_balance
 account_circle
 add
@@ -22,6 +23,8 @@ build_filled
 calendar_month
 cancel
 cancel_filled
+category_filled
+chat_filled
 check
 check_box
 check_box_outline_blank
@@ -29,12 +32,16 @@ check_circle
 check_circle_filled
 circle_filled
 close
+closed_caption
 cloud_filled
 code
 content_copy
 content_paste
+contrast
 credit_card_filled
+dark_mode
 delete
+description_filled
 desktop_windows
 directions_car_filled
 directions_run
@@ -47,6 +54,7 @@ eco_filled
 edit
 error
 error_filled
+event
 expand_less
 expand_more
 extension_filled
@@ -59,8 +67,10 @@ flashlight_off_filled
 flashlight_on_filled
 flight
 folder_filled
+format_size
 forum_filled
 gpp_maybe_filled
+group
 handyman_filled
 head_mounted_device
 headphones
@@ -79,6 +89,7 @@ keep_off
 key
 keyboard
 language
+laptop_mac
 layers
 layers_filled
 light_mode_filled
@@ -97,8 +108,10 @@ medical_services_filled
 memory_filled
 menu_book_filled
 merge
+mic
 monetization_on_filled
 more_vert
+motion_photos_off
 movie_filled
 music_note
 no_photography
@@ -106,6 +119,7 @@ notifications_filled
 notifications_off
 open_in_new
 palette_filled
+pause_circle
 pending_filled
 person_alert
 person_filled
@@ -116,20 +130,24 @@ photo_library
 play_arrow_filled
 play_circle
 priority_high
+privacy_tip_filled
 qr_code_scanner
 question_mark
 radio_button_unchecked
+record_voice_over
 redeem_filled
 refresh
 remove
 reply
 restaurant
 reviews
+save
 schedule
 schedule_filled
 school_filled
 science
 search
+send
 send_filled
 sensors
 sensors_filled
@@ -142,6 +160,7 @@ shield_lock_filled
 shopping_bag_filled
 shopping_cart_filled
 smartphone
+speed
 sports_esports_filled
 stacks
 stacks_filled

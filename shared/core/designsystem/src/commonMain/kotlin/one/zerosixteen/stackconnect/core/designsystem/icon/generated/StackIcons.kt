@@ -2,6 +2,7 @@
 package one.zerosixteen.stackconnect.core.designsystem.icon.generated
 
 import one.zerosixteen.stackconnect.core.designsystem.resources.Res
+import one.zerosixteen.stackconnect.core.designsystem.resources.ic_accessibility_new
 import one.zerosixteen.stackconnect.core.designsystem.resources.ic_account_balance
 import one.zerosixteen.stackconnect.core.designsystem.resources.ic_account_circle
 import one.zerosixteen.stackconnect.core.designsystem.resources.ic_add
@@ -26,6 +27,8 @@ import one.zerosixteen.stackconnect.core.designsystem.resources.ic_build_filled
 import one.zerosixteen.stackconnect.core.designsystem.resources.ic_calendar_month
 import one.zerosixteen.stackconnect.core.designsystem.resources.ic_cancel
 import one.zerosixteen.stackconnect.core.designsystem.resources.ic_cancel_filled
+import one.zerosixteen.stackconnect.core.designsystem.resources.ic_category_filled
+import one.zerosixteen.stackconnect.core.designsystem.resources.ic_chat_filled
 import one.zerosixteen.stackconnect.core.designsystem.resources.ic_check
 import one.zerosixteen.stackconnect.core.designsystem.resources.ic_check_box
 import one.zerosixteen.stackconnect.core.designsystem.resources.ic_check_box_outline_blank
@@ -33,12 +36,16 @@ import one.zerosixteen.stackconnect.core.designsystem.resources.ic_check_circle
 import one.zerosixteen.stackconnect.core.designsystem.resources.ic_check_circle_filled
 import one.zerosixteen.stackconnect.core.designsystem.resources.ic_circle_filled
 import one.zerosixteen.stackconnect.core.designsystem.resources.ic_close
+import one.zerosixteen.stackconnect.core.designsystem.resources.ic_closed_caption
 import one.zerosixteen.stackconnect.core.designsystem.resources.ic_cloud_filled
 import one.zerosixteen.stackconnect.core.designsystem.resources.ic_code
 import one.zerosixteen.stackconnect.core.designsystem.resources.ic_content_copy
 import one.zerosixteen.stackconnect.core.designsystem.resources.ic_content_paste
+import one.zerosixteen.stackconnect.core.designsystem.resources.ic_contrast
 import one.zerosixteen.stackconnect.core.designsystem.resources.ic_credit_card_filled
+import one.zerosixteen.stackconnect.core.designsystem.resources.ic_dark_mode
 import one.zerosixteen.stackconnect.core.designsystem.resources.ic_delete
+import one.zerosixteen.stackconnect.core.designsystem.resources.ic_description_filled
 import one.zerosixteen.stackconnect.core.designsystem.resources.ic_desktop_windows
 import one.zerosixteen.stackconnect.core.designsystem.resources.ic_directions_car_filled
 import one.zerosixteen.stackconnect.core.designsystem.resources.ic_directions_run
@@ -51,6 +58,7 @@ import one.zerosixteen.stackconnect.core.designsystem.resources.ic_eco_filled
 import one.zerosixteen.stackconnect.core.designsystem.resources.ic_edit
 import one.zerosixteen.stackconnect.core.designsystem.resources.ic_error
 import one.zerosixteen.stackconnect.core.designsystem.resources.ic_error_filled
+import one.zerosixteen.stackconnect.core.designsystem.resources.ic_event
 import one.zerosixteen.stackconnect.core.designsystem.resources.ic_expand_less
 import one.zerosixteen.stackconnect.core.designsystem.resources.ic_expand_more
 import one.zerosixteen.stackconnect.core.designsystem.resources.ic_extension_filled
@@ -63,11 +71,13 @@ import one.zerosixteen.stackconnect.core.designsystem.resources.ic_flashlight_of
 import one.zerosixteen.stackconnect.core.designsystem.resources.ic_flashlight_on_filled
 import one.zerosixteen.stackconnect.core.designsystem.resources.ic_flight
 import one.zerosixteen.stackconnect.core.designsystem.resources.ic_folder_filled
+import one.zerosixteen.stackconnect.core.designsystem.resources.ic_format_size
 import one.zerosixteen.stackconnect.core.designsystem.resources.ic_forum_filled
 import one.zerosixteen.stackconnect.core.designsystem.resources.ic_git_branch
 import one.zerosixteen.stackconnect.core.designsystem.resources.ic_git_fork
 import one.zerosixteen.stackconnect.core.designsystem.resources.ic_git_pull_request
 import one.zerosixteen.stackconnect.core.designsystem.resources.ic_gpp_maybe_filled
+import one.zerosixteen.stackconnect.core.designsystem.resources.ic_group
 import one.zerosixteen.stackconnect.core.designsystem.resources.ic_handyman_filled
 import one.zerosixteen.stackconnect.core.designsystem.resources.ic_head_mounted_device
 import one.zerosixteen.stackconnect.core.designsystem.resources.ic_headphones
@@ -86,6 +96,7 @@ import one.zerosixteen.stackconnect.core.designsystem.resources.ic_keep_off
 import one.zerosixteen.stackconnect.core.designsystem.resources.ic_key
 import one.zerosixteen.stackconnect.core.designsystem.resources.ic_keyboard
 import one.zerosixteen.stackconnect.core.designsystem.resources.ic_language
+import one.zerosixteen.stackconnect.core.designsystem.resources.ic_laptop_mac
 import one.zerosixteen.stackconnect.core.designsystem.resources.ic_layers
 import one.zerosixteen.stackconnect.core.designsystem.resources.ic_layers_filled
 import one.zerosixteen.stackconnect.core.designsystem.resources.ic_light_mode_filled
@@ -104,8 +115,10 @@ import one.zerosixteen.stackconnect.core.designsystem.resources.ic_medical_servi
 import one.zerosixteen.stackconnect.core.designsystem.resources.ic_memory_filled
 import one.zerosixteen.stackconnect.core.designsystem.resources.ic_menu_book_filled
 import one.zerosixteen.stackconnect.core.designsystem.resources.ic_merge
+import one.zerosixteen.stackconnect.core.designsystem.resources.ic_mic
 import one.zerosixteen.stackconnect.core.designsystem.resources.ic_monetization_on_filled
 import one.zerosixteen.stackconnect.core.designsystem.resources.ic_more_vert
+import one.zerosixteen.stackconnect.core.designsystem.resources.ic_motion_photos_off
 import one.zerosixteen.stackconnect.core.designsystem.resources.ic_movie_filled
 import one.zerosixteen.stackconnect.core.designsystem.resources.ic_music_note
 import one.zerosixteen.stackconnect.core.designsystem.resources.ic_no_photography
@@ -113,6 +126,7 @@ import one.zerosixteen.stackconnect.core.designsystem.resources.ic_notifications
 import one.zerosixteen.stackconnect.core.designsystem.resources.ic_notifications_off
 import one.zerosixteen.stackconnect.core.designsystem.resources.ic_open_in_new
 import one.zerosixteen.stackconnect.core.designsystem.resources.ic_palette_filled
+import one.zerosixteen.stackconnect.core.designsystem.resources.ic_pause_circle
 import one.zerosixteen.stackconnect.core.designsystem.resources.ic_pending_filled
 import one.zerosixteen.stackconnect.core.designsystem.resources.ic_person_alert
 import one.zerosixteen.stackconnect.core.designsystem.resources.ic_person_filled
@@ -123,20 +137,24 @@ import one.zerosixteen.stackconnect.core.designsystem.resources.ic_photo_library
 import one.zerosixteen.stackconnect.core.designsystem.resources.ic_play_arrow_filled
 import one.zerosixteen.stackconnect.core.designsystem.resources.ic_play_circle
 import one.zerosixteen.stackconnect.core.designsystem.resources.ic_priority_high
+import one.zerosixteen.stackconnect.core.designsystem.resources.ic_privacy_tip_filled
 import one.zerosixteen.stackconnect.core.designsystem.resources.ic_qr_code_scanner
 import one.zerosixteen.stackconnect.core.designsystem.resources.ic_question_mark
 import one.zerosixteen.stackconnect.core.designsystem.resources.ic_radio_button_unchecked
+import one.zerosixteen.stackconnect.core.designsystem.resources.ic_record_voice_over
 import one.zerosixteen.stackconnect.core.designsystem.resources.ic_redeem_filled
 import one.zerosixteen.stackconnect.core.designsystem.resources.ic_refresh
 import one.zerosixteen.stackconnect.core.designsystem.resources.ic_remove
 import one.zerosixteen.stackconnect.core.designsystem.resources.ic_reply
 import one.zerosixteen.stackconnect.core.designsystem.resources.ic_restaurant
 import one.zerosixteen.stackconnect.core.designsystem.resources.ic_reviews
+import one.zerosixteen.stackconnect.core.designsystem.resources.ic_save
 import one.zerosixteen.stackconnect.core.designsystem.resources.ic_schedule
 import one.zerosixteen.stackconnect.core.designsystem.resources.ic_schedule_filled
 import one.zerosixteen.stackconnect.core.designsystem.resources.ic_school_filled
 import one.zerosixteen.stackconnect.core.designsystem.resources.ic_science
 import one.zerosixteen.stackconnect.core.designsystem.resources.ic_search
+import one.zerosixteen.stackconnect.core.designsystem.resources.ic_send
 import one.zerosixteen.stackconnect.core.designsystem.resources.ic_send_filled
 import one.zerosixteen.stackconnect.core.designsystem.resources.ic_sensors
 import one.zerosixteen.stackconnect.core.designsystem.resources.ic_sensors_filled
@@ -149,6 +167,7 @@ import one.zerosixteen.stackconnect.core.designsystem.resources.ic_shield_lock_f
 import one.zerosixteen.stackconnect.core.designsystem.resources.ic_shopping_bag_filled
 import one.zerosixteen.stackconnect.core.designsystem.resources.ic_shopping_cart_filled
 import one.zerosixteen.stackconnect.core.designsystem.resources.ic_smartphone
+import one.zerosixteen.stackconnect.core.designsystem.resources.ic_speed
 import one.zerosixteen.stackconnect.core.designsystem.resources.ic_sports_esports_filled
 import one.zerosixteen.stackconnect.core.designsystem.resources.ic_stacks
 import one.zerosixteen.stackconnect.core.designsystem.resources.ic_stacks_filled
@@ -180,6 +199,7 @@ import org.jetbrains.compose.resources.DrawableResource
 
 /** The icons of the app. `…Filled` is the filled style: selected and emphasized items. */
 object StackIcons {
+    val AccessibilityNew: DrawableResource get() = Res.drawable.ic_accessibility_new
     val AccountBalance: DrawableResource get() = Res.drawable.ic_account_balance
     val AccountCircle: DrawableResource get() = Res.drawable.ic_account_circle
     val Add: DrawableResource get() = Res.drawable.ic_add
@@ -204,6 +224,8 @@ object StackIcons {
     val CalendarMonth: DrawableResource get() = Res.drawable.ic_calendar_month
     val Cancel: DrawableResource get() = Res.drawable.ic_cancel
     val CancelFilled: DrawableResource get() = Res.drawable.ic_cancel_filled
+    val CategoryFilled: DrawableResource get() = Res.drawable.ic_category_filled
+    val ChatFilled: DrawableResource get() = Res.drawable.ic_chat_filled
     val Check: DrawableResource get() = Res.drawable.ic_check
     val CheckBox: DrawableResource get() = Res.drawable.ic_check_box
     val CheckBoxOutlineBlank: DrawableResource get() = Res.drawable.ic_check_box_outline_blank
@@ -211,12 +233,16 @@ object StackIcons {
     val CheckCircleFilled: DrawableResource get() = Res.drawable.ic_check_circle_filled
     val CircleFilled: DrawableResource get() = Res.drawable.ic_circle_filled
     val Close: DrawableResource get() = Res.drawable.ic_close
+    val ClosedCaption: DrawableResource get() = Res.drawable.ic_closed_caption
     val CloudFilled: DrawableResource get() = Res.drawable.ic_cloud_filled
     val Code: DrawableResource get() = Res.drawable.ic_code
     val ContentCopy: DrawableResource get() = Res.drawable.ic_content_copy
     val ContentPaste: DrawableResource get() = Res.drawable.ic_content_paste
+    val Contrast: DrawableResource get() = Res.drawable.ic_contrast
     val CreditCardFilled: DrawableResource get() = Res.drawable.ic_credit_card_filled
+    val DarkMode: DrawableResource get() = Res.drawable.ic_dark_mode
     val Delete: DrawableResource get() = Res.drawable.ic_delete
+    val DescriptionFilled: DrawableResource get() = Res.drawable.ic_description_filled
     val DesktopWindows: DrawableResource get() = Res.drawable.ic_desktop_windows
     val DirectionsCarFilled: DrawableResource get() = Res.drawable.ic_directions_car_filled
     val DirectionsRun: DrawableResource get() = Res.drawable.ic_directions_run
@@ -229,6 +255,7 @@ object StackIcons {
     val Edit: DrawableResource get() = Res.drawable.ic_edit
     val Error: DrawableResource get() = Res.drawable.ic_error
     val ErrorFilled: DrawableResource get() = Res.drawable.ic_error_filled
+    val Event: DrawableResource get() = Res.drawable.ic_event
     val ExpandLess: DrawableResource get() = Res.drawable.ic_expand_less
     val ExpandMore: DrawableResource get() = Res.drawable.ic_expand_more
     val ExtensionFilled: DrawableResource get() = Res.drawable.ic_extension_filled
@@ -241,11 +268,13 @@ object StackIcons {
     val FlashlightOnFilled: DrawableResource get() = Res.drawable.ic_flashlight_on_filled
     val Flight: DrawableResource get() = Res.drawable.ic_flight
     val FolderFilled: DrawableResource get() = Res.drawable.ic_folder_filled
+    val FormatSize: DrawableResource get() = Res.drawable.ic_format_size
     val ForumFilled: DrawableResource get() = Res.drawable.ic_forum_filled
     val GitBranch: DrawableResource get() = Res.drawable.ic_git_branch
     val GitFork: DrawableResource get() = Res.drawable.ic_git_fork
     val GitPullRequest: DrawableResource get() = Res.drawable.ic_git_pull_request
     val GppMaybeFilled: DrawableResource get() = Res.drawable.ic_gpp_maybe_filled
+    val Group: DrawableResource get() = Res.drawable.ic_group
     val HandymanFilled: DrawableResource get() = Res.drawable.ic_handyman_filled
     val HeadMountedDevice: DrawableResource get() = Res.drawable.ic_head_mounted_device
     val Headphones: DrawableResource get() = Res.drawable.ic_headphones
@@ -264,6 +293,7 @@ object StackIcons {
     val Key: DrawableResource get() = Res.drawable.ic_key
     val Keyboard: DrawableResource get() = Res.drawable.ic_keyboard
     val Language: DrawableResource get() = Res.drawable.ic_language
+    val LaptopMac: DrawableResource get() = Res.drawable.ic_laptop_mac
     val Layers: DrawableResource get() = Res.drawable.ic_layers
     val LayersFilled: DrawableResource get() = Res.drawable.ic_layers_filled
     val LightModeFilled: DrawableResource get() = Res.drawable.ic_light_mode_filled
@@ -282,8 +312,10 @@ object StackIcons {
     val MemoryFilled: DrawableResource get() = Res.drawable.ic_memory_filled
     val MenuBookFilled: DrawableResource get() = Res.drawable.ic_menu_book_filled
     val Merge: DrawableResource get() = Res.drawable.ic_merge
+    val Mic: DrawableResource get() = Res.drawable.ic_mic
     val MonetizationOnFilled: DrawableResource get() = Res.drawable.ic_monetization_on_filled
     val MoreVert: DrawableResource get() = Res.drawable.ic_more_vert
+    val MotionPhotosOff: DrawableResource get() = Res.drawable.ic_motion_photos_off
     val MovieFilled: DrawableResource get() = Res.drawable.ic_movie_filled
     val MusicNote: DrawableResource get() = Res.drawable.ic_music_note
     val NoPhotography: DrawableResource get() = Res.drawable.ic_no_photography
@@ -291,6 +323,7 @@ object StackIcons {
     val NotificationsOff: DrawableResource get() = Res.drawable.ic_notifications_off
     val OpenInNew: DrawableResource get() = Res.drawable.ic_open_in_new
     val PaletteFilled: DrawableResource get() = Res.drawable.ic_palette_filled
+    val PauseCircle: DrawableResource get() = Res.drawable.ic_pause_circle
     val PendingFilled: DrawableResource get() = Res.drawable.ic_pending_filled
     val PersonAlert: DrawableResource get() = Res.drawable.ic_person_alert
     val PersonFilled: DrawableResource get() = Res.drawable.ic_person_filled
@@ -301,20 +334,24 @@ object StackIcons {
     val PlayArrowFilled: DrawableResource get() = Res.drawable.ic_play_arrow_filled
     val PlayCircle: DrawableResource get() = Res.drawable.ic_play_circle
     val PriorityHigh: DrawableResource get() = Res.drawable.ic_priority_high
+    val PrivacyTipFilled: DrawableResource get() = Res.drawable.ic_privacy_tip_filled
     val QrCodeScanner: DrawableResource get() = Res.drawable.ic_qr_code_scanner
     val QuestionMark: DrawableResource get() = Res.drawable.ic_question_mark
     val RadioButtonUnchecked: DrawableResource get() = Res.drawable.ic_radio_button_unchecked
+    val RecordVoiceOver: DrawableResource get() = Res.drawable.ic_record_voice_over
     val RedeemFilled: DrawableResource get() = Res.drawable.ic_redeem_filled
     val Refresh: DrawableResource get() = Res.drawable.ic_refresh
     val Remove: DrawableResource get() = Res.drawable.ic_remove
     val Reply: DrawableResource get() = Res.drawable.ic_reply
     val Restaurant: DrawableResource get() = Res.drawable.ic_restaurant
     val Reviews: DrawableResource get() = Res.drawable.ic_reviews
+    val Save: DrawableResource get() = Res.drawable.ic_save
     val Schedule: DrawableResource get() = Res.drawable.ic_schedule
     val ScheduleFilled: DrawableResource get() = Res.drawable.ic_schedule_filled
     val SchoolFilled: DrawableResource get() = Res.drawable.ic_school_filled
     val Science: DrawableResource get() = Res.drawable.ic_science
     val Search: DrawableResource get() = Res.drawable.ic_search
+    val Send: DrawableResource get() = Res.drawable.ic_send
     val SendFilled: DrawableResource get() = Res.drawable.ic_send_filled
     val Sensors: DrawableResource get() = Res.drawable.ic_sensors
     val SensorsFilled: DrawableResource get() = Res.drawable.ic_sensors_filled
@@ -327,6 +364,7 @@ object StackIcons {
     val ShoppingBagFilled: DrawableResource get() = Res.drawable.ic_shopping_bag_filled
     val ShoppingCartFilled: DrawableResource get() = Res.drawable.ic_shopping_cart_filled
     val Smartphone: DrawableResource get() = Res.drawable.ic_smartphone
+    val Speed: DrawableResource get() = Res.drawable.ic_speed
     val SportsEsportsFilled: DrawableResource get() = Res.drawable.ic_sports_esports_filled
     val Stacks: DrawableResource get() = Res.drawable.ic_stacks
     val StacksFilled: DrawableResource get() = Res.drawable.ic_stacks_filled
