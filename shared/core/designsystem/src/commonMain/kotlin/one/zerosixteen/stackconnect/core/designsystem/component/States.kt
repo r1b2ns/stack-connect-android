@@ -105,7 +105,8 @@ fun StackEmptyState(
         Column(
             Modifier
                 .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
+                // What it is in may scroll already, as a bottom sheet does.
+                .then(if (constraints.hasBoundedHeight) Modifier.verticalScroll(rememberScrollState()) else Modifier)
                 .heightIn(min = if (constraints.hasBoundedHeight) maxHeight else 0.dp)
                 .padding(horizontal = screenMargin(), vertical = Spacing.xl),
             horizontalAlignment = Alignment.CenterHorizontally,
