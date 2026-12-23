@@ -177,6 +177,18 @@ class CodeRepositoryRepositoryTest {
                 .summary
                 ?.openPullRequestCount,
         )
+        // "100+" is not a count.
+        bench.host.openCount = success(CodePullRequestCount(100, isLowerBound = true))
+        bench.repository.loadSummary("a", one, isForced = true).getOrThrow()
+        bench.repository.recordMerge("a", one.id).getOrThrow()
+        assertEquals(
+            100,
+            bench
+                .items()
+                .first()
+                .summary
+                ?.openPullRequestCount,
+        )
     }
 
     @Test

@@ -142,10 +142,11 @@ class CodeRepositoryRepository(private val dependencies: CodeRepositoryDependenc
         return answer
     }
 
-    /** One pull request less, without asking the host. */
+    /** One pull request less, without asking the host. "100+" stays: how many there are is not known. */
     suspend fun recordMerge(accountId: String, repositoryId: String): Outcome<Unit> = storageOutcome {
         list.changeSummary(accountId, repositoryId) { summary ->
-            summary?.openPullRequestCount?.let { summary.copy(openPullRequestCount = (it - 1).coerceAtLeast(0)) } ?: summary
+            val count = summary?.openPullRequestCount?.takeIf { summary.openPullRequestCountIsLowerBound != true }
+            count?.let { summary.copy(openPullRequestCount = (it - 1).coerceAtLeast(0)) } ?: summary
         }
     }
 
