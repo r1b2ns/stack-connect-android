@@ -30,7 +30,7 @@ import org.jetbrains.compose.resources.DrawableResource
 @Immutable
 class Sample(val name: String, val icon: DrawableResource, val isWholeScreen: Boolean = false, val content: @Composable () -> Unit)
 
-val gallerySamples: List<Sample> = controlSamples + contentSamples + stateSamples + dataSamples
+val gallerySamples: List<Sample> = controlSamples + markSamples + contentSamples + stateSamples + dataSamples
 
 /**
  * Every component of the design system on a device, for debug builds: to look at it in light and dark, with large
