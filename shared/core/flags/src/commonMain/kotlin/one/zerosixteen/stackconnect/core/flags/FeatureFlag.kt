@@ -10,9 +10,6 @@ enum class FeatureFlag(
     val releaseDefault: Boolean,
     val debugDefault: Boolean = releaseDefault,
 ) {
-    /** The core writes every request as cURL, secrets included. Has no effect in release builds. */
-    USE_RUST_CORE_DEBUG_LOGGING("useRustCoreDebugLogging", "rust_core_debug_logging_enabled", releaseDefault = false),
-
     /** Safety: a mistake reaches the users of the managed app. */
     GOOGLE_PLAY_RELEASE_WRITES("googlePlayReleaseWrites", "google_play_release_writes_enabled", releaseDefault = false),
 
@@ -24,8 +21,8 @@ enum class FeatureFlag(
     /** Off in release until Google verifies the Cloud project. */
     GOOGLE_SENSITIVE_SCOPES("googleSensitiveScopes", "google_sensitive_scopes_enabled", releaseDefault = false, debugDefault = true),
 
-    /** Built, and off until the owner decides. */
-    APPLE_ID_SIGN_IN("appleIdSignIn", "apple_id_sign_in_enabled", releaseDefault = false),
+    /** Built, and off in release until the owner decides. */
+    APPLE_ID_SIGN_IN("appleIdSignIn", "apple_id_sign_in_enabled", releaseDefault = false, debugDefault = true),
     ACCOUNT_CONNECTION_GUIDE("accountConnectionGuide", "account_connection_guide_enabled", releaseDefault = true),
     NETWORK_AUDIT("networkAudit", "network_audit_enabled", releaseDefault = true),
     CODE_FEED("codeFeed", "code_feed_enabled", releaseDefault = true),
