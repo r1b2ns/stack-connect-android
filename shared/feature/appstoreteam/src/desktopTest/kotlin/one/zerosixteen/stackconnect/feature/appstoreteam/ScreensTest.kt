@@ -24,9 +24,18 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
 import one.zerosixteen.stackconnect.core.designsystem.theme.StackTheme
 import one.zerosixteen.stackconnect.core.fakedata.FakeDataMode
+import one.zerosixteen.stackconnect.core.model.BetaFeedbackKind
 import one.zerosixteen.stackconnect.core.navigation.LinkTarget
 import one.zerosixteen.stackconnect.core.navigation.Navigator
 import one.zerosixteen.stackconnect.core.navigation.Route
+import one.zerosixteen.stackconnect.feature.appstoreteam.feedback.FeedbackDetail
+import one.zerosixteen.stackconnect.feature.appstoreteam.feedback.FeedbackPanes
+import one.zerosixteen.stackconnect.feature.appstoreteam.feedback.FeedbackSource
+import one.zerosixteen.stackconnect.feature.appstoreteam.testflight.BetaGroup
+import one.zerosixteen.stackconnect.feature.appstoreteam.testflight.BuildsPanes
+import one.zerosixteen.stackconnect.feature.appstoreteam.testflight.TestFlightPanes
+import one.zerosixteen.stackconnect.feature.appstoreteam.testflight.TestInformationEditor
+import one.zerosixteen.stackconnect.feature.appstoreteam.testflight.Testers
 import one.zerosixteen.stackconnect.feature.appstoreteam.users.InviteUser
 import one.zerosixteen.stackconnect.feature.appstoreteam.users.UserDetail
 import one.zerosixteen.stackconnect.feature.appstoreteam.users.UsersPanes
@@ -104,6 +113,26 @@ class ScreensTest {
         everywhere("Users (") { UsersPanes(STUDIO, navigator) }
         everywhere("Provisioning allowed") { UserDetail(STUDIO, "user-northwind-labs-3", navigator::back) }
         everywhere("Send invite") { InviteUser(STUDIO) {} }
+    }
+
+    @Test
+    fun testFlight() {
+        everywhere("All builds") { TestFlightPanes(STUDIO, TRAILHEAD, navigator) }
+        everywhere("Group info") { BetaGroup(STUDIO, TRAILHEAD, "group-trailhead-external", navigator, navigator::back) }
+        everywhere("@") { Testers(STUDIO, TRAILHEAD, "group-trailhead-external", navigator::back) }
+        everywhere("Feedback email") { TestInformationEditor(STUDIO, TRAILHEAD, navigator::back) }
+    }
+
+    @Test
+    fun theBuilds() {
+        everywhere("Version ") { BuildsPanes(STUDIO, TRAILHEAD, null, navigator) }
+        everywhere(
+            "Bundle ID",
+        ) { FeedbackDetail(FeedbackSource(STUDIO, TRAILHEAD, BetaFeedbackKind.CRASH), "crash-trailhead-0", navigator::back) }
+        everywhere("Screenshots") {
+            FeedbackDetail(FeedbackSource(STUDIO, TRAILHEAD, BetaFeedbackKind.SCREENSHOT), "screenshot-trailhead-0", navigator::back)
+        }
+        everywhere("feedback") { FeedbackPanes(FeedbackSource(STUDIO, TRAILHEAD, BetaFeedbackKind.SCREENSHOT), navigator) }
     }
 
     private companion object {

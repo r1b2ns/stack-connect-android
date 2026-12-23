@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import one.zerosixteen.stackconnect.core.analytics.AnalyticsTracker
@@ -72,7 +73,7 @@ class UsersViewModel(private val accountId: String, private val dependencies: Us
         dependencies.access.account(accountId),
     ) { load, content, users, account ->
         UsersState(
-            load = load.copy(hasContent = load.hasContent || users != null),
+            load = load.copy(hasContent = users != null),
             users = users.orEmpty().sortedByName { it.displayName },
             role = content.role,
             canInvite = account?.canAdd(AccountRuleResource.USERS) == true,
@@ -88,6 +89,8 @@ class UsersViewModel(private val accountId: String, private val dependencies: Us
     }
 
     override suspend fun read(): Outcome<*> = dependencies.users.refresh(accountId)
+
+    override suspend fun hasRows(): Boolean = dependencies.users.observe(accountId).first() != null
 
     fun filter(role: String?) {
         tap(AnalyticsButton.FILTER)

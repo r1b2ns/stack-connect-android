@@ -5,7 +5,6 @@ import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import one.zerosixteen.stackconnect.core.analytics.AnalyticsTracker
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsAction
@@ -30,10 +29,15 @@ data class LoadState(
 /** A screen that reads a list when it opens and again when the user asks. */
 abstract class ListViewModel(tracker: AnalyticsTracker, screen: AnalyticsScreen) : FeatureViewModel(tracker, screen) {
     private val progress = MutableStateFlow(LoadState())
+
+    /** Its `hasContent` is up to the screen, which knows its rows. */
     protected val loading: StateFlow<LoadState> = progress.asStateFlow()
 
     /** Reads everything of the screen and keeps it. */
     protected abstract suspend fun read(): Outcome<*>
+
+    /** Whether there is something to see, from this reading or from an earlier one. */
+    protected abstract suspend fun hasRows(): Boolean
 
     protected fun load() {
         val _ = viewModelScope.launch { readOnce() }
@@ -44,19 +48,14 @@ abstract class ListViewModel(tracker: AnalyticsTracker, screen: AnalyticsScreen)
     }
 
     /** `null` when it is already reading. */
-    protected suspend fun readOnce(): Outcome<*>? {
+    private suspend fun readOnce(): Outcome<*>? {
         val before = progress.value
-        if (before.isRefreshing || !progress.compareAndSet(before, before.copy(isRefreshing = true, error = null))) return null
+        if (before.isRefreshing || !progress.compareAndSet(before, LoadState(isRefreshing = true))) return null
         val outcome = read()
         val error = outcome.errorOrNull()
-        progress.update {
-            it.copy(
-                isRefreshing = false,
-                hasContent = it.hasContent || error == null,
-                error = error?.takeIf { _ -> !it.hasContent }?.let(AppStoreErrors::text),
-            )
-        }
-        if (error != null && progress.value.hasContent) tellRefreshFailed(error, ::refresh)
+        val hasRows = hasRows()
+        progress.value = LoadState(error = error?.takeIf { !hasRows }?.let(AppStoreErrors::text))
+        if (error != null && hasRows) tellRefreshFailed(error, ::refresh)
         return outcome
     }
 }

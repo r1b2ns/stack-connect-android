@@ -8,6 +8,7 @@ kotlin {
             implementation(projects.shared.core.appstoreui)
             implementation(projects.shared.core.catalog)
             implementation(projects.shared.core.database)
+            implementation(projects.shared.core.files)
             implementation(projects.shared.core.flags)
             implementation(projects.shared.core.network)
             implementation(projects.shared.core.preferences)

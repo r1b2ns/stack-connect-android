@@ -34,7 +34,7 @@ internal fun LoadedList(
 ) = StackPullToRefresh(load.isRefreshing && load.hasContent, onRefresh) {
     when {
         load.isLoading -> StackSkeletonRows(Modifier.padding(padding))
-        load.error != null -> StackErrorState(load.error.asString(), Modifier.padding(padding), onRefresh)
+        !load.hasContent && load.error != null -> StackErrorState(load.error.asString(), Modifier.padding(padding), onRefresh)
         empty != null -> empty(Modifier.padding(padding))
         else -> LazyColumn(Modifier.fillMaxSize(), contentPadding = padding.withExtra(bottom = bottomSpace), content = rows)
     }

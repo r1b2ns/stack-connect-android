@@ -180,4 +180,27 @@
     <!-- End of settings and notices -->
     <string name="android_field_required">Preencha este campo.</string>
     <string name="android_one_role_stays">Esta pessoa tem várias funções. Ao salvar, fica só a que você escolher.</string>
+    <string name="android_group_build_actions">Abra o menu de uma build para enviá-la para a revisão beta.</string>
+    <string name="android_limit_empty">Deixe em branco para manter o limite atual.</string>
+    <string name="android_limit_range">Digite um número de 1 a 10.000.</string>
+    <string name="android_add_testers_hint">Adicione testadores a este grupo para começar os testes.</string>
+    <string name="android_import_running">Convidando %1$d de %2$d</string>
+    <string name="android_stop_import">Parar a importação?</string>
+    <string name="android_stop_import_text">Quem já foi convidado continua no grupo.</string>
+    <string name="android_stop">Parar</string>
+    <string name="android_keep_importing">Continuar importando</string>
+    <string name="android_remove_row">Remover %1$s da importação</string>
+    <string name="android_rows_skipped">Quem já está neste grupo não é convidado de novo.</string>
+    <string name="android_invites_failed">Não foi possível convidar: %1$s</string>
+    <string name="android_choose_tester">Escolha pelo menos uma pessoa.</string>
+    <string name="android_file_unreadable">Não foi possível ler este arquivo.</string>
+    <string name="android_no_beta_contact">A Apple ainda não tem os dados de contato deste app, e só o site pode criá-los. Abra o TestFlight uma vez no App Store Connect na web.</string>
+    <string name="android_copy_user_name">Copiar nome de usuário</string>
+    <string name="android_phone_required">Comece com + e o código do país, por exemplo +5511999999999.</string>
+    <string name="android_group_gone">Este grupo foi excluído.</string>
+    <string name="android_share_log_instead">O log é longo demais para copiar. Compartilhe os logs.</string>
+    <string name="android_feedback_saved">Feedback salvo</string>
+    <string name="android_save_logs">Salvar logs</string>
+    <string name="android_save_screenshots">Salvar capturas de tela</string>
+    <string name="android_disk_total">%1$s no total</string>
 </resources>

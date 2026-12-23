@@ -28,7 +28,7 @@ import org.jetbrains.compose.resources.stringResource
 /**
  * A row with things to do: a menu at its end and on a long press, and the most common one as a swipe.
  *
- * @param swipe offered only while it is one of the [actions].
+ * @param swipe towards the start of the row, [startSwipe] towards its end. Offered only while they are among the [actions].
  */
 @Composable
 internal fun ActionRow(
@@ -37,13 +37,18 @@ internal fun ActionRow(
     position: RowPosition,
     modifier: Modifier = Modifier,
     swipe: StackAction? = null,
+    startSwipe: StackAction? = null,
     isBusy: Boolean = false,
     leading: (@Composable () -> Unit)? = null,
     supporting: (@Composable () -> Unit)? = null,
     title: @Composable () -> Unit,
 ) {
     var isMenuOpen by remember { mutableStateOf(false) }
-    StackSwipeRow(modifier, endAction = swipe?.takeIf { it in actions }) {
+    StackSwipeRow(
+        modifier,
+        startAction = startSwipe?.takeIf { it in actions && it.isEnabled },
+        endAction = swipe?.takeIf { it in actions },
+    ) {
         Box {
             StackRow(
                 action = action,

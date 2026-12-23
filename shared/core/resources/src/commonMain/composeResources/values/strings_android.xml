@@ -179,4 +179,27 @@
     <!-- End of settings and notices -->
     <string name="android_field_required">Fill in this field.</string>
     <string name="android_one_role_stays">This person has several roles. Saving keeps only the one you choose.</string>
+    <string name="android_group_build_actions">Open a build's menu to submit it for beta review.</string>
+    <string name="android_limit_empty">Leave it empty to keep the current limit.</string>
+    <string name="android_limit_range">Enter a number from 1 to 10,000.</string>
+    <string name="android_add_testers_hint">Add testers to this group to start testing.</string>
+    <string name="android_import_running">Inviting %1$d of %2$d</string>
+    <string name="android_stop_import">Stop importing?</string>
+    <string name="android_stop_import_text">Testers already invited stay in the group.</string>
+    <string name="android_stop">Stop</string>
+    <string name="android_keep_importing">Keep importing</string>
+    <string name="android_remove_row">Remove %1$s from the import</string>
+    <string name="android_rows_skipped">People already in this group are skipped.</string>
+    <string name="android_invites_failed">These could not be invited: %1$s</string>
+    <string name="android_choose_tester">Choose at least one person.</string>
+    <string name="android_file_unreadable">This file could not be read.</string>
+    <string name="android_no_beta_contact">Apple has no contact details for this app yet, and only the website can create them. Open TestFlight in App Store Connect on the web once.</string>
+    <string name="android_copy_user_name">Copy user name</string>
+    <string name="android_phone_required">Start with + and the country code, for example +5511999999999.</string>
+    <string name="android_group_gone">This group was deleted.</string>
+    <string name="android_share_log_instead">The log is too long to copy. Share the logs instead.</string>
+    <string name="android_feedback_saved">Feedback saved</string>
+    <string name="android_save_logs">Save logs</string>
+    <string name="android_save_screenshots">Save screenshots</string>
+    <string name="android_disk_total">%1$s total</string>
 </resources>
