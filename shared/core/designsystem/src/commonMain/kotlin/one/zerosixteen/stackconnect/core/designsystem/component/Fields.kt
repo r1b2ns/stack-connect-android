@@ -55,7 +55,18 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.focus.FocusManager
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.isAltPressed
+import androidx.compose.ui.input.key.isCtrlPressed
+import androidx.compose.ui.input.key.isShiftPressed
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -122,7 +133,7 @@ fun StackTextField(
     val isTooLong = limit != null && state.text.length > limit
     TextField(
         state = state,
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth().then(if (maxLines == 1) Modifier else Modifier.tabLeavesField(LocalFocusManager.current)),
         enabled = enabled,
         readOnly = readOnly,
         textStyle = style,
@@ -136,6 +147,15 @@ fun StackTextField(
         onKeyboardAction = onImeAction?.let { action -> KeyboardActionHandler { action() } },
         lineLimits = if (maxLines == 1) TextFieldLineLimits.SingleLine else TextFieldLineLimits.MultiLine(minLines, maxLines),
     )
+}
+
+/** In a text of several lines Tab writes a tab, and nobody with a keyboard only gets out of the field again. */
+private fun Modifier.tabLeavesField(focus: FocusManager): Modifier = onPreviewKeyEvent { event ->
+    val isTab = event.key == Key.Tab && !event.isCtrlPressed && !event.isAltPressed
+    if (isTab && event.type == KeyEventType.KeyDown) {
+        focus.moveFocus(if (event.isShiftPressed) FocusDirection.Previous else FocusDirection.Next)
+    }
+    isTab
 }
 
 private fun supporting(text: String?, count: Int, limit: Int?): (@Composable () -> Unit)? {

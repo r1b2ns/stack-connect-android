@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.CompositionLocalProvider
@@ -42,6 +43,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.requestFocus
+import androidx.compose.ui.test.withKeyDown
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.Density
@@ -73,6 +75,7 @@ import one.zerosixteen.stackconnect.core.designsystem.component.StackScaffold
 import one.zerosixteen.stackconnect.core.designsystem.component.StackSecretRow
 import one.zerosixteen.stackconnect.core.designsystem.component.StackStepHeader
 import one.zerosixteen.stackconnect.core.designsystem.component.StackSwipeRow
+import one.zerosixteen.stackconnect.core.designsystem.component.StackTextField
 import one.zerosixteen.stackconnect.core.designsystem.component.StackTopAppBar
 import one.zerosixteen.stackconnect.core.designsystem.icon.generated.StackIcons
 import one.zerosixteen.stackconnect.core.designsystem.icon.textColorOn
@@ -193,6 +196,27 @@ class ComponentAccessibilityTest {
         }
         onNode(SemanticsMatcher.expectValue(SemanticsProperties.PaneTitle, "Your keys stay here")).assertExists()
         onNodeWithContentDescription("Page 2 of 3").assert(SemanticsMatcher.keyIsDefined(SemanticsProperties.LiveRegion))
+    }
+
+    @Test
+    fun tabLeavesATextOfSeveralLines() = stackUiTest {
+        val text = TextFieldState()
+        setContent {
+            StackTheme {
+                Column {
+                    StackTextField(rememberTextFieldState(), "Name")
+                    StackTextField(text, "Notes", minLines = 3)
+                    StackTextField(rememberTextFieldState(), "Link")
+                }
+            }
+        }
+        onNodeWithText("Notes").requestFocus()
+        onNodeWithText("Notes").performKeyInput { pressKey(Key.Tab) }
+        onNodeWithText("Link").assertIsFocused()
+        onNodeWithText("Notes").requestFocus()
+        onNodeWithText("Notes").performKeyInput { withKeyDown(Key.ShiftLeft) { pressKey(Key.Tab) } }
+        onNodeWithText("Name").assertIsFocused()
+        assertEquals("", text.text.toString())
     }
 
     @Test
