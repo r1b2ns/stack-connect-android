@@ -3327,7 +3327,7 @@
     <string name="now_edit_enter">Edit widgets</string>
     <string name="now_edit_hint">Drag to reorder · tap − to remove</string>
     <string name="now_edit_hint_voice_over">Use the Move up and Move down actions to reorder · Remove to take a widget off</string>
-    <string name="now_edit_title">Edit now</string>
+    <string name="now_edit_title">Edit Now</string>
     <string name="now_empty_add_widgets">Add widgets</string>
     <string name="now_empty_message">Add widgets to see numbers, reviews, pipelines and releases here.</string>
     <string name="now_empty_title">Your Now is empty</string>
