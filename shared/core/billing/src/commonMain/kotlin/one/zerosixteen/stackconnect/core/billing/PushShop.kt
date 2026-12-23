@@ -100,24 +100,30 @@ class PushShop(
         return place(offer, offer.product.offerToken, StoreReplacement(current.plan.productId, current.purchase.purchaseToken, mode))
     }
 
-    private suspend fun place(offer: PushPlanOffer, offerToken: String, replaces: StoreReplacement?): PushSale = scope.async {
-        val order = StoreOrder(StoreProductKind.SUBSCRIPTION, offer.plan.productId, offerToken, entitlements.accountId(), replaces)
-        when (val outcome = store.buy(order)) {
-            is StoreOutcome.Bought -> confirm()
+    private suspend fun place(offer: PushPlanOffer, offerToken: String, replaces: StoreReplacement?): PushSale = scope
+        .async {
+            val order = StoreOrder(StoreProductKind.SUBSCRIPTION, offer.plan.productId, offerToken, entitlements.accountId(), replaces)
+            when (val outcome = store.buy(order)) {
+                is StoreOutcome.Bought -> {
+                    confirm()
+                }
 
-            StoreOutcome.Pending -> {
-                // Reads that a purchase waits, for the screens that say so.
-                val _ = owned.subscriptions()
-                PushSale.Pending
-            }
+                StoreOutcome.Pending -> {
+                    // Reads that a purchase waits, for the screens that say so.
+                    val _ = owned.subscriptions()
+                    PushSale.Pending
+                }
 
-            StoreOutcome.Canceled -> PushSale.Canceled
+                StoreOutcome.Canceled -> {
+                    PushSale.Canceled
+                }
 
-            // Bought before, on this or on another device: the push service has to hear of it.
-            is StoreOutcome.Failed ->
-                if (outcome.error == StoreError.ALREADY_OWNED) restoreNow() else PushSale.Failed(outcome.error)
-        }.also { log.i { "Purchase of ${offer.plan} ended: ${it::class.simpleName}" } }
-    }.await()
+                // Bought before, on this or on another device: the push service has to hear of it.
+                is StoreOutcome.Failed -> {
+                    if (outcome.error == StoreError.ALREADY_OWNED) restoreNow() else PushSale.Failed(outcome.error)
+                }
+            }.also { log.i { "Purchase of ${offer.plan} ended: ${it::class.simpleName}" } }
+        }.await()
 
     /** What the store says the user owns is told to the push service again. */
     suspend fun restore(): PushSale = scope.async { restoreNow() }.await()

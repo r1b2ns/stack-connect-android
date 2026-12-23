@@ -54,8 +54,10 @@ class ScriptedStore(private val calls: MutableList<String>) : Store {
     }
 
     companion object {
-        val monthly = StoreSubscriptionProduct(PushPlan.MONTHLY.productId, StorePrice("$0.99", 990_000, "USD"), "base-m", StoreTrial(14, "trial-m"))
-        val yearly = StoreSubscriptionProduct(PushPlan.YEARLY.productId, StorePrice("$9.99", 9_990_000, "USD"), "base-y", StoreTrial(14, "trial-y"))
+        val monthly =
+            StoreSubscriptionProduct(PushPlan.MONTHLY.productId, StorePrice("$0.99", 990_000, "USD"), "base-m", StoreTrial(14, "trial-m"))
+        val yearly =
+            StoreSubscriptionProduct(PushPlan.YEARLY.productId, StorePrice("$9.99", 9_990_000, "USD"), "base-y", StoreTrial(14, "trial-y"))
 
         fun tip(tip: Tip, price: Double) =
             StoreOneTimeProduct(tip.productId, tip.name, "", StorePrice("$$price", (price * 1_000_000).toLong(), "USD"), null)

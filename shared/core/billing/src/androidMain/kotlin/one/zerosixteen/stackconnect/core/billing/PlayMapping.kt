@@ -5,6 +5,7 @@ import com.android.billingclient.api.BillingResult
 import com.android.billingclient.api.ProductDetails
 import com.android.billingclient.api.Purchase
 
+@Suppress("DEPRECATION")
 internal fun Int.toStoreError(): StoreError = when (this) {
     BillingResponseCode.ITEM_UNAVAILABLE -> StoreError.NOT_ON_SALE
 
@@ -15,7 +16,7 @@ internal fun Int.toStoreError(): StoreError = when (this) {
     BillingResponseCode.SERVICE_UNAVAILABLE,
     BillingResponseCode.SERVICE_DISCONNECTED,
     BillingResponseCode.NETWORK_ERROR,
-    @Suppress("DEPRECATION") BillingResponseCode.SERVICE_TIMEOUT,
+    BillingResponseCode.SERVICE_TIMEOUT,
     -> StoreError.NETWORK
 
     BillingResponseCode.ITEM_ALREADY_OWNED -> StoreError.ALREADY_OWNED
@@ -34,9 +35,13 @@ internal fun BillingResult.outcome(purchases: List<StorePurchase>?): StoreOutcom
         }
     }
 
-    BillingResponseCode.USER_CANCELED -> StoreOutcome.Canceled
+    BillingResponseCode.USER_CANCELED -> {
+        StoreOutcome.Canceled
+    }
 
-    else -> StoreOutcome.Failed(responseCode.toStoreError())
+    else -> {
+        StoreOutcome.Failed(responseCode.toStoreError())
+    }
 }
 
 internal fun Purchase.toStorePurchase() = StorePurchase(

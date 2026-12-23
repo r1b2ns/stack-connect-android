@@ -66,28 +66,32 @@ class TipJar(
             is StoreAnswer.Failed -> answer
 
             is StoreAnswer.Found -> StoreAnswer.Found(
-                answer.value.mapNotNull { product -> Tip.of(product.id)?.let { TipOffer(it, product) } }.sortedBy { it.product.price.micros },
+                answer.value
+                    .mapNotNull { product ->
+                        Tip.of(product.id)?.let { TipOffer(it, product) }
+                    }.sortedBy { it.product.price.micros },
             )
         }
     }
 
-    suspend fun buy(offer: TipOffer): StoreOutcome = scope.async {
-        pending.value = false
-        val order = StoreOrder(StoreProductKind.ONE_TIME, offer.tip.productId, offer.product.offerToken)
-        val outcome = store.buy(order)
-        when (outcome) {
-            is StoreOutcome.Bought -> outcome.purchases.forEach { settle(it, isLate = false) }
+    suspend fun buy(offer: TipOffer): StoreOutcome = scope
+        .async {
+            pending.value = false
+            val order = StoreOrder(StoreProductKind.ONE_TIME, offer.tip.productId, offer.product.offerToken)
+            val outcome = store.buy(order)
+            when (outcome) {
+                is StoreOutcome.Bought -> outcome.purchases.forEach { settle(it, isLate = false) }
 
-            StoreOutcome.Pending -> pending.value = true
+                StoreOutcome.Pending -> pending.value = true
 
-            // An earlier one was never consumed: now it is, and the next try works.
-            is StoreOutcome.Failed -> if (outcome.error == StoreError.ALREADY_OWNED) recheck()
+                // An earlier one was never consumed: now it is, and the next try works.
+                is StoreOutcome.Failed -> if (outcome.error == StoreError.ALREADY_OWNED) recheck()
 
-            StoreOutcome.Canceled -> Unit
-        }
-        log.i { "Purchase of ${offer.tip} ended: ${outcome::class.simpleName}" }
-        outcome
-    }.await()
+                StoreOutcome.Canceled -> Unit
+            }
+            log.i { "Purchase of ${offer.tip} ended: ${outcome::class.simpleName}" }
+            outcome
+        }.await()
 
     /** The store told of [purchases]. */
     internal suspend fun onUpdate(purchases: List<StorePurchase>) {
@@ -111,7 +115,12 @@ class TipJar(
         val counted = preferences.get(PreferenceKeys.tipJarReportedTransactionIds)
         if (id.isEmpty() || id !in counted) {
             preferences.set(PreferenceKeys.tipJarHasTipped, true)
-            if (id.isNotEmpty()) preferences.set(PreferenceKeys.tipJarReportedTransactionIds, (counted + id).toList().takeLast(MAX_REMEMBERED).toSet())
+            if (id.isNotEmpty()) {
+                preferences.set(
+                    PreferenceKeys.tipJarReportedTransactionIds,
+                    (counted + id).toList().takeLast(MAX_REMEMBERED).toSet(),
+                )
+            }
             if (isLate) trackLate(purchase)
         }
         if (!store.consume(purchase)) log.w { "A tip could not be consumed" }

@@ -128,7 +128,8 @@ class PlayStore(
     private fun onPurchases(result: BillingResult, purchases: List<Purchase>?) {
         val found = purchases.orEmpty().map { it.toStorePurchase() }
         val current = sale.get()
-        val isAnswer = current != null && (found.isEmpty() || found.any { purchase -> purchase.productIds.any { it in current.productIds } })
+        val isAnswer =
+            current != null && (found.isEmpty() || found.any { purchase -> purchase.productIds.any { it in current.productIds } })
         if (isAnswer && current.outcome.complete(result.outcome(found))) return
         if (found.isNotEmpty()) told.tryEmit(found)
     }

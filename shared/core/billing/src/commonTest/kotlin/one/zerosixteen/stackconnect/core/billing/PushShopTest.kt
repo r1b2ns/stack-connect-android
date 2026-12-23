@@ -123,7 +123,13 @@ class PushShopTest {
 
         sells(PushPlan.MONTHLY)
         assertEquals(PushSale.Active, shop().change(monthly))
-        assertEquals(StoreReplacementMode.CHARGE_AT_RENEWAL, store.orders.last().replaces?.mode)
+        assertEquals(
+            StoreReplacementMode.CHARGE_AT_RENEWAL,
+            store.orders
+                .last()
+                .replaces
+                ?.mode,
+        )
         assertEquals("report STORE", calls.last())
     }
 
@@ -140,7 +146,14 @@ class PushShopTest {
     @Test
     fun noLogLineCanCarryAToken() {
         val purchase = ScriptedStore.purchase(PushPlan.YEARLY, "secret-token")
-        val order = StoreOrder(StoreProductKind.SUBSCRIPTION, "id", "offer", "owner", StoreReplacement("old", "secret-token", StoreReplacementMode.CHARGE_NOW))
+        val order =
+            StoreOrder(
+                StoreProductKind.SUBSCRIPTION,
+                "id",
+                "offer",
+                "owner",
+                StoreReplacement("old", "secret-token", StoreReplacementMode.CHARGE_NOW),
+            )
         assertFalse("secret-token" in "$purchase $order ${StoreOutcome.Bought(listOf(purchase))} ${StoreAnswer.Found(listOf(purchase))}")
     }
 }

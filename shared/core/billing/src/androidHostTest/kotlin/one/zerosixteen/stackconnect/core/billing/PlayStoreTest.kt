@@ -111,7 +111,13 @@ class PlayStoreTest {
         assertEquals(StoreTrial(14, "trial"), product?.trial)
 
         client.products = listOf(subscription(yearly, BASE))
-        assertNull(store.subscriptions(listOf(yearly)).orNull()?.single()?.trial)
+        assertNull(
+            store
+                .subscriptions(listOf(yearly))
+                .orNull()
+                ?.single()
+                ?.trial,
+        )
     }
 
     @Test
@@ -127,6 +133,7 @@ class PlayStoreTest {
     @Test
     fun everyEndOfTheSheet() = runTest {
         client.products = listOf(subscription(yearly, BASE))
+
         suspend fun ending(code: Int, vararg purchases: Purchase): StoreOutcome {
             val sale = async(UnconfinedTestDispatcher(testScheduler)) { store.buy(order) }
             assertFalse(sale.isCompleted)
@@ -188,10 +195,16 @@ class PlayStoreTest {
     private companion object {
         const val PAID = 0
         const val PENDING = 4
-        const val PRICE = """{"priceAmountMicros":9990000,"priceCurrencyCode":"EUR","formattedPrice":"€9,99","billingPeriod":"P1Y","recurrenceMode":1}"""
-        const val FREE = """{"priceAmountMicros":0,"priceCurrencyCode":"EUR","formattedPrice":"Free","billingPeriod":"P2W","recurrenceMode":2,"billingCycleCount":1}"""
+        const val PRICE =
+            """{"priceAmountMicros":9990000,"priceCurrencyCode":"EUR","formattedPrice":"€9,99",""" +
+                """"billingPeriod":"P1Y","recurrenceMode":1}"""
+        const val FREE =
+            """{"priceAmountMicros":0,"priceCurrencyCode":"EUR","formattedPrice":"Free",""" +
+                """"billingPeriod":"P2W","recurrenceMode":2,"billingCycleCount":1}"""
         const val BASE = """{"offerIdToken":"base","basePlanId":"yearly","pricingPhases":[$PRICE],"offerTags":[]}"""
-        const val TRIAL = """{"offerIdToken":"trial","basePlanId":"yearly","offerId":"free","pricingPhases":[$FREE,$PRICE],"offerTags":[]}"""
+        const val TRIAL =
+            """{"offerIdToken":"trial","basePlanId":"yearly","offerId":"free",""" +
+                """"pricingPhases":[$FREE,$PRICE],"offerTags":[]}"""
 
         /** Google Play answers in this form; the library has no other way to make one. */
         fun subscription(id: String, vararg offers: String): ProductDetails = ProductDetails::class.java
