@@ -16,6 +16,7 @@ import one.zerosixteen.stackconnect.core.designsystem.component.StackTopAppBar
 import one.zerosixteen.stackconnect.core.designsystem.theme.PreviewTheme
 import one.zerosixteen.stackconnect.core.designsystem.theme.Spacing
 import one.zerosixteen.stackconnect.core.designsystem.theme.StackScreenPreview
+import one.zerosixteen.stackconnect.core.designsystem.theme.screenMargin
 import one.zerosixteen.stackconnect.core.resources.Res
 import one.zerosixteen.stackconnect.core.resources.authenticator_settings
 import one.zerosixteen.stackconnect.core.resources.codes_show_as_dots_until_you_tap_them
@@ -56,7 +57,7 @@ internal fun AuthenticatorSettingsScreen(
                 StackButton(
                     stringResource(Res.string.open_settings),
                     onSettings,
-                    Modifier.padding(horizontal = Spacing.s),
+                    Modifier.padding(horizontal = screenMargin() - Spacing.s),
                     emphasis = ButtonEmphasis.TEXT,
                 )
             }

@@ -134,6 +134,7 @@ internal fun DashboardScreen(
         },
         modifier = modifier,
         snackbar = snackbar,
+        fillsWidth = true,
     ) { padding ->
         StackPullToRefresh(state.load.isSyncing && state.dashboard != null, onRefresh) {
             when {

@@ -64,6 +64,7 @@ import one.zerosixteen.stackconnect.core.designsystem.theme.Sizes
 import one.zerosixteen.stackconnect.core.designsystem.theme.Spacing
 import one.zerosixteen.stackconnect.core.designsystem.theme.StackScreenPreview
 import one.zerosixteen.stackconnect.core.designsystem.theme.StatusTone
+import one.zerosixteen.stackconnect.core.designsystem.theme.screenMargin
 import one.zerosixteen.stackconnect.core.model.AccountModel
 import one.zerosixteen.stackconnect.core.model.AccountPermission
 import one.zerosixteen.stackconnect.core.model.AccountRuleResource
@@ -338,7 +339,7 @@ private fun PermissionRows(
 @Composable
 private fun FormError(text: String) = Text(
     text,
-    Modifier.padding(horizontal = Spacing.l, vertical = Spacing.xs).semantics { liveRegion = LiveRegionMode.Polite },
+    Modifier.padding(horizontal = screenMargin(), vertical = Spacing.xs).semantics { liveRegion = LiveRegionMode.Polite },
     color = MaterialTheme.colorScheme.error,
     style = MaterialTheme.typography.bodySmall,
 )

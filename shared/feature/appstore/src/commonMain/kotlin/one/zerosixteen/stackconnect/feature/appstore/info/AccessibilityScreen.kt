@@ -180,6 +180,7 @@ internal fun AccessibilityScreen(
     modifier = modifier,
     snackbar = snackbar,
     syncLabel = stringResource(Res.string.syncing).takeIf { isWriting || (state.isRefreshing && !state.isLoading) },
+    fillsWidth = true,
     floatingActionButton = {
         if (state.canAdd) StackFab(stringResource(Res.string.add_device), StackIcons.Add, actions.onAdd)
     },
