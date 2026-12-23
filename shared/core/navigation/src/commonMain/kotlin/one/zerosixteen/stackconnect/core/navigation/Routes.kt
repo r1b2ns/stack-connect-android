@@ -182,8 +182,9 @@ data class PullRequestRoute(
     val opensReview: Boolean = false,
 ) : Route
 
+/** @param jobId the job to show first, such as the one that failed. */
 @Serializable
-data class PipelineRunRoute(val accountId: String, val repositoryId: String, val runId: String) : Route
+data class PipelineRunRoute(val accountId: String, val repositoryId: String, val runId: String, val jobId: String? = null) : Route
 
 /**
  * The runs of a repository.
