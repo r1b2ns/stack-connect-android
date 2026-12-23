@@ -20,11 +20,12 @@ import java.util.WeakHashMap
 /** A window is secure while anything on it asks for that: two screens overlap for a moment when one opens another. */
 internal object SecureWindows {
     private val requests = WeakHashMap<Window, Int>()
+    var isEnabled = true
 
     fun acquire(window: Window) {
         val count = (requests[window] ?: 0) + 1
         requests[window] = count
-        if (count == 1) window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        if (count == 1 && isEnabled) window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
     }
 
     fun release(window: Window) {
@@ -36,6 +37,11 @@ internal object SecureWindows {
             window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
         }
     }
+}
+
+/** For a debug launch with made-up data only: its screens can be captured, to look at them and for the store. */
+fun allowCapturesOfProtectedWindows() {
+    SecureWindows.isEnabled = false
 }
 
 @Composable

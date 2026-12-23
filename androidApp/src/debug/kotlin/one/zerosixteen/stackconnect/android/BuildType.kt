@@ -27,6 +27,7 @@ import one.zerosixteen.stackconnect.core.security.AndroidOwnerAuthenticator
 import one.zerosixteen.stackconnect.core.security.AppLockOptions
 import one.zerosixteen.stackconnect.core.security.OwnerAuthenticator
 import one.zerosixteen.stackconnect.core.security.OwnerCheck
+import one.zerosixteen.stackconnect.core.security.allowCapturesOfProtectedWindows
 import org.koin.core.Koin
 import org.koin.core.module.Module
 import org.koin.dsl.bind
@@ -96,12 +97,13 @@ val buildTypeModules: List<Module> = listOf(
     },
 )
 
-/** `--es StackFakeData YES`, `--es StackFakeAppLock YES`, `--ez featureFlag.codeFeed false`. */
+/** `--es StackFakeData YES`, `--es StackFakeAppLock YES`, `--es StackAllowCaptures YES`, `--ez featureFlag.codeFeed false`. */
 fun readLaunchOptions(intent: Intent, koin: Koin) {
     val switches = FakeDataMode.switches.mapNotNull { name -> intent.getStringExtra(name)?.let { name to it } }
     val options = koin.get<LaunchOptions>()
     options.fakeData = FakeDataMode.parse(switches.toMap())
     if (options.fakeData.isEnabled) {
+        if (intent.getStringExtra("StackAllowCaptures") != null) allowCapturesOfProtectedWindows()
         options.fakeAppLock = intent.getStringExtra("StackFakeAppLock")
         // Before the lock reads it: the app has to start locked.
         val isLocked = options.fakeAppLock?.lowercase() in setOf("yes", "true", "1")
