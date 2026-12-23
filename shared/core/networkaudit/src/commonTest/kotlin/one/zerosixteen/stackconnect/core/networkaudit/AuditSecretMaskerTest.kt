@@ -30,7 +30,7 @@ class AuditSecretMaskerTest {
 
     @Test
     fun unknownHeadersAreSecretByTheirName() {
-        listOf("X-Session-Thing", "X-Firebase-AppCheck", "Private-Token", "scnt").forEach {
+        listOf("X-Attest-Assertion", "X-Session-Thing", "X-Firebase-AppCheck", "Private-Token", "scnt").forEach {
             assertEquals("[MASKED]", AuditSecretMasker.maskHeader(it, "value").value, it)
         }
         assertFalse(AuditSecretMasker.maskHeader("Accept", "json").isSecret)
@@ -76,6 +76,48 @@ class AuditSecretMaskerTest {
         val text = "k -----BEGIN PRIVATE KEY-----\\nABC\\n-----END PRIVATE KEY----- " +
             "${jwt("{}").let { "eyJhbGciOiJ.eyJhdWQiOiJ.sig" }} ya29.abcdefghijkl 1//abcdefghijklmnopqrstuv AIza${"x".repeat(35)}"
         assertEquals("k [MASKED] [MASKED] [MASKED] [MASKED] [MASKED]", AuditSecretMasker.maskFreeText(text))
+    }
+
+    @Test
+    fun tokensOfCodeHostsAreFoundInAnyText() {
+        val token = "a1".repeat(18)
+        listOf("ghp_$token", "gho_$token", "ghs_$token", "github_pat_${token}_$token", "glpat-$token").forEach {
+            assertEquals("a [MASKED]!", AuditSecretMasker.maskFreeText("a $it!"), it)
+        }
+    }
+
+    @Test
+    fun addressesLoseTheirSecretsWhereverTheyAre() {
+        val signed = "https://files.example.com/a.zip?page=1&X-Amz-Signature=abc&sig=def"
+        val masked = "https://files.example.com/a.zip?page=1&X-Amz-Signature=[MASKED]&sig=[MASKED]"
+        assertEquals(masked, AuditSecretMasker.maskHeader("Location", signed).value)
+        assertEquals("<$masked>; rel=\"next\"", AuditSecretMasker.maskHeader("Link", "<$signed>; rel=\"next\"").value)
+        assertEquals("{\n  \"url\": \"$masked\"\n}", AuditSecretMasker.maskBody("""{"url":"$signed"}""".encodeToByteArray(), null))
+        assertEquals("see $masked", AuditSecretMasker.maskBody("see $signed".encodeToByteArray(), "text/plain"))
+        assertEquals("https://MASKED@git.example.com/a.git", AuditSecretMasker.maskUrl("https://abcdef@git.example.com/a.git"))
+        assertEquals("app://done#state=1&access_token=[MASKED]", AuditSecretMasker.maskUrl("app://done#state=1&access_token=x"))
+        assertEquals("https://a.example/@dana?q=me@b", AuditSecretMasker.maskUrl("https://a.example/@dana?q=me@b"))
+    }
+
+    @Test
+    fun jsonThatCannotBeReadIsStillMasked() {
+        val cut = """{"name":"app","private_key":"abc\"def","n":1,"token": 12,"client_secret":"never-en"""
+        assertEquals(
+            """{"name":"app","private_key":"[MASKED]","n":1,"token": "[MASKED]","client_secret":"[MASKED]"""",
+            AuditSecretMasker.maskBody(cut.encodeToByteArray(), "application/json"),
+        )
+        val lines = """{"password":"one"}""" + "\n" + """{"password":"two"}"""
+        assertFalse("one" in AuditSecretMasker.maskBody(lines.encodeToByteArray(), "application/x-ndjson").orEmpty())
+    }
+
+    @Test
+    fun hugeAndDeepBodiesDoNotFillTheStack() {
+        val deep = "[".repeat(100_000) + """{"password":"hidden"}"""
+        assertFalse("hidden" in AuditSecretMasker.maskBody(deep.encodeToByteArray(), "application/json").orEmpty())
+        val escapes = """{"password":"${"\\n".repeat(200_000)}"""
+        assertEquals("""{"password":"[MASKED]"""", AuditSecretMasker.maskBody(escapes.encodeToByteArray(), "application/json"))
+        val form = (1..50_000).joinToString("&") { "a$it=1" } + "&token=hidden"
+        assertFalse("hidden" in AuditSecretMasker.maskBody(form.encodeToByteArray(), null).orEmpty())
     }
 
     @Test

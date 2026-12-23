@@ -41,7 +41,20 @@ object AuditSecretMasker {
         "x-goog-firebase-installations-auth",
     )
     private val secretHeaderParts =
-        listOf("token", "secret", "session", "auth", "api-key", "apikey", "password", "appcheck", "app-check")
+        listOf(
+            "token",
+            "secret",
+            "session",
+            "auth",
+            "api-key",
+            "apikey",
+            "password",
+            "appcheck",
+            "app-check",
+            "assertion",
+            "attest",
+            "signature",
+        )
     private val schemes = setOf("bearer", "basic", "digest", "token", "key", "fis_v2")
     private val secretParameters = setOf(
         "key",
@@ -68,18 +81,43 @@ object AuditSecretMasker {
 
     // Names that are secrets in a URL but ordinary data in an answer.
     private val plainJsonFields = setOf("key", "code", "signature", "sig")
+    private val secretJsonFields = setOf(
+        "privatekeypem",
+        "privatekeydata",
+        "p8",
+        "passphrase",
+        "authorization",
+        "cookie",
+        "accesskey",
+        "secretkey",
+        "secretaccesskey",
+        "integritytoken",
+    )
 
     private val freeTextPatterns = listOf(
-        // PEM private keys, also with escaped line breaks inside JSON.
-        Regex("""-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z ]*PRIVATE KEY-----"""),
+        // PEM private keys, also with escaped line breaks inside JSON, or cut in the middle.
+        Regex("""-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?(?:-----END [A-Z ]*PRIVATE KEY-----|\z)"""),
         // JWTs
         Regex("""eyJ[A-Za-z0-9_\-]{5,}\.eyJ[A-Za-z0-9_\-]{5,}\.[A-Za-z0-9_\-]*"""),
         // Google access tokens, refresh tokens and API keys
         Regex("""ya29\.[A-Za-z0-9_\-.]{10,}"""),
         Regex("""1//[A-Za-z0-9_\-]{20,}"""),
         Regex("""AIza[0-9A-Za-z_\-]{35}"""),
+        // Tokens of GitHub and GitLab
+        Regex("""\bgh[pousr]_[A-Za-z0-9]{20,}"""),
+        Regex("""\bgithub_pat_[A-Za-z0-9_]{20,}"""),
+        Regex("""\bgl(?:pat|oas|dt|rt|cbt|ptt|ft|soat|agent)-[A-Za-z0-9_\-.]{16,}"""),
     )
-    private val formEncoded = Regex("""^[A-Za-z0-9_.\-%+]+=[^&]*(&[A-Za-z0-9_.\-%+]+=[^&]*)*$""")
+
+    // The slashes may be escaped, as in a JSON string.
+    private val addresses = Regex("""[a-zA-Z][a-zA-Z0-9+.\-]{0,20}:(?:\\?/){2}[^\s"'<>\\]+""")
+    private val userInfo = Regex("""^([a-zA-Z][a-zA-Z0-9+.\-]*:(?:\\?/){2})(?:([^/@:?#]*):)?[^/@?#]*@""")
+
+    // Possessive: a long value must not fill the stack.
+    private val jsonFields =
+        Regex(""""([^"\\]{1,100})"(\s*:\s*)("[^"\\]*+(?:\\[\s\S][^"\\]*+)*+(?:"|\z)|[^\s"\[{},\]]+)""")
+    private val formName = Regex("""[A-Za-z0-9_.\-%+\[\]]+""")
+    private const val MAX_JSON_DEPTH = 100
 
     @OptIn(ExperimentalSerializationApi::class)
     private val prettyJson = Json {
@@ -92,7 +130,8 @@ object AuditSecretMasker {
     }
 
     fun maskHeader(name: String, value: String): AuditHeader {
-        if (!isSecretHeader(name)) return AuditHeader(name, value)
+        // Also a `Location` or a `Link` can carry a signed address.
+        if (!isSecretHeader(name)) return AuditHeader(name, maskFreeText(value))
         val scheme = splitScheme(value)
         return when {
             name.equals("cookie", ignoreCase = true) -> {
@@ -136,13 +175,14 @@ object AuditSecretMasker {
 
     private fun normalized(name: String) = name.lowercase().filterNot { it == '_' || it == '-' }
 
-    fun isSecretParameter(name: String): Boolean = normalized(name).let { key ->
-        key in secretParameters || key.endsWith("token") || key.endsWith("secret") || key.endsWith("password")
-    }
+    fun isSecretParameter(name: String): Boolean = normalized(name).let { key -> isSecret(key) || key.endsWith("signature") }
 
     fun isSecretJsonField(name: String): Boolean = normalized(name).let { key ->
-        key !in plainJsonFields && (isSecretParameter(name) || key == "privatekeypem" || key == "p8")
+        key !in plainJsonFields && (isSecret(key) || key in secretJsonFields)
     }
+
+    private fun isSecret(key: String) =
+        key in secretParameters || key.endsWith("token") || key.endsWith("secret") || key.endsWith("password")
 
     fun maskQuery(query: String, extraSecretFields: Set<String> = emptySet()): String = query.split('&').joinToString("&") { item ->
         val rawName = item.substringBefore('=')
@@ -152,9 +192,13 @@ object AuditSecretMasker {
     }
 
     fun maskUrl(url: String): String {
-        val fragment = url.substringAfter('#', "").let { if (it.isEmpty()) "" else "#$it" }
+        // Some sign-ins answer with the token behind the hash.
+        val fragment = url.substringAfter('#', "").let { if (it.isEmpty()) "" else "#${maskQuery(it)}" }
         val rest = url.substringBefore('#')
-        val base = rest.substringBefore('?').replace(Regex("""^([a-zA-Z][a-zA-Z0-9+.\-]*://[^/@:]*):[^/@]*@"""), "$1:MASKED@")
+        val base = rest.substringBefore('?').replace(userInfo) { match ->
+            // Without a colon the only part can be the token itself.
+            match.groupValues[1] + match.groupValues[2].let { if (it.isEmpty()) "" else "$it:" } + "MASKED@"
+        }
         val query = if ('?' in rest) "?" + maskQuery(rest.substringAfter('?')) else ""
         return base + query + fragment
     }
@@ -166,14 +210,35 @@ object AuditSecretMasker {
         if (data.isEmpty()) return ""
         val text = data.utf8OrNull()?.takeUnless(::looksBinary) ?: return null
         val type = contentType.orEmpty().lowercase()
-        val json = if ("json" in type || text.startsWith("{") || text.startsWith("[")) parseJson(text) else null
+        val mayBeJson = "json" in type || text.startsWith("{") || text.startsWith("[")
+        val json = if (mayBeJson && !isTooDeep(text)) parseJson(text) else null
         return maskFreeText(
             when {
                 json != null -> prettyJson.encodeToString(JsonElement.serializer(), maskJson(json, extraSecretFields))
+
                 "x-www-form-urlencoded" in type || looksFormEncoded(text) -> maskQuery(text, extraSecretFields)
-                else -> text
+
+                // Cut, or several values one after the other: the fields are looked for in the text.
+                else -> maskJsonText(text, extraSecretFields)
             },
         )
+    }
+
+    private fun maskJsonText(text: String, extraSecretFields: Set<String>): String = jsonFields.replace(text) { match ->
+        val (name, colon) = match.destructured
+        if (isSecretJsonField(name) || normalized(name) in extraSecretFields) "\"$name\"$colon\"$MASK\"" else match.value
+    }
+
+    /** What nests deeper than any answer does would fill the stack. */
+    private fun isTooDeep(text: String): Boolean {
+        var depth = 0
+        return text.any { char ->
+            when (char) {
+                '{', '[' -> depth++
+                '}', ']' -> depth--
+            }
+            depth > MAX_JSON_DEPTH
+        }
     }
 
     private fun parseJson(text: String): JsonElement? = try {
@@ -195,11 +260,22 @@ object AuditSecretMasker {
         is JsonPrimitive -> element
     }
 
-    private fun looksFormEncoded(text: String) = '=' in text && ' ' !in text && '\n' !in text && formEncoded.matches(text)
+    private fun looksFormEncoded(text: String) = '=' in text &&
+        ' ' !in text &&
+        '\n' !in text &&
+        text.split('&').all { '=' in it && formName.matches(it.substringBefore('=')) }
 
     private fun looksBinary(text: String) = text.any { (it < ' ' && it !in "\n\r\t") || it == '\u007F' }
 
-    fun maskFreeText(text: String): String = freeTextPatterns.fold(text) { result, pattern -> pattern.replace(result, MASK) }
+    /** Also takes the secrets out of the addresses in the text. */
+    fun maskFreeText(text: String): String {
+        val withoutSecrets = freeTextPatterns.fold(text) { result, pattern -> pattern.replace(result, MASK) }
+        return if (":/" in withoutSecrets || ":\\/" in withoutSecrets) {
+            addresses.replace(withoutSecrets) { maskUrl(it.value) }
+        } else {
+            withoutSecrets
+        }
+    }
 
     fun credential(authorization: String, googleTokenExpiry: (String) -> Instant? = { null }): AuditCredential {
         val token = splitScheme(authorization)?.takeIf { it.first.equals("bearer", ignoreCase = true) }?.second
