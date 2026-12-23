@@ -8,12 +8,18 @@ import one.zerosixteen.stackconnect.core.sync.appstore.AppStoreSubmissionReposit
 import one.zerosixteen.stackconnect.core.sync.appstore.AppStoreVersionWriter
 import one.zerosixteen.stackconnect.core.sync.appstore.ConnectedAppStoreSources
 import one.zerosixteen.stackconnect.core.sync.appstore.SigningAssetsSync
+import one.zerosixteen.stackconnect.core.sync.code.CodeHostAccountSync
+import one.zerosixteen.stackconnect.core.sync.code.CodeHostSyncDependencies
+import one.zerosixteen.stackconnect.core.sync.code.CodeRepositoryList
 import one.zerosixteen.stackconnect.core.sync.data.AccountRepository
 import one.zerosixteen.stackconnect.core.sync.data.AppAnnotations
 import one.zerosixteen.stackconnect.core.sync.data.AppRatingRepository
 import one.zerosixteen.stackconnect.core.sync.data.AppStoreAppRepository
 import one.zerosixteen.stackconnect.core.sync.data.AppStoreBuildRepository
 import one.zerosixteen.stackconnect.core.sync.data.AppStoreMetadataRepository
+import one.zerosixteen.stackconnect.core.sync.data.CodeRepositoryDependencies
+import one.zerosixteen.stackconnect.core.sync.data.CodeRepositoryRepository
+import one.zerosixteen.stackconnect.core.sync.data.CodeReviewRepository
 import one.zerosixteen.stackconnect.core.sync.data.CustomerReviewRepository
 import one.zerosixteen.stackconnect.core.sync.data.PlayAppDependencies
 import one.zerosixteen.stackconnect.core.sync.data.PlayAppRepository
@@ -59,6 +65,26 @@ val syncModule: Module = module {
         PlayAccountSync(dependencies)
     } bind AccountSync::class
     single { PlayReleaseWriter(get(), get(), get(), get()) }
+
+    single { CodeRepositoryList(get<StackDatabase>().codeRepositoryDao(), get(), get()) }
+    single { CodeHostAccountSync(CodeHostSyncDependencies(get(), get(), get(), get(), get(), get(), get())) } bind AccountSync::class
+    single { CodeReviewRepository(get<StackDatabase>().codeReviewDao(), get(), get()) }
+    single {
+        val scope = this
+        val database: StackDatabase = get()
+        val dependencies = CodeRepositoryDependencies(
+            dao = database.codeRepositoryDao(),
+            accounts = database.accountDao(),
+            list = get(),
+            caches = get(),
+            connections = get(),
+            annotations = get(),
+            hooks = getAll(),
+            syncAgain = { scope.get<SyncService>().syncAgain() },
+            clock = get(),
+        )
+        CodeRepositoryRepository(dependencies)
+    }
 
     single { AccountRepository(get<StackDatabase>().accountDao(), get()) }
     single { AppStoreAppRepository(get<StackDatabase>().appStoreDao(), get(), get()) }

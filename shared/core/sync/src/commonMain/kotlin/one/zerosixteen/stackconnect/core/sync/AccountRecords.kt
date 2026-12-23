@@ -9,6 +9,8 @@ import one.zerosixteen.stackconnect.core.model.AccountModel
 import one.zerosixteen.stackconnect.core.model.CustomerReviewModel
 import one.zerosixteen.stackconnect.core.model.ProviderType
 import one.zerosixteen.stackconnect.core.model.SyncMetadata
+import one.zerosixteen.stackconnect.core.model.codeHost
+import one.zerosixteen.stackconnect.core.providers.codehosts.CodeHostErrors
 import one.zerosixteen.stackconnect.core.providers.errorCategory
 import one.zerosixteen.stackconnect.core.providers.errors.AppStoreErrors
 import one.zerosixteen.stackconnect.core.providers.errors.PlayCaller
@@ -26,7 +28,7 @@ val syncErrorWords = SyncErrorWords { error, account ->
     when (account.providerType) {
         ProviderType.APPLE -> AppStoreErrors.text(error)
         ProviderType.GOOGLE_PLAY -> PlayErrors.text(error, caller = PlayCaller.of(account.authMethod)).title
-        else -> error.text.title
+        else -> account.providerType.codeHost?.let { CodeHostErrors(it).text(error).title } ?: error.text.title
     }.resolve()
 }
 

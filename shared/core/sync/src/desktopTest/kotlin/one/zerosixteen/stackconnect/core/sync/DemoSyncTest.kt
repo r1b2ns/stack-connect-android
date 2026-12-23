@@ -33,12 +33,17 @@ import one.zerosixteen.stackconnect.core.model.AccountModel
 import one.zerosixteen.stackconnect.core.model.GooglePlayReleaseChange
 import one.zerosixteen.stackconnect.core.model.GooglePlayReleaseStatus
 import one.zerosixteen.stackconnect.core.model.ProviderType
+import one.zerosixteen.stackconnect.core.model.id
 import one.zerosixteen.stackconnect.core.preferences.PreferenceStore
 import one.zerosixteen.stackconnect.core.providers.AccountConnections
 import one.zerosixteen.stackconnect.core.providers.CoreConnectionDependencies
 import one.zerosixteen.stackconnect.core.providers.CoreConnectionFactory
 import one.zerosixteen.stackconnect.core.providers.StoredAccountConnections
 import one.zerosixteen.stackconnect.core.providers.appstore.AppleSessionStatus
+import one.zerosixteen.stackconnect.core.providers.codehosts.CodeHostConnections
+import one.zerosixteen.stackconnect.core.providers.codehosts.CodeHostRules
+import one.zerosixteen.stackconnect.core.providers.codehosts.StoredCodeHostConnections
+import one.zerosixteen.stackconnect.core.providers.codehosts.core.CoreCodeHostRules
 import one.zerosixteen.stackconnect.core.providers.google.GoogleAccessTokens
 import one.zerosixteen.stackconnect.core.providers.reviews.CustomerReviewsProvider
 import one.zerosixteen.stackconnect.core.rustcore.AppleSessionStore
@@ -46,6 +51,7 @@ import one.zerosixteen.stackconnect.core.secrets.SecretRead
 import one.zerosixteen.stackconnect.core.secrets.SecretStore
 import one.zerosixteen.stackconnect.core.sync.data.AccountRepository
 import one.zerosixteen.stackconnect.core.sync.data.AppStoreAppRepository
+import one.zerosixteen.stackconnect.core.sync.data.CodeRepositoryRepository
 import one.zerosixteen.stackconnect.core.sync.data.CustomerReviewRepository
 import one.zerosixteen.stackconnect.core.sync.data.PlayAppRepository
 import one.zerosixteen.stackconnect.core.sync.data.PlayUserRepository
@@ -64,6 +70,7 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Clock
+import kotlin.time.Instant
 
 /** The whole data layer as the app wires it, on the services of the demo. */
 class DemoSyncTest {
@@ -71,6 +78,7 @@ class DemoSyncTest {
     private val connectivity = FakeConnectivity()
     private val mode = FakeDataMode(isEnabled = true)
     private var releaseWrites = true
+    private var start = Instant.DISTANT_PAST
 
     private val koin = koinApplication {
         modules(
@@ -87,7 +95,10 @@ class DemoSyncTest {
                 single { AppleSessionStatus(get()) }
                 single { CustomerReviewsProvider(get(), get()) }
                 single<FeatureFlags> { TestFlags { releaseWrites } }
-                single<AccountConnections> { StoredAccountConnections(get(), CoreConnectionFactory(core(get(), get()))) }
+                single { CoreConnectionFactory(core(get(), get())) }
+                single<AccountConnections> { StoredAccountConnections(get(), get<CoreConnectionFactory>()) }
+                single<CodeHostConnections> { StoredCodeHostConnections(get(), get<CoreConnectionFactory>(), scope) }
+                single<CodeHostRules> { CoreCodeHostRules(Dispatchers.Default) }
             },
         )
     }.koin
@@ -122,6 +133,7 @@ class DemoSyncTest {
 
     private fun demo(test: suspend () -> Unit) = runBlocking {
         FakeDataSeeder(koin.get(), koin.get(), mode, koin.get()).seed()
+        start = Clock.System.now()
         koin.get<SyncService>().sync().join()
         test()
     }
@@ -151,6 +163,23 @@ class DemoSyncTest {
         val reviews = koin.get<CustomerReviewRepository>().observeNewest(100).first()
         val play = account(ProviderType.GOOGLE_PLAY).id
         assertTrue(reviews.any { it.accountId == play } && reviews.any { it.accountId != play }, "Both stores")
+    }
+
+    @Test
+    fun everyCodeHostAccountSyncs() = demo {
+        val repositories = koin.get<CodeRepositoryRepository>()
+        val hosts = listOf(ProviderType.GITHUB, ProviderType.GITLAB, ProviderType.AZURE_DEV_OPS)
+        for (host in hosts) {
+            val account = account(host)
+            val items = repositories.observe(account.id).first()
+            assertTrue(items.isNotEmpty(), "$host")
+            assertEquals(items.map { it.repository.id }, repositories.refresh(account).getOrThrow().map { it.id })
+            repositories.loadSummary(account.id, items.first().repository, isForced = true).getOrThrow()
+        }
+        val snapshots = repositories.observeSnapshots().first()
+        assertEquals(repositories.observeAll().first().size, snapshots.size)
+        assertTrue(snapshots.all { it.fetchedAt > start }, "Read by the sync, not only seeded")
+        assertTrue(snapshots.any { !it.runProgress.isNullOrEmpty() })
     }
 
     @Test
