@@ -2,6 +2,7 @@ package one.zerosixteen.stackconnect.core.sync.data
 
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import one.zerosixteen.stackconnect.core.common.AppError
@@ -86,6 +87,12 @@ class CodeRepositoryRepository(private val dependencies: CodeRepositoryDependenc
         val newest = summaries.flatMap { it.entries }.sortedBy { it.value.loadedAt }.associate { it.key to it.value }
         rows.map { it.toItem(newest, own) }
     }
+
+    /** What the user marked, by repository id: also of repositories that are not imported, which [observe] leaves out. */
+    fun observeMarks(accountId: String): Flow<Map<String, RecordAnnotation>> =
+        dependencies.annotations.observe(RecordStorageKey.CODE_REPOSITORY).map { all ->
+            all.values.filter { it.accountId == accountId }.associateBy { it.recordId.removePrefix(AppAnnotations.recordId(accountId, "")) }
+        }
 
     /** What the sync keeps of the repositories it watches, for Now and the widgets. */
     fun observeSnapshots(): Flow<List<CodeHostRepositorySnapshot>> = caches.observeAll(CacheTypes.codeHostRepository)
