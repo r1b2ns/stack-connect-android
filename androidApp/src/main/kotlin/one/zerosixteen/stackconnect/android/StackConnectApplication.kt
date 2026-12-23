@@ -11,7 +11,6 @@ import one.zerosixteen.stackconnect.core.sync.SyncWorkerFactory
 import one.zerosixteen.stackconnect.core.sync.syncModule
 import one.zerosixteen.stackconnect.feature.accounts.accountsModule
 import one.zerosixteen.stackconnect.feature.appstore.appStoreModule
-import one.zerosixteen.stackconnect.feature.appstoreteam.appStoreTeamModule
 import one.zerosixteen.stackconnect.feature.authenticator.authenticatorModule
 import one.zerosixteen.stackconnect.feature.code.codeModule
 import one.zerosixteen.stackconnect.feature.onboarding.onboardingModule

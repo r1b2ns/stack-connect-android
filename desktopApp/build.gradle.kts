@@ -35,7 +35,6 @@ dependencies {
     implementation(projects.shared.core.sync)
     implementation(projects.shared.feature.accounts)
     implementation(projects.shared.feature.appstore)
-    implementation(projects.shared.feature.appstoreteam)
     implementation(projects.shared.feature.authenticator)
     implementation(projects.shared.feature.code)
     implementation(projects.shared.feature.onboarding)
