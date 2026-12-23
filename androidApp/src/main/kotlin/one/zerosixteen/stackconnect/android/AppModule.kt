@@ -12,6 +12,7 @@ import one.zerosixteen.stackconnect.core.analytics.createFirebaseAnalyticsSender
 import one.zerosixteen.stackconnect.core.common.AppDispatchers
 import one.zerosixteen.stackconnect.core.common.AppInfo
 import one.zerosixteen.stackconnect.core.common.ApplicationScope
+import one.zerosixteen.stackconnect.core.common.Connectivity
 import one.zerosixteen.stackconnect.core.common.PrivateConfig
 import one.zerosixteen.stackconnect.core.database.CacheStore
 import one.zerosixteen.stackconnect.core.database.StackDatabase
@@ -53,6 +54,7 @@ val appModule: Module = module {
         )
     }
 
+    single<Connectivity> { AndroidConnectivity(androidContext()) }
     single<PreferenceStore> {
         val context = androidContext()
         val name = get<AppSession>().preferencesName

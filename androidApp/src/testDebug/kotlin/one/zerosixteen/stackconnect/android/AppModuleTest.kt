@@ -5,6 +5,7 @@ import one.zerosixteen.stackconnect.core.flags.FeatureFlag
 import one.zerosixteen.stackconnect.core.flags.FeatureFlags
 import one.zerosixteen.stackconnect.core.secrets.InMemorySecretStore
 import one.zerosixteen.stackconnect.core.secrets.SecretStore
+import one.zerosixteen.stackconnect.feature.shell.link.LinkInbox
 import org.junit.After
 import org.junit.runner.RunWith
 import org.koin.core.context.GlobalContext
@@ -32,6 +33,7 @@ class AppModuleTest {
         assertEquals(AppSession(), koin.get<AppSession>())
         assertFalse(koin.get<SecretStore>() is InMemorySecretStore)
         koin.get<AppStartup>()
+        koin.get<LinkInbox>()
     }
 
     @Test

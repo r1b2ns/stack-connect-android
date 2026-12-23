@@ -2,4 +2,11 @@
 <!-- The window before the first frame. Everything else is Compose. -->
 <resources>
     <style name="Theme.StackConnect" parent="android:Theme.Material.Light.NoActionBar" />
+
+    <style name="Theme.StackConnect.Starting" parent="Theme.SplashScreen.IconBackground">
+        <item name="windowSplashScreenBackground">@color/splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+        <item name="windowSplashScreenIconBackgroundColor">@color/ic_launcher_background</item>
+        <item name="postSplashScreenTheme">@style/Theme.StackConnect</item>
+    </style>
 </resources>

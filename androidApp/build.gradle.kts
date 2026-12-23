@@ -54,10 +54,11 @@ dependencies {
     implementation(projects.shared.core.resources)
     implementation(projects.shared.core.rustcore)
     implementation(projects.shared.core.secrets)
+    implementation(projects.shared.feature.shell)
     debugImplementation(projects.shared.core.fakedata)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.core.ktx)
-    implementation(libs.compose.material3)
+    implementation(libs.androidx.core.splashscreen)
     implementation(libs.koin.android)
 
     testImplementation(kotlin("test-junit"))

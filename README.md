@@ -4,8 +4,7 @@ Manage App Store Connect, Google Play, Firebase, GitHub, GitLab and Azure DevOps
 version of [StackConnect](https://github.com/r1b2ns/stack-connect), built with Kotlin Multiplatform and Compose
 Multiplatform, so Windows and Linux can follow from the same code.
 
-**Status:** foundation only. The storage, flags, analytics, translations and demo data are in place; there are no
-screens yet.
+**Status:** in development. The foundation, the design system and the navigation are in place; the screens follow.
 
 ## Build
 
@@ -18,7 +17,7 @@ You need:
 ```bash
 cp local.properties.example local.properties   # then set sdk.dir
 ./gradlew :androidApp:assembleDebug
-./gradlew :desktopApp:run                      # an empty window
+./gradlew :desktopApp:run                      # the same shell in a window
 ```
 
 Everything in `local.properties` but `sdk.dir` is optional, and so is `androidApp/google-services.json`. Without them
