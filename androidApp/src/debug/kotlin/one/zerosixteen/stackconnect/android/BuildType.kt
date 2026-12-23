@@ -14,6 +14,7 @@ import one.zerosixteen.stackconnect.core.common.Outcome
 import one.zerosixteen.stackconnect.core.fakedata.FAKE_APPLE_ID
 import one.zerosixteen.stackconnect.core.fakedata.FakeAppStoreRatings
 import one.zerosixteen.stackconnect.core.fakedata.FakeAppleSignIn
+import one.zerosixteen.stackconnect.core.fakedata.FakeAudit
 import one.zerosixteen.stackconnect.core.fakedata.FakeCatalog
 import one.zerosixteen.stackconnect.core.fakedata.FakeClock
 import one.zerosixteen.stackconnect.core.fakedata.FakeCoreConnector
@@ -40,6 +41,7 @@ import one.zerosixteen.stackconnect.core.security.OwnerAuthenticator
 import one.zerosixteen.stackconnect.core.security.OwnerCheck
 import one.zerosixteen.stackconnect.core.security.allowCapturesOfProtectedWindows
 import one.zerosixteen.stackconnect.core.sync.SyncService
+import one.zerosixteen.stackconnect.core.sync.data.AccountRepository
 import one.zerosixteen.stackconnect.feature.onboarding.notices.NoticeOptions
 import one.zerosixteen.stackconnect.feature.onboarding.support.SupportKind
 import org.koin.core.Koin
@@ -47,6 +49,9 @@ import org.koin.core.module.Module
 import org.koin.dsl.bind
 import org.koin.dsl.module
 import kotlin.time.Clock
+import kotlin.time.Duration.Companion.days
+import kotlin.time.Duration.Companion.hours
+import kotlin.time.Instant
 
 /** What the launch intent asked for. Only the first launch of a process counts: use `am start -S`. */
 class LaunchOptions {
@@ -57,6 +62,9 @@ class LaunchOptions {
 
     /** Shows this support sheet at once, in the demo only. Without it the demo asks for nothing. */
     var supportSheet: SupportKind? = null
+
+    /** `expired` or `soon`: the first account of the demo came from a file with an end. */
+    var accountExpiry: String? = null
 }
 
 /** The owner is always there, so that the lock can be shown and tried without a screen lock on the emulator. */
@@ -118,7 +126,11 @@ val buildTypeModules: List<Module> = listOf(
         single<StartupTask> {
             StartupTask {
                 val mode = get<LaunchOptions>().fakeData
-                if (mode.isEnabled) FakeDataSeeder(get(), get(), mode, get()).seed()
+                if (mode.isEnabled) {
+                    FakeDataSeeder(get(), get(), mode, get()).seed()
+                    if (!mode.startsEmpty) FakeAudit(get(), get()).seed()
+                    setAccountExpiry(get(), get<LaunchOptions>().accountExpiry, get<Clock>().now())
+                }
             }
         }
         // With the fake check the lock screen stays until "Unlock" is tapped, or it would never be seen.
@@ -142,6 +154,7 @@ fun readLaunchOptions(intent: Intent, koin: Koin) {
         // The onboarding covers the demo only when it is asked for, or when there is nothing else to see.
         val showsOnboarding = intent.getStringExtra("StackFakeShowOnboarding")?.isYes() ?: options.fakeData.startsEmpty
         runBlocking { koin.get<PreferenceStore>().set(PreferenceKeys.hasSeenWelcome, !showsOnboarding) }
+        options.accountExpiry = intent.getStringExtra("StackFakeAccountExpiry")
         options.supportSheet = intent.getStringExtra("StackFakeSupportSheet")?.let { name -> SupportKind.entries.find { it.raw == name } }
         if (intent.getStringExtra("StackAllowCaptures") != null) allowCapturesOfProtectedWindows()
         options.fakeAppLock = intent.getStringExtra("StackFakeAppLock")
@@ -161,6 +174,17 @@ fun readLaunchOptions(intent: Intent, koin: Koin) {
         .filter { (_, name) -> intent.hasExtra(name) }
         .associate { (flag, name) -> flag to intent.getBooleanExtra(name, false) }
     if (flags.isNotEmpty()) koin.get<DebugFlagOverrides>().setForThisLaunch(flags)
+}
+
+/** On every start, so that a start without the switch is without it. */
+private suspend fun setAccountExpiry(accounts: AccountRepository, expiry: String?, now: Instant) {
+    val account = accounts.all().firstOrNull() ?: return
+    val date = when (expiry) {
+        "expired" -> now - 1.days
+        "soon" -> now + 12.hours
+        else -> null
+    }
+    if (account.expirationDate != date) accounts.update(account.copy(expirationDate = date))
 }
 
 private fun String.isYes() = lowercase() in setOf("yes", "true", "1")

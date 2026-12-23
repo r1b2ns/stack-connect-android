@@ -55,6 +55,11 @@ adb shell am start -S -n one.zerosixteen.stackconnect.debug/one.zerosixteen.stac
 | `--es StackFakeAppleIdSession YES` | the personal account uses an Apple ID session |
 | `--es StackFakePlayDeveloperId <id>` | another Google Play developer id |
 | `--es StackFakeProjectIcons YES` | a second project, with a symbol icon |
+| `--es StackFakeShowOnboarding YES` | the onboarding, with or without accounts |
+| `--es StackFakeSupportSheet tipJar` | this support sheet: `openSource`, `gitHubStar`, `appStoreRating`, `pushPlan` or `tipJar` |
+| `--es StackFakeAccountExpiry expired` | the first account came from a file that ended, or ends `soon` |
+| `--es StackFakeAppleIdExpired YES` | the Apple ID session ended |
+| `--es StackFakeAppLock YES` | the app lock is on, `available`: off; its check always passes |
 | `--ez featureFlag.<name> true` | forces a feature flag for this launch, with or without fake data |
 
 `-S` matters: the options are read once per process.
