@@ -39,6 +39,7 @@ import one.zerosixteen.stackconnect.core.sync.SyncScheduler
 import one.zerosixteen.stackconnect.core.sync.SyncService
 import one.zerosixteen.stackconnect.core.sync.data.ProjectPhotoStore
 import one.zerosixteen.stackconnect.core.sync.syncModule
+import one.zerosixteen.stackconnect.feature.authenticator.authenticatorModule
 import one.zerosixteen.stackconnect.feature.shell.shellModule
 import org.koin.core.module.Module
 import org.koin.dsl.binds
@@ -47,7 +48,7 @@ import java.io.File
 import java.nio.file.Files
 
 val desktopModules: List<Module>
-    get() = listOf(commonModule, providersModule, syncModule, backupModule, desktopModule, shellModule)
+    get() = listOf(commonModule, providersModule, syncModule, backupModule, desktopModule, shellModule, authenticatorModule)
 
 private val desktopModule: Module = module {
     single {

@@ -33,9 +33,11 @@ dependencies {
     implementation(projects.shared.core.rustcore)
     implementation(projects.shared.core.secrets)
     implementation(projects.shared.core.sync)
+    implementation(projects.shared.feature.authenticator)
     implementation(projects.shared.feature.shell)
     implementation(compose.desktop.currentOs)
     implementation(libs.koin.core)
     implementation(libs.kotlinx.coroutines.swing)
+    testImplementation(projects.shared.core.navigation)
     testImplementation(kotlin("test"))
 }

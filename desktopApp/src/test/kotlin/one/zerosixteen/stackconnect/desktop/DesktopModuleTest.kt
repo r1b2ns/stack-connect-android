@@ -6,6 +6,8 @@ import one.zerosixteen.stackconnect.core.backup.BackupReader
 import one.zerosixteen.stackconnect.core.backup.BackupRestorer
 import one.zerosixteen.stackconnect.core.backup.transfer.AccountExporter
 import one.zerosixteen.stackconnect.core.backup.transfer.AccountImporter
+import one.zerosixteen.stackconnect.core.navigation.FeatureEntry
+import one.zerosixteen.stackconnect.core.navigation.TopLevelDestination
 import one.zerosixteen.stackconnect.core.sync.SyncService
 import one.zerosixteen.stackconnect.core.sync.data.AppStoreAppRepository
 import one.zerosixteen.stackconnect.core.sync.data.PlayAppRepository
@@ -15,6 +17,7 @@ import org.koin.core.context.startKoin
 import org.koin.core.context.stopKoin
 import kotlin.test.AfterTest
 import kotlin.test.Test
+import kotlin.test.assertTrue
 
 class DesktopModuleTest {
     @AfterTest
@@ -35,5 +38,6 @@ class DesktopModuleTest {
         koin.get<AccountExporter>()
         koin.get<PlayAppRepository>()
         koin.get<AppStoreAppRepository>()
+        assertTrue(koin.getAll<FeatureEntry>().any { TopLevelDestination.AUTHENTICATOR in it.roots })
     }
 }

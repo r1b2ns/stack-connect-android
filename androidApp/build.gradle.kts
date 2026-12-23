@@ -58,6 +58,7 @@ dependencies {
     implementation(projects.shared.core.secrets)
     implementation(projects.shared.core.security)
     implementation(projects.shared.core.sync)
+    implementation(projects.shared.feature.authenticator)
     implementation(projects.shared.feature.shell)
     debugImplementation(projects.shared.core.fakedata)
     debugImplementation(projects.shared.core.designsystem)

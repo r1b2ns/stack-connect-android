@@ -9,10 +9,14 @@ import one.zerosixteen.stackconnect.core.providers.providersModule
 import one.zerosixteen.stackconnect.core.sync.SyncService
 import one.zerosixteen.stackconnect.core.sync.SyncWorkerFactory
 import one.zerosixteen.stackconnect.core.sync.syncModule
+import one.zerosixteen.stackconnect.feature.authenticator.authenticatorModule
 import one.zerosixteen.stackconnect.feature.shell.shellModule
 import org.koin.android.ext.android.get
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.context.startKoin
+
+/** One for each feature. The shell finds their screens on its own. */
+private val featureModules = listOf(authenticatorModule)
 
 class StackConnectApplication : Application(), Configuration.Provider {
     /** Set here and not by androidx.startup: the workers need the parts of the app. */
@@ -37,7 +41,7 @@ class StackConnectApplication : Application(), Configuration.Provider {
         startKoin {
             androidContext(this@StackConnectApplication)
             modules(
-                listOf(commonModule, providersModule, syncModule, backupModule, dataModule, appModule, shellModule) +
+                listOf(commonModule, providersModule, syncModule, backupModule, dataModule, appModule, shellModule) + featureModules +
                     buildTypeModules,
             )
         }
