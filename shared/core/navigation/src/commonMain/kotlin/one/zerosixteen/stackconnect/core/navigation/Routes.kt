@@ -101,8 +101,15 @@ data class AnalyticsReportsRoute(val accountId: String, val appId: String) : Rou
 @Serializable
 data class TestFlightRoute(val accountId: String, val appId: String) : Route
 
+/** One thing a tester sent. @param areCrashes it is a crash, or else screenshots. */
+@Serializable
+data class FeedbackDetailRoute(val accountId: String, val appId: String, val areCrashes: Boolean, val feedbackId: String) : Route
+
 @Serializable
 data class CertificatesRoute(val accountId: String) : Route
+
+@Serializable
+data class CertificateRoute(val accountId: String, val certificateId: String) : Route
 
 @Serializable
 data class DevicesRoute(val accountId: String) : Route
@@ -112,6 +119,9 @@ data class IdentifiersRoute(val accountId: String) : Route
 
 @Serializable
 data class ProfilesRoute(val accountId: String) : Route
+
+@Serializable
+data class ProfileRoute(val accountId: String, val profileId: String) : Route
 
 @Serializable
 data class AppStoreUsersRoute(val accountId: String) : Route
@@ -124,16 +134,6 @@ data class GooglePlayAppsRoute(val accountId: String) : Route
 @Serializable
 data class GooglePlayAppRoute(val accountId: String, val packageName: String) : Route
 
-// Both stores
-
-@Serializable
-data object AllReviewsRoute : Route
-
-/** The apps the user hid from an account. */
-@Serializable
-data class HiddenAppsRoute(val accountId: String) : Route
-
-/** The ratings and reviews of one app. @param appId as in [ReviewRoute]. */
 /** Every track of an app with its releases. */
 @Serializable
 data class GooglePlayTracksRoute(val accountId: String, val packageName: String) : Route
@@ -153,6 +153,16 @@ data class GooglePlayReleaseRoute(
     }
 }
 
+// Both stores
+
+@Serializable
+data object AllReviewsRoute : Route
+
+/** The apps the user hid from an account. */
+@Serializable
+data class HiddenAppsRoute(val accountId: String) : Route
+
+/** The ratings and reviews of one app. @param appId as in [ReviewRoute]. */
 @Serializable
 data class AppReviewsRoute(val accountId: String, val appId: String) : Route
 
@@ -195,6 +205,19 @@ data class RepositoriesRoute(val accountId: String) : Route
 @Serializable
 data class RepositoryRoute(val accountId: String, val repositoryId: String) : Route
 
+/** What happened in the repositories of an account, and its inbox. */
+@Serializable
+data class CodeFeedRoute(val accountId: String) : Route
+
+/** The commits of a branch, or of a tag with [refIsTag]. */
+@Serializable
+data class CommitsRoute(
+    val accountId: String,
+    val repositoryId: String,
+    val refName: String,
+    val refIsTag: Boolean = false,
+) : Route
+
 /** @param commentId the comment to show first. @param opensReview starts a review: one was asked for. */
 @Serializable
 data class PullRequestRoute(
@@ -224,19 +247,6 @@ data class PipelineRunsRoute(
     val commitSha: String? = null,
     val onlyFailed: Boolean = false,
 ) : Route
-/** What happened in the repositories of an account, and its inbox. */
-@Serializable
-data class CodeFeedRoute(val accountId: String) : Route
-
-/** The commits of a branch, or of a tag with [refIsTag]. */
-@Serializable
-data class CommitsRoute(
-    val accountId: String,
-    val repositoryId: String,
-    val refName: String,
-    val refIsTag: Boolean = false,
-) : Route
-
 
 @Serializable
 data class PullRequestsRoute(val accountId: String, val repositoryId: String) : Route
