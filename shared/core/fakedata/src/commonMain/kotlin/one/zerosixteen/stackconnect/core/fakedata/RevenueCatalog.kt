@@ -1,5 +1,6 @@
 package one.zerosixteen.stackconnect.core.fakedata
 
+import one.zerosixteen.stackconnect.core.fakedata.push.FAKE_PUSH_ADDRESS
 import one.zerosixteen.stackconnect.core.model.PushHook
 import one.zerosixteen.stackconnect.core.model.PushHookApp
 import one.zerosixteen.stackconnect.core.model.PushHookKind
@@ -79,13 +80,13 @@ internal class RevenueCatalog(
     /** What makes the alerts of these sales look turned on. The address cannot be reached. */
     fun hook(appName: String): PushHook {
         val isPlay = provider == RevenueEventProvider.GOOGLE_PLAY
-        val id = if (isPlay) "fake-play-revenue-northwind" else "fake-revenue-trailhead"
+        val id = if (isPlay) "fake-play-revenue-northwind" else APP_STORE_HOOK
         return PushHook(
             hookId = id,
             kind = if (isPlay) PushHookKind.GOOGLE_PLAY_REVENUE else PushHookKind.APP_STORE_REVENUE,
             accountId = accountId,
             apps = listOf(PushHookApp(appId, appName)),
-            url = if (isPlay) null else "https://relay.invalid/revenue/$id",
+            url = if (isPlay) null else APP_STORE_HOOK_URL,
             enabledAt = clock.daysAgo(45.0),
             projectId = if (isPlay) PlayCatalog.PROJECT_ID else null,
             subscriptionId = if (isPlay) "stackconnect-$id" else null,
@@ -94,8 +95,10 @@ internal class RevenueCatalog(
         )
     }
 
-    private companion object {
-        val recent = listOf(
+    companion object {
+        private const val APP_STORE_HOOK = "fake-revenue-trailhead"
+        const val APP_STORE_HOOK_URL = "$FAKE_PUSH_ADDRESS/assn/$APP_STORE_HOOK"
+        private val recent = listOf(
             3.0 to RevenueEventKind.NEW_SUBSCRIPTION,
             17.0 to RevenueEventKind.RENEWAL,
             41.0 to RevenueEventKind.PURCHASE,
@@ -103,10 +106,10 @@ internal class RevenueCatalog(
             95.0 to RevenueEventKind.CANCELLATION,
             118.0 to RevenueEventKind.BILLING_PROBLEM,
         )
-        val monthly = Product("trailhead.pro.monthly", mapOf("EUR" to 1_990, "USD" to 1_990, "BRL" to 9_900, "JPY" to 300_000))
-        val yearly = Product("trailhead.pro.yearly", mapOf("EUR" to 9_990, "USD" to 9_990, "BRL" to 49_900, "JPY" to 1_500_000))
-        val lifetime = Product("trailhead.lifetime", mapOf("EUR" to 24_990, "USD" to 24_990, "BRL" to 129_900, "JPY" to 3_800_000))
-        val storefronts = listOf(
+        private val monthly = Product("trailhead.pro.monthly", mapOf("EUR" to 1_990, "USD" to 1_990, "BRL" to 9_900, "JPY" to 300_000))
+        private val yearly = Product("trailhead.pro.yearly", mapOf("EUR" to 9_990, "USD" to 9_990, "BRL" to 49_900, "JPY" to 1_500_000))
+        private val lifetime = Product("trailhead.lifetime", mapOf("EUR" to 24_990, "USD" to 24_990, "BRL" to 129_900, "JPY" to 3_800_000))
+        private val storefronts = listOf(
             "DEU" to "EUR",
             "USA" to "USD",
             "BRA" to "BRL",

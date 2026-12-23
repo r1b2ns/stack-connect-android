@@ -34,6 +34,7 @@ import io.github.r1b2ns.stackcore.UserInfo
 import io.github.r1b2ns.stackcore.WebhookDeliveryInfo
 import io.github.r1b2ns.stackcore.WebhookInfo
 import one.zerosixteen.stackconnect.core.fakedata.FakeClock
+import one.zerosixteen.stackconnect.core.fakedata.RevenueCatalog
 
 /** One App Store Connect team, in the records of the core. The comments name the key of each map. */
 internal class AscState(val teamName: String, val clock: FakeClock) {
@@ -82,7 +83,12 @@ internal class AscState(val teamName: String, val clock: FakeClock) {
 
     val webhooks: Lists<WebhookInfo> = mutableMapOf() // app
     val webhookDeliveries: Lists<WebhookDeliveryInfo> = mutableMapOf() // webhook
-    val notificationUrls = mutableMapOf<String, AppServerNotificationUrls>() // app
+
+    // By app: one tells its sales to StackConnect, another to a server of its own.
+    val notificationUrls = mutableMapOf(
+        "6479201101" to RevenueCatalog.APP_STORE_HOOK_URL.asServerNotificationUrls(),
+        "6479201103" to "https://api.northwind.example/app-store".asServerNotificationUrls(),
+    )
 
     fun app(id: String) = apps.firstOrNull { it.id == id } ?: throw FakeErrors.notFound("App $id")
 
@@ -98,3 +104,5 @@ internal class AscState(val teamName: String, val clock: FakeClock) {
 
 /** What a downloaded report is made of. */
 internal data class FakeReportSource(val appName: String, val report: String, val granularity: String, val date: String)
+
+private fun String.asServerNotificationUrls() = AppServerNotificationUrls(this, "V2", this, "V2")

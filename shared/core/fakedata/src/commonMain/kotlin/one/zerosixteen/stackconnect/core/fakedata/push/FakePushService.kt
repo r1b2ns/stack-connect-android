@@ -128,9 +128,12 @@ class FakePushService(
 
     private fun list(kind: String) = RelayResponse(OK, JsonArray(hooks.filter { it.kind == kind }.map(::described)).toString())
 
-    private fun find(id: String?) = hooks.find { it.id == id }
+    /** What the demo starts with is on the push service too. */
+    private fun find(id: String?): Hook? = hooks.find { it.id == id }
+        ?: id?.takeIf { it.startsWith("fake-") }?.let { Hook(it, "revenue-hooks", "$FAKE_PUSH_ADDRESS/assn/$it", JsonObject(emptyMap())) }?.also { hooks += it }
 
     private fun remove(kind: String, id: String?): RelayResponse {
+        val _ = find(id)
         val isGone = hooks.removeAll { it.kind == kind && (id == null || it.id == id) }
         return if (isGone || id == null) RelayResponse(OK, "{}") else notFound()
     }
