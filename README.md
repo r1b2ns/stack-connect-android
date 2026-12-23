@@ -53,7 +53,9 @@ adb shell am start -S -n one.zerosixteen.stackconnect.debug/one.zerosixteen.stac
 | `--es StackFakeCodeHosts github,gitlab` | only these code hosts |
 | `--es StackFakeExtraAccounts 20` | more accounts |
 | `--es StackFakeAppleIdSession YES` | the personal account uses an Apple ID session |
-| `--es StackFakePlayDeveloperId <id>` | another Google Play developer id |
+| `--es StackFakePlayDeveloperId <id>` | another Google Play developer id; an empty one (`'""'`) removes it |
+| `--es StackFakePlayQuota YES` | the quota of the Google Play API is used up |
+| `--es StackFakeFirebaseAnalyticsDenied YES` | the Firebase account may not read Google Analytics |
 | `--es StackFakeProjectIcons YES` | a second project, with a symbol icon |
 | `--es StackFakeShowOnboarding YES` | the onboarding, with or without accounts |
 | `--es StackFakeSupportSheet tipJar` | this support sheet: `openSource`, `gitHubStar`, `appStoreRating`, `pushPlan` or `tipJar` |

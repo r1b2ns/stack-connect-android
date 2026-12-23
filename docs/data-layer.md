@@ -45,6 +45,10 @@ the state before it writes, so a double tap or a retry never writes twice, and w
 the connection for these.
 
 `PlayReleaseWriter` changes releases, and only when the flag `GOOGLE_PLAY_RELEASE_WRITES` allows it.
+`PlayUserWriter` invites, changes and removes people of the Play Console. Both read the flag and the rights again right before
+they send, make one change per account at a time, and send it once. When no answer comes back they read the state: what happened
+counts as done, and what cannot be told is `AppError.Refused` with the reason `RESULT_UNKNOWN`. Show that as unknown, never as
+failed, and do not offer to send it again.
 
 ## Call a service directly
 
