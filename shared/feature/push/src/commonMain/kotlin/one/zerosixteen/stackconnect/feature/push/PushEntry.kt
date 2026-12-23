@@ -203,6 +203,7 @@ internal fun GatedProvider(target: PushTarget, navigator: Navigator) = PushGate(
 internal fun ProjectPush(projectId: String, navigator: Navigator) {
     val viewModel = koinViewModel<ProjectPushViewModel> { parametersOf(projectId) }
     val state by viewModel.state.collectAsStateWithLifecycle()
+    AskOnce(viewModel.screen)
     LifecycleResumeEffect(viewModel) {
         viewModel.onResume()
         onPauseOrDispose { }
@@ -210,7 +211,10 @@ internal fun ProjectPush(projectId: String, navigator: Navigator) {
     TrackedScreen(viewModel.screen) {
         ProjectPushScreen(
             state,
-            onProvider = { navigator.open(ProviderPushRoute(it.raw, projectId)) },
+            onProvider = {
+                viewModel.onProvider(it)
+                navigator.open(ProviderPushRoute(it.raw, projectId))
+            },
             onOpenSettings = viewModel::onOpenNotificationSettings,
             onBack = navigator::back,
         )

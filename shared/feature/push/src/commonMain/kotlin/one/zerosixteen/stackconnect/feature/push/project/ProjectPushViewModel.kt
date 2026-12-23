@@ -22,6 +22,7 @@ import one.zerosixteen.stackconnect.feature.push.common.pushItems
 import one.zerosixteen.stackconnect.feature.push.common.storeProviders
 import one.zerosixteen.stackconnect.feature.push.hub.HubReader
 import one.zerosixteen.stackconnect.feature.push.hub.HubSources
+import one.zerosixteen.stackconnect.feature.push.hub.pushButton
 
 @Immutable
 data class ProjectProvider(val provider: ProviderType, val onCount: Int, val total: Int)
@@ -34,6 +35,7 @@ data class ProjectPushState(
     /** Firebase has no alerts: the screen says so when the project has one of its projects. */
     val hasFirebase: Boolean = false,
     val areNotificationsAllowed: Boolean = true,
+    val isConfigured: Boolean = true,
 )
 
 class ProjectPushViewModel(projectId: String, projects: ProjectRepository, reader: HubReader, private val services: PushServices) :
@@ -45,10 +47,13 @@ class ProjectPushViewModel(projectId: String, projects: ProjectRepository, reade
                 providers = project?.let { count(it, sources) }.orEmpty(),
                 hasFirebase = project?.items.orEmpty().any { it is StackProjectItem.FirebaseProject },
                 areNotificationsAllowed = isAllowed,
+                isConfigured = services.access.isConfigured,
             )
         }.stateIn(viewModelScope, whileShown, ProjectPushState())
 
     fun onResume() = services.permission.refresh()
+
+    fun onProvider(provider: ProviderType) = tap(provider.pushButton)
 
     fun onOpenNotificationSettings() {
         tap(AnalyticsButton.OPEN_SYSTEM_SETTINGS)
@@ -61,18 +66,18 @@ internal fun count(project: StackProject, sources: HubSources): List<ProjectProv
     val on = sources.itemsOn()
     return (storeProviders + hostProviders).mapNotNull { provider ->
         val own = items.filter { it.provider == provider }
-        ProjectProvider(provider, own.count { it in on }, own.size).takeIf { own.isNotEmpty() }
+        // The switches of Google Play cover all the apps of an account, also those it was not told of yet.
+        val isOn = { item: ItemKey -> if (provider == ProviderType.GOOGLE_PLAY) item.accountId in sources.playAccountsOn else item in on }
+        ProjectProvider(provider, own.count(isOn), own.size).takeIf { own.isNotEmpty() }
     }
 }
+
+private val HubSources.playAccountsOn: Set<String> get() = releaseAlertAccountIds + playRevenueHooks.map { it.accountId }
 
 private fun HubSources.itemsOn(): Set<ItemKey> = buildSet {
     fun addAll(provider: ProviderType, hooks: List<PushHook>) =
         hooks.forEach { hook -> hook.apps.forEach { add(ItemKey.of(provider, hook.accountId, it.appId)) } }
     addAll(ProviderType.APPLE, appStoreHooks.map { it.hook } + appStoreRevenueHooks)
-    addAll(ProviderType.GOOGLE_PLAY, playRevenueHooks)
-    playApps.filter { it.accountId in releaseAlertAccountIds }.forEach {
-        add(ItemKey.of(ProviderType.GOOGLE_PLAY, it.accountId, it.item.packageName))
-    }
     repositories.forEach { subscription ->
         val provider = hostProviders.find { it.codeHost == subscription.host } ?: return@forEach
         add(ItemKey.of(provider, subscription.accountId, subscription.repositoryName))

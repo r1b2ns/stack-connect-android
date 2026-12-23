@@ -26,7 +26,9 @@ import one.zerosixteen.stackconnect.core.resources.firebase_projects_have_no_pus
 import one.zerosixteen.stackconnect.core.resources.none_of_this_projects_items_can_send
 import one.zerosixteen.stackconnect.core.resources.of_on
 import one.zerosixteen.stackconnect.core.resources.push
+import one.zerosixteen.stackconnect.core.resources.push_isnt_configured_in_this_build_of
 import one.zerosixteen.stackconnect.core.resources.turn_on_push_notifications_for_the_apps
+import one.zerosixteen.stackconnect.feature.push.common.ConditionCard
 import one.zerosixteen.stackconnect.feature.push.common.NotificationsOffCard
 import org.jetbrains.compose.resources.stringResource
 
@@ -63,6 +65,11 @@ internal fun ProjectPushScreen(
         else -> LazyColumn(Modifier.fillMaxSize(), contentPadding = padding.withExtra(bottom = Spacing.xl)) {
             if (!state.areNotificationsAllowed) item(key = "notifications") { NotificationsOffCard(onOpenSettings) }
             item(key = "intro") { StackSectionFooter(stringResource(Res.string.turn_on_push_notifications_for_the_apps, state.name)) }
+            if (!state.isConfigured) {
+                item(key = "notConfigured") {
+                    ConditionCard(stringResource(Res.string.push_isnt_configured_in_this_build_of), button = null, onButton = {})
+                }
+            }
             stackGroup(providers, key = { it.provider.raw }) { row, position ->
                 StackListRow(
                     row.provider.style.name,
