@@ -24,6 +24,7 @@ import one.zerosixteen.stackconnect.core.push.relay.RelayDeviceStatus
 import one.zerosixteen.stackconnect.core.push.relay.RelayEntitlement
 import one.zerosixteen.stackconnect.core.push.relay.RelayEntitlementReport
 import one.zerosixteen.stackconnect.core.push.relay.RelayEnvironment
+import one.zerosixteen.stackconnect.core.push.relay.RelayError
 import one.zerosixteen.stackconnect.core.push.relay.RelayIdentity
 import one.zerosixteen.stackconnect.core.push.relay.RelayRequest
 import one.zerosixteen.stackconnect.core.push.relay.RelayResponse
@@ -41,7 +42,8 @@ const val FAKE_PUSH_ADDRESS = "https://relay.invalid"
  * Firebase and for the subscription in Google Play.
  */
 class FakePushService(
-    private var plan: FakePushPlan,
+    /** Changes when the demo buys, or when a payment of it fails. */
+    var plan: FakePushPlan,
     private val clock: Clock,
     private val answerTime: Duration = 150.milliseconds,
 ) : RelayTransport,
@@ -55,6 +57,9 @@ class FakePushService(
     private val hooks = mutableListOf<Hook>()
     private val categories = PushAlertCategory.entries.associateTo(mutableMapOf()) { it.raw to it.isOnByDefault }
     private var count = 0
+
+    /** `false`: the push service is away. */
+    var isReachable = true
 
     override val isAvailable: Boolean get() = plan != FakePushPlan.NOT_CONFIGURED
 
@@ -75,6 +80,7 @@ class FakePushService(
 
     override suspend fun send(request: RelayRequest): RelayResponse {
         delay(answerTime)
+        if (!isReachable) throw RelayError.Network()
         return changing.withLock { answer(request) }
     }
 
