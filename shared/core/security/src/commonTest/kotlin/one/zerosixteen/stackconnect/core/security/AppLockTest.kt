@@ -171,6 +171,18 @@ class AppLockTest {
     }
 
     @Test
+    fun aPromptLeftOpenForLongLocksUntilTheOwnerAnswers() = lockTest { lock ->
+        lock.open()
+        val answer = owner.willWait()
+        val change = launch { lock.requestSecretAccess(UiText.Plain("Show")) }
+        lock.leaveFor(6.minutes)
+        assertTrue(lock.isLocked.value)
+        answer.complete(OwnerCheck.SUCCESS)
+        change.join()
+        assertFalse(lock.isLocked.value)
+    }
+
+    @Test
     fun leavingTheAppFromAPromptLocksIt() = lockTest { lock ->
         lock.open()
         val answer = owner.willWait()

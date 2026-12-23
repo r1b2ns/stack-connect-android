@@ -110,9 +110,9 @@ class AppLock(
         val before = away.value
         away.update { it.copy(leftAt = null, hasLeftUnderPrompt = false, isUnderSystemScreen = false) }
         val leftAt = before.leftAt ?: return
-        // The prompt itself can cover the app and take it off the screen.
-        if (before.hasLeftUnderPrompt) return
-        lockIfAway(elapsed.now() - leftAt, atLeast = if (before.isUnderSystemScreen) SYSTEM_SCREEN_GRACE else Duration.ZERO)
+        // The prompt itself can cover the app and take it off the screen. One left open for long is no reason to stay open.
+        val isExpected = before.hasLeftUnderPrompt || before.isUnderSystemScreen
+        lockIfAway(elapsed.now() - leftAt, atLeast = if (isExpected) SYSTEM_SCREEN_GRACE else Duration.ZERO)
     }
 
     /**
@@ -152,10 +152,7 @@ class AppLock(
     suspend fun unlock(): OwnerCheck {
         if (!current.value.isLocked) return OwnerCheck.SUCCESS
         val check = askOwner(UiText.of(Res.string.unlock_stackconnect))
-        if (check == OwnerCheck.SUCCESS) {
-            current.update { it.copy(isLocked = false) }
-            log.i { "Unlocked" }
-        }
+        if (check == OwnerCheck.SUCCESS) log.i { "Unlocked" }
         return check
     }
 
@@ -197,6 +194,8 @@ class AppLock(
         val isOwner = check == OwnerCheck.SUCCESS
         // The owner was here a moment ago: coming back from under the prompt is not a return.
         away.update { it.copy(isPrompting = false, leftAt = if (isOwner) null else it.leftAt) }
+        // Also when the app locked under a prompt that was left open: its answer is as good as that of the lock screen.
+        if (isOwner) current.update { it.copy(isLocked = false) }
         if (away.value.leftAt == null) return
         // Either the app is about to come back from under the prompt, or the user left it from there.
         scope.launch {
