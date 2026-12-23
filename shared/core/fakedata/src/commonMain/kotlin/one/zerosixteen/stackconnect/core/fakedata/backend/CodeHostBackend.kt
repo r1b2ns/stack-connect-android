@@ -288,7 +288,8 @@ internal class FakeCodeHistory(private val store: FakeStore<CodeHostState>, priv
 
     override suspend fun pushDetail(repository: CodeHostRepository, reference: CodePushReference): CodePushDetail = store.reading(access) {
         val all = repository(repository).commitsOf(CodeRef(reference.branch, CodeRefKind.BRANCH))
-        val commits = all.take((reference.commitCount ?: 1u).toInt())
+        val head = all.indexOfFirst { it.sha == reference.headSha }.coerceAtLeast(0)
+        val commits = all.drop(head).take((reference.commitCount ?: 1u).toInt())
         CodePushDetail(reference, commits, commits.size.toUInt(), 6u, 9u, 5u, repository.webUrl)
     }
 
