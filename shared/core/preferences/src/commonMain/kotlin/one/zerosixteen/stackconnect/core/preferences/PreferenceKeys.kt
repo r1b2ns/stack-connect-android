@@ -47,6 +47,7 @@ object PreferenceKeys {
     val onboardingProfile = PreferenceKey.string("onboarding.profile")
     val projectsIntroSeen = PreferenceKey.boolean("projectsIntro.seen")
     val authenticatorIntroSeen = PreferenceKey.boolean("authenticatorIntro.seen")
+    val submissionsIntroSeen = PreferenceKey.boolean("submissionsIntro.seen")
     val connectionGuideShownAutomatically = PreferenceKey.boolean("connectionGuide.hasShownAutomatically")
     val pushUpdatePromptShown = PreferenceKey.boolean("pushUpdatePrompt.shown")
     val pushLapsePromptShownAt = PreferenceKey.long("pushSettings.lapsePromptShownAt")
@@ -89,6 +90,7 @@ object PreferenceKeys {
         lastSeenReleaseNotesVersion,
         projectsIntroSeen,
         authenticatorIntroSeen,
+        submissionsIntroSeen,
         connectionGuideShownAutomatically,
         pushUpdatePromptShown,
         analyticsFirstAppsLoadedSent,
