@@ -79,6 +79,18 @@ sealed class AppError(message: String?, cause: Throwable? = null) : Exception(me
 
             /** The Firebase project is not linked to Google Analytics. */
             NO_ANALYTICS_PROPERTY,
+
+            /** The Google login has to sign in again. */
+            GOOGLE_SESSION_EXPIRED,
+
+            /** Nothing is stored to sign in with: the account has to be connected again. */
+            MISSING_CREDENTIALS,
+
+            /** What the user shared or allowed in this app excludes it; the service was not asked. */
+            NOT_ALLOWED_BY_ACCOUNT,
+
+            /** Turned off in this version of the app. */
+            FEATURE_OFF,
         }
     }
 
