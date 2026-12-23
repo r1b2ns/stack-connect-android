@@ -94,6 +94,17 @@ internal class PaywallViewModel(
     init {
         load()
         viewModelScope.launch { entitlements.state.collect(::onEntitlement) }
+        viewModelScope.launch {
+            shop.isPending.collect { isPending ->
+                current.update { state ->
+                    when {
+                        isPending -> state.copy(note = state.note ?: PaywallNote.Pending)
+                        state.note == PaywallNote.Pending -> state.copy(note = null)
+                        else -> state
+                    }
+                }
+            }
+        }
     }
 
     /** Also when a payment arrives late, or a code was entered in the Play Store. */
@@ -115,7 +126,7 @@ internal class PaywallViewModel(
 
     private fun load() {
         loading?.cancel()
-        current.update { it.copy(offer = PaywallOffer.Loading, note = null) }
+        current.update { state -> state.copy(offer = PaywallOffer.Loading, note = state.note.takeIf { it == PaywallNote.Pending }) }
         loading = viewModelScope.launch {
             val answer = shop.plans()
             trackProducts(answer)

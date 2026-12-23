@@ -98,6 +98,17 @@ class PaywallViewModelTest {
     }
 
     @Test
+    fun aPurchaseThatWaitsSinceAnEarlierVisitIsSaid() = paywall(FakeStoreMode.PENDING) { demo, viewModel ->
+        buy(viewModel)
+        viewModel.onNotNow()
+        val later = PaywallViewModel("settings", demo.shop, demo.entitlements, demo.analytics)
+        advanceTimeBy(1.seconds)
+        assertEquals(PaywallNote.Pending, later.state.value.note)
+        later.onRetry()
+        assertEquals(PaywallNote.Pending, later.state.value.note)
+    }
+
+    @Test
     fun aClosedSheetLeavesEverythingAsItWas() = paywall(FakeStoreMode.CANCELED) { demo, viewModel ->
         val before = viewModel.state.value
         buy(viewModel)

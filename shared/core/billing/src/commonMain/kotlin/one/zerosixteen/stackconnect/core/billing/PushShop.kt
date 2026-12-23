@@ -2,6 +2,7 @@ package one.zerosixteen.stackconnect.core.billing
 
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.async
+import kotlinx.coroutines.flow.Flow
 import one.zerosixteen.stackconnect.core.common.StackLog
 import one.zerosixteen.stackconnect.core.push.entitlement.PushEntitlements
 import one.zerosixteen.stackconnect.core.push.entitlement.PushPlan
@@ -75,6 +76,9 @@ class PushShop(
     private val scope: CoroutineScope,
 ) {
     private val log = StackLog.tag("PushShop")
+
+    /** A purchase waits for its payment, also one from an earlier visit. */
+    val isPending: Flow<Boolean> = owned.isPending
 
     /** The yearly plan first. An empty list: nothing is on sale. */
     suspend fun plans(): StoreAnswer<List<PushPlanOffer>> =

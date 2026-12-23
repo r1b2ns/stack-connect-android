@@ -6,12 +6,16 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -173,7 +177,14 @@ private fun Note(note: PaywallNote) {
         PaywallNote.NothingFound -> Res.string.push_onb_paywall_nothing_to_restore to StatusTone.NEUTRAL
         PaywallNote.RestoreFailed -> Res.string.push_onb_paywall_restore_failed to StatusTone.ERROR
     }
-    StackMessageCard(stringResource(text), Modifier.semantics { liveRegion = LiveRegionMode.Polite }, tone = tone)
+    // The buttons stay in place while the rest scrolls: what they led to must not be out of sight.
+    val view = remember { BringIntoViewRequester() }
+    LaunchedEffect(note) { view.bringIntoView() }
+    StackMessageCard(
+        stringResource(text),
+        Modifier.bringIntoViewRequester(view).semantics { liveRegion = LiveRegionMode.Polite },
+        tone = tone,
+    )
 }
 
 @Composable
