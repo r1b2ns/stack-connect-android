@@ -1,29 +1,41 @@
 package one.zerosixteen.stackconnect.feature.accounts
 
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.v2.runSkikoComposeUiTest
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.advanceTimeBy
 import one.zerosixteen.stackconnect.core.designsystem.theme.StackTheme
+import one.zerosixteen.stackconnect.core.fakedata.FakeAppleSignIn
 import one.zerosixteen.stackconnect.core.flags.FeatureFlag
+import one.zerosixteen.stackconnect.core.model.ProviderType
 import one.zerosixteen.stackconnect.core.navigation.ConnectAccountRoute
 import one.zerosixteen.stackconnect.core.navigation.ConnectSource
 import one.zerosixteen.stackconnect.feature.accounts.guide.ConnectionGuideContent
 import one.zerosixteen.stackconnect.feature.accounts.guide.GuideSubject
 import one.zerosixteen.stackconnect.feature.accounts.guide.guidePages
+import one.zerosixteen.stackconnect.feature.accounts.wizard.AppleIdConnector
 import one.zerosixteen.stackconnect.feature.accounts.wizard.PasswordUsage
+import one.zerosixteen.stackconnect.feature.accounts.wizard.WizardField
 import one.zerosixteen.stackconnect.feature.accounts.wizard.WizardKind
 import one.zerosixteen.stackconnect.feature.accounts.wizard.WizardMethod
 import one.zerosixteen.stackconnect.feature.accounts.wizard.WizardScreen
+import one.zerosixteen.stackconnect.feature.accounts.wizard.WizardStep
 import java.util.Locale
 import kotlin.test.BeforeTest
 import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.time.Duration.Companion.seconds
 
 /** Every form and guide is laid out: a scrolling part inside another one only fails there. */
-@OptIn(ExperimentalTestApi::class)
+@OptIn(ExperimentalTestApi::class, ExperimentalCoroutinesApi::class)
 internal class WizardScreensTest {
     @BeforeTest
     fun speakEnglish() = Locale.setDefault(Locale.US)
@@ -55,6 +67,43 @@ internal class WizardScreensTest {
     fun theEmailAndPassword() = form(WizardKind.APP_STORE_CONNECT, WizardMethod.APPLE_ID)
 
     @Test
+    fun afterAWrongCodeTheNextOneCanBeTypedAtOnce() {
+        val scope = TestScope()
+        AccountsFixture(scope).use { theCodeStep(it) { scope.advanceTimeBy(10.seconds) } }
+    }
+
+    /** By hand and for a limited time: with a cursor or an indicator on it the screen never gets idle. */
+    private fun theCodeStep(fixture: AccountsFixture, advance: () -> Unit) {
+        fixture.flags[FeatureFlag.APPLE_ID_SIGN_IN] = true
+        fixture.flags[FeatureFlag.ACCOUNT_CONNECTION_GUIDE] = false
+        val wizard = fixture.wizard(ConnectAccountRoute.provider(ProviderType.APPLE, ConnectSource.NOW))
+        wizard.choose(WizardMethod.APPLE_ID)
+        val appleId = wizard.connector as AppleIdConnector
+        appleId.email.setTextAndPlaceCursorAtEnd("dana@example.com")
+        appleId.password.setTextAndPlaceCursorAtEnd("any password")
+        wizard.next()
+        advance()
+        assertEquals(WizardStep.CODE, wizard.state.value.step)
+        runSkikoComposeUiTest(size = Size(420f, 900f), testTimeout = 30.seconds) {
+            mainClock.autoAdvance = false
+            setContent { StackTheme { WizardScreen(wizard, onClose = {}) } }
+            mainClock.advanceTimeBy(FRAMES)
+            onNodeWithContentDescription("Verification code").assertIsFocused()
+            appleId.code.setTextAndPlaceCursorAtEnd(FakeAppleSignIn.INVALID_CODE)
+            wizard.next()
+            mainClock.advanceTimeBy(FRAMES)
+            advance()
+            mainClock.advanceTimeBy(FRAMES)
+            assertEquals(
+                WizardField.CODE,
+                wizard.state.value.problem
+                    ?.field,
+            )
+            onNodeWithContentDescription("Verification code").assertIsFocused()
+        }
+    }
+
+    @Test
     fun theServicesOfGoogle() {
         form(WizardKind.GOOGLE_PLAY, WizardMethod.SERVICE_ACCOUNT)
         form(WizardKind.FIREBASE, WizardMethod.SERVICE_ACCOUNT)
@@ -82,5 +131,9 @@ internal class WizardScreensTest {
             waitForIdle()
             onNodeWithText("Privacy policy").performScrollTo()
         }
+    }
+
+    private companion object {
+        const val FRAMES = 1_000L
     }
 }

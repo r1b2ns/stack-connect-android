@@ -1,3 +1,5 @@
+import java.time.Duration
+
 plugins {
     id("stackconnect.kmp.feature")
 }
@@ -32,3 +34,6 @@ kotlin {
         }
     }
 }
+
+// A screen that never gets idle would hold the build for ever.
+tasks.withType<Test>().configureEach { timeout = Duration.ofMinutes(5) }

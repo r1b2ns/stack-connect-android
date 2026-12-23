@@ -259,6 +259,7 @@ private fun ColumnScope.TokenForm(state: WizardState, connector: TokenConnector,
     StackSecretField(
         connector.token,
         stringResource(Res.string.personal_access_token),
+        Modifier.focusedWhenRefused(state, WizardField.TOKEN),
         supportingText = stringResource(Res.string.kept_only_in_this_devices_keychain),
         errorText = state.errorOf(WizardField.TOKEN)?.asString(),
         enabled = !state.isWorking,
@@ -288,6 +289,7 @@ private fun AddressField(host: CodeHostKind, field: TextFieldState, state: Wizar
     StackTextField(
         field,
         stringResource(if (isGitLab) Res.string.gitlab_address else Res.string.organization),
+        Modifier.focusedWhenRefused(state, WizardField.ADDRESS),
         supportingText = stringResource(
             if (isGitLab) Res.string.leave_it_empty_for_gitlab_com_for_a_self else Res.string.as_in_dev_azure_com_organization,
         ),
@@ -322,6 +324,7 @@ private fun ColumnScope.FileForm(state: WizardState, connector: FileConnector, v
     StackSecretField(
         connector.password,
         stringResource(Res.string.file_password),
+        Modifier.focusedWhenRefused(state, WizardField.FILE_PASSWORD),
         supportingText = stringResource(Res.string.enter_the_password_used_to_encrypt_this),
         errorText = state.errorOf(WizardField.FILE_PASSWORD)?.asString(),
         enabled = !state.isWorking,

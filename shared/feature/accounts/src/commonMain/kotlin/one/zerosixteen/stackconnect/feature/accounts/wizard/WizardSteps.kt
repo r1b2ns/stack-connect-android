@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -45,7 +46,6 @@ import one.zerosixteen.stackconnect.core.designsystem.component.LocalGroupMargin
 import one.zerosixteen.stackconnect.core.designsystem.component.RowAction
 import one.zerosixteen.stackconnect.core.designsystem.component.RowPosition
 import one.zerosixteen.stackconnect.core.designsystem.component.StackButton
-import one.zerosixteen.stackconnect.core.designsystem.component.StackCard
 import one.zerosixteen.stackconnect.core.designsystem.component.StackCheckRow
 import one.zerosixteen.stackconnect.core.designsystem.component.StackDropdownField
 import one.zerosixteen.stackconnect.core.designsystem.component.StackFlowActions
@@ -57,6 +57,7 @@ import one.zerosixteen.stackconnect.core.designsystem.component.StackPlaceholder
 import one.zerosixteen.stackconnect.core.designsystem.component.StackRow
 import one.zerosixteen.stackconnect.core.designsystem.component.StackSectionFooter
 import one.zerosixteen.stackconnect.core.designsystem.component.StackSectionHeader
+import one.zerosixteen.stackconnect.core.designsystem.component.StackTag
 import one.zerosixteen.stackconnect.core.designsystem.component.StackTagFlow
 import one.zerosixteen.stackconnect.core.designsystem.component.StackTextField
 import one.zerosixteen.stackconnect.core.designsystem.component.stackGroup
@@ -383,8 +384,10 @@ internal fun ColumnScope.ReviewContent(
             onImeAction = onDone,
         )
     }
-    StackCard {
-        state.review.forEach { row -> StackListRow(row.title.asString(), value = row.value.asString()) }
+    Column {
+        state.review.forEachIndexed { index, row ->
+            StackListRow(row.title.asString(), value = row.value.asString(), position = RowPosition(index, state.review.size))
+        }
     }
 }
 
@@ -424,7 +427,14 @@ internal fun DoneStep(done: WizardDone, onClose: () -> Unit, onAddAnother: () ->
                 style = MaterialTheme.typography.headlineSmall,
                 textAlign = TextAlign.Center,
             )
-            StackTagFlow(done.names, maxLines = DONE_LINES)
+            if (done.names.size > DONE_LINES) {
+                StackTagFlow(done.names, maxLines = DONE_LINES)
+            } else {
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.s, Alignment.CenterHorizontally),
+                    verticalArrangement = Arrangement.spacedBy(Spacing.s),
+                ) { done.names.forEach { StackTag(it) } }
+            }
             Text(
                 when {
                     done.isReconnect -> stringResource(Res.string.it_syncs_again_now)

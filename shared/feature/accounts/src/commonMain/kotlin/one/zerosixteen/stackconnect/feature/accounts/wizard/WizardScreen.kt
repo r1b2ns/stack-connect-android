@@ -14,7 +14,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.cancel
 import one.zerosixteen.stackconnect.core.analytics.analytics
@@ -173,6 +176,8 @@ internal fun WizardFrame(state: WizardState, actions: WizardFrameActions, conten
     val nextText = nextText(state)
     StackScaffold(
         topBar = { behavior ->
+            // The bar is the same in every step. Without this it stays as the content of the last one left it.
+            LaunchedEffect(state.step) { behavior.state.contentOffset = 0f }
             StackTopAppBar(
                 title(state),
                 onBack = actions.onBack.takeIf { state.step != WizardStep.DONE },
@@ -406,6 +411,15 @@ private fun ProblemCard(problem: WizardProblem) {
             { StackExternalLink(stringResource(Res.string.android_open_the_page), { system.openLink(link) }) }
         },
     )
+}
+
+/** While the wizard works its fields are off, and lose the focus. It goes back to the one to correct. */
+@Composable
+internal fun Modifier.focusedWhenRefused(state: WizardState, field: WizardField): Modifier {
+    val focus = remember { FocusRequester() }
+    val isRefused = !state.isWorking && state.problem?.field == field
+    LaunchedEffect(isRefused, state.problem) { if (isRefused) focus.requestFocus() }
+    return focusRequester(focus)
 }
 
 internal fun WizardState.errorOf(vararg fields: WizardField): UiText? = problem?.takeIf { it.field in fields }?.text

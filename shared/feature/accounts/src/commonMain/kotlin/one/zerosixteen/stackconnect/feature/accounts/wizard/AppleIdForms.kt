@@ -133,7 +133,7 @@ internal fun ColumnScope.AppleIdFields(
     StackTextField(
         email,
         stringResource(Res.string.apple_id),
-        Modifier.semantics { contentType = ContentType.Username },
+        Modifier.focusedWhenRefused(state, WizardField.APPLE_ID).semantics { contentType = ContentType.Username },
         supportingText = stringResource(
             if (state.isReconnect) Res.string.sign_in_again_with_the_same_apple_id_its else Res.string.use_the_apple_id_you_sign_in_to_app,
         ),
@@ -148,7 +148,7 @@ internal fun ColumnScope.AppleIdFields(
         StackSecretField(
             password,
             stringResource(Res.string.password),
-            Modifier.semantics { contentType = ContentType.Password },
+            Modifier.focusedWhenRefused(state, WizardField.APPLE_PASSWORD).semantics { contentType = ContentType.Password },
             errorText = state.errorOf(WizardField.APPLE_PASSWORD)?.asString(),
             enabled = !state.isWorking,
             imeAction = ImeAction.Go,
@@ -272,7 +272,9 @@ internal fun ColumnScope.CodeFields(
     onSendTo: (AppleTrustedPhone) -> Unit,
 ) {
     val focus = remember { FocusRequester() }
-    LaunchedEffect(request.canEnter) { if (request.canEnter) focus.requestFocus() }
+    val canType = request.canEnter && !state.isWorking
+    // Also after a code that was refused: while it was checked the field was off, and lost the focus.
+    LaunchedEffect(canType) { if (canType) focus.requestFocus() }
     Text(request.notice.asString(), Modifier.semantics { liveRegion = LiveRegionMode.Polite })
     StackCodeField(
         code,
@@ -280,7 +282,7 @@ internal fun ColumnScope.CodeFields(
         stringResource(Res.string.verification_code_3ee7),
         Modifier.focusRequester(focus).semantics { contentType = ContentType.SmsOtpCode },
         errorText = state.errorOf(WizardField.CODE)?.asString(),
-        enabled = request.canEnter && !state.isWorking,
+        enabled = canType,
     )
     if (request.phones.isNotEmpty()) {
         Column {
