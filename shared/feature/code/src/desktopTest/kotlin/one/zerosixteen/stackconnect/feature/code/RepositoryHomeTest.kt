@@ -65,13 +65,12 @@ class RepositoryHomeTest {
         val home = home(target)
         val before = home.state.until { it.commits.value != null && it.readme != null }
         koin.get<RefSelections>().of(target).value = CodeRef("spike/icons", CodeRefKind.BRANCH)
-        val after = home.state.until { it.reference?.name == "spike/icons" && it.commits.value != null && !it.commits.isLoading }
-        assertEquals(
-            "Try the new icons",
-            after.commits.value
-                ?.first()
-                ?.title,
-        )
+        // The branch and its commits are two flows: for a moment the new branch comes with the old commits.
+        val after = home.state.until { state ->
+            state.reference?.name == "spike/icons" && state.commits.value
+                ?.firstOrNull()
+                ?.title == "Try the new icons"
+        }
         assertEquals(before.readme, after.readme)
     }
 
