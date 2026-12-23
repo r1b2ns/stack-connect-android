@@ -1,6 +1,8 @@
 package one.zerosixteen.stackconnect.core.navigation
 
 import androidx.compose.runtime.staticCompositionLocalOf
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOf
 
 /** How a screen opens another one, also of a feature it does not know. Screens get it as callbacks from their entry. */
 interface Navigator {
@@ -12,6 +14,9 @@ interface Navigator {
 
     /** Goes to a tab as if the user had walked to [LinkTarget.routes] by hand. */
     fun open(target: LinkTarget)
+
+    /** Whether a screen lies over the first one of the tab. For a cover that opens a screen and waits for its end. */
+    val hasOpenScreens: Flow<Boolean> get() = flowOf(false)
 }
 
 /**

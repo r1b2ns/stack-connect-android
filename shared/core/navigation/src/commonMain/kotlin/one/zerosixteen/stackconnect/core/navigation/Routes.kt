@@ -262,7 +262,20 @@ data object NetworkAuditRoute : Route
 
 /** Opens a `.scbackup` file and brings over what the user picks. */
 @Serializable
-data object BackupImportRoute : Route
+data class BackupImportRoute(private val sourceName: String = BackupSource.SETTINGS.value) : Route {
+    constructor(source: BackupSource) : this(source.value)
+
+    val source: BackupSource get() = BackupSource.entries.firstOrNull { it.value == sourceName } ?: BackupSource.SETTINGS
+}
+
+/** Where an import starts. [value] goes to analytics. */
+enum class BackupSource(val value: String) {
+    SETTINGS("settings"),
+    ONBOARDING("onboarding"),
+
+    /** Another app gave the file. */
+    OPEN_FILE("open_file"),
+}
 
 /** One-time tips for the project. */
 @Serializable

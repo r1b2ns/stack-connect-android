@@ -49,10 +49,15 @@ class AnalyticsEvent internal constructor(val name: String, val parameters: Map<
             },
         )
 
-        fun errorShown(presentation: AnalyticsErrorPresentation, category: AnalyticsErrorCategory, screen: AnalyticsScreen) =
+        fun errorShown(
+            presentation: AnalyticsErrorPresentation,
+            category: AnalyticsErrorCategory,
+            screen: AnalyticsScreen,
+            details: Map<String, AnalyticsValue> = emptyMap(),
+        ) =
             AnalyticsEvent(
                 "error_shown",
-                mapOf(
+                details + mapOf(
                     AnalyticsParameterKey.PRESENTATION to presentation.value.analytics,
                     AnalyticsParameterKey.ERROR_CATEGORY to category.value.analytics,
                     AnalyticsParameterKey.SCREEN_NAME to screen.value.analytics,

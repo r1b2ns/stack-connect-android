@@ -11,6 +11,9 @@ import androidx.compose.runtime.setValue
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.serialization.Serializable
 import one.zerosixteen.stackconnect.core.common.StackLog
 import one.zerosixteen.stackconnect.core.navigation.LinkTarget
@@ -81,6 +84,9 @@ internal class ShellNavigator(
         }
 
         override fun open(target: LinkTarget) = this@ShellNavigator.open(target)
+
+        override val hasOpenScreens: Flow<Boolean> =
+            controller.currentBackStackEntryFlow.map { !it.destination.hasRoute<TabRoot>() }.distinctUntilChanged()
     }
 }
 
