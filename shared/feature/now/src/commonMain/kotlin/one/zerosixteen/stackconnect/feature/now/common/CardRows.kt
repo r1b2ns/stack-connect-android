@@ -37,6 +37,7 @@ import one.zerosixteen.stackconnect.core.designsystem.component.RowAction
 import one.zerosixteen.stackconnect.core.designsystem.component.RowPosition
 import one.zerosixteen.stackconnect.core.designsystem.component.StackAction
 import one.zerosixteen.stackconnect.core.designsystem.component.StackLiveRun
+import one.zerosixteen.stackconnect.core.designsystem.component.StackMarkedTitle
 import one.zerosixteen.stackconnect.core.designsystem.component.StackMenu
 import one.zerosixteen.stackconnect.core.designsystem.component.StackNewBadge
 import one.zerosixteen.stackconnect.core.designsystem.component.StackPlatformIcon
@@ -177,14 +178,16 @@ private fun Origin(card: NowCard, note: UiText?) {
 
 @Composable
 internal fun TitleLine(title: String, platform: PlatformGlyph?, isNew: Boolean = false, isPrivate: Boolean = false) =
-    Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s), verticalAlignment = Alignment.CenterVertically) {
-        if (isPrivate) {
-            StackRepositoryName(title, isPrivate = true, Modifier.weight(1f, fill = false))
-        } else {
-            // Two lines of large text are not enough for a title that says where something is ready.
-            val lines = if (isLargeText) 4 else 2
-            Text(title, Modifier.weight(1f, fill = false), maxLines = lines, overflow = TextOverflow.Ellipsis)
-        }
+    StackMarkedTitle(
+        title = { modifier ->
+            if (isPrivate) {
+                StackRepositoryName(title, isPrivate = true, modifier)
+            } else {
+                // Two lines of large text are not enough for a title that says where something is ready.
+                Text(title, modifier, maxLines = if (isLargeText) 4 else 2, overflow = TextOverflow.Ellipsis)
+            }
+        },
+    ) {
         if (platform != null) StackPlatformIcon(platform)
         if (isNew) StackNewBadge()
     }

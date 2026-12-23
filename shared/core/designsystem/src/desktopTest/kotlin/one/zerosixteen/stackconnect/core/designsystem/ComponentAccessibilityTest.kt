@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.Text
@@ -61,6 +62,7 @@ import one.zerosixteen.stackconnect.core.designsystem.component.StackFormDialog
 import one.zerosixteen.stackconnect.core.designsystem.component.StackIconButton
 import one.zerosixteen.stackconnect.core.designsystem.component.StackIntroStage
 import one.zerosixteen.stackconnect.core.designsystem.component.StackListRow
+import one.zerosixteen.stackconnect.core.designsystem.component.StackRepositoryName
 import one.zerosixteen.stackconnect.core.designsystem.component.StackScaffold
 import one.zerosixteen.stackconnect.core.designsystem.component.StackSecretRow
 import one.zerosixteen.stackconnect.core.designsystem.component.StackSwipeRow
@@ -114,6 +116,26 @@ class ComponentAccessibilityTest {
         }
         val pixels = onNodeWithTag("row").captureToImage().toPixelMap()
         assertEquals(Color.Red, pixels[pixels.width - 4, pixels.height / 2])
+    }
+
+    @Test
+    fun theLockOfARepositoryLeavesTheLineOfALargeName() = stackUiTest {
+        setContent {
+            StackTheme {
+                Column(Modifier.width(200.dp)) {
+                    StackRepositoryName("ledger-pocket", isPrivate = true)
+                    CompositionLocalProvider(LocalDensity provides Density(1f, 2f)) {
+                        StackRepositoryName("harbor-pocket", isPrivate = true)
+                    }
+                }
+            }
+        }
+        val names = listOf("ledger-pocket", "harbor-pocket").map { onNodeWithText(it).getUnclippedBoundsInRoot() }
+        val locks = onAllNodesWithContentDescription("Private").let { all ->
+            listOf(all[0].getUnclippedBoundsInRoot(), all[1].getUnclippedBoundsInRoot())
+        }
+        assertTrue(locks[0].left >= names[0].right)
+        assertTrue(locks[1].top >= names[1].bottom)
     }
 
     @Test

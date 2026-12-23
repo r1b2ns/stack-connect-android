@@ -40,6 +40,7 @@ import one.zerosixteen.stackconnect.core.designsystem.component.StackAction
 import one.zerosixteen.stackconnect.core.designsystem.component.StackButton
 import one.zerosixteen.stackconnect.core.designsystem.component.StackEmptyState
 import one.zerosixteen.stackconnect.core.designsystem.component.StackFilterChips
+import one.zerosixteen.stackconnect.core.designsystem.component.StackMarkedTitle
 import one.zerosixteen.stackconnect.core.designsystem.component.StackMessageCard
 import one.zerosixteen.stackconnect.core.designsystem.component.StackNoResults
 import one.zerosixteen.stackconnect.core.designsystem.component.StackPlatformIcon
@@ -60,6 +61,7 @@ import one.zerosixteen.stackconnect.core.designsystem.search.StackSearchBar
 import one.zerosixteen.stackconnect.core.designsystem.theme.PreviewTheme
 import one.zerosixteen.stackconnect.core.designsystem.theme.Spacing
 import one.zerosixteen.stackconnect.core.designsystem.theme.StackScreenPreview
+import one.zerosixteen.stackconnect.core.designsystem.theme.isLargeText
 import one.zerosixteen.stackconnect.core.designsystem.theme.screenMargin
 import one.zerosixteen.stackconnect.core.model.CustomerReviewModel
 import one.zerosixteen.stackconnect.core.navigation.AppStoreAppRoute
@@ -237,28 +239,45 @@ private fun Filters(state: AllReviewsState, onFilter: (ReviewFilter) -> Unit) {
 }
 
 @Composable
-private fun AppHeader(app: ReviewApp, onOpen: () -> Unit) = Row(
-    Modifier
+private fun AppHeader(app: ReviewApp, onOpen: () -> Unit) {
+    val block = Modifier
         .fillMaxWidth()
         .background(MaterialTheme.colorScheme.surface)
-        .padding(horizontal = screenMargin(), vertical = Spacing.xs),
-    Arrangement.spacedBy(Spacing.m),
-    Alignment.CenterVertically,
-) {
-    StackAppIcon(app.iconUrl, size = 24.dp)
-    Row(Modifier.weight(1f), Arrangement.spacedBy(Spacing.s), Alignment.CenterVertically) {
-        Text(
-            app.name,
-            Modifier.weight(1f, fill = false).semantics { heading() },
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            style = MaterialTheme.typography.titleSmall,
-        )
-        StackPlatformIcon(if (app.isPlay) PlatformGlyph.ANDROID else PlatformGlyph.APPLE)
-    }
+        .padding(horizontal = screenMargin(), vertical = Spacing.xs)
     val more = stringResource(Res.string.see_more)
-    StackButton(more, onOpen, Modifier.semantics { contentDescription = "$more, ${app.name}" }, ButtonEmphasis.TEXT)
+    val button = @Composable {
+        StackButton(more, onOpen, Modifier.semantics { contentDescription = "$more, ${app.name}" }, ButtonEmphasis.TEXT)
+    }
+    // Beside the button, large text leaves three letters of the name.
+    if (isLargeText) {
+        Column(block) {
+            AppName(app)
+            button()
+        }
+    } else {
+        Row(block, Arrangement.spacedBy(Spacing.m), Alignment.CenterVertically) {
+            AppName(app, Modifier.weight(1f))
+            button()
+        }
+    }
 }
+
+@Composable
+private fun AppName(app: ReviewApp, modifier: Modifier = Modifier) =
+    Row(modifier, Arrangement.spacedBy(Spacing.m), Alignment.CenterVertically) {
+        StackAppIcon(app.iconUrl, size = 24.dp)
+        StackMarkedTitle(
+            title = {
+                Text(
+                    app.name,
+                    it.semantics { heading() },
+                    maxLines = if (isLargeText) 2 else 1,
+                    overflow = TextOverflow.Ellipsis,
+                    style = MaterialTheme.typography.titleSmall,
+                )
+            },
+        ) { StackPlatformIcon(if (app.isPlay) PlatformGlyph.ANDROID else PlatformGlyph.APPLE) }
+    }
 
 @Composable
 private fun AllReviewsSearch(groups: List<AppReviewGroup>, onOpen: (ReviewRoute) -> Unit) {

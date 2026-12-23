@@ -15,6 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.text.style.Hyphens
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import one.zerosixteen.stackconnect.core.designsystem.icon.StackIcon
@@ -28,6 +29,7 @@ import one.zerosixteen.stackconnect.core.designsystem.theme.StackPreview
 import one.zerosixteen.stackconnect.core.designsystem.theme.StatusTone
 import one.zerosixteen.stackconnect.core.designsystem.theme.androidGlyphColor
 import one.zerosixteen.stackconnect.core.designsystem.theme.colors
+import one.zerosixteen.stackconnect.core.designsystem.theme.isLargeText
 import one.zerosixteen.stackconnect.core.designsystem.theme.monospace
 import one.zerosixteen.stackconnect.core.resources.Res
 import one.zerosixteen.stackconnect.core.resources.new_text_18fd
@@ -52,7 +54,8 @@ fun StackStatusLabel(text: String, tone: StatusTone, modifier: Modifier = Modifi
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (icon != null) StackIcon(icon, contentDescription = null, size = 14.dp.scaledWithText())
-            Text(text, style = MaterialTheme.typography.labelMedium)
+            // A long word of large text has more than one line: it is divided where the language divides it.
+            Text(text, style = MaterialTheme.typography.labelMedium.copy(hyphens = Hyphens.Auto))
         }
     }
 }
@@ -186,11 +189,30 @@ fun StackPlatformLabel(platform: PlatformGlyph, modifier: Modifier = Modifier) {
     }
 }
 
-/** The name of a repository. The lock of a private one never leaves the line: the name gets shorter first. */
+/**
+ * A title with the small marks that belong to it. They stay on the line of the title, which gets shorter first. With
+ * large text they go below when they have no room: beside the title they would break it in the middle of a word.
+ */
+@Composable
+fun StackMarkedTitle(modifier: Modifier = Modifier, title: @Composable (Modifier) -> Unit, marks: @Composable () -> Unit) {
+    val space = Arrangement.spacedBy(Spacing.xs)
+    if (isLargeText) {
+        FlowRow(modifier, space, itemVerticalAlignment = Alignment.CenterVertically) {
+            title(Modifier)
+            marks()
+        }
+    } else {
+        Row(modifier, space, Alignment.CenterVertically) {
+            title(Modifier.weight(1f, fill = false))
+            marks()
+        }
+    }
+}
+
+/** The name of a repository and the lock of a private one. */
 @Composable
 fun StackRepositoryName(name: String, isPrivate: Boolean, modifier: Modifier = Modifier) {
-    Row(modifier, horizontalArrangement = Arrangement.spacedBy(Spacing.xs), verticalAlignment = Alignment.CenterVertically) {
-        Text(name, Modifier.weight(1f, fill = false))
+    StackMarkedTitle(modifier, { Text(name, it) }) {
         if (isPrivate) {
             StackIcon(
                 StackIcons.Lock,
