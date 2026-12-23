@@ -29,6 +29,7 @@ val backupModule: Module = module {
     single { RestoredAccounts(get(), get()) }
     single { BackupSnapshotBuilder(get(), get(), get<AppInfo>().versionName, get()) }
     single { BackupExporter(get(), get(), get()) }
+    single { OnboardingBackupStore(get()) }
     single { BackupReader(get(), get(), get(), get()) }
     single { BackupRestorer(get(), get(), get(), get(), get()) }
 }

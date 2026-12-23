@@ -43,7 +43,9 @@ object PreferenceKeys {
     fun hasSeenOnboarding(feature: String) = PreferenceKey.boolean("$ONBOARDING_SEEN_PREFIX$feature")
 
     val onboardingSession = PreferenceKey.string("onboarding.session")
-    val onboardingImportedBackup = PreferenceKey.boolean("onboarding.importedBackup")
+
+    /** `OnboardingBackup`, JSON. */
+    val onboardingImportedBackup = PreferenceKey.string("onboarding.importedBackup")
     val onboardingProfile = PreferenceKey.string("onboarding.profile")
     val projectsIntroSeen = PreferenceKey.boolean("projectsIntro.seen")
     val authenticatorIntroSeen = PreferenceKey.boolean("authenticatorIntro.seen")
