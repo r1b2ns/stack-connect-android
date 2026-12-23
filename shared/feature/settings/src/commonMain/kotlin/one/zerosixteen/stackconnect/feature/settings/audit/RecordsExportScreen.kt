@@ -25,6 +25,7 @@ import one.zerosixteen.stackconnect.core.networkaudit.AuditExportFormat
 import one.zerosixteen.stackconnect.core.resources.Res
 import one.zerosixteen.stackconnect.core.resources.a_json_file_with_every_field_of_each
 import one.zerosixteen.stackconnect.core.resources.android_audit_always_masked
+import one.zerosixteen.stackconnect.core.resources.android_audit_events
 import one.zerosixteen.stackconnect.core.resources.android_audit_har_hint
 import one.zerosixteen.stackconnect.core.resources.android_audit_own_values
 import one.zerosixteen.stackconnect.core.resources.android_save_to_device
@@ -38,7 +39,6 @@ import one.zerosixteen.stackconnect.core.resources.cookies_and_set_cookie_of_the
 import one.zerosixteen.stackconnect.core.resources.current_filter
 import one.zerosixteen.stackconnect.core.resources.days
 import one.zerosixteen.stackconnect.core.resources.entire_log
-import one.zerosixteen.stackconnect.core.resources.events_d684
 import one.zerosixteen.stackconnect.core.resources.export_records
 import one.zerosixteen.stackconnect.core.resources.format
 import one.zerosixteen.stackconnect.core.resources.google_access_token_refresh_token_and_id
@@ -51,6 +51,7 @@ import one.zerosixteen.stackconnect.core.resources.share
 import one.zerosixteen.stackconnect.core.resources.the_file_only_leaves_the_app_when_you
 import one.zerosixteen.stackconnect.core.resources.today
 import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 internal class RecordsExportActions(
@@ -115,7 +116,8 @@ internal fun RecordsExportScreen(
 private fun Period(state: RecordsExportState, onChoose: (ExportScope) -> Unit) = Column(Modifier.selectableGroup()) {
     StackSectionHeader(stringResource(Res.string.period))
     ExportScope.entries.forEachIndexed { index, scope ->
-        val events = stringResource(Res.string.events_d684, state.counts[scope] ?: 0)
+        val count = state.counts[scope] ?: 0
+        val events = pluralStringResource(Res.plurals.android_audit_events, count, count)
         val (title, before) = when (scope) {
             ExportScope.FILTER -> Res.string.current_filter to state.source.name
             ExportScope.TODAY -> Res.string.today to null

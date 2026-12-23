@@ -112,7 +112,10 @@ internal fun statusText(event: AuditEventSummary): String {
 internal fun sizesText(event: AuditEventSummary): String =
     if (event.kind == AuditEventKind.HTTP) sizesText(event.bytesSent, event.bytesReceived) else localSize(event).asByteCount()
 
-internal fun sizesText(sent: Long, received: Long): String = "↑ ${sent.asByteCount()} · ↓ ${received.asByteCount()}"
+internal fun sizesText(sent: Long, received: Long, separator: String = " · "): String =
+    listOf("↑ ${sent.asByteCount()}", "↓ ${received.asByteCount()}").joinToString(separator) { it.replace(' ', NO_BREAK_SPACE) }
+
+private const val NO_BREAK_SPACE = '\u00A0'
 
 private fun localSize(event: AuditEventSummary): Long = maxOf(event.bytesSent, event.bytesReceived)
 

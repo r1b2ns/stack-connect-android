@@ -17,8 +17,10 @@ internal fun Instant.asDate(): String = DateFormat.getDateInstance(DateFormat.ME
 
 /** With milliseconds, to tell apart what happened at almost the same time. */
 internal fun Instant.asExactTime(): String {
-    val time = DateFormat.getTimeInstance(DateFormat.MEDIUM).format(Date(toEpochMilliseconds()))
-    return "${asDate()}, $time.${(toEpochMilliseconds() % 1000).toString().padStart(3, '0')}"
+    val format = DateFormat.getTimeInstance(DateFormat.MEDIUM)
+    // After the seconds: `AM` or `PM` may follow them.
+    (format as? SimpleDateFormat)?.applyPattern(format.toPattern().replaceFirst("ss", "ss.SSS"))
+    return "${asDate()}, ${format.format(Date(toEpochMilliseconds()))}"
 }
 
 /** `Monday, 14 July`, in the order of the language. */

@@ -23,8 +23,8 @@ import one.zerosixteen.stackconnect.core.networkaudit.AuditSettings
 import one.zerosixteen.stackconnect.core.networkaudit.AuditStore
 import one.zerosixteen.stackconnect.core.resources.Res
 import one.zerosixteen.stackconnect.core.resources.UiText
+import one.zerosixteen.stackconnect.core.resources.android_audit_events
 import one.zerosixteen.stackconnect.core.resources.entire_log
-import one.zerosixteen.stackconnect.core.resources.events_d684
 import one.zerosixteen.stackconnect.core.resources.today
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -135,7 +135,7 @@ internal class RecordsExportViewModel(
             val bytes = write(state).encodeToByteArray()
             val name = "StackConnect-Audit-${fileStamp(clock.now(), zone)}.${state.format.fileExtension}"
             // As soon as it exists: where it goes after that is not known.
-            val subject = texts(UiText.of(Res.string.events_d684, state.eventCount)) + " · " + texts(state.scopeName)
+            val subject = texts(UiText.of(Res.plurals.android_audit_events, state.eventCount)) + " · " + texts(state.scopeName)
             recorder.recordExport(
                 AuditExport(state.format.name, subject, wasCopied = false, includesRealToken = false, bytes.size.toLong()),
             )

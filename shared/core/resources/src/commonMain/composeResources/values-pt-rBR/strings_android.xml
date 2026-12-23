@@ -152,6 +152,14 @@
     <string name="android_backup_leave_message">Salve ou compartilhe o arquivo para não perdê-lo. Se você sair agora, ele será descartado.</string>
     <string name="android_leave_without_saving">Sair sem salvar</string>
     <string name="android_open_google_play">Abrir o Google Play</string>
+    <plurals name="android_audit_events">
+        <item quantity="one">%1$d evento</item>
+        <item quantity="other">%1$d eventos</item>
+    </plurals>
+    <plurals name="android_audit_events_filtered">
+        <item quantity="one">%1$d evento neste filtro</item>
+        <item quantity="other">%1$d eventos neste filtro</item>
+    </plurals>
     <string name="android_backup_push_kept">As configurações de push do backup foram guardadas. Os alertas começam quando as notificações push forem configuradas neste celular.</string>
     <string name="android_milliseconds">%1$d ms</string>
     <string name="android_reveal_with_lock">Revelar com o bloqueio de tela</string>

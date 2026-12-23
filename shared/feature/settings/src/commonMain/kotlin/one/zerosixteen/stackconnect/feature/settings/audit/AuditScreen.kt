@@ -60,13 +60,13 @@ import one.zerosixteen.stackconnect.core.networkaudit.AuditEventKind
 import one.zerosixteen.stackconnect.core.networkaudit.AuditEventSummary
 import one.zerosixteen.stackconnect.core.resources.Res
 import one.zerosixteen.stackconnect.core.resources.android_audit_destinations_footer
+import one.zerosixteen.stackconnect.core.resources.android_audit_events
+import one.zerosixteen.stackconnect.core.resources.android_audit_events_filtered
 import one.zerosixteen.stackconnect.core.resources.android_audit_requests
 import one.zerosixteen.stackconnect.core.resources.audit
 import one.zerosixteen.stackconnect.core.resources.copy
 import one.zerosixteen.stackconnect.core.resources.destinations
-import one.zerosixteen.stackconnect.core.resources.events
 import one.zerosixteen.stackconnect.core.resources.events_8d14
-import one.zerosixteen.stackconnect.core.resources.events_in_this_filter
 import one.zerosixteen.stackconnect.core.resources.export_3664
 import one.zerosixteen.stackconnect.core.resources.export_records
 import one.zerosixteen.stackconnect.core.resources.kept_for_days_older_events_are_deleted
@@ -81,6 +81,7 @@ import one.zerosixteen.stackconnect.core.resources.today
 import one.zerosixteen.stackconnect.core.resources.where_the_app_connects_days
 import one.zerosixteen.stackconnect.core.resources.yesterday
 import one.zerosixteen.stackconnect.feature.settings.common.asWeekday
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import java.time.LocalDate
 import java.time.ZoneId
@@ -180,7 +181,7 @@ private fun StoredHere(days: Int, onClick: () -> Unit) = StackListRow(
 private fun Totals(state: AuditState, isBesideEvent: Boolean) = StackKpiRow(
     listOfNotNull(
         Kpi(stringResource(Res.string.requests_today), state.totals.requests.toString()),
-        Kpi(stringResource(Res.string.sent_received), sizesText(state.totals.sent, state.totals.received)),
+        Kpi(stringResource(Res.string.sent_received), sizesText(state.totals.sent, state.totals.received, separator = "\n")),
         Kpi(stringResource(Res.string.destinations), state.destinations.size.toString()).takeUnless { isBesideEvent },
     ),
     Modifier.padding(horizontal = screenMargin(), vertical = Spacing.s),
@@ -209,7 +210,7 @@ private fun LazyListScope.events(state: AuditState, actions: AuditActions, isBes
         return
     }
     item("count") {
-        StackSectionHeader(stringResource(Res.string.events_in_this_filter, state.eventCount)) {
+        StackSectionHeader(pluralStringResource(Res.plurals.android_audit_events_filtered, state.eventCount, state.eventCount)) {
             StackButton(stringResource(Res.string.export_3664), actions.onExport, emphasis = ButtonEmphasis.TEXT)
         }
     }
@@ -235,7 +236,8 @@ private fun DayHeader(day: AuditDay, today: LocalDate) {
         else -> day.date.asWeekday()
     }
     Surface {
-        StackSectionHeader(stringResource(Res.string.events, name, day.events.size))
+        val count = day.events.size
+        StackSectionHeader("$name · ${pluralStringResource(Res.plurals.android_audit_events, count, count)}")
     }
 }
 
