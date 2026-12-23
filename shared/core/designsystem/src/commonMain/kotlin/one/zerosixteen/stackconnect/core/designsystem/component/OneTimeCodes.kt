@@ -19,6 +19,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import one.zerosixteen.stackconnect.core.designsystem.icon.scaledWithText
 import one.zerosixteen.stackconnect.core.designsystem.theme.PreviewTheme
+import one.zerosixteen.stackconnect.core.designsystem.theme.Sizes
 import one.zerosixteen.stackconnect.core.designsystem.theme.Spacing
 import one.zerosixteen.stackconnect.core.designsystem.theme.StackPreview
 import one.zerosixteen.stackconnect.core.designsystem.theme.monospace
@@ -44,6 +45,18 @@ fun StackCountdownRing(progress: Float, secondsLeft: Int, isEnding: Boolean, mod
         )
         Text(secondsLeft.toString(), style = MaterialTheme.typography.labelMedium.tabularNumbers(), color = color)
     }
+}
+
+/** The same countdown without its number, beside a text that says it. */
+@Composable
+fun StackProgressRing(progress: Float, isEnding: Boolean, modifier: Modifier = Modifier) {
+    CircularProgressIndicator(
+        progress = { progress },
+        modifier = modifier.size(Sizes.icon.scaledWithText()).clearAndSetSemantics { },
+        color = if (isEnding) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
+        strokeWidth = 3.dp,
+        trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+    )
 }
 
 /**

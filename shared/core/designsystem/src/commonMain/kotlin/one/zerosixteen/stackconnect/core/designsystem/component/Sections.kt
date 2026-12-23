@@ -110,6 +110,25 @@ fun StackCollapsibleHeader(
     }
 }
 
+/** Opens and closes the rarely needed part of a form. */
+@Composable
+fun StackDisclosure(title: String, isExpanded: Boolean, onToggle: () -> Unit, modifier: Modifier = Modifier) {
+    val stateText = stringResource(if (isExpanded) Res.string.expanded else Res.string.collapsed)
+    val angle by animateFloatAsState(if (isExpanded) 180f else 0f, MaterialTheme.motionScheme.fastSpatialSpec())
+    Row(
+        modifier
+            .fillMaxWidth()
+            .clickable(role = Role.Button, onClick = onToggle)
+            .heightIn(min = Sizes.minTarget)
+            .padding(vertical = Spacing.s)
+            .semantics(mergeDescendants = true) { stateDescription = stateText },
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(title, Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
+        StackIcon(StackIcons.ExpandMore, contentDescription = null, modifier = Modifier.rotate(angle))
+    }
+}
+
 /** Rows drawn as one block. [row] passes its position to the row. */
 fun <T> LazyListScope.stackGroup(
     items: List<T>,

@@ -118,6 +118,10 @@ data class PushSettingsRoute(val managesSubscription: Boolean = false) : Route
 @Serializable
 data object PushSubscriptionRoute : Route
 
+/** How the codes of the Authenticator show. Its list opens it too. */
+@Serializable
+data object AuthenticatorSettingsRoute : Route
+
 @Serializable
 data object NetworkAuditRoute : Route
 
