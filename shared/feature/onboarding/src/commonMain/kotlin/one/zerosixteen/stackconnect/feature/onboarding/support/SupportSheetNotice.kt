@@ -1,6 +1,7 @@
 package one.zerosixteen.stackconnect.feature.onboarding.support
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -26,6 +27,7 @@ import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsParameterK
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsScreen
 import one.zerosixteen.stackconnect.core.files.rememberStoreOpener
 import one.zerosixteen.stackconnect.core.navigation.LaunchNotice
+import one.zerosixteen.stackconnect.core.navigation.LocalNavigator
 import one.zerosixteen.stackconnect.core.navigation.Navigator
 import one.zerosixteen.stackconnect.core.navigation.NoticeLevel
 import one.zerosixteen.stackconnect.core.navigation.NoticeTrigger
@@ -65,7 +67,10 @@ internal class SupportSheetNotice(private val sheets: SupportSheets) : LaunchNot
             },
             onNotNow = viewModel::onNotNow,
         )
-        if (state.showsOffer) viewModel.offer?.Content(viewModel::onOfferEnd)
+        if (state.showsOffer) {
+            // The offers open screens of the app, and this is over its navigation.
+            CompositionLocalProvider(LocalNavigator provides navigator) { viewModel.offer?.Content(viewModel::onOfferEnd) }
+        }
     }
 }
 
