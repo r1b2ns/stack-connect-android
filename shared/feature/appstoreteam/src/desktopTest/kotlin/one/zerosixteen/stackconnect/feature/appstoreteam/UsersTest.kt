@@ -7,6 +7,7 @@ import one.zerosixteen.stackconnect.core.common.AppError
 import one.zerosixteen.stackconnect.core.model.AccountPermission
 import one.zerosixteen.stackconnect.core.model.UserModel
 import one.zerosixteen.stackconnect.core.model.canEdit
+import one.zerosixteen.stackconnect.feature.appstoreteam.users.AccessDraft
 import one.zerosixteen.stackconnect.feature.appstoreteam.users.InviteViewModel
 import one.zerosixteen.stackconnect.feature.appstoreteam.users.UserDetailViewModel
 import one.zerosixteen.stackconnect.feature.appstoreteam.users.UserSheet
@@ -102,6 +103,12 @@ class UsersTest {
         detail.saveAccess()
         val user = detail.state.until { "CREATE_APPS" in it.user?.roles.orEmpty() && it.sheet == null }.user
         assertEquals(setOf("APP_MANAGER", "ACCESS_TO_REPORTS", "CREATE_APPS"), user?.roles?.toSet())
+    }
+
+    @Test
+    fun aRoleTheAppDoesNotKnowIsNotTakenAway() {
+        val user = UserModel("u1", roles = listOf("SOME_NEW_ROLE"), allAppsVisible = true)
+        assertEquals(listOf("SOME_NEW_ROLE"), AccessDraft.of(user).copy(seesAllApps = false).compose())
     }
 
     @Test

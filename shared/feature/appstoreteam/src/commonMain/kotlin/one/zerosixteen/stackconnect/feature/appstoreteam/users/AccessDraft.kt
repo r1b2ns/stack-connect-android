@@ -41,8 +41,8 @@ data class AccessDraft(
 
     /** What to send. */
     fun compose(): List<String> = when {
-        role == null -> emptyList()
         keepsRoles -> current - UserRoles.addOns.toSet() + possibleAddOns.filter { it in addOns }
+        role == null -> emptyList()
         else -> UserRoles.compose(role, addOns, current)
     }
 
