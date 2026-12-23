@@ -33,7 +33,7 @@ internal val notifyModule: Module = module {
     single { DeploymentApproval(get(), get<StackDatabase>().codeRepositoryDao(), get(), get()) }
     single { ApprovalPerformer(get(), get(), get()) }
     single { LocalNotifications(get(), get(), get()) } binds arrayOf(SyncNotifications::class, DeliveryNotifier::class)
-    single { AccountExpiryNotifications(get<StackDatabase>().accountDao(), get(), get(), get()) } bind PostSyncStep::class
+    single { AccountExpiryNotifications(get<StackDatabase>().accountDao(), get(), get(), get(), get()) } bind PostSyncStep::class
     single { RunJobsReporter(get(), get(), get(ApplicationScope), get()) } bind RunJobsListener::class
 }
 

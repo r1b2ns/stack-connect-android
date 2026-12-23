@@ -2,16 +2,24 @@ package one.zerosixteen.stackconnect.core.push
 
 import one.zerosixteen.stackconnect.core.database.StackDatabase
 import one.zerosixteen.stackconnect.core.database.toEntity
+import one.zerosixteen.stackconnect.core.model.AccountAuthMethod
 import one.zerosixteen.stackconnect.core.model.AppStoreState
+import one.zerosixteen.stackconnect.core.model.GooglePlayCredentials
 import one.zerosixteen.stackconnect.core.model.PushHookApp
 import one.zerosixteen.stackconnect.core.navigation.DeepLink
+import one.zerosixteen.stackconnect.core.providers.google.GoogleLoginStatus
 import one.zerosixteen.stackconnect.core.push.hooks.AppStorePush
 import one.zerosixteen.stackconnect.core.push.local.AccountExpiryNotifications
 import one.zerosixteen.stackconnect.core.push.local.LocalNotifications
 import one.zerosixteen.stackconnect.core.push.notify.PushChannel
+import one.zerosixteen.stackconnect.core.push.notify.channel
 import one.zerosixteen.stackconnect.core.resources.resolve
+import one.zerosixteen.stackconnect.core.secrets.SecretKeys
+import one.zerosixteen.stackconnect.core.secrets.SecretStore
+import one.zerosixteen.stackconnect.core.secrets.writeObject
 import one.zerosixteen.stackconnect.core.sync.SyncChange
 import one.zerosixteen.stackconnect.core.sync.SyncMode
+import one.zerosixteen.stackconnect.core.sync.data.credentials
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -57,6 +65,30 @@ class LocalNotificationsTest {
                 .distinct()
                 .size,
         )
+    }
+
+    @Test
+    fun aSignInThatExpiredIsToldOnceAndAgainAfterTheNextTime() = pushTest {
+        val account = account(PLAY).copy(authMethod = AccountAuthMethod.GOOGLE_SIGN_IN)
+        koin.get<StackDatabase>().accountDao().save(account.toEntity())
+        koin.get<SecretStore>().writeObject(SecretKeys.credentials(PLAY), GooglePlayCredentials("", googleLoginId = "login"))
+        val login = GoogleLoginStatus(koin.get())
+        sync()
+        assertTrue(notifier.shown.isEmpty())
+        login.markExpired("login")
+        repeat(2) { sync() }
+        assertEquals(
+            "The sign-in expired",
+            notifier.shown
+                .single()
+                .title
+                .resolve(),
+        )
+        login.markValid("login")
+        sync()
+        login.markExpired("login")
+        sync()
+        assertEquals(2, notifier.shown.size)
     }
 
     @Test
