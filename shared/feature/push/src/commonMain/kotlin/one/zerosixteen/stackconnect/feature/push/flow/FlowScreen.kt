@@ -29,6 +29,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import one.zerosixteen.stackconnect.core.designsystem.component.StackFlowActions
 import one.zerosixteen.stackconnect.core.designsystem.component.StackIconButton
+import one.zerosixteen.stackconnect.core.designsystem.component.StackLoading
 import one.zerosixteen.stackconnect.core.designsystem.component.StackStepProgress
 import one.zerosixteen.stackconnect.core.designsystem.icon.generated.StackIcons
 import one.zerosixteen.stackconnect.core.designsystem.theme.PreviewTheme
@@ -106,7 +107,8 @@ private fun StepContent(step: FlowStep, state: FlowState, actions: FlowActions, 
         FlowStep.PERMISSION -> PermissionPage(state.isDenied, actions.onOpenSettings)
 
         FlowStep.OFFER -> when {
-            entitlement is PushEntitlement.Active -> OwnedPage(entitlement)
+            state.wasSubscribed == null -> StackLoading()
+            state.wasSubscribed && entitlement is PushEntitlement.Active -> OwnedPage(entitlement)
             slots.offer != null && slots.isConfigured -> slots.offer()
             else -> NotForSalePage(slots.isConfigured)
         }
@@ -143,7 +145,7 @@ private fun FlowBar(state: FlowState, actions: FlowActions) = Row(
 @Composable
 private fun FlowButtons(state: FlowState, actions: FlowActions, hasOffer: Boolean) {
     // The offer has its own buttons.
-    if (state.step == FlowStep.OFFER && !state.isSubscribed && hasOffer) return
+    if (state.step == FlowStep.OFFER && state.wasSubscribed != true && hasOffer) return
     val isAsking = state.step == FlowStep.PERMISSION && !state.isDenied
     val opensOffer = state.step == FlowStep.PRIVACY || state.step == FlowStep.PERMISSION
     StackFlowActions(
@@ -187,4 +189,4 @@ private fun DeniedPagePreview() = PreviewFlow(FlowState(FlowStep.PERMISSION, isD
 
 @StackScreenPreview
 @Composable
-private fun NotForSalePreview() = PreviewFlow(FlowState(FlowStep.OFFER))
+private fun NotForSalePreview() = PreviewFlow(FlowState(FlowStep.OFFER, wasSubscribed = false))

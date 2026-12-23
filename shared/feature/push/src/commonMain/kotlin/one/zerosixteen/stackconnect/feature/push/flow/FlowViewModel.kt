@@ -24,6 +24,7 @@ import one.zerosixteen.stackconnect.core.navigation.PushPaywallResult
 import one.zerosixteen.stackconnect.core.preferences.PreferenceKeys
 import one.zerosixteen.stackconnect.core.preferences.PreferenceStore
 import one.zerosixteen.stackconnect.core.preferences.get
+import one.zerosixteen.stackconnect.core.push.entitlement.PushEntitlement
 import one.zerosixteen.stackconnect.core.sync.data.AccountRepository
 import one.zerosixteen.stackconnect.feature.push.common.PushServices
 
@@ -49,6 +50,15 @@ class FlowViewModel(
             current.update { it.copy(profile = profile, audience = FlowAudience.of(profile, providers)) }
         }
         viewModelScope.launch { val _ = services.access.refresh() }
+        viewModelScope.launch { services.access.entitlement.collect(::decideOffer) }
+    }
+
+    /** Once for each time the offer opens. */
+    private fun decideOffer(entitlement: PushEntitlement) {
+        if (entitlement == PushEntitlement.Loading) return
+        current.update { state ->
+            if (state.step == FlowStep.OFFER && state.wasSubscribed == null) state.copy(wasSubscribed = entitlement.hasAccess) else state
+        }
     }
 
     /** @param needsQuestion the system has to be asked for the permission */
@@ -129,7 +139,8 @@ class FlowViewModel(
 
     private fun go(step: FlowStep, exit: AnalyticsStepExit = AnalyticsStepExit.NEXT) {
         reportExit(exit)
-        current.update { it.copy(step = step) }
+        current.update { it.copy(step = step, wasSubscribed = null) }
+        decideOffer(services.access.current)
     }
 
     private fun end() = end(if (state.value.isSubscribed) OnboardingPushResult.SUBSCRIBED else OnboardingPushResult.DECLINED)

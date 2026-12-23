@@ -95,6 +95,11 @@ data class FlowState(
     val isDenied: Boolean = false,
     val isAsking: Boolean = false,
     val end: OnboardingPushResult? = null,
+    /**
+     * Whether there was a subscription when the offer opened; `null` until known. One bought there does not change it: the
+     * offer ends itself.
+     */
+    val wasSubscribed: Boolean? = null,
 ) {
     val isSubscribed: Boolean get() = entitlement.hasAccess
 

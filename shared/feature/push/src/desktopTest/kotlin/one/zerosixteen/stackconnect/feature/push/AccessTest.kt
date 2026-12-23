@@ -131,6 +131,26 @@ class AccessTest {
     }
 
     @Test
+    fun theOfferStaysUntilItEndsItself() = demoTest(plan = FakePushPlan.NONE) {
+        val model = flow()
+        repeat(3) { model.onContinue(needsQuestion = false) }
+        assertEquals(false, model.state.until { it.step == FlowStep.OFFER && it.wasSubscribed != null }.wasSubscribed)
+        service.plan = FakePushPlan.YEARLY
+        val _ = koin.get<PushAccess>().refresh()
+        assertEquals(false, model.state.until { it.isSubscribed }.wasSubscribed)
+        model.onOffer(PushPaywallResult.SUBSCRIBED)
+        model.state.until { it.step == FlowStep.CONFIGURE }
+        assertNull(model.state.value.end)
+    }
+
+    @Test
+    fun whoSubscribedBeforeIsToldSo() = demoTest {
+        val model = flow()
+        repeat(3) { model.onContinue(needsQuestion = false) }
+        assertEquals(true, model.state.until { it.step == FlowStep.OFFER && it.wasSubscribed != null }.wasSubscribed)
+    }
+
+    @Test
     fun whoDeclinesLeaves() = demoTest(plan = FakePushPlan.NONE) {
         val model = flow()
         model.onOffer(PushPaywallResult.DECLINED)
