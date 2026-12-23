@@ -109,6 +109,7 @@ class ProjectListTest {
         list.delete(TRAILHEAD)
         assertTrue(list.state.until { !it.isLoading && it.isEmpty }.isEmpty)
         list.state.until { photos.list().orEmpty().isEmpty() }
+        list.isWriting.until { !it }
         assertEquals(1, tracker.count(AnalyticsAction.DELETE_PROJECT))
     }
 

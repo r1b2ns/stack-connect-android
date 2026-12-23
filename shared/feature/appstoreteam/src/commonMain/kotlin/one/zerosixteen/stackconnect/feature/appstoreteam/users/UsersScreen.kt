@@ -36,6 +36,7 @@ import one.zerosixteen.stackconnect.core.designsystem.component.StackTag
 import one.zerosixteen.stackconnect.core.designsystem.component.StackTopAppBar
 import one.zerosixteen.stackconnect.core.designsystem.component.rememberStackSnackbarState
 import one.zerosixteen.stackconnect.core.designsystem.component.stackGroup
+import one.zerosixteen.stackconnect.core.designsystem.draft.KeepsOpen
 import one.zerosixteen.stackconnect.core.designsystem.icon.StackAvatar
 import one.zerosixteen.stackconnect.core.designsystem.icon.generated.StackIcons
 import one.zerosixteen.stackconnect.core.designsystem.search.StackSearch
@@ -90,6 +91,7 @@ internal fun UsersPanes(accountId: String, navigator: Navigator) = Panes(
 private fun Users(accountId: String, navigator: Navigator, onOpen: (String) -> Unit, selectedId: String? = null) {
     val viewModel = koinViewModel<UsersViewModel> { parametersOf(accountId) }
     val state by viewModel.state.collectAsStateWithLifecycle()
+    KeepsOpen(viewModel, if (state.invites) "" else null) { viewModel.reopenInvite() }
     val snackbar = rememberStackSnackbarState()
     FeatureScreen(viewModel, snackbar) {
         UsersScreen(

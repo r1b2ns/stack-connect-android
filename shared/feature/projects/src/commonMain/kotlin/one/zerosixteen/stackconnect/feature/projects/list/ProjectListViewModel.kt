@@ -126,6 +126,11 @@ internal class ProjectListViewModel(private val dependencies: ProjectListDepende
         return ProjectRow(id, name, ProjectRules.look(this, items), grouped.mapValues { it.value.size }, groupId)
     }
 
+    /** After Android ended the app while the user typed. */
+    fun reopenEditor(groupId: String?) {
+        open.value = ProjectListWindow.Editor(groupId, session = ++sessions)
+    }
+
     fun open(window: ProjectListWindow) {
         when (window) {
             is ProjectListWindow.Editor -> tap(AnalyticsButton.CREATE_PROJECT)

@@ -102,6 +102,9 @@ class UsersViewModel(private val accountId: String, private val dependencies: Us
         content.update { it.copy(invites = true) }
     }
 
+    /** After Android ended the app while the user typed. */
+    fun reopenInvite() = content.update { it.copy(invites = true) }
+
     fun closeInvite(isSent: Boolean) {
         content.update { it.copy(invites = false) }
         if (isSent) {

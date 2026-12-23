@@ -87,6 +87,16 @@ fun <F : Any> KeepsForm(owner: Any, form: F?, texts: FormTexts<F>, isReady: Bool
     }
 }
 
+/**
+ * Opens a form again after Android ended the app, when it was a view model that said it is open.
+ *
+ * @param about `null` while it is closed, else what it is about, for [reopen]
+ */
+@Composable
+fun KeepsOpen(owner: Any, about: String?, reopen: (about: String) -> Unit) = KeepsForm(owner, about, justOpen, isReady = true, reopen)
+
+private val justOpen = FormTexts<String>(id = { it }, read = { emptyList() }, write = { _, _ -> })
+
 private class Kept<F>(var before: List<String>? = null) {
     var now: () -> List<String>? = { null }
 }

@@ -141,6 +141,11 @@ internal class ProjectViewModel(
         if (isPinned && outcome is Outcome.Success) projects.setPinned(id, candidate.item, isPinned = true) else outcome
     }
 
+    /** After Android ended the app while the user typed. */
+    fun reopenEditor() {
+        open.value = ProjectWindow.Editor(++sessions)
+    }
+
     fun openEditor() {
         tap(AnalyticsButton.EDIT)
         open.value = ProjectWindow.Editor(++sessions)

@@ -17,6 +17,7 @@ import one.zerosixteen.stackconnect.core.designsystem.adaptive.currentWidthClass
 import one.zerosixteen.stackconnect.core.designsystem.analytics.TrackedScreen
 import one.zerosixteen.stackconnect.core.designsystem.component.StackNothingSelected
 import one.zerosixteen.stackconnect.core.designsystem.component.rememberStackSnackbarState
+import one.zerosixteen.stackconnect.core.designsystem.draft.KeepsOpen
 import one.zerosixteen.stackconnect.core.model.StackProjectItem
 import one.zerosixteen.stackconnect.core.navigation.DeliveryRoute
 import one.zerosixteen.stackconnect.core.navigation.FeatureEntry
@@ -98,6 +99,7 @@ private fun Projects(onOpen: (String) -> Unit, selectedId: String? = null) {
             selectedId = selectedId,
         )
     }
+    KeepsOpen(viewModel, (window as? ProjectListWindow.Editor)?.run { groupId.orEmpty() }) { viewModel.reopenEditor(it.ifEmpty { null }) }
     window?.let { ProjectListWindows(it, state, viewModel, onOpen) }
     if (state.showsIntro && window == null) {
         TrackedScreen(AnalyticsScreen.PROJECTS_INTRO) {
@@ -143,6 +145,7 @@ private fun Project(id: String, navigator: Navigator, onBack: (() -> Unit)?) {
             snackbar,
         )
     }
+    KeepsOpen(viewModel, (window as? ProjectWindow.Editor)?.let { id }) { viewModel.reopenEditor() }
     val project = state.project ?: return
     when (val open = window) {
         is ProjectWindow.Editor -> ProjectEditor(EditorMode.Edit(id), "$id.${open.session}", viewModel::close) { viewModel.close() }

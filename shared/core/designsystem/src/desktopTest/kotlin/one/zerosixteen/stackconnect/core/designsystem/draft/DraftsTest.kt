@@ -63,6 +63,21 @@ class DraftsTest {
     }
 
     @Test
+    fun aFormThatWasOpenOpensAgainAndAClosedOneDoesNot() {
+        var model = Model()
+        val content = @Composable { KeepsOpen(model, model.form?.language) { model.form = Form(it) } }
+        val open = savedAfter(content = content) { model.form = Form("fr") }
+        model = Model()
+        val closed = savedAfter(open, content) {
+            assertEquals("fr", model.form?.language)
+            model.form = null
+        }
+        model = Model()
+        savedAfter(closed, content)
+        assertNull(model.form)
+    }
+
+    @Test
     fun aFieldThatWasClearedMeanwhileStaysEmpty() {
         val field = TextFieldState("sent")
         val content = @Composable { KeepsText(field) }
