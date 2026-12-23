@@ -16,15 +16,21 @@ internal val AppError.mayHaveBeenMade: Boolean get() = isAmbiguous || this is Ap
 internal fun GooglePlayReleaseChange.isMadeIn(track: GooglePlayTrackModel): Boolean {
     val release = track.releases.firstOrNull { it.versionCodes.sorted() == versionCodes.sorted() } ?: return false
     return when (this) {
-        is GooglePlayReleaseChange.SetRollout -> release.isRollingOutTo(userFraction)
+        is GooglePlayReleaseChange.SetRollout -> {
+            release.isRollingOutTo(userFraction)
+        }
 
-        is GooglePlayReleaseChange.Halt -> release.status == GooglePlayReleaseStatus.HALTED
+        is GooglePlayReleaseChange.Halt -> {
+            release.status == GooglePlayReleaseStatus.HALTED
+        }
 
         is GooglePlayReleaseChange.Resume -> {
             release.status == GooglePlayReleaseStatus.IN_PROGRESS || release.status == GooglePlayReleaseStatus.COMPLETED
         }
 
-        is GooglePlayReleaseChange.Complete -> release.status == GooglePlayReleaseStatus.COMPLETED
+        is GooglePlayReleaseChange.Complete -> {
+            release.status == GooglePlayReleaseStatus.COMPLETED
+        }
 
         is GooglePlayReleaseChange.UpdateMetadata -> {
             (update.name == null || update.name == release.name) &&
@@ -32,9 +38,13 @@ internal fun GooglePlayReleaseChange.isMadeIn(track: GooglePlayTrackModel): Bool
                 (update.inAppUpdatePriority == null || update.inAppUpdatePriority == release.inAppUpdatePriority)
         }
 
-        is GooglePlayReleaseChange.Create -> release.has(this.release.status)
+        is GooglePlayReleaseChange.Create -> {
+            release.has(this.release.status)
+        }
 
-        is GooglePlayReleaseChange.Promote -> release.has(status)
+        is GooglePlayReleaseChange.Promote -> {
+            release.has(status)
+        }
     }
 }
 

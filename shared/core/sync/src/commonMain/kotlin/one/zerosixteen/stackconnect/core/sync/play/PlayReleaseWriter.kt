@@ -66,7 +66,13 @@ class PlayReleaseWriter(
         }
     }
 
-    private suspend fun madeSince(askedAt: Instant, accountId: String, packageName: String, track: String, change: GooglePlayReleaseChange) =
+    private suspend fun madeSince(
+        askedAt: Instant,
+        accountId: String,
+        packageName: String,
+        track: String,
+        change: GooglePlayReleaseChange,
+    ) =
         caches
             .find(CacheTypes.playTracks, CacheIds.playTracks(accountId, packageName))
             ?.takeIf { stored -> stored.fetchedAt?.let { it >= askedAt } == true }

@@ -80,7 +80,10 @@ class PlayWritesTest {
             change: GooglePlayReleaseChange,
             options: GooglePlayCommitOptions,
         ) = write(change::class.simpleName.orEmpty()) {
-            this.track.copy(releases = this.track.releases.map { it.copy(status = GooglePlayReleaseStatus.HALTED) }).also { this.track = it }
+            this.track
+                .copy(
+                    releases = this.track.releases.map { it.copy(status = GooglePlayReleaseStatus.HALTED) },
+                ).also { this.track = it }
         }
 
         override suspend fun tracks(packageName: String) =
