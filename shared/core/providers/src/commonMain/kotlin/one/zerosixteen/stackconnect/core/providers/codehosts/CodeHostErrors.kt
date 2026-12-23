@@ -152,15 +152,8 @@ class CodeHostErrors(private val host: CodeHostKind) {
         }
 
         Reason.HEAD_CHANGED -> {
-            UiText.of(
-                if (operation ==
-                    Operation.MERGE
-                ) {
-                    Res.string.code_merge_error_head_changed
-                } else {
-                    Res.string.code_review_error_head_changed
-                },
-            )
+            val isMerge = operation == Operation.MERGE
+            UiText.of(if (isMerge) Res.string.code_merge_error_head_changed else Res.string.code_review_error_head_changed)
         }
 
         Reason.MERGE_STILL_PROCESSING -> {

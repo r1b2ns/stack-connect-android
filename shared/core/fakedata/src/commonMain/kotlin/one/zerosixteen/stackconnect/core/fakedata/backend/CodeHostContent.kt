@@ -143,14 +143,23 @@ internal class CodeRepositoryContent(private val seed: FakeRepository, private v
         val mine = commit(fakeSha("$path#mine"), "Try the new icons", user.displayName ?: user.login, clock.daysAgo(3.0))
         commits["spike/icons"] = listOf(mine) + commits.getValue(main).drop(2)
         branches += branch("spike/icons", mine).copy(lastCommitAuthorLogin = user.login, behindCount = 2u)
-        // Deployment and release branches only the runs name.
-        for (run in runs) {
-            val name = run.branch ?: continue
-            if (name in commits) continue
-            commits[name] = listOf(commit(run.commitSha.orEmpty(), run.title.orEmpty(), run.author.orEmpty(), clock.hoursAgo(1.0))) +
-                commits.getValue(main)
-            branches += branch(name, commits.getValue(name).first())
+        addRunBranches()
+        addTags()
+    }
+
+    /** Deployment and release branches, which only the runs name. */
+    private fun CodeRepositoryState.addRunBranches() {
+        val main = commits.getValue(defaultBranch)
+        for ((name, ofBranch) in runs.groupBy { it.branch }) {
+            if (name == null || name in commits) continue
+            val run = ofBranch.first()
+            val own = commit(run.commitSha.orEmpty(), run.title.orEmpty(), run.author.orEmpty(), clock.hoursAgo(1.0))
+            commits[name] = listOf(own) + main
+            branches += branch(name, own)
         }
+    }
+
+    private fun CodeRepositoryState.addTags() {
         tags += seed.tags.map { tag ->
             val tagged = commits.values.flatten().firstOrNull { it.sha == tag.commitSha }
             CodeTag(

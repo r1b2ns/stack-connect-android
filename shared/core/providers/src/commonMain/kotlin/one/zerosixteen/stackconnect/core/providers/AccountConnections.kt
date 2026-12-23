@@ -124,6 +124,8 @@ class CoreConnectionFactory(private val core: CoreConnectionDependencies) : Conn
         },
     )
 
+    // What the core says about a host it does not know is in the reason.
+    @Suppress("SwallowedException")
     override fun codeHost(credentials: CodeHostCredentials, accountId: String?): CodeHostConnection = CoreCodeHostConnection(
         credentials.host,
         CoreSession(core.connectivity, core.io) {

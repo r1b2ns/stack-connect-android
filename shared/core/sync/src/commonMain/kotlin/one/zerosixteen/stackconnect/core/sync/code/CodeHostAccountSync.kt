@@ -68,14 +68,18 @@ class CodeHostAccountSync(private val dependencies: CodeHostSyncDependencies) : 
             caches.save(CacheTypes.codeHostAccount, id, snapshot, account.id)
             dependencies.records.succeeded(account, snapshot.watchedRepositoryIds.size)
             SyncChange()
+        } catch (error: AppError.RateLimited) {
+            val until = now + (error.retryAfter ?: defaultPause).coerceAtLeast(shortestPause)
+            caches.save(CacheTypes.codeHostAccount, id, stored.copy(rateLimitedUntil = until), account.id)
+            failed(account, error)
         } catch (error: AppError) {
-            log.w { "A ${account.providerType.raw} account failed: ${error::class.simpleName}" }
-            if (error is AppError.RateLimited) {
-                val until = now + (error.retryAfter ?: defaultPause).coerceAtLeast(shortestPause)
-                caches.save(CacheTypes.codeHostAccount, id, stored.copy(rateLimitedUntil = until), account.id)
-            }
-            dependencies.records.failed(account, error)
+            failed(account, error)
         }
+    }
+
+    private suspend fun failed(account: AccountModel, error: AppError): SyncChange {
+        log.w { "A ${account.providerType.raw} account failed: ${error::class.simpleName}" }
+        return dependencies.records.failed(account, error)
     }
 
     private inner class AccountRun(

@@ -52,7 +52,7 @@ class CodeRepositoryList(private val dao: CodeRepositoryDao, private val caches:
     }
 
     private suspend fun replace(accountId: String, repositories: List<CodeRepository>): Boolean = unlessAccountIsGone {
-        dao.replace(accountId, repositories.distinctBy { it.id }.mapIndexed { index, it -> it.toEntity(accountId, it.id, index) })
+        dao.replace(accountId, repositories.distinctBy { it.id }.mapIndexed { index, entry -> entry.toEntity(accountId, entry.id, index) })
     }
 
     suspend fun add(accountId: String, repository: CodeRepository) = changes.withLock {

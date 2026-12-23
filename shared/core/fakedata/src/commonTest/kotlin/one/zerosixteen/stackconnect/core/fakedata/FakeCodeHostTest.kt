@@ -12,6 +12,7 @@ import one.zerosixteen.stackconnect.core.model.CodeFileChangeKind
 import one.zerosixteen.stackconnect.core.model.CodeForkRequest
 import one.zerosixteen.stackconnect.core.model.CodeHostCredentials
 import one.zerosixteen.stackconnect.core.model.CodeHostKind
+import one.zerosixteen.stackconnect.core.model.CodeHostUser
 import one.zerosixteen.stackconnect.core.model.CodeHostWriteAccess
 import one.zerosixteen.stackconnect.core.model.CodeInboxFilter
 import one.zerosixteen.stackconnect.core.model.CodeIssueDraft
@@ -70,53 +71,7 @@ class FakeCodeHostTest {
             val viewer = connection.currentUser().value
             val all = connection.repositories.list().value
             assertTrue(all.isNotEmpty() && all.all { it.host == host })
-            for (repository in all) {
-                val main = CodeRef(assertNotNull(repository.defaultBranch), CodeRefKind.BRANCH)
-                val branches = connection.history.branches(repository).value
-                assertEquals(main.name, branches.first().name)
-                val commit = connection.history
-                    .commits(repository, main)
-                    .value.items
-                    .first()
-                val detail = connection.history.commit(repository, commit.sha).value
-                assertTrue(
-                    connection.history
-                        .commitFileDiff(repository, detail, detail.files.first())
-                        .value.hunks
-                        .isNotEmpty(),
-                )
-                assertTrue(
-                    connection.contents
-                        .directory(repository, "", main)
-                        .value
-                        .isNotEmpty(),
-                )
-                assertNotNull(connection.contents.readme(repository).value)
-                assertTrue(
-                    connection.pipelines
-                        .workflows(repository, main)
-                        .value
-                        .isNotEmpty(),
-                )
-                assertTrue(
-                    connection.pullRequests
-                        .recentlyClosed(repository)
-                        .value
-                        .isNotEmpty(),
-                )
-                assertTrue(
-                    connection.issues
-                        .list(repository, CodeIssueFilter.OPEN, viewer)
-                        .value.items
-                        .isNotEmpty(),
-                )
-                assertTrue(
-                    connection.webhooks
-                        .list(repository)
-                        .value
-                        .isNotEmpty(),
-                )
-            }
+            for (repository in all) checkEveryScreen(connection, repository, viewer)
             assertTrue(
                 connection.feed
                     .inbox(CodeInboxFilter.ALL, viewer, all)
@@ -124,6 +79,54 @@ class FakeCodeHostTest {
                     .isNotEmpty(),
             )
         }
+    }
+
+    private suspend fun checkEveryScreen(connection: CodeHostConnection, repository: CodeRepository, viewer: CodeHostUser) {
+        val main = CodeRef(assertNotNull(repository.defaultBranch), CodeRefKind.BRANCH)
+        val branches = connection.history.branches(repository).value
+        assertEquals(main.name, branches.first().name)
+        val commit = connection.history
+            .commits(repository, main)
+            .value.items
+            .first()
+        val detail = connection.history.commit(repository, commit.sha).value
+        assertTrue(
+            connection.history
+                .commitFileDiff(repository, detail, detail.files.first())
+                .value.hunks
+                .isNotEmpty(),
+        )
+        assertTrue(
+            connection.contents
+                .directory(repository, "", main)
+                .value
+                .isNotEmpty(),
+        )
+        assertNotNull(connection.contents.readme(repository).value)
+        assertTrue(
+            connection.pipelines
+                .workflows(repository, main)
+                .value
+                .isNotEmpty(),
+        )
+        assertTrue(
+            connection.pullRequests
+                .recentlyClosed(repository)
+                .value
+                .isNotEmpty(),
+        )
+        assertTrue(
+            connection.issues
+                .list(repository, CodeIssueFilter.OPEN, viewer)
+                .value.items
+                .isNotEmpty(),
+        )
+        assertTrue(
+            connection.webhooks
+                .list(repository)
+                .value
+                .isNotEmpty(),
+        )
     }
 
     @Test

@@ -174,7 +174,7 @@ internal class FakeCodeSettings(private val store: FakeStore<CodeHostState>, pri
     override fun close() = Unit
 
     private companion object {
-        val NOT_IMPLEMENTED: UShort = 501u
+        const val NOT_IMPLEMENTED: UShort = 501u
     }
 }
 

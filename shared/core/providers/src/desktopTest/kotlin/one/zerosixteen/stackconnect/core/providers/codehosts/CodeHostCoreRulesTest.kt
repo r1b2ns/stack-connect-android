@@ -104,24 +104,23 @@ class CodeHostCoreRulesTest {
         )
         val sets = blocks.map(::listOf) + listOf(emptyList(), listOf(CodeMergeBlock.ChecksFailing, CodeMergeBlock.Conflicts))
         var offered = 0
+        val cases = sets.flatMap { set -> listOf(set to true, set to false) }
         for (host in hosts) {
-            for (set in sets) {
-                for (canBypass in listOf(true, false)) {
-                    val detail = CodePullRequestDetail(
-                        1,
-                        "T",
-                        "",
-                        state = CodePullRequestState.OPEN,
-                        sourceBranch = "a",
-                        targetBranch = "b",
-                        mergeability = CodeMergeability(set),
-                        viewerCanBypassRules = canBypass,
-                    )
-                    val expected = codeMergeBypassIsOffered(host.toCore(), detail.toCore())
-                    assertEquals(expected, detail.offersMergeBypass(host), "$host $set $canBypass")
-                    if (expected) offered++
-                    assertFalse(detail.copy(state = CodePullRequestState.DRAFT).offersMergeBypass(host))
-                }
+            for ((set, canBypass) in cases) {
+                val detail = CodePullRequestDetail(
+                    1,
+                    "T",
+                    "",
+                    state = CodePullRequestState.OPEN,
+                    sourceBranch = "a",
+                    targetBranch = "b",
+                    mergeability = CodeMergeability(set),
+                    viewerCanBypassRules = canBypass,
+                )
+                val expected = codeMergeBypassIsOffered(host.toCore(), detail.toCore())
+                assertEquals(expected, detail.offersMergeBypass(host), "$host $set $canBypass")
+                if (expected) offered++
+                assertFalse(detail.copy(state = CodePullRequestState.DRAFT).offersMergeBypass(host))
             }
         }
         assertTrue(offered > 0)

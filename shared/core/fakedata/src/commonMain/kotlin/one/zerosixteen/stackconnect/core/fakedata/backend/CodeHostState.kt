@@ -36,7 +36,6 @@ import io.github.r1b2ns.stackcore.CodeReviewer
 import io.github.r1b2ns.stackcore.CodeTag
 import io.github.r1b2ns.stackcore.CodeWebhook
 import io.github.r1b2ns.stackcore.CodeWorkflow
-import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
 /** What one code host account of the demo has. */
@@ -105,10 +104,10 @@ internal class CodeRepositoryState(var record: CodeHostRepository) {
 
     /** A run started in the demo ends well after a while, so that the screens have something to follow. */
     fun runsAt(now: Instant): List<CodePipelineRun> {
+        val end = now.toEpochMilliseconds()
         for ((index, run) in runs.withIndex()) {
-            val startedAt = run.startedAtMs?.let(Instant::fromEpochMilliseconds) ?: continue
-            if (run.id !in started || run.status != CodePipelineStatus.RUNNING || now - startedAt < runLength) continue
-            val end = now.toEpochMilliseconds()
+            val isOver = run.id in started && run.status == CodePipelineStatus.RUNNING && end - (run.startedAtMs ?: end) >= RUN_LENGTH_MS
+            if (!isOver) continue
             runs[index] = run.copy(status = CodePipelineStatus.SUCCEEDED, rawStatus = "success", finishedAtMs = end)
             jobs[run.id] = jobs[run.id].orEmpty().map { it.ended(CodePipelineStatus.SUCCEEDED, end) }
         }
@@ -118,7 +117,7 @@ internal class CodeRepositoryState(var record: CodeHostRepository) {
     val started = mutableSetOf<String>()
 
     private companion object {
-        val runLength = 45.seconds
+        const val RUN_LENGTH_MS = 45_000L
     }
 }
 
@@ -163,9 +162,12 @@ internal fun fakeDiff(file: CodeFileChange): CodeDiff {
 private val hunkHeader = Regex("""^ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@(.*)$""")
 
 private fun hunk(text: String): CodeDiffHunk? {
-    val (oldStart, oldCount, newStart, newCount, section) = hunkHeader.find(text.lineSequence().first())?.destructured ?: return null
-    var old = oldStart.toUInt()
-    var new = newStart.toUInt()
+    val header = hunkHeader.find(text.lineSequence().first())?.groupValues ?: return null
+
+    // A count of one is left out.
+    fun number(group: Int) = header[group].toUIntOrNull() ?: 1u
+    var old = number(1)
+    var new = number(3)
     val lines = text.lines().drop(1).map { line ->
         when (line.firstOrNull()) {
             '+' -> CodeDiffLine(CodeDiffLineKind.ADDED, null, new++, line.drop(1))
@@ -174,6 +176,5 @@ private fun hunk(text: String): CodeDiffHunk? {
         }
     }
 
-    fun count(raw: String) = raw.toUIntOrNull() ?: 1u
-    return CodeDiffHunk(oldStart.toUInt(), count(oldCount), newStart.toUInt(), count(newCount), section.trim().ifEmpty { null }, lines)
+    return CodeDiffHunk(number(1), number(2), number(3), number(4), header[5].trim().ifEmpty { null }, lines)
 }

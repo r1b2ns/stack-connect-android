@@ -291,9 +291,13 @@ internal class FakeCodeHistory(private val store: FakeStore<CodeHostState>, priv
 
 /** Names under `protected/` are what a ruleset of the demo forbids. */
 internal fun CodeRepositoryState.addTag(name: String, sha: String, message: String?): CodeTag {
-    if (name.isBlank()) throw CodeHostException.InvalidArgument("The name of the tag is empty")
-    if (tags.any { it.name == name }) throw CodeHostException.AlreadyExists()
-    if (name.startsWith("protected/")) throw CodeHostException.BlockedByRule(null)
+    val refusal = when {
+        name.isBlank() -> CodeHostException.InvalidArgument("The name of the tag is empty")
+        tags.any { it.name == name } -> CodeHostException.AlreadyExists()
+        name.startsWith("protected/") -> CodeHostException.BlockedByRule(null)
+        else -> null
+    }
+    if (refusal != null) throw refusal
     val commit = commits.values.flatten().firstOrNull { it.sha == sha } ?: throw CodeHostException.NotFound()
     val tag = CodeTag(name, sha, commit.dateMs, commit.title, commit.author, message?.ifBlank { null }, false, "${record.webUrl}/tree/$name")
     tags.add(0, tag)

@@ -274,22 +274,35 @@ internal class FakeCodeIssues(private val store: FakeStore<CodeHostState>, priva
         val state = repository(repository)
         val index = state.index(number)
         val issue = state.issues[index]
-        val newState = edit.state ?: issue.state
-        val isClosed = newState == CodeIssueState.CLOSED
-        val changed = issue.copy(
-            title = edit.title ?: issue.title,
-            body = edit.body ?: issue.body,
-            taskProgress = edit.body?.let(::progress) ?: issue.taskProgress.takeIf { edit.body == null },
-            labels = edit.labels?.let { state.labelsNamed(it) } ?: issue.labels,
-            assignees = edit.assignees ?: issue.assignees,
-            state = newState,
-            closeReason = if (isClosed) edit.closeReason ?: issue.closeReason else null,
-            closedAtMs = if (isClosed) issue.closedAtMs ?: store.nowMs else null,
-            updatedAtMs = store.nowMs,
-            workItem = issue.workItem?.let { if (edit.state == null) it else it.copy(processState = if (isClosed) "Closed" else "Active") },
-        )
+        val changed = issue
+            .copy(
+                title = edit.title ?: issue.title,
+                body = edit.body ?: issue.body,
+                taskProgress = edit.body?.let(::progress) ?: issue.taskProgress.takeIf { edit.body == null },
+                labels = edit.labels?.let { state.labelsNamed(it) } ?: issue.labels,
+                assignees = edit.assignees ?: issue.assignees,
+                updatedAtMs = store.nowMs,
+            ).withState(edit)
         state.issues[index] = changed
         changed
+    }
+
+    private fun CodeIssue.withState(edit: CodeIssueEdit): CodeIssue = when (edit.state) {
+        null -> this
+
+        CodeIssueState.OPEN -> copy(
+            state = CodeIssueState.OPEN,
+            closeReason = null,
+            closedAtMs = null,
+            workItem = workItem?.copy(processState = "Active"),
+        )
+
+        CodeIssueState.CLOSED -> copy(
+            state = CodeIssueState.CLOSED,
+            closeReason = edit.closeReason ?: closeReason,
+            closedAtMs = closedAtMs ?: store.nowMs,
+            workItem = workItem?.copy(processState = "Closed"),
+        )
     }
 
     override suspend fun addComment(repository: CodeHostRepository, number: Long, body: String): CodeIssueComment = store.writing(access) {
