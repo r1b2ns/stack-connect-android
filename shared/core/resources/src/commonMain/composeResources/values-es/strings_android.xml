@@ -295,6 +295,8 @@
     <string name="android_leave_without_saving">Salir sin guardar</string>
     <string name="android_open_google_play">Abrir Google Play</string>
     <string name="android_backup_push_kept">Se conservaron los ajustes de push de la copia de seguridad. Las alertas empiezan cuando se configuren las notificaciones push en este teléfono.</string>
+    <string name="android_backup_too_large_title">El archivo es demasiado grande</string>
+    <string name="android_backup_too_large_message">StackConnect abre aquí copias de seguridad de hasta %1$d MB. Haz una nueva copia sin los proyectos: sus fotos ocupan la mayor parte del espacio. No se cambió nada.</string>
     <string name="android_milliseconds">%1$d ms</string>
     <string name="android_reveal_with_lock">Mostrar con el bloqueo de pantalla</string>
     <string name="android_reveal_needs_lock">Configura un bloqueo de pantalla en este dispositivo para mostrar sus tokens.</string>

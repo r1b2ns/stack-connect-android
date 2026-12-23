@@ -313,6 +313,8 @@
     <string name="android_leave_without_saving">Выйти без сохранения</string>
     <string name="android_open_google_play">Открыть Google Play</string>
     <string name="android_backup_push_kept">Настройки push из резервной копии сохранены. Оповещения начнут приходить, когда на этом телефоне будут настроены push-уведомления.</string>
+    <string name="android_backup_too_large_title">Файл слишком большой</string>
+    <string name="android_backup_too_large_message">Здесь StackConnect открывает резервные копии размером до %1$d МБ. Создайте новую копию без проектов: больше всего места занимают их фотографии. Ничего не изменено.</string>
     <string name="android_milliseconds">%1$d мс</string>
     <string name="android_reveal_with_lock">Показать с блокировкой экрана</string>
     <string name="android_reveal_needs_lock">Чтобы показать токены, настройте блокировку экрана на этом устройстве.</string>

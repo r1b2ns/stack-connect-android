@@ -70,9 +70,9 @@ private fun chooseFile(mode: Int, name: String?): File? {
 private class LocalFile(private val file: File) : ChosenFile {
     override suspend fun name(): String = file.name
 
-    override suspend fun read(limit: Int): ByteArray? = withContext(Dispatchers.IO) {
+    override suspend fun read(limit: Int, onTooLarge: () -> Unit): ByteArray? = withContext(Dispatchers.IO) {
         try {
-            if (file.length() > limit) null else file.readBytes()
+            if (file.length() > limit) null.also { onTooLarge() } else file.readBytes()
         } catch (_: IOException) {
             null
         }

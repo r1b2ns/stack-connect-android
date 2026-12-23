@@ -235,7 +235,8 @@ private object QuietBackupHost : BackupHost {
 internal class TextFile(private val name: String, private val content: ByteArray?) : ChosenFile {
     override suspend fun name() = name
 
-    override suspend fun read(limit: Int) = content?.takeIf { it.size <= limit }
+    override suspend fun read(limit: Int, onTooLarge: () -> Unit) =
+        content?.takeIf { it.size <= limit } ?: null.also { if (content != null) onTooLarge() }
 }
 
 /** A request to a service, with a token that nobody can use. */

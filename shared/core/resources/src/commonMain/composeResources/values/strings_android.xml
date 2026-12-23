@@ -295,6 +295,8 @@
     <string name="android_leave_without_saving">Leave without saving</string>
     <string name="android_open_google_play">Open Google Play</string>
     <string name="android_backup_push_kept">The push settings of the backup were kept. Alerts start once push notifications are set up on this phone.</string>
+    <string name="android_backup_too_large_title">The file is too large</string>
+    <string name="android_backup_too_large_message">StackConnect opens backups of up to %1$d MB here. Make a new backup without the projects: their photos take most of the space. Nothing was changed.</string>
     <string name="android_milliseconds">%1$d ms</string>
     <string name="android_reveal_with_lock">Reveal with screen lock</string>
     <string name="android_reveal_needs_lock">Set a screen lock on this device to reveal its tokens.</string>

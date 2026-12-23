@@ -295,6 +295,8 @@
     <string name="android_leave_without_saving">Weggaan zonder bewaren</string>
     <string name="android_open_google_play">Google Play openen</string>
     <string name="android_backup_push_kept">De push-instellingen van de back-up zijn behouden. Meldingen beginnen zodra pushmeldingen op deze telefoon zijn ingesteld.</string>
+    <string name="android_backup_too_large_title">Het bestand is te groot</string>
+    <string name="android_backup_too_large_message">StackConnect opent hier back-ups tot %1$d MB. Maak een nieuwe back-up zonder de projecten: hun foto’s nemen de meeste ruimte in. Er is niets gewijzigd.</string>
     <string name="android_milliseconds">%1$d ms</string>
     <string name="android_reveal_with_lock">Tonen met schermvergrendeling</string>
     <string name="android_reveal_needs_lock">Stel een schermvergrendeling in op dit apparaat om de tokens te tonen.</string>

@@ -107,9 +107,14 @@ internal class BackupImportViewModel(
         val name = file.name()
         password.clearText()
         current.update { BackupImportState(BackupImportPhase.OPENING, fileName = name) }
-        content = file.read(MAX_BYTES)
+        var isTooLarge = false
+        content = file.read(MAX_BACKUP_MEGABYTES * BYTES_IN_MEGABYTE) { isTooLarge = true }
         track(if (content == null) AnalyticsResult.FAILURE else AnalyticsResult.SUCCESS)
-        if (content == null) refuse(BackupImportDialog.UNREADABLE) else open(password = "")
+        when {
+            isTooLarge -> refuse(BackupImportDialog.TOO_LARGE)
+            content == null -> refuse(BackupImportDialog.UNREADABLE)
+            else -> open(password = "")
+        }
     }
 
     fun openWithPassword() {
@@ -333,8 +338,7 @@ internal class BackupImportViewModel(
     }
 
     private companion object {
-        /** Project photos are small: no real backup comes near it. */
-        const val MAX_BYTES = 64 * 1024 * 1024
+        const val BYTES_IN_MEGABYTE = 1024 * 1024
 
         val beforeOpening = setOf(BackupImportPhase.PICK, BackupImportPhase.PASSWORD)
     }

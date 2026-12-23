@@ -295,6 +295,8 @@
     <string name="android_leave_without_saving">Lämna utan att spara</string>
     <string name="android_open_google_play">Öppna Google Play</string>
     <string name="android_backup_push_kept">Säkerhetskopians pushinställningar har behållits. Notiserna börjar när pushnotiser har ställts in på den här telefonen.</string>
+    <string name="android_backup_too_large_title">Filen är för stor</string>
+    <string name="android_backup_too_large_message">StackConnect öppnar säkerhetskopior på upp till %1$d MB här. Gör en ny säkerhetskopia utan projekten: deras foton tar mest plats. Inget har ändrats.</string>
     <string name="android_milliseconds">%1$d ms</string>
     <string name="android_reveal_with_lock">Visa med skärmlås</string>
     <string name="android_reveal_needs_lock">Ställ in ett skärmlås på enheten för att visa dess tokens.</string>

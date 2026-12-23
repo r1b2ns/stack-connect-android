@@ -286,6 +286,8 @@
     <string name="android_leave_without_saving">保存せずに離れる</string>
     <string name="android_open_google_play">Google Play を開く</string>
     <string name="android_backup_push_kept">バックアップのプッシュ設定は保持されました。このスマートフォンでプッシュ通知を設定すると、通知が始まります。</string>
+    <string name="android_backup_too_large_title">ファイルが大きすぎます</string>
+    <string name="android_backup_too_large_message">ここで開けるStackConnectのバックアップは%1$d MBまでです。プロジェクトを含めずに新しいバックアップを作成してください。容量の大半はプロジェクトの写真です。何も変更されていません。</string>
     <string name="android_milliseconds">%1$dミリ秒</string>
     <string name="android_reveal_with_lock">画面ロックで表示</string>
     <string name="android_reveal_needs_lock">トークンを表示するには、このデバイスで画面ロックを設定してください。</string>

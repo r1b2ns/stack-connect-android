@@ -56,6 +56,8 @@ import one.zerosixteen.stackconnect.core.designsystem.theme.screenMargin
 import one.zerosixteen.stackconnect.core.navigation.BackupFollowUp
 import one.zerosixteen.stackconnect.core.resources.Res
 import one.zerosixteen.stackconnect.core.resources.account
+import one.zerosixteen.stackconnect.core.resources.android_backup_too_large_message
+import one.zerosixteen.stackconnect.core.resources.android_backup_too_large_title
 import one.zerosixteen.stackconnect.core.resources.android_open_google_play
 import one.zerosixteen.stackconnect.core.resources.backup_import_another_file
 import one.zerosixteen.stackconnect.core.resources.backup_import_choose_another
@@ -306,6 +308,16 @@ private fun ImportDialogs(dialog: BackupImportDialog?, actions: BackupImportActi
         StackConfirmDialog(
             stringResource(Res.string.backup_import_unreadable_title),
             stringResource(Res.string.backup_import_unreadable_message),
+            stringResource(Res.string.backup_import_choose_another),
+            actions.onChooseFile,
+            actions.dialogs.onClose,
+        )
+    }
+
+    BackupImportDialog.TOO_LARGE -> {
+        StackConfirmDialog(
+            stringResource(Res.string.android_backup_too_large_title),
+            stringResource(Res.string.android_backup_too_large_message, MAX_BACKUP_MEGABYTES),
             stringResource(Res.string.backup_import_choose_another),
             actions.onChooseFile,
             actions.dialogs.onClose,

@@ -44,7 +44,7 @@ import kotlin.test.assertTrue
 class TextFile(private val name: String, private val content: String) : ChosenFile {
     override suspend fun name() = name
 
-    override suspend fun read(limit: Int): ByteArray? = content.encodeToByteArray().takeIf { it.size <= limit }
+    override suspend fun read(limit: Int, onTooLarge: () -> Unit): ByteArray? = content.encodeToByteArray().takeIf { it.size <= limit }
 }
 
 class SigningTest {

@@ -286,6 +286,8 @@
     <string name="android_leave_without_saving">不儲存直接離開</string>
     <string name="android_open_google_play">開啟 Google Play</string>
     <string name="android_backup_push_kept">已保留備份中的推播設定。在這部手機上設定推播通知後，就會開始收到提醒。</string>
+    <string name="android_backup_too_large_title">檔案太大</string>
+    <string name="android_backup_too_large_message">StackConnect 在此可開啟最大 %1$d MB 的備份。請製作不含專案的新備份：專案照片佔用大部分空間。未做任何變更。</string>
     <string name="android_milliseconds">%1$d 毫秒</string>
     <string name="android_reveal_with_lock">以螢幕鎖定顯示</string>
     <string name="android_reveal_needs_lock">請在這部裝置上設定螢幕鎖定，以顯示其權杖。</string>

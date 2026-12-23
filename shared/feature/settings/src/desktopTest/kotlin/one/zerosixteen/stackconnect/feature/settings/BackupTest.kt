@@ -32,6 +32,7 @@ import one.zerosixteen.stackconnect.feature.settings.backup.BackupImportDialog
 import one.zerosixteen.stackconnect.feature.settings.backup.BackupImportPhase
 import one.zerosixteen.stackconnect.feature.settings.backup.BackupImportViewModel
 import one.zerosixteen.stackconnect.feature.settings.backup.BackupInbox
+import one.zerosixteen.stackconnect.feature.settings.backup.MAX_BACKUP_MEGABYTES
 import one.zerosixteen.stackconnect.feature.settings.backup.RunProgress
 import one.zerosixteen.stackconnect.feature.settings.backup.accountsToFix
 import one.zerosixteen.stackconnect.feature.settings.backup.paced
@@ -209,6 +210,14 @@ class BackupTest {
             assertEquals(BackupImportPhase.PICK, viewModel.state.value.phase)
             viewModel.closeDialog()
         }
+    }
+
+    @Test
+    fun aFileThatIsTooLargeIsToldFromOneThatCannotBeRead() = settingsTest { app ->
+        val viewModel = app.viewModel<BackupImportViewModel>(BackupSource.OPEN_FILE)
+        viewModel.onFileChosen(TextFile("huge.scbackup", ByteArray(MAX_BACKUP_MEGABYTES * 1024 * 1024 + 1)))
+        assertEquals(BackupImportDialog.TOO_LARGE, viewModel.state.first { it.dialog != null }.dialog)
+        assertEquals(BackupImportPhase.PICK, viewModel.state.value.phase)
     }
 
     @Test

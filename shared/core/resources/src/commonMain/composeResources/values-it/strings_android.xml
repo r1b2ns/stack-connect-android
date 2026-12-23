@@ -295,6 +295,8 @@
     <string name="android_leave_without_saving">Esci senza salvare</string>
     <string name="android_open_google_play">Apri Google Play</string>
     <string name="android_backup_push_kept">Le impostazioni push del backup sono state mantenute. Gli avvisi iniziano quando le notifiche push sono configurate su questo telefono.</string>
+    <string name="android_backup_too_large_title">Il file è troppo grande</string>
+    <string name="android_backup_too_large_message">Qui StackConnect apre backup fino a %1$d MB. Crea un nuovo backup senza i progetti: le loro foto occupano quasi tutto lo spazio. Non è stato modificato nulla.</string>
     <string name="android_milliseconds">%1$d ms</string>
     <string name="android_reveal_with_lock">Mostra con il blocco schermo</string>
     <string name="android_reveal_needs_lock">Imposta un blocco schermo su questo dispositivo per mostrarne i token.</string>

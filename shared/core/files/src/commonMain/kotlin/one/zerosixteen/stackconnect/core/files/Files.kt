@@ -6,8 +6,8 @@ import androidx.compose.runtime.Composable
 interface ChosenFile {
     suspend fun name(): String
 
-    /** `null` when it cannot be read or is larger than [limit] bytes. */
-    suspend fun read(limit: Int): ByteArray?
+    /** `null` when it cannot be read or is larger than [limit] bytes, which [onTooLarge] tells from the other reasons. */
+    suspend fun read(limit: Int, onTooLarge: () -> Unit = {}): ByteArray?
 }
 
 /** A file that is in memory until the user says where it goes. */

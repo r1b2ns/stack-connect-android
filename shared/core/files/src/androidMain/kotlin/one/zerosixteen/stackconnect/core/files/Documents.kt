@@ -24,7 +24,7 @@ class DocumentFile(private val context: Context, private val uri: Uri) : ChosenF
         }
     } ?: uri.lastPathSegment?.substringAfterLast('/').orEmpty()
 
-    override suspend fun read(limit: Int): ByteArray? = reading {
+    override suspend fun read(limit: Int, onTooLarge: () -> Unit): ByteArray? = reading {
         context.contentResolver.openInputStream(uri)?.use { stream ->
             val content = ByteArrayOutputStream()
             val buffer = ByteArray(BUFFER_BYTES)
@@ -33,7 +33,7 @@ class DocumentFile(private val context: Context, private val uri: Uri) : ChosenF
                 content.write(buffer, 0, count)
                 count = stream.read(buffer)
             }
-            content.toByteArray().takeIf { it.size <= limit }
+            if (content.size() > limit) null.also { onTooLarge() } else content.toByteArray()
         }
     }
 

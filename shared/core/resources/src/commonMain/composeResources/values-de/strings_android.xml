@@ -295,6 +295,8 @@
     <string name="android_leave_without_saving">Ohne Sichern verlassen</string>
     <string name="android_open_google_play">Google Play öffnen</string>
     <string name="android_backup_push_kept">Die Push-Einstellungen des Backups wurden übernommen. Mitteilungen beginnen, sobald Push-Mitteilungen auf diesem Smartphone eingerichtet sind.</string>
+    <string name="android_backup_too_large_title">Die Datei ist zu groß</string>
+    <string name="android_backup_too_large_message">StackConnect öffnet hier Backups bis %1$d MB. Erstelle ein neues Backup ohne die Projekte: Ihre Fotos brauchen den meisten Platz. Es wurde nichts geändert.</string>
     <string name="android_milliseconds">%1$d ms</string>
     <string name="android_reveal_with_lock">Mit Displaysperre anzeigen</string>
     <string name="android_reveal_needs_lock">Richte auf diesem Gerät eine Displaysperre ein, um seine Tokens anzuzeigen.</string>

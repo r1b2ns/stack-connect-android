@@ -41,10 +41,17 @@ internal data class BackupImportState(
 
 internal enum class BackupImportPhase { PICK, OPENING, PASSWORD, PREVIEW, RUNNING, STOPPED, DONE }
 
+/**
+ * What a phone can hold in memory several times over while it opens the file, and the end of the road for a hostile one. A
+ * project photo is a JPEG of 512 pixels: some 20 to 200 KB in the file and 400 KB at worst, so even 160 of the worst fit.
+ */
+internal const val MAX_BACKUP_MEGABYTES = 64
+
 internal enum class BackupImportDialog {
     /** The file of one account, which the wizard imports. */
     ACCOUNT_EXPORT,
     UNREADABLE,
+    TOO_LARGE,
     NEWER_VERSION,
     FORGOT_PASSWORD,
 }
