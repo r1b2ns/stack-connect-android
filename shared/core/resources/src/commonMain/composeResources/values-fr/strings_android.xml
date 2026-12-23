@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Texts only Android has. Written by hand: see tools/localization/README.md. -->
+<resources>
+    <string name="android_search">Rechercher</string>
+    <string name="android_more_options">Plus d’options</string>
+    <string name="android_discard_changes_message">Vos modifications seront perdues.</string>
+    <string name="android_seconds_left">%1$d secondes restantes</string>
+    <string name="android_area_not_ready">Pas encore disponible</string>
+    <string name="android_area_not_ready_message">Cette partie de l’app arrivera dans une version ultérieure.</string>
+    <string name="android_paste">Coller</string>
+    <string name="android_decrease">Diminuer</string>
+    <string name="android_no_results_message">Vérifiez l’orthographe ou essayez une autre recherche.</string>
+    <string name="android_status_success">Réussi</string>
+    <string name="android_status_warning">Avertissement</string>
+    <string name="android_clear_text">Effacer le texte</string>
+</resources>

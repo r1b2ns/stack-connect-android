@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Texts only Android has. Written by hand: see tools/localization/README.md. -->
+<resources>
+    <string name="android_search">Sök</string>
+    <string name="android_more_options">Fler alternativ</string>
+    <string name="android_discard_changes_message">Dina ändringar går förlorade.</string>
+    <string name="android_seconds_left">%1$d sekunder kvar</string>
+    <string name="android_area_not_ready">Inte tillgängligt än</string>
+    <string name="android_area_not_ready_message">Den här delen av appen kommer i en senare version.</string>
+    <string name="android_paste">Klistra in</string>
+    <string name="android_decrease">Minska</string>
+    <string name="android_no_results_message">Kontrollera stavningen eller prova en annan sökning.</string>
+    <string name="android_status_success">Lyckades</string>
+    <string name="android_status_warning">Varning</string>
+    <string name="android_clear_text">Rensa text</string>
+</resources>

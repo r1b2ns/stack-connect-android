@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Texts only Android has. Written by hand: see tools/localization/README.md. -->
+<resources>
+    <string name="android_search">搜尋</string>
+    <string name="android_more_options">更多選項</string>
+    <string name="android_discard_changes_message">你的變更將會遺失。</string>
+    <string name="android_seconds_left">剩餘 %1$d 秒</string>
+    <string name="android_area_not_ready">尚未提供</string>
+    <string name="android_area_not_ready_message">App 的這個部分將在之後的版本推出。</string>
+    <string name="android_paste">貼上</string>
+    <string name="android_decrease">減少</string>
+    <string name="android_no_results_message">請檢查拼字，或試試其他搜尋字詞。</string>
+    <string name="android_status_success">成功</string>
+    <string name="android_status_warning">警告</string>
+    <string name="android_clear_text">清除文字</string>
+</resources>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Texts only Android has. Written by hand: see tools/localization/README.md. -->
+<resources>
+    <string name="android_search">検索</string>
+    <string name="android_more_options">その他のオプション</string>
+    <string name="android_discard_changes_message">変更内容は失われます。</string>
+    <string name="android_seconds_left">残り%1$d秒</string>
+    <string name="android_area_not_ready">まだ利用できません</string>
+    <string name="android_area_not_ready_message">この機能は今後のバージョンで追加されます。</string>
+    <string name="android_paste">貼り付け</string>
+    <string name="android_decrease">減らす</string>
+    <string name="android_no_results_message">入力内容を確認するか、別の語句で検索してください。</string>
+    <string name="android_status_success">成功</string>
+    <string name="android_status_warning">警告</string>
+    <string name="android_clear_text">テキストを消去</string>
+</resources>
