@@ -10,9 +10,7 @@ import io.github.r1b2ns.stackcore.RemoteConfigParameterInfo
 import io.github.r1b2ns.stackcore.RemoteConfigValueContent
 import io.github.r1b2ns.stackcore.RemoteConfigValueInfo
 import io.github.r1b2ns.stackcore.RemoteConfigValueType
-import kotlinx.coroutines.flow.catch
-import kotlinx.serialization.SerializationException
-import kotlinx.serialization.json.Json
+import io.github.r1b2ns.stackcore.formatJson
 import one.zerosixteen.stackconnect.core.resources.Res
 import one.zerosixteen.stackconnect.core.resources.UiText
 import one.zerosixteen.stackconnect.core.resources.android_rc_warning_json
@@ -63,12 +61,8 @@ class ValueField(val condition: String?, private val original: RemoteConfigValue
         false
     }
 
-    private fun isJson(text: String): Boolean = try {
-        val _ = Json.parseToJsonElement(text)
-        true
-    } catch (_: SerializationException) {
-        false
-    }
+    // The core reads it as Firebase does: kotlinx takes a word without quotes for JSON.
+    private fun isJson(text: String): Boolean = formatJson(text) != null
 }
 
 /** A parameter while it is edited, `null` for a new one. */
