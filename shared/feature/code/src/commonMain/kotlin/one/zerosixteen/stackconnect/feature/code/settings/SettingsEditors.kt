@@ -81,6 +81,7 @@ import one.zerosixteen.stackconnect.core.resources.code_repo_settings_name_foote
 import one.zerosixteen.stackconnect.core.resources.code_repo_settings_name_footer_github
 import one.zerosixteen.stackconnect.core.resources.code_repo_settings_name_invalid
 import one.zerosixteen.stackconnect.core.resources.code_repo_settings_no_topics
+import one.zerosixteen.stackconnect.core.resources.code_repo_settings_pick_branch
 import one.zerosixteen.stackconnect.core.resources.code_repo_settings_save
 import one.zerosixteen.stackconnect.core.resources.code_repo_settings_saving
 import one.zerosixteen.stackconnect.core.resources.code_repo_settings_topics
@@ -259,10 +260,11 @@ private fun DefaultBranchEditor(editor: SettingsEditor.DefaultBranch, state: Set
         PartContent(state.branches, actions.onRetry, actions.onUpdateToken, padding) { branches ->
             Column(Modifier.padding(padding)) {
                 StackSectionFooter(stringResource(Res.string.code_repo_settings_default_branch_footer))
+                if (editor.isMissing) StackInlineError(stringResource(Res.string.code_repo_settings_pick_branch))
                 BranchChoices(
                     branches,
                     branches.firstOrNull { it.name == editor.selected }?.reference,
-                    onSelect = { actions.onEdit(editor.copy(selected = it.name)) },
+                    onSelect = { actions.onEdit(editor.copy(selected = it.name, isMissing = false)) },
                     PaddingValues(),
                 )
             }

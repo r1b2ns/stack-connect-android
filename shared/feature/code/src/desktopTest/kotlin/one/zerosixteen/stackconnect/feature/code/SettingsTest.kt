@@ -213,6 +213,48 @@ class SettingsTest {
         assertTrue(!state.canEdit() && !state.canArchive())
     }
 
+    /** The user comes back from the form of the token. */
+    @Test
+    fun aNewTokenUnlocksTheSettings() = demoTest {
+        useToken(GITHUB, "fake-read-only")
+        val settings = settings(GITHUB, gitHub)
+        settings.state.until { it.access == CodeSettingsAccess.READ_ONLY_TOKEN }
+        useToken(GITHUB, "fake-token")
+        assertTrue(settings.state.until { it.access == CodeSettingsAccess.CAN_EDIT }.canEdit())
+    }
+
+    @Test
+    fun whatTheAppDoesNotChangeOpensOnItsPage() = demoTest {
+        val github = settings(GITHUB, gitHub).state.until { it.webUrl != null }
+        assertTrue(github.webUrl.orEmpty().endsWith("/$gitHub/settings"))
+        assertTrue(github.rulesetsUrl.orEmpty().endsWith("/$gitHub/settings/rules"))
+        assertTrue(
+            settings(GITLAB, gitLab)
+                .state
+                .until { it.webUrl != null }
+                .webUrl
+                .orEmpty()
+                .endsWith("$gitLab/-/edit"),
+        )
+        assertTrue(
+            settings(AZURE, azure)
+                .state
+                .until { it.webUrl != null }
+                .webUrl
+                .orEmpty()
+                .endsWith("/Mobile/_settings/repositories"),
+        )
+    }
+
+    @Test
+    fun aDefaultBranchHasToBeChosen() = demoTest {
+        val settings = settings(GITHUB, gitHub)
+        settings.loaded()
+        settings.open(SettingsEditor.DefaultBranch(null))
+        settings.saveEditor()
+        settings.state.until { (it.editor as? SettingsEditor.DefaultBranch)?.isMissing == true }
+    }
+
     @Test
     fun aRepositoryLeavesTheAccountAndComesBack() = demoTest {
         val settings = settings(GITHUB, gitHub)

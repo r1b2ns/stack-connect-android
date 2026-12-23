@@ -56,6 +56,10 @@ internal fun RepositorySettings(target: RepositoryRef, navigator: Navigator) {
                 onImport = viewModel::import,
                 onStopImporting = viewModel::stopImporting,
                 onOpenOnHost = openOnHost,
+                onOpenRulesets = {
+                    viewModel.tap(AnalyticsButton.OPEN_REPOSITORY_SETTINGS_ON_WEB)
+                    state.rulesetsUrl?.let(browser::openUri)
+                },
             ),
             snackbar,
         )

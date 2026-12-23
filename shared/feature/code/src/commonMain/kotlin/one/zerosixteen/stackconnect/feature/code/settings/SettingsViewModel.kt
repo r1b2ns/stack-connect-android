@@ -87,7 +87,7 @@ sealed interface SettingsEditor {
 
     data class Topics(val original: List<String>, val topics: List<String> = original, val isInvalid: Boolean = false) : SettingsEditor
 
-    data class DefaultBranch(val original: String?, val selected: String? = original) : SettingsEditor
+    data class DefaultBranch(val original: String?, val selected: String? = original, val isMissing: Boolean = false) : SettingsEditor
 
     data class MergeMethods(val original: GitHubMergeSettings, val draft: GitHubMergeSettings = original, val isLastOne: Boolean = false) :
         SettingsEditor
@@ -139,6 +139,8 @@ data class SettingsState(
     /** The page of its settings on the host. */
     val webUrl: String? = null,
     val repositoryUrl: String? = null,
+    /** The rulesets of GitHub, which only its website changes. */
+    val rulesetsUrl: String? = null,
     val isRefreshing: Boolean = false,
     /** Rows on their way to the host. */
     val saving: Set<String> = emptySet(),
@@ -205,6 +207,11 @@ class SettingsViewModel(
             policies = content.policies.copy(value = policies),
             webUrl = item?.repository?.webUrl?.let(::settingsAddress),
             repositoryUrl = item?.repository?.webUrl,
+            rulesetsUrl = item
+                ?.repository
+                ?.webUrl
+                ?.takeIf { host == CodeHostKind.GITHUB }
+                ?.let { "$it/settings/rules" },
             saving = content.pending.keys + content.pendingPolicies.keys + content.screen.saving,
             isImported = isImported,
         )
@@ -216,12 +223,13 @@ class SettingsViewModel(
 
     init {
         load()
+        viewModelScope.launch { hosts.newTokens(accountId).collect { load() } }
     }
 
     private fun settingsAddress(web: String): String = when (host) {
         CodeHostKind.GITHUB -> "$web/settings"
-        CodeHostKind.GITLAB -> "$web/edit"
-        else -> web
+        CodeHostKind.GITLAB -> "$web/-/edit"
+        else -> if (PROJECT_MARK in web) web.substringBefore(PROJECT_MARK) + "/_settings/repositories" else web
     }
 
     private fun screen(change: (SettingsState) -> SettingsState) = content.update { it.copy(screen = change(it.screen)) }
@@ -513,12 +521,22 @@ class SettingsViewModel(
     fun saveEditor(text: String = "") {
         when (val editor = content.value.screen.editor) {
             is SettingsEditor.Text -> saveText(editor, text)
+
             is SettingsEditor.Topics -> saveTopics(editor)
-            is SettingsEditor.DefaultBranch -> editor.selected?.let { saveChange(editor, CodeSettingChange.DefaultBranch(it)) }
+
+            is SettingsEditor.DefaultBranch -> when (val branch = editor.selected) {
+                null -> edit(editor.copy(isMissing = true))
+                else -> saveChange(editor, CodeSettingChange.DefaultBranch(branch))
+            }
+
             is SettingsEditor.MergeMethods -> saveChange(editor, CodeSettingChange.GitHubMerge(editor.draft.normalized()))
+
             is SettingsEditor.Protection -> saveProtection(editor)
+
             is SettingsEditor.MergeTypes -> saveMergeTypes(editor)
+
             is SettingsEditor.Visibility -> saveVisibility(editor, text)
+
             null -> Unit
         }
     }
@@ -655,6 +673,9 @@ class SettingsViewModel(
 
     internal companion object {
         const val PROTECTION = "protection"
+
+        /** In the address of a repository of Azure DevOps, after its project. */
+        private const val PROJECT_MARK = "/_git/"
     }
 }
 

@@ -222,7 +222,12 @@ private fun LazyListScope.branchProtection(
     }
     own.activeRulesets?.let { count ->
         row {
-            LinkSetting(RULESETS, pluralStringResource(Res.plurals.code_repo_settings_active_count, count, count), it, actions.onOpenOnHost)
+            LinkSetting(
+                RULESETS,
+                pluralStringResource(Res.plurals.code_repo_settings_active_count, count, count),
+                it,
+                actions.onOpenRulesets,
+            )
         }
     }
 }

@@ -144,6 +144,7 @@ internal class SettingsActions(
     val onImport: () -> Unit = {},
     val onStopImporting: () -> Unit = {},
     val onOpenOnHost: () -> Unit = {},
+    val onOpenRulesets: () -> Unit = {},
 )
 
 @Composable
