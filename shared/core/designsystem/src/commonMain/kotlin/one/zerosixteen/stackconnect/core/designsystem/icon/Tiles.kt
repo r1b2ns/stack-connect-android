@@ -191,8 +191,14 @@ fun StackProjectTile(tile: ProjectTile, modifier: Modifier = Modifier, size: Dp 
     }
 }
 
-/** White, or black on the few light colors a user or a service can pick. */
+/** White, or black on the few light colors a user or a service can pick. For an icon or large letters: at least 3:1. */
 fun contentColorOn(color: Color): Color = if (color.luminance() > LIGHT_COLOR) Color.Black else Color.White
+
+/** The same for small text: at least 4.5:1. */
+fun textColorOn(color: Color): Color = if (color.luminance() > DARKEST_FOR_BLACK_TEXT) Color.Black else Color.White
+
+/** White on this luminance is exactly 4.5:1. */
+private const val DARKEST_FOR_BLACK_TEXT = 0.1833f
 
 /** The letters are part of a drawing: they follow the size of the tile, not the size of the text. */
 @Composable

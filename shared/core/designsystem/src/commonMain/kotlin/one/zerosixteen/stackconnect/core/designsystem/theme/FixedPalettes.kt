@@ -100,7 +100,7 @@ object RevenueColors {
     val refund = Color(0xFFD70015)
     val cancellation = Color(0xFFC25E00)
     val billingProblem = Color(0xFFA1780A)
-    val appStore = Color(0xFF0A84FF)
+    val appStore = Color(0xFF0A6CD6)
     val googlePlay = Color(0xFF01875F)
 }
 

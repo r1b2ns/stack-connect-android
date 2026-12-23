@@ -2,10 +2,14 @@ package one.zerosixteen.stackconnect.core.designsystem.chart
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.awaitHorizontalTouchSlopOrCancellation
 import androidx.compose.foundation.gestures.horizontalDrag
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -37,6 +41,12 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEvent
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -59,8 +69,8 @@ import one.zerosixteen.stackconnect.core.model.id
 import kotlin.math.roundToInt
 
 /**
- * A value over time. Touch or drag shows the values of one point above the chart; TalkBack moves through the points
- * like a slider.
+ * A value over time. Touch or drag shows the values of one point above the chart; the arrow keys and TalkBack move
+ * through the points, like a slider.
  *
  * @param labels one per point, for example the day.
  * @param format a value as the user reads it.
@@ -178,6 +188,18 @@ private fun TimeChart(
     }
     var selected by remember(labels) { mutableStateOf<Int?>(null) }
     val picked = selected?.let { index -> pickedText(index, series, labels, format) }
+    val interaction = remember { MutableInteractionSource() }
+    val isFocused by interaction.collectIsFocusedAsState()
+
+    fun onKey(event: KeyEvent): Boolean {
+        val step = when (event.key) {
+            Key.DirectionLeft -> -1
+            Key.DirectionRight -> 1
+            else -> return false
+        }
+        if (event.type == KeyEventType.KeyDown) selected = ((selected ?: labels.lastIndex) + step).coerceIn(labels.indices)
+        return true
+    }
 
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
         // The line is always there, so the chart does not move when a point is picked.
@@ -195,6 +217,9 @@ private fun TimeChart(
                     .weight(1f)
                     .fillMaxHeight()
                     .chartTouch(labels.size, isStacked) { selected = it }
+                    .then(if (isFocused) Modifier.border(FOCUS_LINE, scheme.secondary, MaterialTheme.shapes.extraSmall) else Modifier)
+                    .onKeyEvent(::onKey)
+                    .focusable(interactionSource = interaction)
                     .semantics {
                         contentDescription = summary
                         stateDescription = pickedText(selected ?: labels.lastIndex, series, labels, format)
@@ -323,6 +348,7 @@ fun StackMiniBars(values: List<Double>, label: String, modifier: Modifier = Modi
 
 private const val MAX_SERIES = 6
 private const val GRID_LINES = 2
+private val FOCUS_LINE = 2.dp
 private const val AREA_ALPHA = 0.12f
 private const val DIMMED = 0.45f
 

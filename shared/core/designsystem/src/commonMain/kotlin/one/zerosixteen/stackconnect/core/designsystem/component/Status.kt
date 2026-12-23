@@ -18,9 +18,9 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import one.zerosixteen.stackconnect.core.designsystem.icon.StackIcon
-import one.zerosixteen.stackconnect.core.designsystem.icon.contentColorOn
 import one.zerosixteen.stackconnect.core.designsystem.icon.generated.StackIcons
 import one.zerosixteen.stackconnect.core.designsystem.icon.scaledWithText
+import one.zerosixteen.stackconnect.core.designsystem.icon.textColorOn
 import one.zerosixteen.stackconnect.core.designsystem.theme.PreviewTheme
 import one.zerosixteen.stackconnect.core.designsystem.theme.Sizes
 import one.zerosixteen.stackconnect.core.designsystem.theme.Spacing
@@ -81,7 +81,7 @@ fun StackTag(text: String, modifier: Modifier = Modifier, icon: DrawableResource
 /** A name in the fixed color of what it names: a store, a kind of work item. */
 @Composable
 fun StackBrandTag(text: String, color: Color, modifier: Modifier = Modifier) {
-    Surface(modifier, shape = MaterialTheme.shapes.extraSmall, color = color, contentColor = contentColorOn(color)) {
+    Surface(modifier, shape = MaterialTheme.shapes.extraSmall, color = color, contentColor = textColorOn(color)) {
         Text(text, Modifier.padding(horizontal = 6.dp, vertical = Spacing.xxs), style = MaterialTheme.typography.labelMedium)
     }
 }
