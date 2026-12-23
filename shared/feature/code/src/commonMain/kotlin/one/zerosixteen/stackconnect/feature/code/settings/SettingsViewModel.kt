@@ -428,7 +428,7 @@ class SettingsViewModel(
             is CodeBranchRules.AzureDevOps -> content.copy(
                 policies = if (content.policies.value?.branch == saved.policies.branch) Part(saved.policies, false) else content.policies,
                 settings = content.settings.copy(
-                    value = own.withAzure { it.copy(branchPolicyCounts = it.branchPolicyCounts + saved.count()) },
+                    value = own.withAzure { it.copy(branchPolicyCounts = it.branchPolicyCounts.orEmpty() + saved.count()) },
                 ),
             )
 

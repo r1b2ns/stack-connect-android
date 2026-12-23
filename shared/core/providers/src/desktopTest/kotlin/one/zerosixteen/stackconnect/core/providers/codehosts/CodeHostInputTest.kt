@@ -11,7 +11,14 @@ class CodeHostInputTest {
         assertEquals("https://gitlab.com", CodeHostInput.instanceUrl("  "))
         assertEquals("https://git.example.com", CodeHostInput.instanceUrl("git.example.com/"))
         assertEquals("https://git.example.com/team", CodeHostInput.instanceUrl("https://git.example.com/team/api/v4/"))
-        listOf("http://git.example.com", "ssh://git.example.com", "https://", "https://git.example.com?a=b", "a b").forEach {
+        listOf(
+            "http://git.example.com",
+            "ssh://git.example.com",
+            "https://",
+            "https://git.example.com?a=b",
+            "a b",
+            "https://dana:secret@git.example.com",
+        ).forEach {
             assertNull(CodeHostInput.instanceUrl(it), it)
         }
         assertTrue(CodeHostInput.isInsecure(" HTTP://git.example.com"))
@@ -21,7 +28,7 @@ class CodeHostInputTest {
     fun readsTheNameOfAnOrganization() {
         assertEquals("northwind", CodeHostInput.organization("https://dev.azure.com/northwind/Project"))
         assertEquals("northwind", CodeHostInput.organization("https://northwind.visualstudio.com"))
-        assertEquals("north-wind_1", CodeHostInput.organization(" north-wind_1 "))
+        assertEquals("north-wind_1", CodeHostInput.organization(" North-Wind_1 "))
         assertNull(CodeHostInput.organization("north wind"))
         assertNull(CodeHostInput.organization("https://dev.azure.com/"))
     }

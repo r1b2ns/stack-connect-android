@@ -27,8 +27,12 @@ import one.zerosixteen.stackconnect.core.providers.codehosts.CodeHostWebhooks
 import one.zerosixteen.stackconnect.core.providers.codehosts.CodeHostWrite
 
 /** A code host through the Rust core. */
-internal class CoreCodeHostConnection(override val host: CodeHostKind, session: CoreSession<CodeHostProvider>) : CodeHostConnection {
-    private val session = CodeHostSession(session)
+internal class CoreCodeHostConnection(
+    override val host: CodeHostKind,
+    session: CoreSession<CodeHostProvider>,
+    isSelfManaged: Boolean,
+) : CodeHostConnection {
+    private val session = CodeHostSession(session, isSelfManaged)
 
     override val deniedWrites: StateFlow<Set<CodeHostWrite>> get() = session.deniedWrites
 
@@ -49,20 +53,32 @@ internal class CoreCodeHostConnection(override val host: CodeHostKind, session: 
     override fun close() = session.close()
 }
 
-/** The one provider of a connection. Its areas are small handles: they are opened for a call and closed after it. */
-internal class CodeHostSession(private val session: CoreSession<CodeHostProvider>) : AutoCloseable {
+/**
+ * The one provider of a connection. Its areas are small handles: they are opened for a call and closed after it.
+ *
+ * The core cannot tell a phone without a connection from a server whose name does not resolve: both are `Offline`. With a
+ * connection it is the server that is missing. Checking a token of a [isSelfManaged] server says so; later the server was
+ * known to exist, so it is a failure of the network.
+ */
+internal class CodeHostSession(private val session: CoreSession<CodeHostProvider>, private val isSelfManaged: Boolean) : AutoCloseable {
     private val denied = MutableStateFlow(emptySet<CodeHostWrite>())
     val deniedWrites: StateFlow<Set<CodeHostWrite>> = denied.asStateFlow()
 
-    suspend fun user(): Outcome<CodeHostUser> = session.read { it.currentUser().toModel() }
+    suspend fun user(): Outcome<CodeHostUser> = session.read { it.currentUser().toModel() }.whenOnline {
+        if (isSelfManaged) AppError.Refused(AppError.Refused.Reason.HOST_NOT_FOUND) else AppError.Network(it)
+    }
+
+    private inline fun <T> Outcome<T>.whenOnline(otherwise: (AppError) -> AppError = { AppError.Network(it) }): Outcome<T> =
+        if (this is Outcome.Failure && error is AppError.Offline && session.isOnline) Outcome.Failure(otherwise(error)) else this
 
     suspend fun <A : AutoCloseable, T> read(area: (CodeHostProvider) -> A, call: suspend (A) -> T): Outcome<T> =
-        session.read { provider -> area(provider).use { call(it) } }
+        session.read { provider -> area(provider).use { call(it) } }.whenOnline()
 
     /** Remembers what the token was refused, so that a screen can say it before the next try. */
     suspend fun <A : AutoCloseable, T> write(write: CodeHostWrite, area: (CodeHostProvider) -> A, call: suspend (A) -> T): Outcome<T> =
         session
             .write { provider -> area(provider).use { call(it) } }
+            .whenOnline()
             .onSuccess { denied.update { it - write } }
             .onFailure { error -> if (error is AppError.Forbidden) denied.update { it + write } }
 

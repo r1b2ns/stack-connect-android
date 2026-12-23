@@ -68,5 +68,11 @@ interface CodeHostRules {
     /** The events of a webhook that brings these alerts, in the words of the host. */
     suspend fun webhookEvents(host: CodeHostKind, alerts: List<CodeWebhookAlert>): List<String>
 
+    /** Those of [events] the host only sends for a whole project (Azure DevOps), for `CodeHostWebhooks.ensureForProject`. */
+    suspend fun webhookProjectEvents(host: CodeHostKind, events: List<String>): List<String>
+
+    /** The others, for the webhook of the repository. */
+    suspend fun webhookRepositoryEvents(host: CodeHostKind, events: List<String>): List<String>
+
     suspend fun isWebhookUpToDate(current: List<String>, wanted: List<String>): Boolean
 }

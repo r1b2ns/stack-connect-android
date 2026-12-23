@@ -1,6 +1,9 @@
 package one.zerosixteen.stackconnect.core.fakedata.backend
 
 import io.github.r1b2ns.stackcore.CodeCommitStatus
+import io.github.r1b2ns.stackcore.CodeDeploymentApprovalOutcome
+import io.github.r1b2ns.stackcore.CodeDeploymentApprovalRequest
+import io.github.r1b2ns.stackcore.CodeDeploymentApprovalStatus
 import io.github.r1b2ns.stackcore.CodeDeploymentDecision
 import io.github.r1b2ns.stackcore.CodeHostCapability
 import io.github.r1b2ns.stackcore.CodeHostDeployments
@@ -11,6 +14,7 @@ import io.github.r1b2ns.stackcore.CodeHostReleases
 import io.github.r1b2ns.stackcore.CodeHostRepository
 import io.github.r1b2ns.stackcore.CodePendingDeployment
 import io.github.r1b2ns.stackcore.CodePipelineJob
+import io.github.r1b2ns.stackcore.CodePipelineJobHold
 import io.github.r1b2ns.stackcore.CodePipelineRun
 import io.github.r1b2ns.stackcore.CodePipelineRunPage
 import io.github.r1b2ns.stackcore.CodePipelineStatus
@@ -195,6 +199,79 @@ internal class FakeCodeDeployments(private val store: FakeStore<CodeHostState>, 
             state.jobs[runId] = state.jobs[runId].orEmpty().map { it.ended(CodePipelineStatus.FAILED, store.nowMs) }
         }
     }
+
+    // GitLab. The id of a deployment is the one of its job.
+
+    private fun <T> onGitLab(repository: CodeHostRepository, isChange: Boolean, block: CodeRepositoryState.() -> T): T {
+        val answer: CodeHostState.() -> T = {
+            require(CodeHostCapability.DEPLOYMENT_APPROVALS, CodeHostKind.GIT_LAB)
+            repository(repository).block()
+        }
+        return if (isChange) store.writing(access, answer) else store.reading(access, answer)
+    }
+
+    override suspend fun approvalStatus(repository: CodeHostRepository, deploymentId: String): CodeDeploymentApprovalStatus =
+        onGitLab(repository, isChange = false) {
+            val missing = missingApprovals[deploymentId] ?: 0u
+            val isBlocked = missing > 0u || job(deploymentId)?.hold == CodePipelineJobHold.MANUAL_APPROVAL
+            CodeDeploymentApprovalStatus(if (isBlocked) "blocked" else "running", missing, isBlocked, missing > 0u)
+        }
+
+    override suspend fun blockedDeployment(repository: CodeHostRepository, runId: String?, jobId: String?): String? =
+        onGitLab(repository, isChange = false) {
+            missingApprovals.keys.firstOrNull { id -> id == jobId || (jobId == null && jobs[runId].orEmpty().any { it.id == id }) }
+        }
+
+    override suspend fun decide(repository: CodeHostRepository, request: CodeDeploymentApprovalRequest): CodeDeploymentApprovalOutcome =
+        onGitLab(repository, isChange = true) {
+            val id = request.deploymentId ?: request.jobId ?: throw CodeHostException.InvalidArgument("Nothing names the deployment")
+            when {
+                id !in missingApprovals -> {
+                    val isManual = job(id)?.hold == CodePipelineJobHold.MANUAL_APPROVAL
+                    if (isManual) CodeDeploymentApprovalOutcome.MANUAL_JOB_ONLY else CodeDeploymentApprovalOutcome.ALREADY_DECIDED
+                }
+
+                request.decision == CodeDeploymentDecision.REJECTED -> {
+                    missingApprovals -= id
+                    changeJob(id) { it.ended(CodePipelineStatus.FAILED, store.nowMs).copy(hold = null) }
+                    CodeDeploymentApprovalOutcome.DECIDED
+                }
+
+                else -> {
+                    missingApprovals -= id
+                    if (request.jobId != null) play(id)
+                    CodeDeploymentApprovalOutcome.DECIDED
+                }
+            }
+        }
+
+    override suspend fun playJob(repository: CodeHostRepository, jobId: String) = onGitLab(repository, isChange = true) {
+        if (job(jobId)?.hold != CodePipelineJobHold.MANUAL_APPROVAL) throw CodeHostException.Rejected("Unplayable Job")
+        if (jobId in missingApprovals) throw CodeHostException.Rejected("The deployment is waiting for approvals.")
+        play(jobId)
+    }
+
+    private fun CodeRepositoryState.job(id: String) = jobs.values.flatten().firstOrNull { it.id == id }
+
+    private fun CodeRepositoryState.changeJob(id: String, change: (CodePipelineJob) -> CodePipelineJob) {
+        jobs.replaceAll { _, all -> all.map { if (it.id == id) change(it) else it } }
+    }
+
+    private fun CodeRepositoryState.play(id: String) {
+        changeJob(id) { it.copy(status = CodePipelineStatus.RUNNING, rawStatus = "running", startedAtMs = store.nowMs, finishedAtMs = null, hold = null) }
+        val run = job(id)?.runId ?: return
+        val index = runs.indexOfFirst { it.id == run }
+        if (index < 0) return
+        runs[index] = runs[index].copy(status = CodePipelineStatus.RUNNING, rawStatus = "running", startedAtMs = store.nowMs, finishedAtMs = null)
+        started += run
+    }
+
+    /** Azure DevOps. Only a notification names an approval, so any id is answered once. */
+    override suspend fun decidePipelineApproval(projectId: String, approvalId: String, decision: CodeDeploymentDecision, comment: String) =
+        store.writing(access) {
+            require(CodeHostCapability.PIPELINE_APPROVALS, CodeHostKind.AZURE_DEV_OPS)
+            if (!answeredApprovals.add(approvalId)) throw CodeHostException.Rejected("The approval was already answered.")
+        }
 
     override fun close() = Unit
 }

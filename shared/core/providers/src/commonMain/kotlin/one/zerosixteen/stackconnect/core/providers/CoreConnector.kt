@@ -50,7 +50,6 @@ interface CoreConnector {
 
     fun connectPubSub(accountId: String, credentials: CredentialStore): GooglePubSub
 
-    /** Throws `StackException.Unsupported` for a host the core cannot connect to yet. */
     fun connectCodeHost(host: CodeHostKind, accountId: String, credentials: CredentialStore): CodeHostProvider
 }
 
@@ -94,6 +93,8 @@ internal class CoreSession<P : AutoCloseable>(
 
     @Volatile
     private var isClosed = false
+
+    val isOnline: Boolean get() = connectivity.isOnline.value
 
     /** Reads try even while the system says there is no connection: it can be wrong, and nothing can break. */
     suspend fun <T> read(call: suspend (P) -> T): Outcome<T> = coreOutcomeOf { whileOpen(call) }

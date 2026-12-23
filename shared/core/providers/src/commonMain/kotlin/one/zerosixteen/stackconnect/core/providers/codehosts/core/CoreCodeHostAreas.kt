@@ -11,6 +11,9 @@ import one.zerosixteen.stackconnect.core.model.CodeComment
 import one.zerosixteen.stackconnect.core.model.CodeCommit
 import one.zerosixteen.stackconnect.core.model.CodeCommitDetail
 import one.zerosixteen.stackconnect.core.model.CodeContributor
+import one.zerosixteen.stackconnect.core.model.CodeDeploymentApprovalOutcome
+import one.zerosixteen.stackconnect.core.model.CodeDeploymentApprovalRequest
+import one.zerosixteen.stackconnect.core.model.CodeDeploymentApprovalStatus
 import one.zerosixteen.stackconnect.core.model.CodeDeploymentDecision
 import one.zerosixteen.stackconnect.core.model.CodeDiff
 import one.zerosixteen.stackconnect.core.model.CodeDiscoveredRepository
@@ -35,6 +38,7 @@ import one.zerosixteen.stackconnect.core.model.CodePendingDeployment
 import one.zerosixteen.stackconnect.core.model.CodePipelineJob
 import one.zerosixteen.stackconnect.core.model.CodePipelineRun
 import one.zerosixteen.stackconnect.core.model.CodePipelineStatus
+import one.zerosixteen.stackconnect.core.model.CodeProjectWebhookCleanup
 import one.zerosixteen.stackconnect.core.model.CodePullRequest
 import one.zerosixteen.stackconnect.core.model.CodePullRequestDetail
 import one.zerosixteen.stackconnect.core.model.CodePushDetail
@@ -61,6 +65,7 @@ import one.zerosixteen.stackconnect.core.model.CodeTagDraft
 import one.zerosixteen.stackconnect.core.model.CodeTreeEntry
 import one.zerosixteen.stackconnect.core.model.CodeWebhook
 import one.zerosixteen.stackconnect.core.model.CodeWebhookConfig
+import one.zerosixteen.stackconnect.core.model.CodeWebhookTarget
 import one.zerosixteen.stackconnect.core.model.CodeWorkflow
 import one.zerosixteen.stackconnect.core.model.Page
 import one.zerosixteen.stackconnect.core.providers.codehosts.CodeHostContents
@@ -277,6 +282,33 @@ internal class CoreCodeHostDeployments(private val session: CodeHostSession) : C
     ): Outcome<Unit> =
         session.write(CodeHostWrite.DEPLOYMENTS, CodeHostProvider::deployments) { api ->
             api.review(repository.toCore(), runId, environmentIds, decision.toCore(), comment)
+        }
+
+    override suspend fun approvalStatus(repository: CodeRepository, deploymentId: String): Outcome<CodeDeploymentApprovalStatus> =
+        session.read(CodeHostProvider::deployments) { api -> api.approvalStatus(repository.toCore(), deploymentId).toModel() }
+
+    override suspend fun blockedDeployment(repository: CodeRepository, runId: String?, jobId: String?): Outcome<String?> =
+        session.read(CodeHostProvider::deployments) { api -> api.blockedDeployment(repository.toCore(), runId, jobId) }
+
+    override suspend fun decide(
+        repository: CodeRepository,
+        request: CodeDeploymentApprovalRequest,
+    ): Outcome<CodeDeploymentApprovalOutcome> =
+        session.write(CodeHostWrite.DEPLOYMENTS, CodeHostProvider::deployments) { api ->
+            api.decide(repository.toCore(), request.toCore()).toModel()
+        }
+
+    override suspend fun playJob(repository: CodeRepository, jobId: String): Outcome<Unit> =
+        session.write(CodeHostWrite.DEPLOYMENTS, CodeHostProvider::deployments) { api -> api.playJob(repository.toCore(), jobId) }
+
+    override suspend fun decidePipelineApproval(
+        projectId: String,
+        approvalId: String,
+        decision: CodeDeploymentDecision,
+        comment: String,
+    ): Outcome<Unit> =
+        session.write(CodeHostWrite.DEPLOYMENTS, CodeHostProvider::deployments) { api ->
+            api.decidePipelineApproval(projectId, approvalId, decision.toCore(), comment)
         }
 }
 
@@ -498,33 +530,21 @@ internal class CoreCodeHostFeed(private val session: CodeHostSession) : CodeHost
 
 internal class CoreCodeHostRepositorySettings(private val session: CodeHostSession) : CodeHostRepositorySettings {
     override suspend fun read(repository: CodeRepository): Outcome<CodeRepositorySettings> =
-        session.read(CodeHostProvider::settings) { api ->
-            if (api is OwnRepositorySettings) api.readSettings(repository) else api.read(repository.toCore()).toModel()
-        }
+        session.read(CodeHostProvider::settings) { api -> api.read(repository.toCore()).toModel() }
 
     override suspend fun apply(repository: CodeRepository, change: CodeSettingChange): Outcome<Unit> =
-        session.write(CodeHostWrite.SETTINGS, CodeHostProvider::settings) { api ->
-            if (api is OwnRepositorySettings) api.applyChange(repository, change) else api.apply(repository.toCore(), change.toCore())
-        }
+        session.write(CodeHostWrite.SETTINGS, CodeHostProvider::settings) { api -> api.apply(repository.toCore(), change.toCore()) }
 
     override suspend fun branchRules(repository: CodeRepository, branch: String): Outcome<CodeBranchRules?> =
-        session.read(CodeHostProvider::settings) { api ->
-            if (api is OwnRepositorySettings) api.rulesOf(repository, branch) else api.branchRules(repository.toCore(), branch)?.toModel()
-        }
+        session.read(CodeHostProvider::settings) { api -> api.branchRules(repository.toCore(), branch)?.toModel() }
 
     override suspend fun saveBranchRules(repository: CodeRepository, rules: CodeBranchRules): Outcome<CodeBranchRules> =
         session.write(CodeHostWrite.SETTINGS, CodeHostProvider::settings) { api ->
-            if (api is OwnRepositorySettings) {
-                api.saveRules(repository, rules)
-            } else {
-                api.saveBranchRules(repository.toCore(), rules.toCore()).toModel()
-            }
+            api.saveBranchRules(repository.toCore(), rules.toCore()).toModel()
         }
 
     override suspend fun removeBranchRules(repository: CodeRepository, branch: String): Outcome<Unit> =
-        session.write(CodeHostWrite.SETTINGS, CodeHostProvider::settings) { api ->
-            if (api is OwnRepositorySettings) api.removeRules(repository, branch) else api.removeBranchRules(repository.toCore(), branch)
-        }
+        session.write(CodeHostWrite.SETTINGS, CodeHostProvider::settings) { api -> api.removeBranchRules(repository.toCore(), branch) }
 }
 
 internal class CoreCodeHostWebhooks(private val session: CodeHostSession) : CodeHostWebhooks {
@@ -557,4 +577,18 @@ internal class CoreCodeHostWebhooks(private val session: CodeHostSession) : Code
 
     override suspend fun removeByUrl(repository: CodeRepository, url: String): Outcome<Unit> =
         session.write(CodeHostWrite.WEBHOOKS, CodeHostProvider::webhooks) { api -> api.removeByUrl(repository.toCore(), url) }
+
+    override suspend fun target(repository: CodeRepository): Outcome<CodeWebhookTarget> =
+        session.read(CodeHostProvider::webhooks) { api -> api.target(repository.toCore()).toModel() }
+
+    override suspend fun canDeleteForProject(projectId: String): Outcome<Boolean> =
+        session.read(CodeHostProvider::webhooks) { api -> api.canDeleteForProject(projectId) }
+
+    override suspend fun ensureForProject(projectId: String, config: CodeWebhookConfig): Outcome<Unit> =
+        session.write(CodeHostWrite.WEBHOOKS, CodeHostProvider::webhooks) { api -> api.ensureForProject(projectId, config.toCore()) }
+
+    override suspend fun removeStaleForProject(projectId: String, cleanup: CodeProjectWebhookCleanup): Outcome<Int> =
+        session.write(CodeHostWrite.WEBHOOKS, CodeHostProvider::webhooks) { api ->
+            api.removeStaleForProject(projectId, cleanup.toCore()).toInt()
+        }
 }

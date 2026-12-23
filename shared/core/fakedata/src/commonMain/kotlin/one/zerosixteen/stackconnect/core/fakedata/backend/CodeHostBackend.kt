@@ -72,8 +72,7 @@ internal class FakeCodeHostProvider(private val store: FakeStore<CodeHostState>,
 
     override fun feed(): CodeHostFeed = FakeCodeFeed(store, access)
 
-    override fun settings(): CodeHostRepositorySettings =
-        if (host == CodeHostKind.GIT_HUB) FakeCodeSettings(store, access) else FakeOwnSettings(store, access)
+    override fun settings(): CodeHostRepositorySettings = FakeCodeSettings(store, access)
 
     override fun webhooks(): CodeHostWebhooks = FakeCodeWebhooks(store, access)
 

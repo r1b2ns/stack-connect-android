@@ -41,6 +41,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNotNull
 import kotlin.test.assertNotSame
+import kotlin.test.assertNull
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
@@ -84,20 +85,38 @@ class CodeHostConnectionTest {
         assertEquals(listOf("GIT_LAB gitlab"), connector.connections)
         val given = assertNotNull(connector.credentials)
         assertEquals("fictional-token", given.secret("", "token"))
-        assertEquals("https://git.example.com", given.secret("", "baseUrl"))
+        assertEquals("https://git.example.com", given.secret("", "instanceUrl"))
+        assertNull(given.secret("", "baseUrl"))
 
         host.failure = CodeHostException.InvalidToken()
         assertIs<AppError.Unauthorized>(connection.currentUser().errorOrNull())
     }
 
     @Test
-    fun aHostTheCoreCannotConnectToSaysSo() = runTest {
-        connector.codeHost = null
-        val connection = factory().codeHost(credentials.copy(host = CodeHostKind.AZURE_DEV_OPS, organization = "northwind"))
-        assertEquals(Reason.HOST_NOT_AVAILABLE, connection.currentUser().reason())
-        assertEquals(Reason.HOST_NOT_AVAILABLE, connection.repositories.list().reason())
-        assertEquals("northwind", connector.credentials?.secret("", "organization"))
+    fun eachHostGetsWhatItNeeds() = runTest {
+        factory().codeHost(credentials.copy(host = CodeHostKind.AZURE_DEV_OPS, organization = "Northwind")).currentUser()
+        assertEquals("Northwind", connector.credentials?.secret("", "organization"))
+        factory().codeHost(credentials.copy(instanceUrl = "https://github.example.com/api/v3")).currentUser()
+        assertEquals("https://github.example.com/api/v3", connector.credentials?.secret("", "baseUrl"))
+    }
+
+    @Test
+    fun aHostOfANewerVersionCannotBeConnected() = runTest {
         assertEquals(Reason.HOST_NOT_AVAILABLE, factory().codeHost(credentials.copy(host = CodeHostKind.UNKNOWN)).currentUser().reason())
+        assertEquals(emptyList(), connector.connections)
+    }
+
+    @Test
+    fun aServerWhoseNameDoesNotResolveIsNotAPhoneWithoutConnection() = runTest {
+        host.failure = CodeHostException.Offline()
+        val gitLab = credentials.copy(host = CodeHostKind.GITLAB, instanceUrl = "https://git.example.com")
+        val ownServer = factory().codeHost(gitLab)
+        assertEquals(Reason.HOST_NOT_FOUND, ownServer.currentUser().reason())
+        assertIs<AppError.Network>(ownServer.history.commits(repository, CodeRef("main", CodeRefKind.BRANCH), null).errorOrNull())
+        assertIs<AppError.Network>(factory().codeHost(gitLab.copy(instanceUrl = "https://gitlab.com")).currentUser().errorOrNull())
+
+        connectivity.isOnline.value = false
+        assertIs<AppError.Offline>(ownServer.currentUser().errorOrNull())
     }
 
     @Test

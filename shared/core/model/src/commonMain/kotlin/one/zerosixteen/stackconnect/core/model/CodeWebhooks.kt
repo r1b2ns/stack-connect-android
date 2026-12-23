@@ -20,6 +20,31 @@ data class CodeWebhookConfig(
     override fun toString(): String = "CodeWebhookConfig(events=$events)"
 }
 
+/** What the deliveries of a repository call it and the person. Azure DevOps only. */
+data class CodeWebhookTarget(
+    val repositoryId: String,
+    val projectId: String,
+    val defaultBranch: String? = null,
+    /** The identity ids of the person, in lowercase; empty when unknown. */
+    val actorIds: List<String> = emptyList(),
+    /** The names the person signs in with, in lowercase; empty when unknown. `toString` hides them. */
+    val actorLogins: List<String> = emptyList(),
+) {
+    override fun toString(): String = "CodeWebhookTarget($repositoryId, $projectId)"
+}
+
+/** Which webhooks of a project are left over from a relay that forgot them. `toString` hides the addresses. */
+data class CodeProjectWebhookCleanup(
+    /** The relay: those the person made that deliver to it are left over too. `null` for only those at [previousUrls]. */
+    val relayUrl: String? = null,
+    /** The addresses the webhook of the project is known to have had. */
+    val previousUrls: List<String> = emptyList(),
+    /** The addresses in use now: never deleted. */
+    val keeping: List<String> = emptyList(),
+) {
+    override fun toString(): String = "CodeProjectWebhookCleanup"
+}
+
 /** Something an app can alert about from a webhook's deliveries. */
 enum class CodeWebhookAlert {
     REVIEW_REQUESTED,

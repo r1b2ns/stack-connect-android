@@ -101,6 +101,41 @@ data class CodePendingDeployment(
 
 enum class CodeDeploymentDecision { APPROVED, REJECTED }
 
+/** Whether a deployment of GitLab waits for approvals. */
+data class CodeDeploymentApprovalStatus(
+    /** The host's own word (`blocked`, `running`). */
+    val rawStatus: String,
+    /** Approvals still missing. */
+    val pendingApprovals: Int = 0,
+    /** It waits: for approvals, or for its manual job. */
+    val isBlocked: Boolean = false,
+    /** It waits for approvals. Blocked without missing any, only its manual job has to be started. */
+    val awaitsApproval: Boolean = false,
+)
+
+/** An answer to a deployment, named by its id, or by the job or the run it blocks. */
+data class CodeDeploymentApprovalRequest(
+    val decision: CodeDeploymentDecision,
+    val deploymentId: String? = null,
+    /** Also the job started once nothing is missing. */
+    val jobId: String? = null,
+    val runId: String? = null,
+    val comment: String? = null,
+)
+
+enum class CodeDeploymentApprovalOutcome {
+    DECIDED,
+
+    /** It no longer waits, or someone decided first. Nothing changed. */
+    ALREADY_DECIDED,
+
+    /** It waits for its manual job, not for an approval: nothing was approved or started. */
+    MANUAL_JOB_ONLY,
+
+    /** Approved, and its job could not be started. */
+    APPROVED_JOB_NOT_STARTED,
+}
+
 /** A job and what it is doing. */
 data class CodeRunJob(val job: CodePipelineJob, val state: CodePipelineJobDisplayState)
 

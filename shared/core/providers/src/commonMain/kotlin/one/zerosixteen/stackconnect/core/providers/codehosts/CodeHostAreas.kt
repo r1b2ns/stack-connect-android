@@ -8,6 +8,9 @@ import one.zerosixteen.stackconnect.core.model.CodeComment
 import one.zerosixteen.stackconnect.core.model.CodeCommit
 import one.zerosixteen.stackconnect.core.model.CodeCommitDetail
 import one.zerosixteen.stackconnect.core.model.CodeContributor
+import one.zerosixteen.stackconnect.core.model.CodeDeploymentApprovalOutcome
+import one.zerosixteen.stackconnect.core.model.CodeDeploymentApprovalRequest
+import one.zerosixteen.stackconnect.core.model.CodeDeploymentApprovalStatus
 import one.zerosixteen.stackconnect.core.model.CodeDeploymentDecision
 import one.zerosixteen.stackconnect.core.model.CodeDiff
 import one.zerosixteen.stackconnect.core.model.CodeDiscoveredRepository
@@ -32,6 +35,7 @@ import one.zerosixteen.stackconnect.core.model.CodePendingDeployment
 import one.zerosixteen.stackconnect.core.model.CodePipelineJob
 import one.zerosixteen.stackconnect.core.model.CodePipelineRun
 import one.zerosixteen.stackconnect.core.model.CodePipelineStatus
+import one.zerosixteen.stackconnect.core.model.CodeProjectWebhookCleanup
 import one.zerosixteen.stackconnect.core.model.CodePullRequest
 import one.zerosixteen.stackconnect.core.model.CodePullRequestDetail
 import one.zerosixteen.stackconnect.core.model.CodePushDetail
@@ -58,6 +62,7 @@ import one.zerosixteen.stackconnect.core.model.CodeTagDraft
 import one.zerosixteen.stackconnect.core.model.CodeTreeEntry
 import one.zerosixteen.stackconnect.core.model.CodeWebhook
 import one.zerosixteen.stackconnect.core.model.CodeWebhookConfig
+import one.zerosixteen.stackconnect.core.model.CodeWebhookTarget
 import one.zerosixteen.stackconnect.core.model.CodeWorkflow
 import one.zerosixteen.stackconnect.core.model.Page
 import kotlin.time.Instant
@@ -270,6 +275,36 @@ interface CodeHostDeployments {
         repository: CodeRepository,
         runId: String,
         environmentIds: List<Long>,
+        decision: CodeDeploymentDecision,
+        comment: String,
+    ): Outcome<Unit>
+
+    /** Whether a deployment waits for approvals. GitLab only, as the three below. */
+    suspend fun approvalStatus(repository: CodeRepository, deploymentId: String): Outcome<CodeDeploymentApprovalStatus>
+
+    /**
+     * The id of the deployment a job (or, without one, a run) is blocked by; `null` when it only waits for someone to start
+     * its manual job.
+     */
+    suspend fun blockedDeployment(repository: CodeRepository, runId: String?, jobId: String?): Outcome<String?>
+
+    /**
+     * Approves or rejects a deployment. An approval is only sent when one is missing, and once nothing is missing the job
+     * of the request, if any, is started. Fails with `Refused(SELF_APPROVAL_NOT_ALLOWED)` for a deployment the person
+     * started and `Refused(NOT_AN_APPROVER)` or `Forbidden` when they may not approve.
+     */
+    suspend fun decide(repository: CodeRepository, request: CodeDeploymentApprovalRequest): Outcome<CodeDeploymentApprovalOutcome>
+
+    /** Starts a manual job. Fails with `Refused(REJECTED)` when it cannot be started by hand, or was already. */
+    suspend fun playJob(repository: CodeRepository, jobId: String): Outcome<Unit>
+
+    /**
+     * Answers an approval a pipeline of Azure DevOps waits for. Only the event of the approval names `projectId` and
+     * `approvalId`. Fails as [decide], and with `Refused(REJECTED)` when it no longer waits.
+     */
+    suspend fun decidePipelineApproval(
+        projectId: String,
+        approvalId: String,
         decision: CodeDeploymentDecision,
         comment: String,
     ): Outcome<Unit>
@@ -532,4 +567,23 @@ interface CodeHostWebhooks {
 
     /** Deletes the webhook that delivers to `url`. None counts as deleted. */
     suspend fun removeByUrl(repository: CodeRepository, url: String): Outcome<Unit>
+
+    /** What the deliveries of the repository call it and the person. Azure DevOps only, as the three below. */
+    suspend fun target(repository: CodeRepository): Outcome<CodeWebhookTarget>
+
+    /** Whether the person may delete the webhooks of the project: ask before making any, since one they cannot delete stays. */
+    suspend fun canDeleteForProject(projectId: String): Outcome<Boolean>
+
+    /**
+     * Makes one webhook deliver the project events of `config` (see `CodeHostRules.webhookProjectEvents`) for every
+     * repository of the project. One already there keeps its secret. Fails with `Forbidden` when the token may not manage
+     * webhooks and `Refused(NOT_ADMIN)` when the person may not: nothing is left half done.
+     */
+    suspend fun ensureForProject(projectId: String, config: CodeWebhookConfig): Outcome<Unit>
+
+    /**
+     * Deletes the webhooks of the project left over from a relay that forgot them, never another tool's or a teammate's.
+     * How many were deleted.
+     */
+    suspend fun removeStaleForProject(projectId: String, cleanup: CodeProjectWebhookCleanup): Outcome<Int>
 }

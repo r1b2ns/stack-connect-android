@@ -97,7 +97,7 @@ sealed class AppError(message: String?, cause: Throwable? = null) : Exception(me
 
             // Code hosts.
 
-            /** This version of the app cannot connect to this host yet: nothing was sent. */
+            /** The account is of a host only a newer version of the app knows: nothing was sent. */
             HOST_NOT_AVAILABLE,
 
             /** No server of this host answers at the address, or the organization does not exist. */

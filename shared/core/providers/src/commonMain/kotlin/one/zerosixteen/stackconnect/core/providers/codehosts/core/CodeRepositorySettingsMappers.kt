@@ -139,11 +139,14 @@ fun CodeRepositorySettings.toCore() = CoreCodeRepositorySettings(
 
 fun CoreCodeHostSettings.toModel(): CodeHostSettings = when (this) {
     is CoreCodeHostSettings.GitHub -> CodeHostSettings.GitHub(settings.toModel())
+    is CoreCodeHostSettings.GitLab -> CodeHostSettings.GitLab(settings.toModel())
+    is CoreCodeHostSettings.AzureDevOps -> CodeHostSettings.AzureDevOps(settings.toModel())
 }
 
 fun CodeHostSettings.toCore(): CoreCodeHostSettings = when (this) {
     is CodeHostSettings.GitHub -> CoreCodeHostSettings.GitHub(settings.toCore())
-    is CodeHostSettings.GitLab, is CodeHostSettings.AzureDevOps -> notInCore()
+    is CodeHostSettings.GitLab -> CoreCodeHostSettings.GitLab(settings.toCore())
+    is CodeHostSettings.AzureDevOps -> CoreCodeHostSettings.AzureDevOps(settings.toCore())
 }
 
 fun CoreGitHubSettings.toModel() = GitHubSettings(
@@ -222,11 +225,14 @@ fun GitHubPushRestrictions.toCore() = CoreGitHubPushRestrictions(users, teams, a
 
 fun CoreCodeBranchRules.toModel(): CodeBranchRules = when (this) {
     is CoreCodeBranchRules.GitHub -> CodeBranchRules.GitHub(protection.toModel())
+    is CoreCodeBranchRules.GitLab -> CodeBranchRules.GitLab(branch.toModel())
+    is CoreCodeBranchRules.AzureDevOps -> CodeBranchRules.AzureDevOps(policies.toModel())
 }
 
 fun CodeBranchRules.toCore(): CoreCodeBranchRules = when (this) {
     is CodeBranchRules.GitHub -> CoreCodeBranchRules.GitHub(protection.toCore())
-    is CodeBranchRules.GitLab, is CodeBranchRules.AzureDevOps -> notInCore()
+    is CodeBranchRules.GitLab -> CoreCodeBranchRules.GitLab(branch.toCore())
+    is CodeBranchRules.AzureDevOps -> CoreCodeBranchRules.AzureDevOps(policies.toCore())
 }
 
 fun CodeSettingChange.toCore(): CoreCodeSettingChange = when (this) {
@@ -239,7 +245,9 @@ fun CodeSettingChange.toCore(): CoreCodeSettingChange = when (this) {
     is CodeSettingChange.Archived -> CoreCodeSettingChange.Archived(value)
     is CodeSettingChange.Flag -> CoreCodeSettingChange.Flag(flag.toCore(), isOn)
     is CodeSettingChange.GitHubMerge -> CoreCodeSettingChange.GitHubMerge(settings.toCore())
-    is CodeSettingChange.GitLabAccess, is CodeSettingChange.GitLabMerge, is CodeSettingChange.GitLabSquash -> notInCore()
+    is CodeSettingChange.GitLabAccess -> CoreCodeSettingChange.GitLabAccess(feature.toCore(), level.toCore())
+    is CodeSettingChange.GitLabMerge -> CoreCodeSettingChange.GitLabMergeMethod(method.toCore())
+    is CodeSettingChange.GitLabSquash -> CoreCodeSettingChange.GitLabSquash(option.toCore())
 }
 
 fun CoreGitHubSquashTitle.toModel(): GitHubSquashTitle = when (this) {

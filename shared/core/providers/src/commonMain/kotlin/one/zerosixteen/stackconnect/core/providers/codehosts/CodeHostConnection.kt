@@ -66,7 +66,7 @@ data class CodePullRequestCount(val count: Int, val isLowerBound: Boolean = fals
 interface CodeHostConnectionFactory {
     /**
      * [accountId] is what the network audit finds the name of the account by; leave it out before the account exists. A
-     * host this version cannot connect to answers `Refused(HOST_NOT_AVAILABLE)` to every call.
+     * host of a newer version of the app answers `Refused(HOST_NOT_AVAILABLE)` to every call.
      */
     fun codeHost(credentials: CodeHostCredentials, accountId: String? = null): CodeHostConnection
 }

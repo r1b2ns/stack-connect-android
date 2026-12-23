@@ -1,7 +1,6 @@
 package one.zerosixteen.stackconnect.core.providers
 
 import io.github.r1b2ns.stackcore.ServiceKind
-import io.github.r1b2ns.stackcore.StackException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -12,6 +11,7 @@ import one.zerosixteen.stackconnect.core.common.Outcome
 import one.zerosixteen.stackconnect.core.common.outcomeOf
 import one.zerosixteen.stackconnect.core.model.AppleCredentials
 import one.zerosixteen.stackconnect.core.model.CodeHostCredentials
+import one.zerosixteen.stackconnect.core.model.CodeHostKind
 import one.zerosixteen.stackconnect.core.model.FirebaseCredentials
 import one.zerosixteen.stackconnect.core.model.GooglePlayCredentials
 import one.zerosixteen.stackconnect.core.model.coreAccountId
@@ -22,6 +22,7 @@ import one.zerosixteen.stackconnect.core.providers.appstore.AppleSessionWatch
 import one.zerosixteen.stackconnect.core.providers.appstore.CoreAppStoreConnection
 import one.zerosixteen.stackconnect.core.providers.codehosts.CodeHostConnection
 import one.zerosixteen.stackconnect.core.providers.codehosts.CodeHostConnectionFactory
+import one.zerosixteen.stackconnect.core.providers.codehosts.CodeHostInput
 import one.zerosixteen.stackconnect.core.providers.codehosts.core.CoreCodeHostConnection
 import one.zerosixteen.stackconnect.core.providers.codehosts.core.toCoreOrNull
 import one.zerosixteen.stackconnect.core.providers.firebase.CoreFirebaseConnection
@@ -124,24 +125,20 @@ class CoreConnectionFactory(private val core: CoreConnectionDependencies) : Conn
         },
     )
 
-    // What the core says about a host it does not know is in the reason.
-    @Suppress("SwallowedException")
     override fun codeHost(credentials: CodeHostCredentials, accountId: String?): CodeHostConnection = CoreCodeHostConnection(
         credentials.host,
         CoreSession(core.connectivity, core.io) {
+            // An account from a newer version of the app.
             val host = credentials.host.toCoreOrNull() ?: throw AppError.Refused(Reason.HOST_NOT_AVAILABLE)
-            try {
-                core.connector.connectCodeHost(host, accountId ?: credentials.host.raw, credentials.toCore())
-            } catch (error: StackException.Unsupported) {
-                throw AppError.Refused(Reason.HOST_NOT_AVAILABLE, error.detail)
-            }
+            core.connector.connectCodeHost(host, accountId ?: credentials.host.raw, credentials.toCore())
         },
+        isSelfManaged = credentials.instanceUrl.let { it != null && it != CodeHostInput.GITLAB },
     )
 
     private fun CodeHostCredentials.toCore() = ConnectionCredentials(
         buildMap {
             put("token", token)
-            instanceUrl?.let { put("baseUrl", it) }
+            instanceUrl?.let { put(if (host == CodeHostKind.GITLAB) "instanceUrl" else "baseUrl", it) }
             organization?.let { put("organization", it) }
         },
     )

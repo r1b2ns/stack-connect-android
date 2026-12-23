@@ -1,11 +1,15 @@
 package one.zerosixteen.stackconnect.core.providers.codehosts.core
 
+import one.zerosixteen.stackconnect.core.model.CodeProjectWebhookCleanup
 import one.zerosixteen.stackconnect.core.model.CodeWebhook
 import one.zerosixteen.stackconnect.core.model.CodeWebhookAlert
 import one.zerosixteen.stackconnect.core.model.CodeWebhookConfig
+import one.zerosixteen.stackconnect.core.model.CodeWebhookTarget
+import io.github.r1b2ns.stackcore.CodeProjectWebhookCleanup as CoreCodeProjectWebhookCleanup
 import io.github.r1b2ns.stackcore.CodeWebhook as CoreCodeWebhook
 import io.github.r1b2ns.stackcore.CodeWebhookAlert as CoreCodeWebhookAlert
 import io.github.r1b2ns.stackcore.CodeWebhookConfig as CoreCodeWebhookConfig
+import io.github.r1b2ns.stackcore.CodeWebhookTarget as CoreCodeWebhookTarget
 
 fun CoreCodeWebhook.toModel() = CodeWebhook(
     id = id,
@@ -15,6 +19,10 @@ fun CoreCodeWebhook.toModel() = CodeWebhook(
 )
 
 fun CodeWebhookConfig.toCore() = CoreCodeWebhookConfig(url, secret, events)
+
+fun CoreCodeWebhookTarget.toModel() = CodeWebhookTarget(repositoryId, projectId, defaultBranch, actorIds, actorLogins)
+
+fun CodeProjectWebhookCleanup.toCore() = CoreCodeProjectWebhookCleanup(relayUrl, previousUrls, keeping)
 
 fun CodeWebhookAlert.toCore(): CoreCodeWebhookAlert = when (this) {
     CodeWebhookAlert.REVIEW_REQUESTED -> CoreCodeWebhookAlert.REVIEW_REQUESTED

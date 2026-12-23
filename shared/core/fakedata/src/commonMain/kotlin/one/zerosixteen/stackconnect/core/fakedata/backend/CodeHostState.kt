@@ -45,6 +45,12 @@ internal class CodeHostState(val host: CodeHostKind, val user: CodeHostUser, val
     val inbox = mutableListOf<CodeInboxItem>()
     val feed = mutableListOf<CodeFeedEvent>()
 
+    /** Azure DevOps. */
+    val answeredApprovals = mutableSetOf<String>()
+
+    /** Azure DevOps: by project. */
+    val projectWebhooks = mutableMapOf<String, MutableList<CodeWebhook>>()
+
     private var lastNumber = FIRST_NUMBER
 
     /** Numbers and ids of what is created in the demo. */
@@ -95,6 +101,9 @@ internal class CodeRepositoryState(var record: CodeHostRepository) {
 
     /** By run id. */
     val pending = mutableMapOf<String, List<CodePendingDeployment>>()
+
+    /** GitLab: by the id of the job a protected environment holds. */
+    val missingApprovals = mutableMapOf<String, UInt>()
     val pullRequests = mutableListOf<CodePullState>()
     val comments = mutableListOf<CodeComment>()
     val events = mutableListOf<CodeActivityEvent>()
@@ -104,11 +113,10 @@ internal class CodeRepositoryState(var record: CodeHostRepository) {
     val releases = mutableListOf<CodeRelease>()
     var settings: CodeRepositorySettings? = null
 
-    /** Those of GitLab and Azure DevOps, which the core has no types for yet. */
-    var ownSettings: OwnSettings? = null
-
     /** Archived, or disabled on Azure DevOps. */
-    val isArchived: Boolean get() = settings?.isArchived ?: ownSettings?.settings?.isArchived ?: false
+    val isArchived: Boolean get() = settings?.isArchived ?: false
+
+    /** By branch, or by pattern on GitLab. */
     val rules = mutableMapOf<String, CodeBranchRules>()
     val webhooks = mutableListOf<CodeWebhook>()
 

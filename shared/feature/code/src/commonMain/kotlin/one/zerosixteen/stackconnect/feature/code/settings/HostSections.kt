@@ -362,12 +362,12 @@ private fun PolicyBranch(own: AzureDevOpsSettings, state: SettingsState, actions
         val branches = state.branches.value.orEmpty().sortedBy {
             when {
                 it.isDefault -> 0
-                (own.branchPolicyCounts[it.name] ?: 0) > 0 -> 1
+                (own.branchPolicyCounts?.get(it.name) ?: 0) > 0 -> 1
                 else -> 2
             }
         }
         val rows = branches.map { branch ->
-            val count = own.branchPolicyCounts[branch.name] ?: 0
+            val count = own.branchPolicyCounts?.get(branch.name) ?: 0
             branch.copy(
                 about = if (count > 0) pluralStringResource(Res.plurals.code_repo_settings_azure_policy_count, count, count) else null,
                 date = null,

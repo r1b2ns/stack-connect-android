@@ -14,9 +14,13 @@ import io.github.r1b2ns.stackcore.codeReviewPositionMatches
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.runTest
 import one.zerosixteen.stackconnect.core.common.AppError
-import one.zerosixteen.stackconnect.core.common.AppError.Refused.Reason
 import one.zerosixteen.stackconnect.core.common.errorOrNull
+import one.zerosixteen.stackconnect.core.model.AzureBranchPolicies
+import one.zerosixteen.stackconnect.core.model.AzureBuildPolicy
+import one.zerosixteen.stackconnect.core.model.AzureDevOpsSettings
+import one.zerosixteen.stackconnect.core.model.AzureMergeType
 import one.zerosixteen.stackconnect.core.model.CodeBranch
+import one.zerosixteen.stackconnect.core.model.CodeBranchRules
 import one.zerosixteen.stackconnect.core.model.CodeCommit
 import one.zerosixteen.stackconnect.core.model.CodeDiffLine
 import one.zerosixteen.stackconnect.core.model.CodeDiffLineKind
@@ -24,6 +28,7 @@ import one.zerosixteen.stackconnect.core.model.CodeFileChange
 import one.zerosixteen.stackconnect.core.model.CodeFileChangeKind
 import one.zerosixteen.stackconnect.core.model.CodeHostCredentials
 import one.zerosixteen.stackconnect.core.model.CodeHostKind
+import one.zerosixteen.stackconnect.core.model.CodeHostSettings
 import one.zerosixteen.stackconnect.core.model.CodeHostUser
 import one.zerosixteen.stackconnect.core.model.CodeIssue
 import one.zerosixteen.stackconnect.core.model.CodeIssueFilter
@@ -40,14 +45,25 @@ import one.zerosixteen.stackconnect.core.model.CodePullRequest
 import one.zerosixteen.stackconnect.core.model.CodePullRequestDetail
 import one.zerosixteen.stackconnect.core.model.CodePullRequestState
 import one.zerosixteen.stackconnect.core.model.CodeRepository
+import one.zerosixteen.stackconnect.core.model.CodeRepositorySettings
 import one.zerosixteen.stackconnect.core.model.CodeRepositoryVisibility
 import one.zerosixteen.stackconnect.core.model.CodeRunJobCount
+import one.zerosixteen.stackconnect.core.model.CodeSettingChange
+import one.zerosixteen.stackconnect.core.model.CodeSettingsAccess
 import one.zerosixteen.stackconnect.core.model.CodeTagNameIssue
 import one.zerosixteen.stackconnect.core.model.CodeTaskListSegment
 import one.zerosixteen.stackconnect.core.model.CodeTaskProgress
 import one.zerosixteen.stackconnect.core.model.CodeWebhookAlert
 import one.zerosixteen.stackconnect.core.model.CodeWorkflowInput
 import one.zerosixteen.stackconnect.core.model.CodeWorkflowInputKind
+import one.zerosixteen.stackconnect.core.model.GitLabAccessLevel
+import one.zerosixteen.stackconnect.core.model.GitLabBranchAccess
+import one.zerosixteen.stackconnect.core.model.GitLabFeature
+import one.zerosixteen.stackconnect.core.model.GitLabFeatureAccess
+import one.zerosixteen.stackconnect.core.model.GitLabMergeMethod
+import one.zerosixteen.stackconnect.core.model.GitLabProtectedBranch
+import one.zerosixteen.stackconnect.core.model.GitLabSettings
+import one.zerosixteen.stackconnect.core.model.GitLabSquashOption
 import one.zerosixteen.stackconnect.core.model.id
 import one.zerosixteen.stackconnect.core.providers.CoreConnectionDependencies
 import one.zerosixteen.stackconnect.core.providers.CoreConnectionFactory
@@ -233,7 +249,7 @@ class CodeHostCoreRulesTest {
     }
 
     @Test
-    fun theRealCoreConnectsToGitHubAndRefusesTheOthersForNow() = runTest {
+    fun theRealCoreConnectsToTheThreeHosts() = runTest {
         val secrets = FakeSecretStore()
         val dependencies = CoreConnectionDependencies(
             RustCoreConnector({ null }),
@@ -246,9 +262,63 @@ class CodeHostCoreRulesTest {
         val factory = CoreConnectionFactory(dependencies)
 
         // The token would be sent to it, so an address without TLS is refused before any request.
-        val insecure = factory.codeHost(CodeHostCredentials(CodeHostKind.GITHUB, "fictional", instanceUrl = "http://example.com"))
-        assertIs<AppError.Unauthorized>(insecure.currentUser().errorOrNull())
-        val gitlab = factory.codeHost(CodeHostCredentials(CodeHostKind.GITLAB, "fictional", instanceUrl = "https://git.example.com"))
-        assertEquals(Reason.HOST_NOT_AVAILABLE, assertIs<AppError.Refused>(gitlab.currentUser().errorOrNull()).reason)
+        for (host in listOf(CodeHostKind.GITHUB, CodeHostKind.GITLAB)) {
+            val insecure = factory.codeHost(CodeHostCredentials(host, "fictional", instanceUrl = "http://example.com"))
+            assertIs<AppError.Unauthorized>(insecure.currentUser().errorOrNull())
+        }
+        val azure = factory.codeHost(CodeHostCredentials(CodeHostKind.AZURE_DEV_OPS, "fictional", organization = "north wind"))
+        assertIs<AppError.Unauthorized>(azure.currentUser().errorOrNull())
+    }
+
+    @Test
+    fun settingsOfTheThreeHostsSurviveTheWayToTheCore() = runTest {
+        fun settings(own: CodeHostSettings) = CodeRepositorySettings("skylight", access = CodeSettingsAccess.CAN_EDIT, hostSettings = own)
+        val branch = GitLabProtectedBranch("release/*", GitLabBranchAccess.NO_ONE, GitLabBranchAccess.DEVELOPERS, allowForcePush = true)
+        val gitLab = GitLabSettings(
+            GitLabFeature.entries.map { GitLabFeatureAccess(it, GitLabAccessLevel.PRIVATE) },
+            GitLabMergeMethod.MERGE,
+            GitLabSquashOption.NEVER,
+            listOf(branch),
+            approvalRules = 2,
+        )
+        val azure = AzureDevOpsSettings(mapOf("main" to 3), maximumFileSize = 1024)
+        for (own in listOf(
+            CodeHostSettings.GitLab(gitLab),
+            CodeHostSettings.AzureDevOps(azure),
+            CodeHostSettings.AzureDevOps(AzureDevOpsSettings()),
+        )) {
+            assertEquals(settings(own), settings(own).toCore().toModel())
+        }
+        val policies = AzureBranchPolicies(
+            "main",
+            requireMinimumReviewers = true,
+            minimumReviewers = 3,
+            mergeTypes = setOf(AzureMergeType.SQUASH, AzureMergeType.REBASE_MERGE),
+            builds = listOf(AzureBuildPolicy(7, "CI", isEnabled = true, isRequired = true, validMinutes = 60)),
+        )
+        val rulesOfBranches =
+            listOf(
+                CodeBranchRules.GitLab(branch),
+                CodeBranchRules.AzureDevOps(policies),
+                CodeBranchRules.AzureDevOps(policies.copy(mergeTypes = null)),
+            )
+        for (own in rulesOfBranches) assertEquals(own, own.toCore().toModel())
+
+        suspend fun changed(change: CodeSettingChange) =
+            (rules.settingsApplying(settings(CodeHostSettings.GitLab(gitLab)), change).hostSettings as CodeHostSettings.GitLab).settings
+        assertEquals(GitLabMergeMethod.FAST_FORWARD, changed(CodeSettingChange.GitLabMerge(GitLabMergeMethod.FAST_FORWARD)).mergeMethod)
+        assertEquals(GitLabSquashOption.ALWAYS, changed(CodeSettingChange.GitLabSquash(GitLabSquashOption.ALWAYS)).squashOption)
+        val access = changed(CodeSettingChange.GitLabAccess(GitLabFeature.WIKI, GitLabAccessLevel.DISABLED)).features
+        assertEquals(listOf(GitLabFeature.WIKI), access.filter { it.level == GitLabAccessLevel.DISABLED }.map { it.feature })
+    }
+
+    @Test
+    fun theEventsOfAProjectAreApartFromThoseOfARepository() = runTest {
+        for (host in hosts) {
+            val events = rules.webhookEvents(host, CodeWebhookAlert.entries)
+            val project = rules.webhookProjectEvents(host, events)
+            assertEquals(host == CodeHostKind.AZURE_DEV_OPS, project.isNotEmpty(), "$host")
+            assertEquals(events.toSet(), (project + rules.webhookRepositoryEvents(host, events)).toSet())
+        }
     }
 }

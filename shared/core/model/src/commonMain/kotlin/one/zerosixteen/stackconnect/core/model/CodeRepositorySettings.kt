@@ -295,8 +295,8 @@ data class GitLabProtectedBranch(
 )
 
 data class AzureDevOpsSettings(
-    /** How many policies each branch has, for those that have one. */
-    val branchPolicyCounts: Map<String, Int> = emptyMap(),
+    /** How many policies each branch has, for those that have one; `null` when they could not be read. */
+    val branchPolicyCounts: Map<String, Int>? = null,
     /** In bytes; `null` without a limit. */
     val maximumFileSize: Long? = null,
 )

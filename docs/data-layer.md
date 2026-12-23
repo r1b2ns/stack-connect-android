@@ -73,7 +73,14 @@ do not close it, and ask `CodeHostConnections` each time instead of keeping it. 
   webhook is created.
 - `CodeHostRules` answers what the core knows without a request: stages of a run, version names, the state of the merge button.
 - To check a new token: `connectionFactory.codeHost(credentials).use { it.currentUser() }`.
-- A host that this version cannot connect to answers `Refused(HOST_NOT_AVAILABLE)`. Today that is GitLab and Azure DevOps.
+- The core reads what the user types: `CodeHostInput`. Store the organization of Azure DevOps with
+  `canonicalOrganization(typed, currentUser().login)`: the paths of the repositories start with it.
+- `Offline` means that the device has no connection. The core also says it for a server whose name does not resolve;
+  `CodeHostSession` asks `Connectivity` and answers `Refused(HOST_NOT_FOUND)` or `Network` instead.
+- Approvals: `deployments.pending` and `review` are of GitHub, `decide` and `playJob` of GitLab. `decidePipelineApproval` is of
+  Azure DevOps and needs the ids of the event of the approval, so only a push can use it.
+- Azure DevOps sends some events for a whole project: split them with `CodeHostRules.webhookProjectEvents` and
+  `webhookRepositoryEvents`, and ask `webhooks.canDeleteForProject` before `ensureForProject`.
 - After a merge call `CodeRepositoryRepository.recordMerge`, after a rename `repositoryChanged`.
 - Bind `CodeRepositoryHooks` to remove what a feature made on the host when a repository is no longer imported.
 
@@ -131,9 +138,6 @@ SQLite and the core load on the desktop JVM only, so tests that need them go to 
 
 ## Not there yet
 
-- Code hosts: only GitHub connects (core 1.8.0). GitLab and Azure DevOps need a newer core and no change in the features. Core
-  1.8.0 has no types for their repository settings either: the demo answers with those of `core/model` through
-  `OwnRepositorySettings`, which goes away with the core that has the three hosts.
 - CI runs are not reported to the push service, and no `CodeRepositoryHooks` is bound: both belong to push.
 - "Sign in with Google": `NoGoogleSignIn` stands in for it, so only service accounts connect.
 - Push, notifications, widgets and deliveries: only the extension points above. Push settings of an imported backup
