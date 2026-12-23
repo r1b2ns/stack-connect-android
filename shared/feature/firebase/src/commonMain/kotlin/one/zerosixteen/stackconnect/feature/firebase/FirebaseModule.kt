@@ -40,7 +40,7 @@ val firebaseModule: Module = module {
     single { FirebaseAccess(get(), get(), get(), get(), get(), get()) }
     single { ServiceOrder(get()) }
     single { AppEvents() }
-    single { RemoteConfigVersions(get()) }
+    single { RemoteConfigVersions(get(), get(ApplicationScope)) }
     single { Campaigns(get(), get<StackDatabase>().campaignDao(), get()) }
     single { RemoteConfigRepository(get(), get(), get(ApplicationScope)) }
     viewModel { (accountId: String) -> ProjectListViewModel(accountId, get(), get(), get(), get()) }

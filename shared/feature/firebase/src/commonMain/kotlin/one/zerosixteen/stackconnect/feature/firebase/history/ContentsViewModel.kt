@@ -8,7 +8,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import one.zerosixteen.stackconnect.core.analytics.AnalyticsTracker
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsButton
@@ -86,8 +85,6 @@ class ContentsViewModel(
 
     fun reloadList() {
         tap(AnalyticsButton.RELOAD_LIST)
-        viewModelScope.launch {
-            val _ = versions.refresh(accountId, projectId)
-        }
+        versions.reload(accountId, projectId)
     }
 }

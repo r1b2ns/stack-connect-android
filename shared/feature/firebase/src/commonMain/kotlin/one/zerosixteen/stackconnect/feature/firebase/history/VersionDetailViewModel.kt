@@ -190,8 +190,6 @@ class VersionDetailViewModel(
     /** Firebase dropped the version since the list was read. */
     fun reloadList() {
         tap(AnalyticsButton.RELOAD_LIST)
-        viewModelScope.launch {
-            val _ = versions.refresh(accountId, projectId)
-        }
+        versions.reload(accountId, projectId)
     }
 }

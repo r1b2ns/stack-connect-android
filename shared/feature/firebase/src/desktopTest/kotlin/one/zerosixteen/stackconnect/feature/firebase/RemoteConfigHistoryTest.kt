@@ -1,10 +1,14 @@
 package one.zerosixteen.stackconnect.feature.firebase
 
+import androidx.lifecycle.viewModelScope
 import io.github.r1b2ns.stackcore.RemoteConfigSnapshotInfo
 import io.github.r1b2ns.stackcore.RemoteConfigValueContent
 import io.github.r1b2ns.stackcore.RemoteConfigVersionInfo
 import io.github.r1b2ns.stackcore.RemoteConfigVersionPage
 import io.ktor.client.request.parameter
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.withTimeout
 import one.zerosixteen.stackconnect.core.common.AppError
 import one.zerosixteen.stackconnect.core.common.AppError.Refused.Reason
 import one.zerosixteen.stackconnect.core.common.Outcome
@@ -32,6 +36,7 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.days
+import kotlin.time.Duration.Companion.seconds
 
 class RemoteConfigHistoryTest {
     private fun Demo.versions(isPicker: Boolean = false, project: String = TRAILHEAD) =
@@ -190,6 +195,29 @@ class RemoteConfigHistoryTest {
         assertIs<VersionContent.NoEarlier>(version("110", MOSAIC).state.until { it.content != null }.content)
         assertTrue(version("109", MOSAIC).state.until { it.isExpired }.isExpired)
         assertTrue(version("7").state.until { it.isExpired }.isExpired)
+    }
+
+    @Test
+    fun theListIsReadAgainAlthoughTheExpiredVersionCloses() = demoTest {
+        val asked = CompletableDeferred<Unit>()
+        val answer = CompletableDeferred<Unit>()
+        val done = CompletableDeferred<Unit>()
+        val model = version("7")
+        model.state.until { it.isExpired }
+        answer { real ->
+            object : FirebaseConnection by real {
+                override suspend fun versions(projectId: String, pageToken: String?): Outcome<RemoteConfigVersionPage> {
+                    val _ = asked.complete(Unit)
+                    answer.await()
+                    return real.versions(projectId, pageToken).also { val _ = done.complete(Unit) }
+                }
+            }
+        }
+        model.reloadList()
+        withTimeout(20.seconds) { asked.await() }
+        model.viewModelScope.cancel()
+        val _ = answer.complete(Unit)
+        withTimeout(20.seconds) { done.await() }
     }
 
     @Test

@@ -2,9 +2,11 @@ package one.zerosixteen.stackconnect.feature.firebase.history
 
 import io.github.r1b2ns.stackcore.RemoteConfigSnapshotInfo
 import io.github.r1b2ns.stackcore.RemoteConfigVersionInfo
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import one.zerosixteen.stackconnect.core.common.AppError
@@ -24,7 +26,7 @@ data class VersionList(val versions: List<RemoteConfigVersionInfo>? = null, val 
 }
 
 /** The published versions of the projects, shared by the screens of the history. Nothing is stored. */
-class RemoteConfigVersions(private val connections: AccountConnections) {
+class RemoteConfigVersions(private val connections: AccountConnections, private val scope: CoroutineScope) {
     private class Project {
         val list = MutableStateFlow(VersionList())
         val lock = Mutex()
@@ -55,6 +57,11 @@ class RemoteConfigVersions(private val connections: AccountConnections) {
             val page = history(accountId, projectId).versions().getOrThrow()
             project.list.value = VersionList(page.versions, page.nextPageToken)
         }
+    }
+
+    /** [refresh] for a screen that closes at once: it goes on without it. */
+    fun reload(accountId: String, projectId: String) {
+        val _ = scope.launch { refresh(accountId, projectId) }
     }
 
     suspend fun loadMore(accountId: String, projectId: String): Outcome<Unit> = storageOutcome {
