@@ -4,10 +4,12 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import androidx.navigation.toRoute
 import one.zerosixteen.stackconnect.core.navigation.FeatureEntry
+import one.zerosixteen.stackconnect.core.navigation.FirebaseAnalyticsRoute
 import one.zerosixteen.stackconnect.core.navigation.FirebaseProjectRoute
 import one.zerosixteen.stackconnect.core.navigation.FirebaseProjectsRoute
 import one.zerosixteen.stackconnect.core.navigation.Navigator
 import one.zerosixteen.stackconnect.core.navigation.RemoteConfigRoute
+import one.zerosixteen.stackconnect.feature.firebase.analytics.Dashboard
 import one.zerosixteen.stackconnect.feature.firebase.apps.AppDetail
 import one.zerosixteen.stackconnect.feature.firebase.apps.AppListPanes
 import one.zerosixteen.stackconnect.feature.firebase.apps.NewApp
@@ -20,6 +22,7 @@ import one.zerosixteen.stackconnect.feature.firebase.history.ValueKey
 import one.zerosixteen.stackconnect.feature.firebase.history.VersionContents
 import one.zerosixteen.stackconnect.feature.firebase.history.VersionDetail
 import one.zerosixteen.stackconnect.feature.firebase.history.VersionListPanes
+import one.zerosixteen.stackconnect.feature.firebase.messaging.Messaging
 import one.zerosixteen.stackconnect.feature.firebase.project.ProjectDetail
 import one.zerosixteen.stackconnect.feature.firebase.projects.ProjectListPanes
 
@@ -41,6 +44,12 @@ internal class FirebaseEntry : FeatureEntry {
         }
         remoteConfig(navigator)
         remoteConfigHistory(navigator)
+        composable<MessagingRoute> { entry ->
+            entry.toRoute<MessagingRoute>().let { Messaging(it.accountId, it.projectId, navigator) }
+        }
+        composable<FirebaseAnalyticsRoute> { entry ->
+            entry.toRoute<FirebaseAnalyticsRoute>().let { Dashboard(it.accountId, it.projectId, navigator) }
+        }
     }
 }
 
