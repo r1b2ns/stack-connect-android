@@ -43,7 +43,6 @@ import one.zerosixteen.stackconnect.core.designsystem.component.StackCard
 import one.zerosixteen.stackconnect.core.designsystem.component.StackCopyableRow
 import one.zerosixteen.stackconnect.core.designsystem.component.StackCountTile
 import one.zerosixteen.stackconnect.core.designsystem.component.StackEmptyState
-import one.zerosixteen.stackconnect.core.designsystem.component.StackLargeTopAppBar
 import one.zerosixteen.stackconnect.core.designsystem.component.StackLoading
 import one.zerosixteen.stackconnect.core.designsystem.component.StackPlaceholderRow
 import one.zerosixteen.stackconnect.core.designsystem.component.StackRow
@@ -52,6 +51,7 @@ import one.zerosixteen.stackconnect.core.designsystem.component.StackSectionFoot
 import one.zerosixteen.stackconnect.core.designsystem.component.StackSectionHeader
 import one.zerosixteen.stackconnect.core.designsystem.component.StackSegmentedChoice
 import one.zerosixteen.stackconnect.core.designsystem.component.StackSnackbarState
+import one.zerosixteen.stackconnect.core.designsystem.component.StackTopAppBar
 import one.zerosixteen.stackconnect.core.designsystem.component.withExtra
 import one.zerosixteen.stackconnect.core.designsystem.icon.StackIconTile
 import one.zerosixteen.stackconnect.core.designsystem.icon.generated.StackIcons
@@ -143,7 +143,7 @@ internal fun RevenueScreen(
     modifier: Modifier = Modifier,
 ) {
     StackScaffold(
-        topBar = { StackLargeTopAppBar(stringResource(Res.string.revenue), it, onBack = actions.onBack) },
+        topBar = { StackTopAppBar(stringResource(Res.string.revenue), onBack = actions.onBack, scrollBehavior = it) },
         modifier = modifier,
         snackbar = snackbar,
     ) { padding ->

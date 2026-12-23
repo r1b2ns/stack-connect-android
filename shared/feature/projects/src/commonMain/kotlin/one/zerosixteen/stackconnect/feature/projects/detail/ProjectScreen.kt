@@ -27,6 +27,7 @@ import one.zerosixteen.stackconnect.core.appstoreui.ProjectLookTile
 import one.zerosixteen.stackconnect.core.designsystem.component.ButtonEmphasis
 import one.zerosixteen.stackconnect.core.designsystem.component.RowAction
 import one.zerosixteen.stackconnect.core.designsystem.component.RowPosition
+import one.zerosixteen.stackconnect.core.designsystem.component.ScreenKind
 import one.zerosixteen.stackconnect.core.designsystem.component.StackAction
 import one.zerosixteen.stackconnect.core.designsystem.component.StackCollapsibleHeader
 import one.zerosixteen.stackconnect.core.designsystem.component.StackConfirmDialog
@@ -111,6 +112,7 @@ internal fun ProjectScreen(state: ProjectState, actions: ProjectActions, snackba
             )
         },
         modifier = modifier,
+        kind = ScreenKind.TOP_LEVEL,
         snackbar = snackbar,
     ) { padding ->
         when {
