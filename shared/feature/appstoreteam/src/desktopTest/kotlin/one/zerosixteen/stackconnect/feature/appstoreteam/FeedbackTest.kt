@@ -7,6 +7,7 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsAction
+import one.zerosixteen.stackconnect.core.common.AppError
 import one.zerosixteen.stackconnect.core.model.AccountPermission
 import one.zerosixteen.stackconnect.core.model.BetaFeedbackKind
 import one.zerosixteen.stackconnect.core.model.BetaFeedbackModel
@@ -19,6 +20,7 @@ import one.zerosixteen.stackconnect.feature.appstoreteam.feedback.FeedbackSource
 import one.zerosixteen.stackconnect.feature.appstoreteam.feedback.exportName
 import one.zerosixteen.stackconnect.feature.appstoreteam.feedback.imageExtension
 import one.zerosixteen.stackconnect.feature.appstoreteam.feedback.systemName
+import one.zerosixteen.stackconnect.feature.appstoreteam.feedback.toShareProblem
 import one.zerosixteen.stackconnect.feature.appstoreteam.feedback.uptimeText
 import org.koin.core.parameter.parametersOf
 import java.io.File
@@ -27,6 +29,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
+import kotlin.test.assertNotEquals
 import kotlin.test.assertNotNull
 import kotlin.time.Instant
 
@@ -85,6 +88,12 @@ class FeedbackTest {
         assertEquals(setOf("crashlog.crash", "feedback.json"), entries.keys)
         val log = assertIs<CrashLogState.Loaded>(detail.state.until { it.log is CrashLogState.Loaded }.log)
         assertEquals(entries["crashlog.crash"], log.text)
+    }
+
+    @Test
+    fun aCrashWithoutAConnectionDoesNotSpeakOfAScreenshot() {
+        val error = AppError.Network()
+        assertNotEquals(error.toShareProblem(BetaFeedbackKind.SCREENSHOT).text, error.toShareProblem(BetaFeedbackKind.CRASH).text)
     }
 
     @Test

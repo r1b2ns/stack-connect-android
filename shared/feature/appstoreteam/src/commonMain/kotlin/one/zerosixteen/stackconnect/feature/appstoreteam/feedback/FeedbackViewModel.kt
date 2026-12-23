@@ -174,7 +174,7 @@ internal abstract class FeedbackViewModel(
                 action?.let { track(it, outcome, details) }
                 when (outcome) {
                     is Outcome.Success -> files.send(Export(outcome.value, type, saves))
-                    is Outcome.Failure -> show(outcome.error.toShareProblem())
+                    is Outcome.Failure -> show(outcome.error.toShareProblem(source.kind))
                 }
             } finally {
                 current.update { it.copy(isPreparing = false) }
@@ -210,11 +210,12 @@ private const val GONE = "feedback"
 
 internal fun BetaFeedbackModel.isExpired(now: Instant): Boolean = screenshots.any { it.isExpired(now) }
 
-private fun AppError.toShareProblem(): Problem {
+/** Only screenshots are downloaded from somewhere else: without a connection the log of a crash has the usual words. */
+internal fun AppError.toShareProblem(kind: BetaFeedbackKind): Problem {
     val text = when {
         this is AppError.Validation && field == NO_SCREENSHOTS -> Res.string.this_feedback_has_no_screenshots_to
         this is AppError.Validation && field == GONE -> Res.string.this_feedback_is_no_longer_available_on
-        this is AppError.Network -> Res.string.the_screenshot_couldnt_be_downloaded
+        this is AppError.Network && kind == BetaFeedbackKind.SCREENSHOT -> Res.string.the_screenshot_couldnt_be_downloaded
         else -> null
     }
     val problem = text?.let { Problem(UiText.of(it), category = errorCategory) } ?: toProblem()
