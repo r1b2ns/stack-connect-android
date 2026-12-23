@@ -61,6 +61,7 @@ internal class AscVersions(private val team: FakeStore<AscState>) : AppStoreVers
                 versionString = versionString ?: it.versionString,
                 copyright = copyright ?: it.copyright,
                 releaseType = releaseType ?: it.releaseType,
+                earliestReleaseDate = earliestReleaseDate ?: it.earliestReleaseDate,
             )
         }
     }

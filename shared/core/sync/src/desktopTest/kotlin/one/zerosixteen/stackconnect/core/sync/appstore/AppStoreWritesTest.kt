@@ -28,6 +28,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.time.Instant
 
 /** A change reaches App Store Connect once, whatever the taps, the retries and the answers that get lost. */
 class AppStoreWritesTest {
@@ -203,6 +204,17 @@ class AppStoreWritesTest {
         val texts = metadata.observeLocalizations(ACCOUNT, "v1").first().orEmpty()
         assertEquals("trail" to "Walk", texts.first { it.id == "en" }.let { it.keywords to it.description })
         assertEquals(null, texts.first { it.id == "pt" }.keywords)
+    }
+
+    @Test
+    fun theDateOfAScheduledReleaseIsStored() = test {
+        val version = service.version("v1", AppStoreState.PREPARE_FOR_SUBMISSION)
+        apps.refreshVersions(ACCOUNT, APP).getOrThrow()
+        val date = Instant.parse("2026-02-01T15:00:00Z")
+        writer.update(account, version, releaseType = "SCHEDULED", earliestReleaseDate = date).getOrThrow()
+        assertEquals("SCHEDULED" to date, stored("v1")?.let { it.releaseType to it.earliestReleaseDate })
+        writer.update(account, version, copyright = "2026 Northwind").getOrThrow()
+        assertEquals(date, stored("v1")?.earliestReleaseDate)
     }
 }
 

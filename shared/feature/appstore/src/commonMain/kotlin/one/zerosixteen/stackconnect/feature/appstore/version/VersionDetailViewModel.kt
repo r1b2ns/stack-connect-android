@@ -85,6 +85,9 @@ data class VersionDetailState(
     val name: String? get() = version?.versionString
     val release: ReleaseType get() = ReleaseType.fromRaw(version?.releaseType)
 
+    /** When a scheduled version goes out, `null` for the other ways. */
+    val releaseDate: Instant? get() = version?.earliestReleaseDate?.takeIf { release == ReleaseType.SCHEDULED }
+
     /** Only a version that is out has something to follow. */
     val showsPhasedRelease: Boolean
         get() = version?.appStoreState == AppStoreState.READY_FOR_SALE &&
@@ -117,9 +120,10 @@ data class ReleaseOptions(
     val isDateInPast: Boolean = false,
     val failure: UiText? = null,
     val initialType: ReleaseType = type,
-    val initialDate: Instant = date,
+    /** The date App Store Connect has. Without one, a scheduled release always has something to save. */
+    val savedDate: Instant? = null,
 ) {
-    val hasChanges: Boolean get() = type != initialType || (type == ReleaseType.SCHEDULED && date != initialDate)
+    val hasChanges: Boolean get() = type != initialType || (type == ReleaseType.SCHEDULED && date != savedDate)
 }
 
 class VersionDetailViewModel(
@@ -318,10 +322,12 @@ class VersionDetailViewModel(
     fun openRelease() {
         tap(AnalyticsButton.RELEASE_OPTIONS)
         if (!mayEdit(Res.string.you_dont_have_permission_to_edit_app_a044)) return
-        // The API does not tell the date that was saved: the next full hour is a start.
+        val now = clock.now()
+        val saved = state.value.releaseDate
+        // Without a saved date the next full hour is a start.
         val hour = 1.hours.inWholeMilliseconds
-        val next = Instant.fromEpochMilliseconds((clock.now().toEpochMilliseconds() / hour + 1) * hour)
-        openSheet.value = VersionSheet.Release(ReleaseOptions(state.value.release, next))
+        val date = saved ?: Instant.fromEpochMilliseconds((now.toEpochMilliseconds() / hour + 1) * hour)
+        openSheet.value = VersionSheet.Release(ReleaseOptions(state.value.release, date, isDateInPast = date <= now, savedDate = saved))
     }
 
     fun choose(type: ReleaseType) {
@@ -335,12 +341,12 @@ class VersionDetailViewModel(
         val options = (openSheet.value as? VersionSheet.Release)?.options ?: return
         val version = state.value.version ?: return
         val isScheduled = options.type == ReleaseType.SCHEDULED
-        if (isScheduled && options.date <= clock.now()) {
-            changeRelease { it.copy(isDateInPast = true) }
+        if (!options.hasChanges) {
+            closeSheet()
             return
         }
-        if (!options.hasChanges && !isScheduled) {
-            closeSheet()
+        if (isScheduled && options.date <= clock.now()) {
+            changeRelease { it.copy(isDateInPast = true) }
             return
         }
         changeRelease { it.copy(failure = null) }

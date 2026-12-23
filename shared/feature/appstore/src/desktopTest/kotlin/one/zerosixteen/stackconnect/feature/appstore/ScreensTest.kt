@@ -13,6 +13,7 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.v2.runSkikoComposeUiTest
 import androidx.compose.ui.test.waitUntilAtLeastOneExists
@@ -43,6 +44,7 @@ import one.zerosixteen.stackconnect.feature.appstore.reviews.AllReviewsPanes
 import one.zerosixteen.stackconnect.feature.appstore.reviews.AppReviewsPanes
 import one.zerosixteen.stackconnect.feature.appstore.submissions.SubmissionsPanes
 import one.zerosixteen.stackconnect.feature.appstore.templates.ReplyTemplates
+import one.zerosixteen.stackconnect.feature.appstore.version.VersionDetail
 import one.zerosixteen.stackconnect.feature.appstore.version.VersionListPanes
 import org.koin.compose.KoinIsolatedContext
 import java.util.Locale
@@ -131,6 +133,19 @@ class ScreensTest {
     }
 
     @Test
+    fun theDateOfAScheduledReleaseIsOnTheVersionAndInItsEditor() {
+        val content: @Composable () -> Unit = { VersionDetail(STUDIO, ORBIT, ORBIT_DRAFT, navigator, onBack = null) }
+        everywhere("Scheduled release · ", content)
+        // Without the bar at the bottom, which covers the row on a phone until the page is scrolled to its end.
+        screen(WIDE, content = content) {
+            waitFor("Scheduled release · ")
+            onNodeWithText("App Store version release").performScrollTo().performClick()
+            waitFor("Release time")
+            onNodeWithText("can't be read", substring = true).assertDoesNotExist()
+        }
+    }
+
+    @Test
     fun theReviews() {
         everywhere("Saved my weekend") { AppReviewsPanes(STUDIO, TRAILHEAD, navigator) }
         everywhere("Crashes since the update") { AllReviewsPanes(navigator) }
@@ -164,6 +179,7 @@ class ScreensTest {
     private companion object {
         val PHONE = Size(420f, 900f)
         val WIDE = Size(1280f, 900f)
+        const val ORBIT_DRAFT = "ver-orbit-focus-mac-os-3.0.0"
 
         /** It has no templates. */
         const val LEDGER_ACCOUNT = "fake.asc.personal"

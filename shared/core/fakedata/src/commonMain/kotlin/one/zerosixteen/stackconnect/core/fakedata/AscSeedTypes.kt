@@ -54,6 +54,8 @@ internal data class AscVersionSeed(
     val createdDaysAgo: Double,
     val build: String,
     val releaseType: String = "AFTER_APPROVAL",
+    /** For the release type `SCHEDULED`. */
+    val releasesInDays: Double? = null,
     /** The day of an active phased release. */
     val phasedDay: Int? = null,
     val submittedDaysAgo: Double? = null,

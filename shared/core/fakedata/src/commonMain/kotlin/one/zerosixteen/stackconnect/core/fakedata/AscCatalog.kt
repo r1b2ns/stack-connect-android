@@ -92,6 +92,7 @@ internal class AscCatalog(
                 versionString = seed.version,
                 copyright = "© ${created.toString().take(4)} ${team.name}",
                 releaseType = seed.releaseType,
+                earliestReleaseDate = seed.releasesInDays?.let { clock.daysFromNow(it) },
                 createdDate = created,
                 appId = app.id,
             ),

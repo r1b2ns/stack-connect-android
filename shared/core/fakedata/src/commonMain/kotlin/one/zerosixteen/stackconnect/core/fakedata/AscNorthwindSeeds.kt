@@ -402,7 +402,7 @@ private val orbit get() = AscAppSeed(
     secondaryCategory = "DEVELOPER_TOOLS",
     hasIPad = false,
     versions = listOf(
-        AscVersionSeed(platform = "MAC_OS", version = "3.0.0", state = "PREPARE_FOR_SUBMISSION", createdDaysAgo = 3.0, build = "3001"),
+        AscVersionSeed(platform = "MAC_OS", version = "3.0.0", state = "PREPARE_FOR_SUBMISSION", createdDaysAgo = 3.0, build = "3001", releaseType = "SCHEDULED", releasesInDays = 9.0),
         AscVersionSeed(platform = "MAC_OS", version = "2.9.4", state = "READY_FOR_SALE", createdDaysAgo = 52.0, build = "2940", submittedDaysAgo = 50.0),
     ),
     texts = listOf(

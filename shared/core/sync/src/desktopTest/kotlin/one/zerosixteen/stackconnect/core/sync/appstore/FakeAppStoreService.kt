@@ -67,6 +67,14 @@ internal class FakeAppStoreService(private val connection: FakeConnection = Fake
                 .also { versions += it }
         }
 
+        override suspend fun updateVersion(
+            id: String,
+            versionString: String?,
+            copyright: String?,
+            releaseType: String?,
+            earliestReleaseDate: Instant?,
+        ) = write("update $id") { }
+
         override suspend fun submitForReview(appId: String, versionId: String, platform: AppPlatform?) =
             write("submit $versionId") { set(versionId, AppStoreState.WAITING_FOR_REVIEW) }
 

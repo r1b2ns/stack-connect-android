@@ -49,7 +49,6 @@ import one.zerosixteen.stackconnect.core.model.AppStoreLocalizationModel
 import one.zerosixteen.stackconnect.core.resources.Res
 import one.zerosixteen.stackconnect.core.resources.android_date_in_past
 import one.zerosixteen.stackconnect.core.resources.android_release_time
-import one.zerosixteen.stackconnect.core.resources.android_saved_date_unknown
 import one.zerosixteen.stackconnect.core.resources.app_store_version_release
 import one.zerosixteen.stackconnect.core.resources.asString
 import one.zerosixteen.stackconnect.core.resources.cancel
@@ -168,12 +167,14 @@ private fun ReleaseDate(options: ReleaseOptions, isSaving: Boolean, onChoose: (I
         onClick = { open = DatePart.TIME },
         enabled = !isSaving,
     )
-    Text(
-        stringResource(if (options.isDateInPast) Res.string.android_date_in_past else Res.string.android_saved_date_unknown),
-        Modifier.padding(horizontal = Spacing.l, vertical = Spacing.s).semantics { liveRegion = LiveRegionMode.Polite },
-        color = if (options.isDateInPast) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
-        style = MaterialTheme.typography.bodySmall,
-    )
+    if (options.isDateInPast) {
+        Text(
+            stringResource(Res.string.android_date_in_past),
+            Modifier.padding(horizontal = Spacing.l, vertical = Spacing.s).semantics { liveRegion = LiveRegionMode.Polite },
+            color = MaterialTheme.colorScheme.error,
+            style = MaterialTheme.typography.bodySmall,
+        )
+    }
     when (open) {
         DatePart.DAY -> StackDateDialog(
             local

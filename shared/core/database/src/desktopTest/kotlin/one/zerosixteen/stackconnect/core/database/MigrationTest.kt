@@ -48,10 +48,12 @@ class MigrationTest {
 
     private fun create(schema: Int, fill: (SQLiteConnection) -> Unit) {
         val export = File("schemas/${StackDatabase::class.qualifiedName}/$schema.json").readText()
-        val database = Json.parseToJsonElement(export).jsonObject.getValue("database").jsonObject
+        val schemaExport = Json.parseToJsonElement(export).jsonObject
+        val database = schemaExport.getValue("database").jsonObject
         val connection = BundledSQLiteDriver().open(file.path)
         try {
-            database.getValue("entities").jsonArray.map { it.jsonObject }.forEach { table ->
+            database.getValue("entities").jsonArray.forEach { entity ->
+                val table = entity.jsonObject
                 val name = table.getValue("tableName").jsonPrimitive.content
                 val statements = listOf<JsonElement>(table) + table["indices"]?.jsonArray.orEmpty()
                 statements.forEach { connection.execSQL(it.sql("createSql").replace("\${TABLE_NAME}", name)) }

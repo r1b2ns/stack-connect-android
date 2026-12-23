@@ -23,11 +23,13 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.days
+import kotlin.time.Instant
 
 class FakeAppStoreConnectTest {
     private val demo = FakeConnections()
     private val trailhead = "6479201101"
     private val ledger = "6479201102"
+    private val orbit = "6479201105"
 
     @Test
     fun eachTeamHasItsApps() = runTest {
@@ -138,6 +140,17 @@ class FakeAppStoreConnectTest {
                 .whatsNew,
         )
         assertNotNull(connection.reviewContact(created.id).value)
+    }
+
+    @Test
+    fun theDateOfAScheduledReleaseIsReadBack() = runTest {
+        val connection = demo.appStore()
+        val scheduled = connection.versions(orbit).value.first { it.releaseType == "SCHEDULED" }
+        assertNotNull(scheduled.earliestReleaseDate)
+        val date = Instant.parse("2027-02-01T15:00:00Z")
+        connection.updateVersion(scheduled.id, earliestReleaseDate = date).value
+        val changed = connection.versions(orbit).value.first { it.id == scheduled.id }
+        assertEquals(date, changed.earliestReleaseDate)
     }
 
     @Test

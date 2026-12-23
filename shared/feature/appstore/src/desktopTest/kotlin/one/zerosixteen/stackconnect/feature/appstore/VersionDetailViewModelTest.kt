@@ -134,6 +134,32 @@ class VersionDetailViewModelTest {
     }
 
     @Test
+    fun theSavedDateOfAScheduledReleaseIsShownAndChanged() = demoTest {
+        val version = version(ORBIT, AppStoreState.PREPARE_FOR_SUBMISSION)
+        val saved = assertNotNull(version.earliestReleaseDate)
+        val detail = detail(ORBIT, version.id)
+        assertEquals(saved, detail.state.until { it.isEditable && !it.isRefreshing }.releaseDate)
+        detail.openRelease()
+        val options = assertIs<VersionSheet.Release>(detail.sheet.value).options
+        assertEquals(ReleaseType.SCHEDULED to saved, options.type to options.date)
+        assertFalse(options.hasChanges || options.isDateInPast)
+        detail.saveRelease()
+        assertNull(detail.sheet.value)
+        assertEquals(0, tracker.count(AnalyticsAction.UPDATE_RELEASE_TYPE), "Nothing changed, nothing is sent")
+
+        detail.openRelease()
+        detail.choose(saved + 24.hours)
+        detail.saveRelease()
+        detail.state.until { it.releaseDate == saved + 24.hours }
+        detail.isWriting.until { !it }
+        detail.openRelease()
+        assertEquals(saved + 24.hours, assertIs<VersionSheet.Release>(detail.sheet.value).options.date)
+        detail.choose(ReleaseType.MANUAL)
+        detail.saveRelease()
+        assertNull(detail.state.until { it.release == ReleaseType.MANUAL }.releaseDate)
+    }
+
+    @Test
     fun aPhasedReleaseIsTakenBackBeforeTheVersionIsOut() = demoTest {
         val detail = detail(TRAILHEAD, newVersion().id)
         detail.state.until { it.isEditable && !it.isRefreshing }

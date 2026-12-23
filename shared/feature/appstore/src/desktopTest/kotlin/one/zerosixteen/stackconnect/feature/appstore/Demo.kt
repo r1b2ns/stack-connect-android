@@ -73,6 +73,7 @@ const val STUDIO = "fake.asc.northwind"
 const val TRAILHEAD = "6479201101"
 const val LEDGER = "6479201102"
 const val MOSAIC = "6479201103"
+const val ORBIT = "6479201105"
 
 class RecordingTracker : AnalyticsTracker {
     val events = mutableListOf<AnalyticsEvent>()

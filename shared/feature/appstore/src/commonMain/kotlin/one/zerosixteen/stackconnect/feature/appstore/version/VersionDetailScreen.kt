@@ -39,9 +39,11 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.datastore.preferences.core.edit
 import one.zerosixteen.stackconnect.core.appstoreui.DraftField
+import one.zerosixteen.stackconnect.core.appstoreui.asDateTime
 import one.zerosixteen.stackconnect.core.appstoreui.glyph
 import one.zerosixteen.stackconnect.core.appstoreui.languageName
 import one.zerosixteen.stackconnect.core.appstoreui.rememberCopy
+import one.zerosixteen.stackconnect.core.catalog.ReleaseType
 import one.zerosixteen.stackconnect.core.catalog.label
 import one.zerosixteen.stackconnect.core.catalog.tone
 import one.zerosixteen.stackconnect.core.designsystem.component.ButtonEmphasis
@@ -113,6 +115,7 @@ import one.zerosixteen.stackconnect.feature.appstore.submit.title
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
+import kotlin.time.Instant
 
 internal class VersionDetailActions(
     val onBack: (() -> Unit)? = {},
@@ -371,7 +374,7 @@ private fun ReleaseSection(state: VersionDetailState, actions: VersionDetailActi
     )
     StackListRow(
         stringResource(Res.string.app_store_version_release),
-        subtitle = state.release.subtitle.asString(),
+        subtitle = listOfNotNull(state.release.subtitle.asString(), state.releaseDate?.asDateTime()).joinToString(" · "),
         leading = { StackIcon(StackIcons.ArrowUpward, contentDescription = null) },
         onClick = actions.onOpenRelease,
         position = RowPosition(1, 3),
@@ -451,6 +454,15 @@ private fun EditableVersionPreview() =
     PreviewVersion(
         previewVersionDetail(AppStoreState.PREPARE_FOR_SUBMISSION, isEditable = true),
     ) { copyright.state.edit { append(" Ltd") } }
+
+@StackScreenPreview
+@Composable
+private fun ScheduledVersionPreview() = PreviewVersion(
+    previewVersionDetail(AppStoreState.PREPARE_FOR_SUBMISSION, isEditable = true).let { state ->
+        val date = Instant.parse("2026-01-10T15:00:00Z")
+        state.copy(version = state.version?.copy(releaseType = ReleaseType.SCHEDULED.raw, earliestReleaseDate = date))
+    },
+)
 
 @StackScreenPreview
 @Composable

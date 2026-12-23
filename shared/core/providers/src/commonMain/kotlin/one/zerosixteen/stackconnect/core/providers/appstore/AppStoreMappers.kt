@@ -73,6 +73,7 @@ internal fun AppStoreVersionInfo.toModel() = AppStoreVersionModel(
     versionString = versionString,
     copyright = copyright,
     releaseType = releaseType,
+    earliestReleaseDate = parseCoreDate(earliestReleaseDate),
     createdDate = parseCoreDate(createdDate),
     appId = appId,
 )

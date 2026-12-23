@@ -182,6 +182,7 @@ private fun AscState.addVersion(catalog: AscCatalog, app: AscAppSeed, seed: AscV
             copyright = model.copyright,
             releaseType = seed.releaseType,
             createdDate = model.createdDate?.iso,
+            earliestReleaseDate = model.earliestReleaseDate?.iso,
         ),
     )
     versionBuilds[model.id] = version.build.id
