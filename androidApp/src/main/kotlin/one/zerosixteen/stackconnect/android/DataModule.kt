@@ -113,7 +113,7 @@ private class AppDataWork(koin: Scope) : DataStartup.Work {
     override fun onForeground() {
         remoteFlags.refresh()
         notifications.reportSetting()
-        val _ = sync.sync()
+        val _ = sync.syncOnForeground()
     }
 
     override suspend fun daily() {

@@ -38,6 +38,8 @@ import one.zerosixteen.stackconnect.core.providers.ServiceCategory
 import one.zerosixteen.stackconnect.core.providers.category
 import kotlin.time.Clock
 import kotlin.time.Duration
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Instant
 import kotlin.time.TimeSource
 
 class SyncDependencies(
@@ -69,6 +71,9 @@ class SyncService(private val dependencies: SyncDependencies, private val scope:
     private var generation = 0
     private var notifiesAnyway = false
 
+    // Of the last full run that left nothing to try again. Not stored: a new process always syncs.
+    private var freshSince: Instant? = null
+
     /**
      * Starts a run, or joins the one in progress. The job ends with the run. Without a connection nothing starts: the
      * offline banner already says why.
@@ -82,13 +87,27 @@ class SyncService(private val dependencies: SyncDependencies, private val scope:
         }
     }
 
+    /**
+     * For the app coming to the front: syncs like [sync], but at most once every [FOREGROUND_INTERVAL]. Any full run
+     * counts, whoever asked for it; one that failed, or a change that still waits for its sync, does not.
+     */
+    fun syncOnForeground(): Job = synchronized(lock) {
+        // A clock that was set back must not hold the sync.
+        val isFresh = freshSince?.let { dependencies.clock.now() - it in Duration.ZERO..<FOREGROUND_INTERVAL } == true
+        if (isFresh) Job().apply { complete() } else sync()
+    }
+
     /** Runs again after the run in progress, which may have missed what the caller just changed. */
     fun syncAgain(request: SyncRequest = SyncRequest(screen = null)): Job = synchronized(lock) {
+        freshSince = null
         val run = running?.takeIf { it.job.isActive } ?: return sync(request)
         followUp ?: scope
             .launch(start = CoroutineStart.LAZY) {
                 run.job.join()
-                synchronized(lock) { followUp = null }
+                synchronized(lock) {
+                    followUp = null
+                    freshSince = null
+                }
                 sync(request).join()
             }.also {
                 followUp = it
@@ -164,11 +183,16 @@ class SyncService(private val dependencies: SyncDependencies, private val scope:
             synchronized(lock) { generation++ }
             log.w { "Deadline reached with ${unfinished.size} of ${accounts.size} accounts unfinished" }
         }
+        val now = dependencies.clock.now()
+        // The background asks for less than the screens show.
+        if (request.mode == SyncMode.FULL && unfinished.isEmpty() && !result.changes.isWorthRetrying) {
+            synchronized(lock) { freshSince = now }
+        }
         current.update { state ->
             state.copy(
                 isSyncing = false,
                 accountsInProgress = state.accountsInProgress - unfinished,
-                lastSyncedAt = dependencies.clock.now(),
+                lastSyncedAt = now,
                 lastRun = SyncState.LastRun(
                     mode = request.mode,
                     accountCount = stores.size,
@@ -281,11 +305,22 @@ class SyncService(private val dependencies: SyncDependencies, private val scope:
 
     private class Collected(val changes: SyncChange, val unfinished: List<String>)
 
-    private companion object {
+    companion object {
+        val FOREGROUND_INTERVAL = 5.minutes
+
         /** iOS has no limit. */
-        const val ACCOUNTS_AT_ONCE = 4
-        val boundedPhases = listOf(PostSyncPhase.WIDGETS, PostSyncPhase.DELIVERIES, PostSyncPhase.PUSH, PostSyncPhase.WIDGET_ICONS)
-        val log = StackLog.tag("Sync")
+        private const val ACCOUNTS_AT_ONCE = 4
+        private val boundedPhases = listOf(PostSyncPhase.WIDGETS, PostSyncPhase.DELIVERIES, PostSyncPhase.PUSH, PostSyncPhase.WIDGET_ICONS)
+        private val log = StackLog.tag("Sync")
+
+        /** Only the user can repair these, in the account, and saving the account syncs it. */
+        private val lostAccess = setOf(
+            AnalyticsErrorCategory.INVALID_CREDENTIALS,
+            AnalyticsErrorCategory.FORBIDDEN,
+            AnalyticsErrorCategory.SCOPE_DENIED,
+        )
+
+        private val SyncChange.isWorthRetrying: Boolean get() = failures.values.any { it !in lostAccess }
     }
 }
 

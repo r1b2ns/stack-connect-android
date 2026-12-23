@@ -29,7 +29,9 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -78,21 +80,19 @@ class SyncServiceTest {
         val connectivity = FakeConnectivity()
         val analytics = RecordingAnalytics()
         var expired = emptySet<String>()
-        val service = SyncService(
-            SyncDependencies(
-                accounts = fixture.database.accountDao(),
-                syncs = listOf(sync),
-                steps = steps.values.toList(),
-                notifications = notifications,
-                expiredSessions = { it.id in expired },
-                connectivity = connectivity,
-                analytics = analytics,
-                firstAppsLoaded = FirstAppsLoaded(FakePreferenceStore(), analytics),
-                clock = fixture.clock,
-                timeSource = test.testScheduler.timeSource,
-            ),
-            test.backgroundScope,
+        val dependencies = SyncDependencies(
+            accounts = fixture.database.accountDao(),
+            syncs = listOf(sync),
+            steps = steps.values.toList(),
+            notifications = notifications,
+            expiredSessions = { it.id in expired },
+            connectivity = connectivity,
+            analytics = analytics,
+            firstAppsLoaded = FirstAppsLoaded(FakePreferenceStore(), analytics),
+            clock = fixture.clock,
+            timeSource = test.testScheduler.timeSource,
         )
+        val service = SyncService(dependencies, test.backgroundScope)
         val state get() = service.state.value
         val lastRun get() = checkNotNull(service.state.value.lastRun)
     }
@@ -213,6 +213,95 @@ class SyncServiceTest {
         bench.service.sync()
         bench.service.syncAgain().join()
         assertEquals(5, bench.sync.calls.size)
+    }
+
+    /** Whether coming to the front [after] this long starts a sync. */
+    private suspend fun Bench.syncsOnReturn(after: Duration = Duration.ZERO): Boolean {
+        fixture.clock.advanceBy(after)
+        val before = sync.calls.size
+        service.syncOnForeground().join()
+        return sync.calls.size > before
+    }
+
+    @Test
+    fun aColdStartSyncs() = bench { bench ->
+        bench.fixture.account("a", ProviderType.APPLE)
+        assertTrue(bench.syncsOnReturn())
+        val nextProcess = SyncService(bench.dependencies, backgroundScope)
+        nextProcess.syncOnForeground().join()
+        assertEquals(2, bench.sync.calls.size, "What the last process synced does not count")
+    }
+
+    @Test
+    fun aReturnSyncsOnceEveryFiveMinutes() = bench { bench ->
+        bench.fixture.account("a", ProviderType.APPLE)
+        assertTrue(bench.syncsOnReturn())
+        assertFalse(bench.syncsOnReturn(after = 5.minutes - 1.milliseconds))
+        assertTrue(bench.syncsOnReturn(after = 1.milliseconds), "Exactly five minutes")
+        assertFalse(bench.syncsOnReturn(after = 1.minutes))
+        assertTrue(bench.syncsOnReturn(after = (-1).minutes - 1.seconds), "The clock was set back")
+    }
+
+    @Test
+    fun aRefreshByHandIsImmediateAndCounts() = bench { bench ->
+        bench.fixture.account("a", ProviderType.APPLE)
+        assertTrue(bench.syncsOnReturn())
+        bench.fixture.clock.advanceBy(4.minutes)
+        bench.service.sync(SyncRequest(trigger = SyncTrigger.MANUAL)).join()
+        assertEquals(2, bench.sync.calls.size)
+        assertFalse(bench.syncsOnReturn(after = 4.minutes))
+        assertTrue(bench.syncsOnReturn(after = 1.minutes))
+    }
+
+    @Test
+    fun aFailedSyncIsTriedAgainOnTheNextReturn() = bench { bench ->
+        bench.fixture.account("a", ProviderType.APPLE)
+        bench.sync.answer = { account, _ -> SyncChange.failed(account.id, AnalyticsErrorCategory.NETWORK) }
+        assertTrue(bench.syncsOnReturn())
+        assertTrue(bench.syncsOnReturn())
+        bench.sync.answer = { _, _ -> SyncChange() }
+        assertTrue(bench.syncsOnReturn())
+        assertFalse(bench.syncsOnReturn())
+        bench.fixture.clock.advanceBy(5.minutes)
+        bench.connectivity.isOnline.value = false
+        assertFalse(bench.syncsOnReturn())
+        bench.connectivity.isOnline.value = true
+        assertTrue(bench.syncsOnReturn(), "Nothing had started without a connection")
+    }
+
+    @Test
+    fun anAccountWithoutAccessDoesNotSyncTheOthersOnEveryReturn() = bench { bench ->
+        bench.fixture.account("a", ProviderType.APPLE)
+        bench.fixture.account("g", ProviderType.GOOGLE_PLAY)
+        bench.sync.answer = { account, _ ->
+            if (account.id == "a") SyncChange.failed("a", AnalyticsErrorCategory.INVALID_CREDENTIALS) else SyncChange()
+        }
+        assertTrue(bench.syncsOnReturn())
+        assertFalse(bench.syncsOnReturn(after = 1.minutes))
+    }
+
+    @Test
+    fun theBackgroundDoesNotHoldTheSyncOfAReturn() = bench { bench ->
+        bench.fixture.account("a", ProviderType.APPLE)
+        bench.service.sync(background).join()
+        assertTrue(bench.syncsOnReturn())
+        assertFalse(bench.syncsOnReturn())
+        bench.service.sync(background).join()
+        assertEquals(3, bench.sync.calls.size, "The background has no such limit")
+    }
+
+    @Test
+    fun aChangedAccountIsNeverHeldBack() = bench { bench ->
+        bench.fixture.account("a", ProviderType.APPLE)
+        assertTrue(bench.syncsOnReturn())
+        bench.service.syncAgain().join()
+        assertEquals(2, bench.sync.calls.size)
+        assertFalse(bench.syncsOnReturn())
+        bench.connectivity.isOnline.value = false
+        bench.service.syncAgain().join()
+        assertEquals(2, bench.sync.calls.size)
+        bench.connectivity.isOnline.value = true
+        assertTrue(bench.syncsOnReturn(), "It was changed without a connection")
     }
 
     @Test
