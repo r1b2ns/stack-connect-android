@@ -172,11 +172,55 @@ data class RepositoriesRoute(val accountId: String) : Route
 @Serializable
 data class RepositoryRoute(val accountId: String, val repositoryId: String) : Route
 
+/** @param commentId the comment to show first. @param opensReview starts a review: one was asked for. */
 @Serializable
-data class PullRequestRoute(val accountId: String, val repositoryId: String, val number: Int) : Route
+data class PullRequestRoute(
+    val accountId: String,
+    val repositoryId: String,
+    val number: Int,
+    val commentId: String? = null,
+    val opensReview: Boolean = false,
+) : Route
 
 @Serializable
 data class PipelineRunRoute(val accountId: String, val repositoryId: String, val runId: String) : Route
+
+/**
+ * The runs of a repository.
+ *
+ * @param refName narrows them to a branch, or to a tag with [refIsTag].
+ * @param commitSha narrows them to a commit, by its full SHA.
+ */
+@Serializable
+data class PipelineRunsRoute(
+    val accountId: String,
+    val repositoryId: String,
+    val refName: String? = null,
+    val refIsTag: Boolean = false,
+    val commitSha: String? = null,
+    val onlyFailed: Boolean = false,
+) : Route
+
+@Serializable
+data class PullRequestsRoute(val accountId: String, val repositoryId: String) : Route
+
+/** Work items on Azure DevOps. */
+@Serializable
+data class IssuesRoute(val accountId: String, val repositoryId: String) : Route
+
+@Serializable
+data class IssueRoute(val accountId: String, val repositoryId: String, val number: Int) : Route
+
+@Serializable
+data class ReleasesRoute(val accountId: String, val repositoryId: String) : Route
+
+/** By its tag, or by its id: a GitHub notification has nothing else. One of the two is set. */
+@Serializable
+data class ReleaseRoute(val accountId: String, val repositoryId: String, val tag: String? = null, val releaseId: String? = null) : Route
+
+/** @param tag already chosen, as after creating it. */
+@Serializable
+data class NewReleaseRoute(val accountId: String, val repositoryId: String, val tag: String? = null) : Route
 
 @Serializable
 data class DeliveryRoute(val accountId: String, val repositoryId: String, val runId: String) : Route
@@ -185,6 +229,10 @@ data class DeliveryRoute(val accountId: String, val repositoryId: String, val ru
 
 @Serializable
 data class ProjectRoute(val projectId: String) : Route
+
+/** The editor of a project that does not exist yet. */
+@Serializable
+data object NewProjectRoute : Route
 
 // Settings
 
@@ -196,6 +244,10 @@ data class PushSettingsRoute(val managesSubscription: Boolean = false) : Route
 @Serializable
 data class AppPushSettingsRoute(val accountId: String, val appId: String) : Route
 
+/** The alerts of one repository. */
+@Serializable
+data class RepositoryPushSettingsRoute(val accountId: String, val repositoryId: String) : Route
+
 /** The steps that explain and sell the Push subscription. */
 @Serializable
 data object PushSubscriptionRoute : Route
@@ -206,6 +258,14 @@ data object AuthenticatorSettingsRoute : Route
 
 @Serializable
 data object NetworkAuditRoute : Route
+
+/** Opens a `.scbackup` file and brings over what the user picks. */
+@Serializable
+data object BackupImportRoute : Route
+
+/** One-time tips for the project. */
+@Serializable
+data object TipJarRoute : Route
 
 /** The first screen of an account: its apps, projects or repositories. */
 fun accountHomeRoute(accountId: String, provider: ProviderType): Route? = when (provider) {
