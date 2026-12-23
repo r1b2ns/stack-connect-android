@@ -87,6 +87,9 @@ actual fun rememberStoreOpener(): () -> Unit {
 }
 
 @Composable
+actual fun rememberReviewRequest(): ((onEnd: () -> Unit) -> Unit)? = null
+
+@Composable
 actual fun rememberTextCopier(): (String) -> Boolean = remember {
     { text ->
         Toolkit.getDefaultToolkit().systemClipboard.setContents(StringSelection(text), null)

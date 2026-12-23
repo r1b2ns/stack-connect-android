@@ -8,6 +8,7 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContract
 import androidx.activity.result.contract.ActivityResultContracts
@@ -20,6 +21,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.core.content.getSystemService
 import androidx.core.net.toUri
+import com.google.android.play.core.review.ReviewManagerFactory
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -156,6 +158,31 @@ actual fun rememberStoreOpener(): () -> Unit {
         } catch (_: ActivityNotFoundException) {
             openLink("https://play.google.com/store/apps/details?id=$id")
         }
+    }
+}
+
+@Composable
+actual fun rememberReviewRequest(): ((onEnd: () -> Unit) -> Unit)? {
+    val activity = LocalActivity.current ?: return null
+    val lock = koinInject<AppLock>()
+    return remember(activity, lock) {
+        val reviews = ReviewManagerFactory.create(activity)
+        val ask = { onEnd: () -> Unit ->
+            val _ = reviews.requestReviewFlow().addOnCompleteListener { request ->
+                if (request.isSuccessful && !activity.isFinishing) {
+                    // The dialog is an activity of the store: showing it is not leaving the app.
+                    lock.onSystemScreenOpened()
+                    reviews.launchReviewFlow(activity, request.result).addOnCompleteListener {
+                        lock.onSystemScreenClosed()
+                        onEnd()
+                    }
+                } else {
+                    log.i { "The store takes no review now: ${request.exception?.let { it::class.simpleName }}" }
+                    onEnd()
+                }
+            }
+        }
+        ask
     }
 }
 

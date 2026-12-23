@@ -46,6 +46,13 @@ expect fun KeepScreenOn()
 @Composable
 expect fun rememberStoreOpener(): () -> Unit
 
+/**
+ * Asks the store to let the user rate the app, over the screen. The store decides whether anything shows and never tells, so
+ * this is not for a button: that is [rememberStoreOpener]. `null` where there is no store. The callback comes at the end.
+ */
+@Composable
+expect fun rememberReviewRequest(): ((onEnd: () -> Unit) -> Unit)?
+
 /** Copies text that is no secret. It answers whether the system tells the user: if not, the screen does. */
 @Composable
 expect fun rememberTextCopier(): (String) -> Boolean

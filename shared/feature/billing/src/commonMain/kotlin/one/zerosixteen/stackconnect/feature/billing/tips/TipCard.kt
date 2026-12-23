@@ -27,6 +27,7 @@ import one.zerosixteen.stackconnect.core.flags.FeatureFlags
 import one.zerosixteen.stackconnect.core.navigation.Navigator
 import one.zerosixteen.stackconnect.core.navigation.NowBanner
 import one.zerosixteen.stackconnect.core.navigation.TipJarRoute
+import one.zerosixteen.stackconnect.core.navigation.isReviewLaunch
 import one.zerosixteen.stackconnect.core.preferences.PreferenceKeys
 import one.zerosixteen.stackconnect.core.preferences.PreferenceStore
 import one.zerosixteen.stackconnect.core.push.entitlement.PushEntitlement
@@ -64,7 +65,7 @@ internal class TipCard(
         preferences.observe(PreferenceKeys.tipJarHasRetiredCard),
         jar.hasTipped,
         sync.map { it.lastRun?.run { mode == SyncMode.FULL && hasSucceeded } == true },
-    ) { launches, isRetired, hasTipped, hasSynced -> launches >= MIN_LAUNCHES && !isRetired && !hasTipped && hasSynced }
+    ) { launches, isRetired, hasTipped, hasSynced -> launches >= MIN_LAUNCHES && !isReviewLaunch(launches) && !isRetired && !hasTipped && hasSynced }
 
     private val isWelcome: Flow<Boolean> = combine(entitlement, flags.changes) { push, values ->
         push.isKnownToBeAbsent && !values.isEnabled(FeatureFlag.SUPPORT_SHEETS)

@@ -25,6 +25,7 @@ import one.zerosixteen.stackconnect.feature.onboarding.notices.NoticeCenter
 import one.zerosixteen.stackconnect.feature.onboarding.notices.NoticeHost
 import one.zerosixteen.stackconnect.feature.onboarding.notices.NoticeOptions
 import one.zerosixteen.stackconnect.feature.onboarding.notices.NoticeSignals
+import one.zerosixteen.stackconnect.feature.onboarding.notices.ReviewRequestNotice
 import one.zerosixteen.stackconnect.feature.onboarding.notices.successfulEnds
 import one.zerosixteen.stackconnect.feature.onboarding.release.ReleaseNotesNotice
 import one.zerosixteen.stackconnect.feature.onboarding.release.ReleaseNotesStatus
@@ -57,6 +58,7 @@ val onboardingModule: Module = module {
     single { OnboardingNotice(get()) } bind LaunchNotice::class
     single { ReleaseNotesNotice(get()) } bind LaunchNotice::class
     single { SupportSheetNotice(get()) } bind LaunchNotice::class
+    single { ReviewRequestNotice(get(), get(), get(), get()) } bind LaunchNotice::class
     single {
         val signals = NoticeSignals(
             isAppActive = get(AppActive),

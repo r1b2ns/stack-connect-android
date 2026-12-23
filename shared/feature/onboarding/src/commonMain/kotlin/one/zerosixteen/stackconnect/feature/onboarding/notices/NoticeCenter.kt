@@ -167,9 +167,11 @@ private val LEAVING_TIME = 700.milliseconds
 internal fun Flow<SyncState>.successfulEnds(): Flow<Unit> = map { it.isSyncing to it.lastRun }
     .distinctUntilChanged()
     .scan(null as Pair<Boolean, SyncState.LastRun?>? to false) { (before, _), now ->
-        now to (before?.first == true && !now.first && now.second?.run { mode == SyncMode.FULL && hasSucceeded } == true)
+        now to (before?.first == true && !now.first && now.second?.hasPleased == true)
     }.filter { it.second }
     .map { }
+
+private val SyncState.LastRun.hasPleased: Boolean get() = mode == SyncMode.FULL && accountCount > 0 && hasSucceeded
 
 /** Draws the notice of the [center] over any screen. The first time it shows is the first time the user sees the app. */
 internal class NoticeHost(private val center: NoticeCenter, private val sheets: SupportSheets) : AppOverlay {

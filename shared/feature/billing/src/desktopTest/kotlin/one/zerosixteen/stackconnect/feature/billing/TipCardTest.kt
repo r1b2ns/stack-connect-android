@@ -46,6 +46,8 @@ class TipCardTest {
         assertTrue(card.isShown.first())
         demo.preferences.set(PreferenceKeys.reviewPromptLaunchCount, 9)
         assertFalse(card.isShown.first())
+        demo.preferences.set(PreferenceKeys.reviewPromptLaunchCount, 12)
+        assertFalse(card.isShown.first(), "this launch asks for a review")
     }
 
     @Test

@@ -17,6 +17,7 @@ kotlin {
             implementation(libs.androidx.core.ktx)
             implementation(libs.koin.android)
             implementation(libs.koin.compose.viewmodel)
+            implementation(libs.play.review)
         }
         getByName("androidHostTest").dependencies {
             implementation(projects.shared.core.testing)
