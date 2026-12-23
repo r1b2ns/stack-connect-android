@@ -45,6 +45,7 @@ import one.zerosixteen.stackconnect.core.navigation.AppRestart
 import one.zerosixteen.stackconnect.core.navigation.FeatureEntry
 import one.zerosixteen.stackconnect.core.navigation.LinkTarget
 import one.zerosixteen.stackconnect.core.navigation.LocalTabReselections
+import one.zerosixteen.stackconnect.core.navigation.NewProjectRoute
 import one.zerosixteen.stackconnect.core.navigation.TopLevelDestination
 import one.zerosixteen.stackconnect.core.security.AppLock
 import one.zerosixteen.stackconnect.feature.shell.lock.AppLockGate
@@ -128,6 +129,11 @@ internal fun AppShell(
 
                     ShellCommand.Refresh -> {
                         onEvent(ShellEvent.RefreshAsked)
+                        true
+                    }
+
+                    ShellCommand.NewProject -> {
+                        navigator.open(LinkTarget(TopLevelDestination.PROJECTS, listOf(NewProjectRoute), keepsStack = true))
                         true
                     }
 
