@@ -81,10 +81,21 @@ adb shell am start -S -n one.zerosixteen.stackconnect.debug/one.zerosixteen.stac
 | `--es StackFakeGoogleLogin YES` | the Google Play and Firebase accounts use one Google login instead of keys |
 | `--es StackFakeGoogleExpired YES` | that login has to sign in again |
 | `--es StackFakeGoogleSignIn partial` | the first page of "Sign in with Google" answers `partial` or `denied` (checkboxes left empty), `cancelled` or `offline` |
+| `--es StackFakePushSubscription none` | the subscription to push: `yearly` (as without the extra), `monthly`, `canceled`, `grace`, `onHold`, `paused`, `lapsed` or `none`; `notConfigured`: a build without the push service |
 | `--es StackFakeAppLock YES` | the app lock is on, `available`: off; its check always passes |
 | `--ez featureFlag.<name> true` | forces a feature flag for this launch, with or without fake data |
 
 `-S` matters: the options are read once per process.
+
+In the demo a push message can "arrive". A run or a review sends its messages one after the other, `pause` seconds apart:
+
+```bash
+adb shell am broadcast -a one.zerosixteen.stackconnect.FAKE_PUSH --es message ci_run --es pause 4 one.zerosixteen.stackconnect.debug
+```
+
+The messages are `review_requested`, `pr_approved`, `pr_comment`, `ci_failed`, `release`, `star`, `approval`, `on_hold`,
+`version_status`, `build_failed`, `revenue`, `play_revenue`, `sync`, and live: `ci_run`, `ci_run_waiting`, `ci_run_failed`,
+`app_review`, `app_review_started`, `app_review_rejected`.
 
 ## Tests and checks
 
