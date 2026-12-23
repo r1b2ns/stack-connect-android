@@ -18,6 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
@@ -31,9 +32,11 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.v2.runSkikoComposeUiTest
 import androidx.compose.ui.test.withKeyDown
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.height
@@ -60,6 +63,7 @@ import java.util.Locale
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 @OptIn(ExperimentalTestApi::class)
@@ -248,6 +252,16 @@ class AppShellTest {
         val names = List(4) { onAllNodesWithText("Authenticators")[it].getUnclippedBoundsInRoot() }
         assertTrue(names.zipWithNext().all { (left, right) -> right.left - left.right >= 8.dp }, "$names")
         assertEquals(1, names.map { it.height }.toSet().size)
+    }
+
+    @Test
+    fun theLongestNameOfATabIsWholeInTheRail() = runSkikoComposeUiTest(size = Size(412f, 915f), Density(1f, 1.3f)) {
+        setContent { StackTheme { Box(Modifier.width(96.dp)) { NavigationLabel("Authentificateur", isBesideIcon = false) } } }
+        val layouts = mutableListOf<TextLayoutResult>()
+        onNodeWithText(
+            "Authentificateur",
+        ).performSemanticsAction(SemanticsActions.GetTextLayoutResult) { read -> assertTrue(read(layouts)) }
+        assertFalse(layouts.single().didOverflowWidth)
     }
 
     @Test

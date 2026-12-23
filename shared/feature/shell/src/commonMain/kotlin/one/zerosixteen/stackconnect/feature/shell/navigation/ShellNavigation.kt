@@ -95,7 +95,7 @@ internal fun NavigationLabel(text: String, isBesideIcon: Boolean) {
             Text(
                 text,
                 Modifier.padding(horizontal = Spacing.xs),
-                autoSize = TextAutoSize.StepBased(MIN_LABEL_SIZE, size),
+                autoSize = TextAutoSize.StepBased(MIN_LABEL_SIZE / limit.coerceAtLeast(1f), size),
                 softWrap = false,
                 maxLines = 1,
             )
@@ -104,6 +104,8 @@ internal fun NavigationLabel(text: String, isBesideIcon: Boolean) {
 }
 
 private const val MAX_LABEL_SCALE = 1.3f
+
+/** At the normal text size. "Authentificateur" fits the rail with it, at every text size. */
 private val MIN_LABEL_SIZE = 9.sp
 
 /** The name of the board, the same in every language. */

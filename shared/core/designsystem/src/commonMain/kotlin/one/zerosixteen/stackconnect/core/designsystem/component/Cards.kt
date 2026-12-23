@@ -45,6 +45,7 @@ import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.Hyphens
 import androidx.compose.ui.unit.dp
 import one.zerosixteen.stackconnect.core.designsystem.icon.StackIcon
 import one.zerosixteen.stackconnect.core.designsystem.icon.generated.StackIcons
@@ -148,7 +149,7 @@ fun StackKpiTile(
 private fun KpiContent(title: String, value: String, footnote: String?, tone: StatusTone?) {
     val scheme = MaterialTheme.colorScheme
     Column(Modifier.fillMaxWidth().padding(Spacing.m), verticalArrangement = Arrangement.spacedBy(Spacing.xxs)) {
-        Text(title, style = MaterialTheme.typography.labelMedium, color = scheme.onSurfaceVariant)
+        Text(title, style = MaterialTheme.typography.labelMedium.copy(hyphens = Hyphens.Auto), color = scheme.onSurfaceVariant)
         Text(
             value,
             style = MaterialTheme.typography.titleLargeEmphasized.tabularNumbers(),
