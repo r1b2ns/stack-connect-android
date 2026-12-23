@@ -47,6 +47,7 @@ import one.zerosixteen.stackconnect.core.designsystem.resources.ic_content_paste
 import one.zerosixteen.stackconnect.core.designsystem.resources.ic_contrast
 import one.zerosixteen.stackconnect.core.designsystem.resources.ic_credit_card_filled
 import one.zerosixteen.stackconnect.core.designsystem.resources.ic_dark_mode
+import one.zerosixteen.stackconnect.core.designsystem.resources.ic_data_object
 import one.zerosixteen.stackconnect.core.designsystem.resources.ic_delete
 import one.zerosixteen.stackconnect.core.designsystem.resources.ic_description
 import one.zerosixteen.stackconnect.core.designsystem.resources.ic_description_filled
@@ -185,7 +186,9 @@ import one.zerosixteen.stackconnect.core.designsystem.resources.ic_swap_vert
 import one.zerosixteen.stackconnect.core.designsystem.resources.ic_sync
 import one.zerosixteen.stackconnect.core.designsystem.resources.ic_sync_problem
 import one.zerosixteen.stackconnect.core.designsystem.resources.ic_tablet
+import one.zerosixteen.stackconnect.core.designsystem.resources.ic_tag
 import one.zerosixteen.stackconnect.core.designsystem.resources.ic_terminal_filled
+import one.zerosixteen.stackconnect.core.designsystem.resources.ic_toggle_on
 import one.zerosixteen.stackconnect.core.designsystem.resources.ic_touch_app
 import one.zerosixteen.stackconnect.core.designsystem.resources.ic_trending_up
 import one.zerosixteen.stackconnect.core.designsystem.resources.ic_trophy_filled
@@ -253,6 +256,7 @@ object StackIcons {
     val Contrast: DrawableResource get() = Res.drawable.ic_contrast
     val CreditCardFilled: DrawableResource get() = Res.drawable.ic_credit_card_filled
     val DarkMode: DrawableResource get() = Res.drawable.ic_dark_mode
+    val DataObject: DrawableResource get() = Res.drawable.ic_data_object
     val Delete: DrawableResource get() = Res.drawable.ic_delete
     val Description: DrawableResource get() = Res.drawable.ic_description
     val DescriptionFilled: DrawableResource get() = Res.drawable.ic_description_filled
@@ -391,7 +395,9 @@ object StackIcons {
     val Sync: DrawableResource get() = Res.drawable.ic_sync
     val SyncProblem: DrawableResource get() = Res.drawable.ic_sync_problem
     val Tablet: DrawableResource get() = Res.drawable.ic_tablet
+    val Tag: DrawableResource get() = Res.drawable.ic_tag
     val TerminalFilled: DrawableResource get() = Res.drawable.ic_terminal_filled
+    val ToggleOn: DrawableResource get() = Res.drawable.ic_toggle_on
     val TouchApp: DrawableResource get() = Res.drawable.ic_touch_app
     val TrendingUp: DrawableResource get() = Res.drawable.ic_trending_up
     val TrophyFilled: DrawableResource get() = Res.drawable.ic_trophy_filled

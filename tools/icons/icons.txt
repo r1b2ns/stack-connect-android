@@ -43,6 +43,7 @@ content_paste
 contrast
 credit_card_filled
 dark_mode
+data_object
 delete
 description
 description_filled
@@ -178,7 +179,9 @@ swap_vert
 sync
 sync_problem
 tablet
+tag
 terminal_filled
+toggle_on
 touch_app
 trending_up
 trophy_filled
