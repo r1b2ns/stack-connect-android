@@ -9,6 +9,7 @@ import androidx.core.app.NotificationCompat
 import androidx.test.core.app.ApplicationProvider
 import kotlinx.coroutines.test.runTest
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsDeploymentReviewSource
+import one.zerosixteen.stackconnect.core.navigation.EXTRA_LINK_SOURCE
 import one.zerosixteen.stackconnect.core.push.approval.ApprovalRequest
 import one.zerosixteen.stackconnect.core.push.approval.PermissionMessage
 import one.zerosixteen.stackconnect.core.push.live.LiveIcon

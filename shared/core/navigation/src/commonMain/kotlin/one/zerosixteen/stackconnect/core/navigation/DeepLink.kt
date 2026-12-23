@@ -19,6 +19,9 @@ sealed class DeepLink(private val host: String, private vararg val segments: Str
 
     data object Certificates : DeepLink("certificates")
 
+    /** Only on Android, for the shortcut of the launcher. */
+    data object NewProject : DeepLink("new-project")
+
     data class App(val accountId: String, val appId: String) : DeepLink("app", accountId, appId)
 
     data class Review(val accountId: String, val appId: String, val reviewId: String) : DeepLink("review", accountId, appId, reviewId)
@@ -66,6 +69,7 @@ sealed class DeepLink(private val host: String, private vararg val segments: Str
             "testflight" -> TestFlight
             "remote-config" -> RemoteConfig
             "certificates" -> Certificates
+            "new-project" -> NewProject
             else -> null
         }
 

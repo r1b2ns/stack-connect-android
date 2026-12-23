@@ -58,6 +58,7 @@ internal val DeepLink?.analyticsValue: AnalyticsDeepLinkDestination
         DeepLink.TestFlight -> AnalyticsDeepLinkDestination.TEST_FLIGHT
         DeepLink.RemoteConfig -> AnalyticsDeepLinkDestination.REMOTE_CONFIG
         DeepLink.Certificates -> AnalyticsDeepLinkDestination.CERTIFICATES
+        DeepLink.NewProject -> AnalyticsDeepLinkDestination.NEW_PROJECT
         is DeepLink.App -> AnalyticsDeepLinkDestination.APP
         is DeepLink.Review -> AnalyticsDeepLinkDestination.REVIEW
         is DeepLink.Reimport -> AnalyticsDeepLinkDestination.REIMPORT

@@ -21,6 +21,7 @@ import one.zerosixteen.stackconnect.core.navigation.FirebaseAnalyticsRoute
 import one.zerosixteen.stackconnect.core.navigation.GooglePlayAppRoute
 import one.zerosixteen.stackconnect.core.navigation.LinkTarget
 import one.zerosixteen.stackconnect.core.navigation.NetworkAuditRoute
+import one.zerosixteen.stackconnect.core.navigation.NewProjectRoute
 import one.zerosixteen.stackconnect.core.navigation.PipelineRunRoute
 import one.zerosixteen.stackconnect.core.navigation.PullRequestRoute
 import one.zerosixteen.stackconnect.core.navigation.PushSettingsRoute
@@ -54,6 +55,7 @@ class LinkResolver(
         DeepLink.NetworkAudit -> if (flags.isEnabled(FeatureFlag.NETWORK_AUDIT)) settings(NetworkAuditRoute) else now()
         DeepLink.PushSubscriptionManage -> settings(PushSettingsRoute(managesSubscription = true))
         DeepLink.PushSubscriptionSubscribe -> LinkTarget(TopLevelDestination.NOW, listOf(PushSubscriptionRoute), keepsStack = true)
+        DeepLink.NewProject -> LinkTarget(TopLevelDestination.PROJECTS, listOf(NewProjectRoute))
         DeepLink.TestFlight -> testFlight()
         DeepLink.RemoteConfig -> remoteConfig()
         DeepLink.Certificates -> certificates()

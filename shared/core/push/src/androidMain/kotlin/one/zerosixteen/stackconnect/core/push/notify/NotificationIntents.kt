@@ -10,11 +10,9 @@ import one.zerosixteen.stackconnect.core.analytics.generated.DeepLinkSource
 import one.zerosixteen.stackconnect.core.model.CodeDeploymentDecision
 import one.zerosixteen.stackconnect.core.model.StackJson
 import one.zerosixteen.stackconnect.core.navigation.DeepLink
+import one.zerosixteen.stackconnect.core.navigation.EXTRA_LINK_SOURCE
 import one.zerosixteen.stackconnect.core.push.approval.ApprovalRequest
 import one.zerosixteen.stackconnect.core.push.approval.PermissionMessage
-
-/** A [DeepLinkSource] value beside a link: who sent it. */
-const val EXTRA_LINK_SOURCE = "one.zerosixteen.stackconnect.LINK_SOURCE"
 
 /** What a tap on a notification or on one of its buttons starts. */
 internal class NotificationIntents(private val context: Context) {

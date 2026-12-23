@@ -55,6 +55,7 @@ dependencies {
     implementation(projects.shared.core.files)
     implementation(projects.shared.core.flags)
     implementation(projects.shared.core.model)
+    implementation(projects.shared.core.navigation)
     implementation(projects.shared.core.preferences)
     implementation(projects.shared.core.providers)
     implementation(projects.shared.core.push)
@@ -93,7 +94,6 @@ dependencies {
     implementation(libs.coil.compose)
     implementation(libs.koin.android)
 
-    testImplementation(projects.shared.core.navigation)
     testImplementation(kotlin("test-junit"))
     testImplementation(libs.junit)
     testImplementation(libs.koin.test)

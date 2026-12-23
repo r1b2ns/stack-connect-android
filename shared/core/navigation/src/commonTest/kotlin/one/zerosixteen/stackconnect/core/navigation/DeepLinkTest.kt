@@ -12,6 +12,7 @@ class DeepLinkTest {
         DeepLink.Home to "stackconnect://home",
         DeepLink.Today to "stackconnect://today",
         DeepLink.Reviews to "stackconnect://reviews",
+        DeepLink.NewProject to "stackconnect://new-project",
         DeepLink.NetworkAudit to "stackconnect://network-audit",
         DeepLink.TestFlight to "stackconnect://testflight",
         DeepLink.RemoteConfig to "stackconnect://remote-config",

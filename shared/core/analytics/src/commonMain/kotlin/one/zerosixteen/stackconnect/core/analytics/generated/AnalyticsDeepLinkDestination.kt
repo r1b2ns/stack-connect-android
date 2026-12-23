@@ -21,4 +21,5 @@ enum class AnalyticsDeepLinkDestination(val value: String) {
     PUSH_SUBSCRIPTION_MANAGE("push_subscription_manage"),
     PUSH_SUBSCRIPTION_SUBSCRIBE("push_subscription_subscribe"),
     UNKNOWN("unknown"),
+    NEW_PROJECT("new_project"),
 }
