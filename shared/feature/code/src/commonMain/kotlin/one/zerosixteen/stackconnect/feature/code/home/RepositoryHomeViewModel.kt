@@ -123,6 +123,7 @@ class RepositoryHomeViewModel(target: RepositoryRef, private val dependencies: R
     private val selection = dependencies.selections.of(target)
     private val loads = MutableStateFlow(RepositoryHomeState(target.host))
     private var refJob: Job? = null
+    private var wasShown = false
 
     /** To open the original of a fork once it was found. */
     private val openings = Channel<String>(Channel.BUFFERED)
@@ -160,6 +161,18 @@ class RepositoryHomeViewModel(target: RepositoryRef, private val dependencies: R
             loads.update { it.copy(isRefreshing = false) }
             val problem = state.value.run.problem ?: state.value.commits.problem
             track(AnalyticsAction.REFRESH, if (problem == null) Outcome.Success(Unit) else Outcome.Failure(AppError.Unknown()))
+        }
+    }
+
+    /** The user is back from a screen where something was merged, closed, published or started: what is counted here may be old. */
+    fun shown() {
+        val isBack = wasShown
+        wasShown = true
+        if (!isBack || loads.value.isRefreshing) return
+        viewModelScope.launch {
+            val repository = hosts.repository(target).getOrNull() ?: return@launch
+            launch { loadReference(clears = false).join() }
+            loadCounts(repository)
         }
     }
 

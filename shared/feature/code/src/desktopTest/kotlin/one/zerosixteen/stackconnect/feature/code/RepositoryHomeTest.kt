@@ -3,6 +3,10 @@ package one.zerosixteen.stackconnect.feature.code
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import kotlinx.coroutines.flow.first
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsAction
+import one.zerosixteen.stackconnect.core.common.getOrNull
+import one.zerosixteen.stackconnect.core.model.CodeIssueEdit
+import one.zerosixteen.stackconnect.core.model.CodeIssueFilter
+import one.zerosixteen.stackconnect.core.model.CodeIssueState
 import one.zerosixteen.stackconnect.core.model.CodePipelineStatus
 import one.zerosixteen.stackconnect.core.model.CodeRef
 import one.zerosixteen.stackconnect.core.model.CodeRefKind
@@ -12,6 +16,7 @@ import one.zerosixteen.stackconnect.core.providers.codehosts.CodeHostWrite
 import one.zerosixteen.stackconnect.feature.code.browsing.CiState
 import one.zerosixteen.stackconnect.feature.code.browsing.RefSelections
 import one.zerosixteen.stackconnect.feature.code.browsing.reference
+import one.zerosixteen.stackconnect.feature.code.common.CodeHosts
 import one.zerosixteen.stackconnect.feature.code.common.RepositoryRef
 import one.zerosixteen.stackconnect.feature.code.home.ForkPhase
 import one.zerosixteen.stackconnect.feature.code.home.ForkViewModel
@@ -68,6 +73,33 @@ class RepositoryHomeTest {
                 ?.title,
         )
         assertEquals(before.readme, after.readme)
+    }
+
+    @Test
+    fun whatWasClosedElsewhereIsNoLongerCountedOnTheWayBack() = demoTest {
+        val target = repository(GITHUB, "northwind-labs/trailhead-ios")
+        val home = home(target)
+        home.shown()
+        assertEquals(
+            "4",
+            home.state
+                .until { it.counts.issues != null }
+                .counts.issues,
+        )
+        assertNotNull(
+            koin
+                .get<CodeHosts>()
+                .ask(target) { repository ->
+                    val open = issues
+                        .list(repository, CodeIssueFilter.OPEN)
+                        .getOrNull()
+                        ?.items
+                        .orEmpty()
+                    issues.edit(repository, open.first().number, CodeIssueEdit(state = CodeIssueState.CLOSED))
+                }.getOrNull(),
+        )
+        home.shown()
+        home.state.until { it.counts.issues == "3" }
     }
 
     @Test

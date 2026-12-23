@@ -7,6 +7,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.flow.collect
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsButton
@@ -53,6 +54,10 @@ internal fun RepositoryHome(target: RepositoryRef, navigator: Navigator, onBack:
     val snackbar = rememberStackSnackbarState()
     val browser = LocalUriHandler.current
     var layer by rememberSaveable { mutableStateOf<HomeLayer?>(null) }
+    LifecycleResumeEffect(viewModel) {
+        viewModel.shown()
+        onPauseOrDispose { }
+    }
     LaunchedEffect(viewModel) { viewModel.opening.collect { navigator.open(RepositoryRoute(target.accountId, it)) } }
     CodeScreen(viewModel, snackbar, navigator) {
         // The README shown is always that of the default branch.
