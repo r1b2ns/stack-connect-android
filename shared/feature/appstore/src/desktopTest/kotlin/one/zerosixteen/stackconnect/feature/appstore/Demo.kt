@@ -99,7 +99,7 @@ class Demo(mode: FakeDataMode) {
     private val models = ViewModelStore()
     val tracker = RecordingTracker()
 
-    val koin: Koin = koinApplication {
+    val application = koinApplication {
         modules(
             syncModule,
             appStoreModule,
@@ -136,7 +136,8 @@ class Demo(mode: FakeDataMode) {
                 single<AccountConnections> { StoredAccountConnections(get(), CoreConnectionFactory(core(mode, get(), get()))) }
             },
         )
-    }.koin
+    }
+    val koin: Koin = application.koin
 
     private fun core(mode: FakeDataMode, secrets: SecretStore, status: AppleSessionStatus) = CoreConnectionDependencies(
         connector = FakeCoreConnector(FakeCatalog(mode, FakeClock(Clock.System.now())), mode, Clock.System),
