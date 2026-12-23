@@ -109,6 +109,16 @@ class EncryptedSecretStoreTest {
     }
 
     @Test
+    fun theErrorOfADamagedValueDoesNotQuoteIt() = runTest {
+        val store: SecretStore = InMemorySecretStore()
+        store.write("credentials.a", """{"serviceAccountJson":hidden-value}""")
+
+        val read = assertIs<SecretRead.Unreadable>(store.readObject<GooglePlayCredentials>("credentials.a"))
+
+        assertFalse("hidden-value" in read.cause?.stackTraceToString().orEmpty())
+    }
+
+    @Test
     fun appleIdsAreNormalized() = assertEquals("appleSession.dana@example.com", SecretKeys.appleSession(" Dana@Example.com "))
 }
 

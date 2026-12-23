@@ -63,8 +63,9 @@ suspend inline fun <reified T> SecretStore.readObject(key: String): SecretRead<T
 suspend fun <T> SecretStore.readObject(key: String, serializer: KSerializer<T>): SecretRead<T> = when (val read = read(key)) {
     is SecretRead.Found -> try {
         SecretRead.Found(StackJson.decodeFromString(serializer, read.value))
-    } catch (error: SerializationException) {
-        SecretRead.Unreadable(SecretRead.Reason.LOST, error)
+    } catch (_: IllegalArgumentException) {
+        // The original quotes the text it could not read, which is the secret, and causes end up in logs.
+        SecretRead.Unreadable(SecretRead.Reason.LOST, SerializationException("The stored value is damaged"))
     }
 
     is SecretRead.Missing -> read

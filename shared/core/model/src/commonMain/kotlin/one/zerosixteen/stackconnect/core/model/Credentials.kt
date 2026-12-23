@@ -3,6 +3,8 @@ package one.zerosixteen.stackconnect.core.model
 import kotlinx.serialization.Serializable
 import kotlin.time.Instant
 
+// What holds a secret says only its name: a log or a crash report may print it, also from within another class.
+
 /**
  * Which Apple ID session, and which of its teams, a session account uses. Not secret: the session blob stays in
  * its own secure storage item.
@@ -32,7 +34,9 @@ data class AppleCredentials(
     val privateKey: String,
     /** The Apple ID session this account uses; null for an API key. */
     val webSession: AppleWebSessionReference? = null,
-)
+) {
+    override fun toString(): String = "AppleCredentials(…)"
+}
 
 /**
  * A Firebase account's secure storage item (`credentials.<accountId>`): the service-account JSON, or a "Sign in
@@ -44,7 +48,9 @@ data class FirebaseCredentials(
     val serviceAccountJson: String,
     /** The Google login (`GoogleLoginGrant.loginId`); null for a service account. */
     val googleLoginId: String? = null,
-)
+) {
+    override fun toString(): String = "FirebaseCredentials(…)"
+}
 
 /**
  * A Google Play account's secure storage item (`credentials.<accountId>`): the service-account JSON, or a "Sign
@@ -56,7 +62,9 @@ data class GooglePlayCredentials(
     val serviceAccountJson: String,
     /** The Google login (`GoogleLoginGrant.loginId`); null for a service account. */
     val googleLoginId: String? = null,
-)
+) {
+    override fun toString(): String = "GooglePlayCredentials(…)"
+}
 
 /**
  * A code host account's credentials: a personal access token, plus the GitLab instance or the Azure DevOps
@@ -71,7 +79,9 @@ data class CodeHostCredentials(
     val instanceUrl: String? = null,
     /** Azure DevOps: the organization (`dev.azure.com/{organization}`). null on the other hosts. */
     val organization: String? = null,
-)
+) {
+    override fun toString(): String = "CodeHostCredentials(…)"
+}
 
 /**
  * What survives a relaunch for one Google login: the granted scopes and the account e-mail. Access tokens stay in
@@ -88,7 +98,9 @@ data class GoogleLoginGrant(
     /** Set while the consent screen is in Testing (7-day refresh tokens). */
     val refreshTokenExpiresAt: Instant? = null,
     val updatedAt: Instant,
-)
+) {
+    override fun toString(): String = "GoogleLoginGrant(…)"
+}
 
 /**
  * This device on the relay, answered by `POST /v1/devices` and kept in secure storage
@@ -101,7 +113,9 @@ data class PushRelayIdentity(
     val deviceId: String,
     val deviceSecret: String,
     val environment: PushRelayEnvironment,
-)
+) {
+    override fun toString(): String = "PushRelayIdentity(…)"
+}
 
 /**
  * A two-factor (TOTP) account of the Authenticator. Stored whole — secret and metadata — as ONE secure storage
@@ -124,7 +138,9 @@ data class AuthenticatorAccount(
     /** `AccountModel.id` of the connected StackConnect account this code signs in to, if the user linked one. */
     val linkedAccountId: String? = null,
     val createdAt: Instant,
-)
+) {
+    override fun toString(): String = "AuthenticatorAccount(…)"
+}
 
 @Serializable(with = PushRelayEnvironment.Serializer::class)
 enum class PushRelayEnvironment(override val raw: String) : RawValued {
