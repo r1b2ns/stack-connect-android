@@ -42,6 +42,7 @@ dependencies {
     implementation(projects.shared.feature.firebase)
     implementation(projects.shared.feature.googleplay)
     implementation(projects.shared.feature.onboarding)
+    implementation(projects.shared.feature.projects)
     implementation(projects.shared.feature.settings)
     implementation(projects.shared.feature.shell)
     implementation(compose.desktop.currentOs)

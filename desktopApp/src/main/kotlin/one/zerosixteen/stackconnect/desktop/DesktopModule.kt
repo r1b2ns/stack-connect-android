@@ -51,6 +51,7 @@ import one.zerosixteen.stackconnect.feature.code.codeModule
 import one.zerosixteen.stackconnect.feature.firebase.firebaseModule
 import one.zerosixteen.stackconnect.feature.googleplay.googlePlayModule
 import one.zerosixteen.stackconnect.feature.onboarding.onboardingModule
+import one.zerosixteen.stackconnect.feature.projects.projectsModule
 import one.zerosixteen.stackconnect.feature.settings.settingsModule
 import one.zerosixteen.stackconnect.feature.shell.shellModule
 import org.koin.core.module.Module
@@ -62,7 +63,7 @@ import java.nio.file.Files
 val desktopModules: List<Module>
     get() = listOf(commonModule, providersModule, syncModule, deliveriesModule, backupModule, desktopModule, shellModule) +
         listOf(accountsModule, appStoreModule, appStoreTeamModule, authenticatorModule, codeModule, firebaseModule) +
-        listOf(googlePlayModule, onboardingModule, settingsModule)
+        listOf(googlePlayModule, onboardingModule, projectsModule, settingsModule)
 
 private val desktopModule: Module = module {
     single {
