@@ -5402,7 +5402,7 @@
     <string name="today_run_line_elapsed">%1$s 경과</string>
     <string name="today_run_state_awaiting_approval">승인 대기 중</string>
     <string name="today_run_title_failed">%1$s 실패</string>
-    <string name="today_run_trigger_on_branch">%2$s에서 %1$s</string>
+    <string name="today_run_trigger_on_branch">%1$s, 브랜치 %2$s</string>
     <string name="today_section_activity">활동</string>
     <string name="today_section_attention">확인 필요</string>
     <string name="today_section_live">진행 중</string>

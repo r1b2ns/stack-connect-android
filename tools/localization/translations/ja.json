@@ -784,6 +784,7 @@
   "the_sign_in_in_this_devices_keychain": "サインイン情報（このデバイスの安全なストレージ）",
   "the_token_in_this_devices_keychain": "トークン（このデバイスの安全なストレージ）",
   "this_cant_be_turned_off_even_for_what": "生体認証で表示したものについても、これはオフにできません：",
+  "today_run_trigger_on_branch": "%1$s、ブランチ %2$s",
   "tokens_are_stored_encrypted_and_only": "トークンは暗号化して保存され、生体認証の後にのみ表示されます。非表示のままコピーするとマスクされた値がコピーされ、書き出しでは常にマスクされます。短期間有効なトークンを含められるのは cURL だけで、生体認証を行い、まだ有効な場合に限ります。",
   "wakes_stackconnect_now_and_then_to_check": "ときどき StackConnect を起動して、モバイルアプリの新しいレビューや、Firebase などリアルタイム通知のないソースの変更を確認します。確認のタイミングは Android が決めます。",
   "widget_text": "%1$s",
