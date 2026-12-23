@@ -152,6 +152,7 @@ class FeedViewModel(
                 FeedState(host).let { state -> state.copy(tab = state.tabs.first(), inboxFilter = state.inboxFilters.first()) }
             }
             load()
+            hosts.newTokens(accountId).collect { load() }
         }
     }
 
@@ -200,15 +201,17 @@ class FeedViewModel(
                     .first()
                     .map { it.repository }
                 val items = hosts.ask(accountId) { feed.inbox(state.inboxFilter.asked, currentUser().getOrNull(), known) }
+                val countsAll = state.inboxFilter != InboxFilter.PARTICIPATING
                 val isRefused = state.host == CodeHostKind.GITHUB && items.errorOrNull()?.lacksPermission == true
                 current.update {
                     it.copy(
                         inbox = if (isRefused) Part(emptyList(), isLoading = false) else it.inbox.with(items, state.host),
                         isInboxUnavailable = isRefused,
-                        unread = items.getOrNull()?.count { item -> item.isUnread } ?: it.unread,
+                        // What the user takes part in is only some of what waits.
+                        unread = items.getOrNull()?.takeIf { countsAll }?.count { item -> item.isUnread } ?: it.unread,
                     )
                 }
-                if (items is Outcome.Success) dependencies.counts.set(accountId, current.value.unread)
+                if (items is Outcome.Success && countsAll) dependencies.counts.set(accountId, current.value.unread)
             }.also { inboxJob = it }
     }
 
@@ -332,7 +335,8 @@ class FeedViewModel(
         if (ALL in marking || !marking.add(id)) return
         viewModelScope.launch {
             withContext(NonCancellable) {
-                put(after(before))
+                val waiting = current.value.unread
+                put(after(before), if (id == ALL) 0 else null)
                 val outcome = hosts.ask(accountId) {
                     if (CodeHostWrite.INBOX in deniedWrites.value) Outcome.Failure(AppError.Forbidden()) else change()
                 }
@@ -344,7 +348,7 @@ class FeedViewModel(
                     }
 
                     is Outcome.Failure -> {
-                        restore(id, before)
+                        restore(id, before, waiting)
                         if (!isSilent) refused(outcome.error)
                     }
                 }
@@ -361,15 +365,21 @@ class FeedViewModel(
     }
 
     /** Only what this change touched: another one may have ended meanwhile. */
-    private fun restore(id: String, before: List<CodeInboxItem>) {
+    private fun restore(id: String, before: List<CodeInboxItem>, waiting: Int) {
         val now = current.value.inbox.value
             .orEmpty()
             .associateBy { it.id }
-        put(before.mapNotNull { if (id == ALL || it.id == id) it else now[it.id] })
+        put(before.mapNotNull { if (id == ALL || it.id == id) it else now[it.id] }, waiting.takeIf { id == ALL })
     }
 
-    private fun put(items: List<CodeInboxItem>) {
-        current.update { it.copy(inbox = it.inbox.copy(value = items), unread = items.count { item -> item.isUnread }) }
+    /** @param unread how many wait now; without it, as many fewer or more as in the list. */
+    private fun put(items: List<CodeInboxItem>, unread: Int?) {
+        current.update { state ->
+            val change = items.count { it.isUnread } - state.inbox.value
+                .orEmpty()
+                .count { it.isUnread }
+            state.copy(inbox = state.inbox.copy(value = items), unread = unread ?: (state.unread + change).coerceAtLeast(0))
+        }
         dependencies.counts.set(accountId, current.value.unread)
     }
 

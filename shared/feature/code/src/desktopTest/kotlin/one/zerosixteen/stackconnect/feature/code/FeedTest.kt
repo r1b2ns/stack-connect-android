@@ -10,6 +10,7 @@ import one.zerosixteen.stackconnect.feature.code.browsing.reference
 import one.zerosixteen.stackconnect.feature.code.feed.FeedTab
 import one.zerosixteen.stackconnect.feature.code.feed.FeedViewModel
 import one.zerosixteen.stackconnect.feature.code.feed.InboxCounts
+import one.zerosixteen.stackconnect.feature.code.feed.InboxFilter
 import one.zerosixteen.stackconnect.feature.code.feed.PushViewModel
 import one.zerosixteen.stackconnect.feature.code.history.CommitsViewModel
 import org.koin.core.parameter.parametersOf
@@ -78,6 +79,31 @@ class FeedTest {
         feed.markAllRead()
         feed.missingPermission.until { it != null }
         assertEquals(before.unread, feed.state.value.unread)
+    }
+
+    /** The user comes back from the form of the token. */
+    @Test
+    fun aNewTokenReadsTheFeedAgain() = demoTest {
+        useToken(GITHUB, "fake-invalid")
+        val feed = feed(GITHUB)
+        feed.state.until { it.activity.problem != null && it.inbox.problem != null }
+        useToken(GITHUB, "fake-token")
+        feed.state.until { it.activity.value != null && it.inbox.value != null }
+    }
+
+    /** What the user takes part in is only some of what waits: the bell does not count down for it. */
+    @Test
+    fun aFilterDoesNotChangeTheCount() = demoTest {
+        val feed = feed(GITHUB)
+        val before = feed.state.until { it.inbox.value != null && it.unread > 0 }.unread
+        feed.show(InboxFilter.PARTICIPATING)
+        val participating = feed.state.until { it.inboxFilter == InboxFilter.PARTICIPATING && it.inbox.value != null }
+        assertEquals(before, participating.unread)
+        val item = participating.items.first { it.isUnread }
+        feed.markRead(item)
+        feed.state.until { it.unread == before - 1 }
+        feed.notices.until { true }
+        assertEquals(before - 1, koin.get<InboxCounts>().observe(GITHUB).until { true })
     }
 
     @Test
