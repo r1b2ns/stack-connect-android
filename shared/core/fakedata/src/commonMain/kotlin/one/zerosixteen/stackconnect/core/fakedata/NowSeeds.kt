@@ -2,6 +2,8 @@ package one.zerosixteen.stackconnect.core.fakedata
 
 import io.github.r1b2ns.stackcore.AnalyticsVersionStabilityRow
 import one.zerosixteen.stackconnect.core.fakedata.backend.FakeAnalytics
+import one.zerosixteen.stackconnect.core.fakedata.backend.FakeTester
+import one.zerosixteen.stackconnect.core.fakedata.backend.feedbackTester
 import one.zerosixteen.stackconnect.core.model.BetaFeedbackKind
 import one.zerosixteen.stackconnect.core.model.BetaFeedbackModel
 import one.zerosixteen.stackconnect.core.model.BuildModel
@@ -18,19 +20,19 @@ import one.zerosixteen.stackconnect.core.model.FirebaseVersionStabilityRow
 
 /** The newest ones of the account, so that a tap finds them. */
 internal fun demoFeedback(appName: String, build: BuildModel, clock: FakeClock): List<BetaFeedbackModel> {
-    fun feedback(kind: BetaFeedbackKind, id: String, comment: String, hoursAgo: Double, tester: Pair<String, String>) = BetaFeedbackModel(
+    fun feedback(kind: BetaFeedbackKind, id: String, comment: String, hoursAgo: Double, tester: FakeTester) = BetaFeedbackModel(
         id = "$id-${slug(appName)}-0",
         kind = kind,
         createdDate = clock.hoursAgo(hoursAgo),
         comment = comment,
         testerFirstName = tester.first,
-        testerLastName = tester.second,
+        testerLastName = tester.last,
         appPlatform = build.platform,
         buildNumber = build.version,
     )
     return listOf(
-        feedback(BetaFeedbackKind.CRASH, "crash", "App closed as soon as I opened the map offline.", 1.5, "Ines" to "Moreau"),
-        feedback(BetaFeedbackKind.SCREENSHOT, "screenshot", "The button text is cut off in German.", 3.0, "Jonas" to "Weber"),
+        feedback(BetaFeedbackKind.CRASH, "crash", "App closed as soon as I opened the map offline.", 1.5, feedbackTester(0, appName)),
+        feedback(BetaFeedbackKind.SCREENSHOT, "screenshot", "The button text is cut off in German.", 3.0, feedbackTester(2, appName)),
     )
 }
 

@@ -94,7 +94,7 @@ private fun AscState.feedback(
     val isMac = platform == "MAC_OS"
     val devices = if (isMac) macs else phones
     val device = devices[index % devices.size]
-    val tester = externalTesters[(index * 3 + app.name.length) % externalTesters.size]
+    val tester = feedbackTester(index, app.name)
     val build = builds[index % builds.size]
     val disk = device.diskGigabytes * 1_000_000_000
     return BetaFeedbackInfo(

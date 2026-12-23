@@ -25,6 +25,10 @@ internal val externalTesters = listOf(
     FakeTester("Ravi", "Menon", "ravi.menon@mail.example"),
 )
 
+/** Who sent the feedback number [index] of an app. The stored feedback of the seed names the same person. */
+internal fun feedbackTester(index: Int, appName: String): FakeTester =
+    externalTesters[(index * 3 + appName.length) % externalTesters.size]
+
 private val testerStates =
     listOf("INSTALLED", "INSTALLED", "ACCEPTED", "INVITED", "INSTALLED", "ACCEPTED", "INSTALLED", "INVITED", "INSTALLED", "ACCEPTED")
 
