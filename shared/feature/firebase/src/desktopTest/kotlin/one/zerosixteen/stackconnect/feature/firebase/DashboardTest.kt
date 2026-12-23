@@ -15,6 +15,7 @@ import one.zerosixteen.stackconnect.core.resources.UiText
 import one.zerosixteen.stackconnect.core.resources.android_ga_minutes
 import one.zerosixteen.stackconnect.core.resources.android_ga_seconds
 import one.zerosixteen.stackconnect.feature.firebase.analytics.DashboardViewModel
+import one.zerosixteen.stackconnect.feature.firebase.analytics.columnsFor
 import one.zerosixteen.stackconnect.feature.firebase.analytics.duration
 import one.zerosixteen.stackconnect.feature.firebase.analytics.money
 import one.zerosixteen.stackconnect.feature.firebase.common.AccessRequest
