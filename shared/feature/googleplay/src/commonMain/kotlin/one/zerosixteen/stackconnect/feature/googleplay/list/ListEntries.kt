@@ -37,7 +37,7 @@ import one.zerosixteen.stackconnect.core.designsystem.component.StackSnackbarSta
 import one.zerosixteen.stackconnect.core.designsystem.component.StackTabs
 import one.zerosixteen.stackconnect.core.designsystem.component.rememberStackSnackbarState
 import one.zerosixteen.stackconnect.core.designsystem.icon.generated.StackIcons
-import one.zerosixteen.stackconnect.core.navigation.AccountSettingsRoute
+import one.zerosixteen.stackconnect.core.navigation.AccountRoute
 import one.zerosixteen.stackconnect.core.navigation.ConnectAccountRoute
 import one.zerosixteen.stackconnect.core.navigation.ConnectSource
 import one.zerosixteen.stackconnect.core.navigation.GooglePlayAppRoute
@@ -144,7 +144,7 @@ private fun AppsAndUsers(accountId: String, navigator: Navigator, opened: Opened
             viewModel.tap(AnalyticsButton.ADD_APP)
             isAdding = true
         },
-        onReconnect = { go(AnalyticsButton.SIGN_IN_AGAIN, ConnectAccountRoute.reconnect(accountId, ConnectSource.OTHER)) },
+        onReconnect = { go(AnalyticsButton.SIGN_IN_AGAIN, ConnectAccountRoute.reconnect(accountId, ConnectSource.ACCOUNT_STATUS)) },
         onRefresh = viewModel::refresh,
         onTap = viewModel::tap,
     )
@@ -156,7 +156,7 @@ private fun AppsAndUsers(accountId: String, navigator: Navigator, opened: Opened
         StackScaffold(
             topBar = { behavior ->
                 ListBar(state.accountName, behavior, navigator::back, if (isOnUsers) users::refresh else viewModel::refresh, actions) {
-                    go(AnalyticsButton.ACCOUNT_SETTINGS, AccountSettingsRoute(accountId))
+                    go(AnalyticsButton.ACCOUNT_SETTINGS, AccountRoute(accountId))
                 }
             },
             kind = ScreenKind.TOP_LEVEL,

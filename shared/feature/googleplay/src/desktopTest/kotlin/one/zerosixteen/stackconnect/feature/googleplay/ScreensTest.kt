@@ -35,6 +35,7 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
 import one.zerosixteen.stackconnect.core.designsystem.theme.StackTheme
 import one.zerosixteen.stackconnect.core.fakedata.FakeDataMode
+import one.zerosixteen.stackconnect.core.navigation.AccountRoute
 import one.zerosixteen.stackconnect.core.navigation.GooglePlayReleaseRoute
 import one.zerosixteen.stackconnect.core.navigation.GooglePlayTracksRoute
 import one.zerosixteen.stackconnect.core.navigation.LinkTarget
@@ -57,6 +58,7 @@ import java.util.concurrent.ConcurrentLinkedQueue
 import kotlin.coroutines.CoroutineContext
 import kotlin.test.BeforeTest
 import kotlin.test.Test
+import kotlin.test.assertEquals
 
 /** Every screen draws what the demo has: on a phone, with the largest text and on a wide window. */
 @OptIn(ExperimentalTestApi::class, ExperimentalCoroutinesApi::class)
@@ -154,6 +156,13 @@ class ScreensTest {
         everywhere("4.2.0") { App(NORTHWIND, TRAILHEAD, navigator, navigator::back) }
         everywhere("com.northwind.trailhead") { AppInfo(NORTHWIND, TRAILHEAD, navigator) }
         everywhere("English (United States)") { StoreListingsPanes(NORTHWIND, TRAILHEAD, navigator) }
+    }
+
+    @Test
+    fun theGearOpensTheAccount() = screen(content = { AppListPanes(NORTHWIND, navigator) }) {
+        waitFor("Ledger Pocket")
+        onNodeWithContentDescription("Account settings").performClick()
+        assertEquals<List<Route>>(listOf(AccountRoute(NORTHWIND)), navigator.routes)
     }
 
     @Test

@@ -14,7 +14,7 @@ import one.zerosixteen.stackconnect.core.designsystem.adaptive.currentWidthClass
 import one.zerosixteen.stackconnect.core.designsystem.component.rememberStackSnackbarState
 import one.zerosixteen.stackconnect.core.model.ProviderType
 import one.zerosixteen.stackconnect.core.model.providerType
-import one.zerosixteen.stackconnect.core.navigation.AccountSettingsRoute
+import one.zerosixteen.stackconnect.core.navigation.AccountRoute
 import one.zerosixteen.stackconnect.core.navigation.AppStoreAppRoute
 import one.zerosixteen.stackconnect.core.navigation.AppStoreUsersRoute
 import one.zerosixteen.stackconnect.core.navigation.ConnectAccountRoute
@@ -65,8 +65,8 @@ private fun AppList(accountId: String, navigator: Navigator, onOpen: (String) ->
                 onHide = viewModel::hide,
                 onOpenHidden = { go(AnalyticsButton.ARCHIVED_APPS, HiddenAppsRoute(accountId)) },
                 onOpenUsers = { navigator.open(AppStoreUsersRoute(accountId)) },
-                onOpenSettings = { go(AnalyticsButton.ACCOUNT_SETTINGS, AccountSettingsRoute(accountId)) },
-                onReconnect = { go(AnalyticsButton.SIGN_IN_AGAIN, ConnectAccountRoute.reconnect(accountId, ConnectSource.OTHER)) },
+                onOpenSettings = { go(AnalyticsButton.ACCOUNT_SETTINGS, AccountRoute(accountId)) },
+                onReconnect = { go(AnalyticsButton.SIGN_IN_AGAIN, ConnectAccountRoute.reconnect(accountId, ConnectSource.ACCOUNT_STATUS)) },
                 onRefresh = viewModel::refresh,
                 onDismissTip = viewModel::dismissTip,
             ),

@@ -4,10 +4,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.datastore.preferences.core.edit
@@ -25,9 +23,6 @@ import kotlinx.serialization.Serializable
 import one.zerosixteen.stackconnect.core.analytics.AnalyticsEvent
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsButton
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsScreen
-import one.zerosixteen.stackconnect.core.designsystem.adaptive.StackListDetail
-import one.zerosixteen.stackconnect.core.designsystem.adaptive.WidthClass
-import one.zerosixteen.stackconnect.core.designsystem.adaptive.currentWidthClass
 import one.zerosixteen.stackconnect.core.designsystem.analytics.LocalAnalyticsTracker
 import one.zerosixteen.stackconnect.core.designsystem.analytics.TrackedScreen
 import one.zerosixteen.stackconnect.core.designsystem.component.StackCover
@@ -46,6 +41,7 @@ import one.zerosixteen.stackconnect.core.navigation.IdentifiersRoute
 import one.zerosixteen.stackconnect.core.navigation.Navigator
 import one.zerosixteen.stackconnect.core.navigation.ProfilesRoute
 import one.zerosixteen.stackconnect.core.navigation.Route
+import one.zerosixteen.stackconnect.core.navigation.accountHomeRoute
 import one.zerosixteen.stackconnect.core.resources.UiText
 import one.zerosixteen.stackconnect.core.resources.resolve
 import one.zerosixteen.stackconnect.feature.accounts.detail.AccountCredentialsActions
@@ -77,7 +73,7 @@ internal class AccountsEntry : FeatureEntry {
     override fun NavGraphBuilder.screens(navigator: Navigator) {
         composable<AccountsRoute> { AccountsRoot(it.toRoute<AccountsRoute>().reimportAccountId, navigator) }
         composable<AccountRoute> {
-            AccountDetail(it.toRoute<AccountRoute>().accountId, navigator, onBack = navigator::back, onGone = navigator::back)
+            AccountDetail(it.toRoute<AccountRoute>().accountId, navigator)
         }
         composable<AccountSettingsRoute> { AccountSettings(it.toRoute<AccountSettingsRoute>().accountId, navigator::back) }
         composable<AccountCredentialsRoute> { AccountCredentials(it.toRoute<AccountCredentialsRoute>().accountId, navigator::back) }
@@ -89,30 +85,18 @@ internal class AccountsEntry : FeatureEntry {
 }
 
 @Composable
-private fun AccountsRoot(reimportAccountId: String?, navigator: Navigator) {
-    if (currentWidthClass() >= WidthClass.EXPANDED) {
-        StackListDetail(
-            list = { selectedId, onOpen -> Accounts(reimportAccountId, navigator, onOpen, selectedId) },
-            detail = { id, onBack -> key(id) { StepScope { AccountDetail(id, navigator, onBack, onGone = onBack ?: {}) } } },
-        )
-    } else {
-        Accounts(reimportAccountId, navigator, onOpen = { navigator.open(AccountRoute(it)) })
-    }
-}
-
-@Composable
-private fun Accounts(reimportAccountId: String?, navigator: Navigator, onOpen: (String) -> Unit, selectedId: String? = null) {
+internal fun AccountsRoot(reimportAccountId: String?, navigator: Navigator) {
     val viewModel = koinViewModel<AccountsViewModel> { parametersOf(reimportAccountId) }
     val state by viewModel.state.collectAsStateWithLifecycle()
     val tracker = LocalAnalyticsTracker.current
-    val open by rememberUpdatedState(onOpen)
 
     fun tap(button: AnalyticsButton) = tracker?.track(AnalyticsEvent.buttonTap(button, AnalyticsScreen.ACCOUNTS_LIST))
 
     LaunchedEffect(viewModel) {
         viewModel.effects.collect { effect ->
             when (effect) {
-                is AccountsEffect.Open -> open(effect.account.id)
+                // Its settings open from the gear of what it shows.
+                is AccountsEffect.Open -> accountHomeRoute(effect.account.id, effect.account.providerType)?.let(navigator::open)
                 is AccountsEffect.Reconnect -> navigator.open(ConnectAccountRoute.reconnect(effect.accountId, ConnectSource.ACCOUNTS_LIST))
             }
         }
@@ -122,7 +106,10 @@ private fun Accounts(reimportAccountId: String?, navigator: Navigator, onOpen: (
             state,
             AccountsActions(
                 onBack = navigator::back,
-                onOpen = viewModel::open,
+                onOpen = {
+                    tap(AnalyticsButton.ACCOUNT)
+                    viewModel.open(it)
+                },
                 onAdd = {
                     tap(AnalyticsButton.ADD_ACCOUNT)
                     navigator.open(ConnectAccountRoute.choose(ConnectSource.ACCOUNTS_LIST))
@@ -137,17 +124,22 @@ private fun Accounts(reimportAccountId: String?, navigator: Navigator, onOpen: (
                     tap(AnalyticsButton.CONFIRM_DELETE)
                     viewModel.delete(it)
                 },
-                onReimport = viewModel::reimport,
-                onExpiredClosed = viewModel::onExpiredClosed,
+                onReimport = {
+                    tap(AnalyticsButton.REIMPORT)
+                    viewModel.reimport()
+                },
+                onExpiredClosed = {
+                    tap(AnalyticsButton.CANCEL)
+                    viewModel.onExpiredClosed()
+                },
                 onCancel = { tap(AnalyticsButton.CANCEL) },
             ),
-            selectedId = selectedId,
         )
     }
 }
 
 @Composable
-private fun AccountDetail(id: String, navigator: Navigator, onBack: (() -> Unit)?, onGone: () -> Unit) {
+internal fun AccountDetail(id: String, navigator: Navigator) {
     val viewModel = koinViewModel<AccountDetailViewModel> { parametersOf(id) }
     val state by viewModel.state.collectAsStateWithLifecycle()
     val tracker = LocalAnalyticsTracker.current
@@ -159,13 +151,13 @@ private fun AccountDetail(id: String, navigator: Navigator, onBack: (() -> Unit)
     LaunchedEffect(state.account == null, state.isLoading) {
         if (state.account != null) wasThere = true
         // Deleted: from here, or by the reset of the app.
-        if (state.account == null && !state.isLoading && wasThere) onGone()
+        if (state.account == null && !state.isLoading && wasThere) navigator.backToRoot()
     }
     TrackedScreen(AnalyticsScreen.ACCOUNT_DETAIL) {
         AccountDetailScreen(
             state,
             AccountDetailActions(
-                onBack = onBack,
+                onBack = navigator::back,
                 onOpen = { place ->
                     tap(place.button)
                     if (place == AccountPlace.EXPORT) isExporting = true else navigator.open(place.route(id))

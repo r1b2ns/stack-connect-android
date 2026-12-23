@@ -33,6 +33,7 @@ import one.zerosixteen.stackconnect.core.appstoreui.OptionSheet
 import one.zerosixteen.stackconnect.core.designsystem.theme.StackTheme
 import one.zerosixteen.stackconnect.core.fakedata.FakeDataMode
 import one.zerosixteen.stackconnect.core.model.AppPlatform
+import one.zerosixteen.stackconnect.core.navigation.AccountRoute
 import one.zerosixteen.stackconnect.core.navigation.LinkTarget
 import one.zerosixteen.stackconnect.core.navigation.Navigator
 import one.zerosixteen.stackconnect.core.navigation.Route
@@ -56,6 +57,7 @@ import org.koin.compose.KoinIsolatedContext
 import java.util.Locale
 import kotlin.test.BeforeTest
 import kotlin.test.Test
+import kotlin.test.assertEquals
 
 /** Every screen draws what the demo has: on a phone, with the largest text and on a wide window. */
 @OptIn(ExperimentalTestApi::class, ExperimentalCoroutinesApi::class)
@@ -126,6 +128,13 @@ class ScreensTest {
         everywhere("Orbit Focus") { AppListPanes(STUDIO, navigator) }
         everywhere("4.2.0") { AppDetail(STUDIO, TRAILHEAD, navigator, navigator::back) }
         everywhere("4.1.2") { VersionListPanes(STUDIO, TRAILHEAD, AppPlatform.IOS, navigator) }
+    }
+
+    @Test
+    fun theGearOpensTheAccount() = screen(content = { AppListPanes(STUDIO, navigator) }) {
+        waitFor("Orbit Focus")
+        onNodeWithContentDescription("Account settings").performClick()
+        assertEquals<List<Route>>(listOf(AccountRoute(STUDIO)), navigator.routes)
     }
 
     @Test

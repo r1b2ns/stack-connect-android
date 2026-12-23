@@ -108,7 +108,7 @@ internal class AccountsActions(
 )
 
 @Composable
-internal fun AccountsScreen(state: AccountsState, actions: AccountsActions, modifier: Modifier = Modifier, selectedId: String? = null) {
+internal fun AccountsScreen(state: AccountsState, actions: AccountsActions, modifier: Modifier = Modifier) {
     val list = rememberLazyListState()
     var deletedId by rememberSaveable { mutableStateOf<String?>(null) }
     val askDelete = { account: AccountModel ->
@@ -150,7 +150,7 @@ internal fun AccountsScreen(state: AccountsState, actions: AccountsActions, modi
         when {
             state.isLoading -> StackLoading(Modifier.padding(padding))
             isEmpty -> NoAccounts(state.showsFirstAccountCard, actions, Modifier.padding(padding))
-            else -> AccountList(state, actions, askDelete, list, padding, selectedId)
+            else -> AccountList(state, actions, askDelete, list, padding)
         }
     }
     state.rows.map { it.account }.firstOrNull { it.id == deletedId }?.let { account ->
@@ -231,7 +231,6 @@ private fun AccountList(
     askDelete: (AccountModel) -> Unit,
     list: LazyListState,
     padding: PaddingValues,
-    selectedId: String?,
 ) {
     LazyColumn(Modifier.fillMaxSize(), list, padding.withExtra(bottom = ROOM_FOR_BUTTON)) {
         item(key = "search", contentType = "search") { AccountSearch(state.rows, actions) }
@@ -250,7 +249,6 @@ private fun AccountList(
                             status,
                             { actions.onOpen(status.account) },
                             position,
-                            isSelected = selectedId?.let { it == status.account.id },
                             onDelete = { askDelete(status.account) },
                         )
                     }
@@ -265,14 +263,13 @@ private fun AccountRow(
     status: AccountStatus,
     onOpen: () -> Unit,
     position: RowPosition? = null,
-    isSelected: Boolean? = null,
     onDelete: (() -> Unit)? = null,
 ) {
     var isMenuOpen by remember { mutableStateOf(false) }
     val account = status.account
     Box {
         StackRow(
-            action = RowAction.Click(isSelected, onOpen),
+            action = RowAction.Click(onClick = onOpen),
             position = position,
             leading = { StackProviderTile(account.providerType, size = TILE, isDecorative = false) },
             supporting = { AccountDetails(status) },

@@ -14,6 +14,7 @@ import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
@@ -38,6 +39,7 @@ import one.zerosixteen.stackconnect.core.model.CodeRef
 import one.zerosixteen.stackconnect.core.model.CodeRefKind
 import one.zerosixteen.stackconnect.core.model.CodeRunFilter
 import one.zerosixteen.stackconnect.core.model.isLive
+import one.zerosixteen.stackconnect.core.navigation.AccountRoute
 import one.zerosixteen.stackconnect.core.navigation.LinkTarget
 import one.zerosixteen.stackconnect.core.navigation.Navigator
 import one.zerosixteen.stackconnect.core.navigation.Route
@@ -79,6 +81,7 @@ import org.koin.compose.koinInject
 import java.util.Locale
 import kotlin.test.BeforeTest
 import kotlin.test.Test
+import kotlin.test.assertEquals
 
 /** Every screen draws what the demo has: on a phone, with the largest text and on a wide window. */
 @OptIn(ExperimentalTestApi::class, ExperimentalCoroutinesApi::class)
@@ -148,6 +151,13 @@ class ScreensTest {
     private val gitLab = RepositoryRef(GITLAB, "gitlab:northwind/mobile/trailhead-android")
     private val azure = RepositoryRef(AZURE, "azureDevOps:northwind/Mobile/Trailhead")
     private val main = CodeRef("main", CodeRefKind.BRANCH)
+
+    @Test
+    fun theGearOpensTheAccount() = screen(content = { RepositoryListPanes(GITHUB, navigator) }) {
+        waitFor("trailhead-ios")
+        onNodeWithContentDescription("Account settings").performClick()
+        assertEquals<List<Route>>(listOf(AccountRoute(GITHUB)), navigator.routes)
+    }
 
     @Test
     fun theLists() {

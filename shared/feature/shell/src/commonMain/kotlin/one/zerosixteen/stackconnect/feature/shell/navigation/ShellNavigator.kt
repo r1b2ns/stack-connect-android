@@ -83,6 +83,10 @@ internal class ShellNavigator(
             if (controller.currentDestination?.hasRoute<TabRoot>() == false) controller.popBackStack()
         }
 
+        override fun backToRoot() {
+            controller.popBackStack(TabRoot, inclusive = false)
+        }
+
         override fun open(target: LinkTarget) = this@ShellNavigator.open(target)
 
         override val hasOpenScreens: Flow<Boolean> =

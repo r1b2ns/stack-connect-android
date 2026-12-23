@@ -81,6 +81,7 @@ import one.zerosixteen.stackconnect.core.testing.testDispatchers
 import one.zerosixteen.stackconnect.feature.accounts.platform.ChosenFile
 import one.zerosixteen.stackconnect.feature.accounts.wizard.WizardViewModel
 import org.koin.core.Koin
+import org.koin.core.KoinApplication
 import org.koin.core.parameter.parametersOf
 import org.koin.dsl.koinApplication
 import org.koin.dsl.module
@@ -102,6 +103,9 @@ internal class AccountsFixture(private val test: TestScope, mode: FakeDataMode =
     val clipboard = RecordingClipboard()
     val analytics = RecordingAnalytics()
     val google = ScriptedGoogle()
+
+    /** Before the first sign-in. */
+    var appleSignIn: AppleSignInFactory = FakeAppleSignIn.factory
     val database: StackDatabase = createInMemoryDatabase(dispatcher)
 
     private val fakes = module {
@@ -121,7 +125,7 @@ internal class AccountsFixture(private val test: TestScope, mode: FakeDataMode =
         single<SecretClipboard> { clipboard }
         single<GoogleAccountSignIn> { google }
         single { AppleAutoSignInHost(MutableStateFlow(true), onRenewed = {}) }
-        single<AppleSignInFactory> { FakeAppleSignIn.factory }
+        single<AppleSignInFactory> { appleSignIn }
         single<SyncScheduler> { NoSyncScheduler }
         single { AppRestart() }
         single { AccountFileInbox() }
@@ -132,9 +136,10 @@ internal class AccountsFixture(private val test: TestScope, mode: FakeDataMode =
         single<AppStoreRatings> { FakeAppStoreRatings(FakeCatalog(mode, FakeClock(clock.now()))) }
     }
 
-    val koin: Koin = koinApplication {
+    val application: KoinApplication = koinApplication {
         modules(commonModule, providersModule, syncModule, backupModule, accountsModule, fakes)
-    }.koin
+    }
+    val koin: Koin = application.koin
 
     private val viewModels = mutableListOf<ViewModel>()
 

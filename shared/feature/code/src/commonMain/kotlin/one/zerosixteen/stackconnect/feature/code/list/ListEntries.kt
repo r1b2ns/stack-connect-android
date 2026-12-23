@@ -12,7 +12,7 @@ import one.zerosixteen.stackconnect.core.designsystem.adaptive.StackListDetail
 import one.zerosixteen.stackconnect.core.designsystem.adaptive.WidthClass
 import one.zerosixteen.stackconnect.core.designsystem.adaptive.currentWidthClass
 import one.zerosixteen.stackconnect.core.designsystem.component.rememberStackSnackbarState
-import one.zerosixteen.stackconnect.core.navigation.AccountSettingsRoute
+import one.zerosixteen.stackconnect.core.navigation.AccountRoute
 import one.zerosixteen.stackconnect.core.navigation.CodeFeedRoute
 import one.zerosixteen.stackconnect.core.navigation.Navigator
 import one.zerosixteen.stackconnect.core.navigation.RepositoryRoute
@@ -67,7 +67,7 @@ private fun RepositoryList(accountId: String, navigator: Navigator, onOpen: (Str
                     onOpen(it)
                 },
                 onOpenFeed = { go(AnalyticsButton.CODE_FEED_BELL, CodeFeedRoute(accountId)) },
-                onOpenSettings = { go(AnalyticsButton.ACCOUNT_SETTINGS, AccountSettingsRoute(accountId)) },
+                onOpenSettings = { go(AnalyticsButton.ACCOUNT_SETTINGS, AccountRoute(accountId)) },
                 onOpenHidden = { go(AnalyticsButton.ARCHIVED_APPS, HiddenRepositoriesRoute(accountId)) },
                 onOpenNotImported = { go(AnalyticsButton.NOT_IMPORTED_REPOSITORIES, NotImportedRepositoriesRoute(accountId)) },
                 onUpdateToken = {

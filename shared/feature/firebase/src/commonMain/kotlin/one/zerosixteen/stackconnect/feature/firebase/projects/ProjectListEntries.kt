@@ -11,7 +11,7 @@ import one.zerosixteen.stackconnect.core.designsystem.adaptive.StackListDetail
 import one.zerosixteen.stackconnect.core.designsystem.adaptive.WidthClass
 import one.zerosixteen.stackconnect.core.designsystem.adaptive.currentWidthClass
 import one.zerosixteen.stackconnect.core.designsystem.component.rememberStackSnackbarState
-import one.zerosixteen.stackconnect.core.navigation.AccountSettingsRoute
+import one.zerosixteen.stackconnect.core.navigation.AccountRoute
 import one.zerosixteen.stackconnect.core.navigation.FirebaseProjectRoute
 import one.zerosixteen.stackconnect.core.navigation.Navigator
 import one.zerosixteen.stackconnect.feature.firebase.common.failureActions
@@ -47,7 +47,7 @@ private fun ProjectList(accountId: String, navigator: Navigator, onOpen: (String
                 },
                 onOpenSettings = {
                     viewModel.tap(AnalyticsButton.ACCOUNT_SETTINGS)
-                    navigator.open(AccountSettingsRoute(accountId))
+                    navigator.open(AccountRoute(accountId))
                 },
                 onRefresh = viewModel::refresh,
                 failure = failureActions(viewModel, accountId, navigator, onRetry = viewModel::refresh),

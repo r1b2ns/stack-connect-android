@@ -34,6 +34,7 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
 import one.zerosixteen.stackconnect.core.designsystem.theme.StackTheme
 import one.zerosixteen.stackconnect.core.fakedata.FakeDataMode
+import one.zerosixteen.stackconnect.core.navigation.AccountRoute
 import one.zerosixteen.stackconnect.core.navigation.LinkTarget
 import one.zerosixteen.stackconnect.core.navigation.Navigator
 import one.zerosixteen.stackconnect.core.navigation.Route
@@ -240,6 +241,13 @@ class ScreensTest {
         onNodeWithText("Description").performTextInput("New. ")
         onNodeWithText("map_style_config", substring = true).performClick()
         waitFor("Discard changes?")
+    }
+
+    @Test
+    fun theGearOpensTheAccount() = screen(content = { ProjectListPanes(NORTHWIND, navigator) }) {
+        waitFor("mosaic-notes-91c0e")
+        onNodeWithContentDescription("Account settings").performClick()
+        assertEquals<List<Route>>(listOf(AccountRoute(NORTHWIND)), navigator.routes)
     }
 
     @Test
