@@ -52,7 +52,6 @@ import one.zerosixteen.stackconnect.core.designsystem.theme.screenMargin
 import one.zerosixteen.stackconnect.core.model.CodeRepository
 import one.zerosixteen.stackconnect.core.model.id
 import one.zerosixteen.stackconnect.core.model.providerType
-import one.zerosixteen.stackconnect.core.model.with
 import one.zerosixteen.stackconnect.core.resources.Res
 import one.zerosixteen.stackconnect.core.resources.UiText
 import one.zerosixteen.stackconnect.core.resources.code_repositories_import_action
@@ -76,6 +75,7 @@ import one.zerosixteen.stackconnect.feature.code.common.CodeViewModel
 import one.zerosixteen.stackconnect.feature.code.common.Part
 import one.zerosixteen.stackconnect.feature.code.common.PartContent
 import one.zerosixteen.stackconnect.feature.code.common.ProblemRow
+import one.zerosixteen.stackconnect.feature.code.refs.with
 import org.jetbrains.compose.resources.stringResource
 
 @Immutable

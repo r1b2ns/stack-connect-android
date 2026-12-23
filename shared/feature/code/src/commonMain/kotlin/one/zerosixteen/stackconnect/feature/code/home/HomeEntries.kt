@@ -7,13 +7,13 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalUriHandler
-import androidx.datastore.preferences.core.edit
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.flow.collect
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsButton
 import one.zerosixteen.stackconnect.core.designsystem.component.rememberStackSnackbarState
 import one.zerosixteen.stackconnect.core.designsystem.markdown.MarkdownAddress
 import one.zerosixteen.stackconnect.core.model.CodeRef
+import one.zerosixteen.stackconnect.core.model.CodeRefKind
 import one.zerosixteen.stackconnect.core.navigation.IssuesRoute
 import one.zerosixteen.stackconnect.core.navigation.Navigator
 import one.zerosixteen.stackconnect.core.navigation.NewProjectRoute
@@ -36,6 +36,7 @@ import one.zerosixteen.stackconnect.feature.code.common.CodeScreen
 import one.zerosixteen.stackconnect.feature.code.common.RepositoryRef
 import one.zerosixteen.stackconnect.feature.code.common.ScreenScope
 import one.zerosixteen.stackconnect.feature.code.common.updateToken
+import one.zerosixteen.stackconnect.feature.code.files.ProvideRepositoryImages
 import one.zerosixteen.stackconnect.feature.code.isTag
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
@@ -54,51 +55,57 @@ internal fun RepositoryHome(target: RepositoryRef, navigator: Navigator, onBack:
     var layer by rememberSaveable { mutableStateOf<HomeLayer?>(null) }
     LaunchedEffect(viewModel) { viewModel.opening.collect { navigator.open(RepositoryRoute(target.accountId, it)) } }
     CodeScreen(viewModel, snackbar, navigator) {
-        RepositoryHomeScreen(
-            target.path.substringAfterLast('/'),
-            state,
-            isWriting,
-            RepositoryHomeActions(
-                onOpen = { destination ->
-                    viewModel.tap(destination.button)
-                    destination.route(target, state.reference)?.let(navigator::open)
-                },
-                onOpenCommit = {
-                    viewModel.tap(AnalyticsButton.CODE_COMMIT)
-                    navigator.open(CommitRoute(target.accountId, target.id, it))
-                },
-                onOpenRun = {
-                    viewModel.tap(AnalyticsButton.VIEW_RUN)
-                    navigator.open(PipelineRunRoute(target.accountId, target.id, it))
-                },
-                onOpenParent = viewModel::openParent,
-                onOpenWebsite = {
-                    viewModel.tap(AnalyticsButton.REPOSITORY_WEBSITE)
-                    MarkdownAddress.web(if ("://" in it) it else "https://$it")?.let(browser::openUri)
-                },
-                onOpenOnHost = {
-                    viewModel.tap(AnalyticsButton.OPEN_REPOSITORY)
-                    browser.openUri(it)
-                },
-                onTogglePin = viewModel::togglePin,
-                onToggleHidden = viewModel::toggleHidden,
-                onToggleStar = viewModel::toggleStar,
-                onToggleWatch = viewModel::toggleWatch,
-                onFork = {
-                    viewModel.tap(AnalyticsButton.FORK_REPOSITORY)
-                    layer = HomeLayer.FORK
-                },
-                onAddToProject = {
-                    viewModel.tap(AnalyticsButton.REPOSITORY_PROJECT)
-                    layer = HomeLayer.PROJECTS
-                },
-                onRestartFailed = viewModel::restartFailed,
-                onRefresh = viewModel::refresh,
-                onUpdateToken = { navigator.updateToken(target.accountId) },
-            ),
-            onBack,
-            snackbar,
-        )
+        // The README shown is always that of the default branch.
+        val branch = state.repository.value
+            ?.defaultBranch
+            .orEmpty()
+        ProvideRepositoryImages(target, CodeRef(branch, CodeRefKind.BRANCH)) {
+            RepositoryHomeScreen(
+                target.path.substringAfterLast('/'),
+                state,
+                isWriting,
+                RepositoryHomeActions(
+                    onOpen = { destination ->
+                        viewModel.tap(destination.button)
+                        destination.route(target, state.reference)?.let(navigator::open)
+                    },
+                    onOpenCommit = {
+                        viewModel.tap(AnalyticsButton.CODE_COMMIT)
+                        navigator.open(CommitRoute(target.accountId, target.id, it))
+                    },
+                    onOpenRun = {
+                        viewModel.tap(AnalyticsButton.VIEW_RUN)
+                        navigator.open(PipelineRunRoute(target.accountId, target.id, it))
+                    },
+                    onOpenParent = viewModel::openParent,
+                    onOpenWebsite = {
+                        viewModel.tap(AnalyticsButton.REPOSITORY_WEBSITE)
+                        MarkdownAddress.web(if ("://" in it) it else "https://$it")?.let(browser::openUri)
+                    },
+                    onOpenOnHost = {
+                        viewModel.tap(AnalyticsButton.OPEN_REPOSITORY)
+                        browser.openUri(it)
+                    },
+                    onTogglePin = viewModel::togglePin,
+                    onToggleHidden = viewModel::toggleHidden,
+                    onToggleStar = viewModel::toggleStar,
+                    onToggleWatch = viewModel::toggleWatch,
+                    onFork = {
+                        viewModel.tap(AnalyticsButton.FORK_REPOSITORY)
+                        layer = HomeLayer.FORK
+                    },
+                    onAddToProject = {
+                        viewModel.tap(AnalyticsButton.REPOSITORY_PROJECT)
+                        layer = HomeLayer.PROJECTS
+                    },
+                    onRestartFailed = viewModel::restartFailed,
+                    onRefresh = viewModel::refresh,
+                    onUpdateToken = { navigator.updateToken(target.accountId) },
+                ),
+                onBack,
+                snackbar,
+            )
+        }
     }
     when (layer) {
         HomeLayer.FORK -> ScreenScope { Fork(target, navigator) { layer = null } }

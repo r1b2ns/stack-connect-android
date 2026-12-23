@@ -1,5 +1,7 @@
 package one.zerosixteen.stackconnect.feature.code.common
 
+import one.zerosixteen.stackconnect.core.resources.format
+import java.text.NumberFormat
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -39,3 +41,17 @@ private fun DateTimeFormatter.at(instant: Instant): String =
     withLocale(Locale.getDefault()).withZone(ZoneId.systemDefault()).format(instant.toJavaInstant())
 
 private const val SHORT_SHA = 7
+
+/** "820 B", "1.8 KB". */
+internal fun Long.asFileSize(): String {
+    var size = toDouble()
+    var unit = 0
+    while (size >= KILO && unit < sizeUnits.lastIndex) {
+        size /= KILO
+        unit++
+    }
+    return NumberFormat.getInstance(Locale.getDefault()).apply { maximumFractionDigits = 1 }.format(size) + " " + sizeUnits[unit]
+}
+
+private const val KILO = 1_000
+private val sizeUnits = listOf("B", "KB", "MB", "GB")

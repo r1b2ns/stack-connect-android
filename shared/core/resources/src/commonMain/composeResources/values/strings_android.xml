@@ -114,5 +114,24 @@
     </plurals>
     <!-- Code repositories -->
     <string name="android_fork_name_invalid">Enter a name without a slash.</string>
+    <string name="android_show_more">Show more</string>
+    <string name="android_view_rendered">Rendered</string>
+    <string name="android_view_source">Source</string>
+    <string name="android_copy_file">Copy file</string>
+    <string name="android_choose_branch">Choose a branch</string>
+    <string name="android_check_status">%1$s: %2$s</string>
+    <string name="android_tag_message_empty">Write a message, or create a lightweight tag.</string>
+    <string name="android_tag_pick_commit">Choose the commit to tag.</string>
+    <string name="android_tag_reads_only_hint">Permission: %1$s</string>
+    <string name="android_contributors_footer">By commits.</string>
+    <string name="android_feed_inbox_footer_github">Tapping opens the pull request, issue, release or run and marks the thread read on GitHub. Swipe to mark it read. Touch and hold to mute the thread.</string>
+    <plurals name="android_push_files_changed">
+        <item quantity="one">%1$d file changed.</item>
+        <item quantity="other">%1$d files changed.</item>
+    </plurals>
+    <string name="android_topics_remove_hint">Tap × to remove a topic.</string>
+    <string name="android_checks_remove_hint">Type a check's name as it appears on pull requests. Tap × to remove one.</string>
+    <string name="android_name_does_not_match">The name doesn't match.</string>
+    <string name="android_azure_merge_semi_linear">Semi-linear</string>
     <!-- End of the code repositories -->
 </resources>

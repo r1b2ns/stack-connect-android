@@ -3,6 +3,7 @@ package one.zerosixteen.stackconnect.feature.code.common
 import android.icu.text.CompactDecimalFormat
 import android.text.format.DateFormat
 import android.text.format.DateUtils
+import one.zerosixteen.stackconnect.core.resources.format
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlin.time.Instant

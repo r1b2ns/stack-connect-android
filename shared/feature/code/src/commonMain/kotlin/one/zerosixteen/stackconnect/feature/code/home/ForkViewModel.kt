@@ -5,7 +5,6 @@ import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.semantics.selected
-import androidx.datastore.preferences.core.edit
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -36,6 +35,7 @@ import one.zerosixteen.stackconnect.feature.code.common.RepositoryRef
 import one.zerosixteen.stackconnect.feature.code.common.RepositoryViewModel
 import one.zerosixteen.stackconnect.feature.code.common.lacksPermission
 import one.zerosixteen.stackconnect.feature.code.common.toProblem
+import one.zerosixteen.stackconnect.feature.code.diff.change
 
 /** Where the fork is, from the form to the repository that opens. */
 @Immutable

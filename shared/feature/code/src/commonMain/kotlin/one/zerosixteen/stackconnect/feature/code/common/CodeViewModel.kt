@@ -32,6 +32,7 @@ import one.zerosixteen.stackconnect.core.providers.codehosts.CodeHostConnection
 import one.zerosixteen.stackconnect.core.providers.codehosts.CodeHostErrors.Operation
 import one.zerosixteen.stackconnect.core.providers.codehosts.CodeHostWrite
 import one.zerosixteen.stackconnect.core.resources.UiText
+import one.zerosixteen.stackconnect.feature.code.diff.change
 import org.jetbrains.compose.resources.StringResource
 
 /** A snackbar. With an [actionText] it stays until the user answers. */

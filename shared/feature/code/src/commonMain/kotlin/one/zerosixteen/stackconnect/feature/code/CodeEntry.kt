@@ -7,11 +7,23 @@ import one.zerosixteen.stackconnect.core.navigation.FeatureEntry
 import one.zerosixteen.stackconnect.core.navigation.Navigator
 import one.zerosixteen.stackconnect.core.navigation.RepositoriesRoute
 import one.zerosixteen.stackconnect.core.navigation.RepositoryRoute
+import one.zerosixteen.stackconnect.feature.code.browsing.reference
 import one.zerosixteen.stackconnect.feature.code.common.RepositoryRef
+import one.zerosixteen.stackconnect.feature.code.feed.Feed
+import one.zerosixteen.stackconnect.feature.code.feed.Push
+import one.zerosixteen.stackconnect.feature.code.files.FileContents
+import one.zerosixteen.stackconnect.feature.code.files.FilePanes
+import one.zerosixteen.stackconnect.feature.code.files.Readme
+import one.zerosixteen.stackconnect.feature.code.history.CommitFile
+import one.zerosixteen.stackconnect.feature.code.history.CommitPanes
+import one.zerosixteen.stackconnect.feature.code.history.CommitWithFiles
 import one.zerosixteen.stackconnect.feature.code.home.RepositoryHome
 import one.zerosixteen.stackconnect.feature.code.list.HiddenRepositories
 import one.zerosixteen.stackconnect.feature.code.list.NotImportedRepositories
 import one.zerosixteen.stackconnect.feature.code.list.RepositoryListPanes
+import one.zerosixteen.stackconnect.feature.code.people.Contributors
+import one.zerosixteen.stackconnect.feature.code.refs.Branches
+import one.zerosixteen.stackconnect.feature.code.refs.Tags
 
 /** The screens of the code hosts. */
 internal class CodeEntry : FeatureEntry {
@@ -29,6 +41,57 @@ internal class CodeEntry : FeatureEntry {
                     navigator::back,
                 )
             }
+        }
+        composable<CommitsRoute> { entry ->
+            entry.toRoute<CommitsRoute>().let {
+                CommitPanes(RepositoryRef(it.accountId, it.repositoryId), codeRef(it.refName, it.refIsTag), navigator)
+            }
+        }
+        composable<CommitRoute> { entry ->
+            entry.toRoute<CommitRoute>().let { CommitWithFiles(RepositoryRef(it.accountId, it.repositoryId), it.sha, navigator) }
+        }
+        composable<FileDiffRoute> { entry ->
+            entry.toRoute<FileDiffRoute>().let {
+                CommitFile(RepositoryRef(it.accountId, it.repositoryId), it.sha, it.path, navigator, navigator::back)
+            }
+        }
+        composable<BranchesRoute> { entry ->
+            entry.toRoute<BranchesRoute>().let { Branches(RepositoryRef(it.accountId, it.repositoryId), navigator) }
+        }
+        composable<TagsRoute> { entry -> entry.toRoute<TagsRoute>().let { Tags(RepositoryRef(it.accountId, it.repositoryId), navigator) } }
+        files(navigator)
+        about(navigator)
+    }
+
+    private fun NavGraphBuilder.files(navigator: Navigator) {
+        composable<FilesRoute> { entry ->
+            entry.toRoute<FilesRoute>().let {
+                FilePanes(RepositoryRef(it.accountId, it.repositoryId), codeRef(it.refName, it.refIsTag), it.path, navigator)
+            }
+        }
+        composable<FileRoute> { entry ->
+            entry.toRoute<FileRoute>().let {
+                FileContents(
+                    RepositoryRef(it.accountId, it.repositoryId),
+                    codeRef(it.refName, it.refIsTag),
+                    it.path,
+                    navigator,
+                    navigator::back,
+                )
+            }
+        }
+        composable<ReadmeRoute> { entry ->
+            entry.toRoute<ReadmeRoute>().let { Readme(RepositoryRef(it.accountId, it.repositoryId), navigator) }
+        }
+    }
+
+    private fun NavGraphBuilder.about(navigator: Navigator) {
+        composable<ContributorsRoute> { entry ->
+            entry.toRoute<ContributorsRoute>().let { Contributors(RepositoryRef(it.accountId, it.repositoryId), navigator) }
+        }
+        composable<CodeFeedRoute> { Feed(it.toRoute<CodeFeedRoute>().accountId, navigator) }
+        composable<PushRoute> { entry ->
+            entry.toRoute<PushRoute>().let { Push(RepositoryRef(it.accountId, it.repositoryId), it.reference, navigator) }
         }
     }
 }

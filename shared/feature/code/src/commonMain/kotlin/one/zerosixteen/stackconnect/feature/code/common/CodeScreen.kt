@@ -97,7 +97,7 @@ internal fun ShowNotices(notices: Flow<Notice>, snackbar: StackSnackbarState) {
 internal fun ProblemDialog(problem: Problem, onClose: () -> Unit) {
     val message = problem.text.asString()
     TrackErrorShown(message, AnalyticsErrorPresentation.INLINE, problem.category)
-    StackErrorDialog(stringResource(Res.string.code_write_error_title), message, onClose)
+    StackErrorDialog(stringResource(problem.title ?: Res.string.code_write_error_title), message, onClose)
 }
 
 /** Which permission is missing, and the way to a token that has it. */
@@ -173,3 +173,6 @@ internal fun <T : Any> PartContent(
         part.isLoading -> loading()
     }
 }
+
+/** For a list below the app bar whose headers stay on top: they would hide behind the bar otherwise. */
+internal fun PaddingValues.withoutTop(): PaddingValues = PaddingValues(bottom = calculateBottomPadding() + Spacing.xl)

@@ -5,12 +5,13 @@ import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsErrorCateg
 import one.zerosixteen.stackconnect.core.common.AppError
 import one.zerosixteen.stackconnect.core.common.Outcome
 import one.zerosixteen.stackconnect.core.model.CodeHostKind
-import one.zerosixteen.stackconnect.core.model.with
 import one.zerosixteen.stackconnect.core.providers.category
 import one.zerosixteen.stackconnect.core.providers.codehosts.CodeHostErrors
 import one.zerosixteen.stackconnect.core.providers.errorCategory
 import one.zerosixteen.stackconnect.core.providers.needsReconnection
 import one.zerosixteen.stackconnect.core.resources.UiText
+import one.zerosixteen.stackconnect.feature.code.refs.with
+import org.jetbrains.compose.resources.StringResource
 
 /** A failure in the words of its host. */
 @Immutable
@@ -19,6 +20,8 @@ data class Problem(
     val category: AnalyticsErrorCategory = AnalyticsErrorCategory.UNKNOWN,
     /** Another token solves it. */
     val needsToken: Boolean = false,
+    /** Of its dialog, when it says more than that a change failed. */
+    val title: StringResource? = null,
 )
 
 internal fun AppError.toProblem(

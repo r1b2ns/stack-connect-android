@@ -115,5 +115,24 @@
     </plurals>
     <!-- Code repositories -->
     <string name="android_fork_name_invalid">Digite um nome sem barra.</string>
+    <string name="android_show_more">Mostrar mais</string>
+    <string name="android_view_rendered">Formatado</string>
+    <string name="android_view_source">Código-fonte</string>
+    <string name="android_copy_file">Copiar arquivo</string>
+    <string name="android_choose_branch">Escolha um branch</string>
+    <string name="android_check_status">%1$s: %2$s</string>
+    <string name="android_tag_message_empty">Escreva uma mensagem ou crie uma tag leve.</string>
+    <string name="android_tag_pick_commit">Escolha o commit que recebe a tag.</string>
+    <string name="android_tag_reads_only_hint">Permissão: %1$s</string>
+    <string name="android_contributors_footer">Por commits.</string>
+    <string name="android_feed_inbox_footer_github">Tocar abre o pull request, a issue, a release ou a execução e marca a conversa como lida no GitHub. Deslize para marcar como lida. Toque e segure para silenciar a conversa.</string>
+    <plurals name="android_push_files_changed">
+        <item quantity="one">%1$d arquivo alterado.</item>
+        <item quantity="other">%1$d arquivos alterados.</item>
+    </plurals>
+    <string name="android_topics_remove_hint">Toque em × para remover um tópico.</string>
+    <string name="android_checks_remove_hint">Digite o nome da verificação como aparece nos pull requests. Toque em × para remover uma.</string>
+    <string name="android_name_does_not_match">O nome não confere.</string>
+    <string name="android_azure_merge_semi_linear">Semilinear</string>
     <!-- End of the code repositories -->
 </resources>

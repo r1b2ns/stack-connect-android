@@ -56,6 +56,7 @@ import one.zerosixteen.stackconnect.core.resources.code_menu_open_count
 import one.zerosixteen.stackconnect.core.resources.code_repositories_watching_badge
 import one.zerosixteen.stackconnect.core.resources.loading
 import one.zerosixteen.stackconnect.feature.code.common.pullRequestsTitle
+import one.zerosixteen.stackconnect.feature.code.history.summary
 import org.jetbrains.compose.resources.stringResource
 
 /** The state of the pipeline of something: known, known to have none, or not asked yet. */

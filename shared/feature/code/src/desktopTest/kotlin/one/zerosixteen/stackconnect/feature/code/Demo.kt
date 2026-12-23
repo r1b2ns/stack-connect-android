@@ -1,23 +1,26 @@
 package one.zerosixteen.stackconnect.feature.code
 
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.snapshots.Snapshot
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelStore
 import app.cash.turbine.test
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
 import kotlinx.coroutines.withTimeout
-import kotlinx.serialization.json.put
 import one.zerosixteen.stackconnect.core.analytics.AnalyticsEvent
 import one.zerosixteen.stackconnect.core.analytics.AnalyticsTracker
 import one.zerosixteen.stackconnect.core.analytics.analytics
@@ -81,6 +84,7 @@ import org.koin.core.Koin
 import org.koin.dsl.koinApplication
 import org.koin.dsl.module
 import kotlin.time.Clock
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 
 const val GITHUB = "fake.github.northwind"
@@ -172,6 +176,8 @@ class Demo(mode: FakeDataMode) {
         koin.get<SyncService>().sync().join()
     }
 
+    fun launch(block: suspend CoroutineScope.() -> Unit): Job = scope.launch(block = block)
+
     fun <T : ViewModel> keep(model: T): T = model.also { models.put(it.toString(), it) }
 
     /** Signs the account in with another token: `fake-read-only` cannot write and `fake-invalid` is not accepted. */
@@ -199,6 +205,13 @@ class Demo(mode: FakeDataMode) {
 fun demoTest(mode: FakeDataMode = FakeDataMode(isEnabled = true), test: suspend Demo.() -> Unit) {
     Dispatchers.setMain(Dispatchers.Unconfined)
     val demo = Demo(mode)
+    // On a screen Compose does this for the text fields.
+    demo.launch {
+        while (true) {
+            Snapshot.sendApplyNotifications()
+            delay(10.milliseconds)
+        }
+    }
     try {
         runBlocking {
             demo.seed(mode)

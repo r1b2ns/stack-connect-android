@@ -54,6 +54,7 @@ import one.zerosixteen.stackconnect.core.resources.code_home_stars
 import one.zerosixteen.stackconnect.core.resources.code_home_website
 import one.zerosixteen.stackconnect.feature.code.common.compact
 import one.zerosixteen.stackconnect.feature.code.common.label
+import one.zerosixteen.stackconnect.feature.code.history.summary
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.stringResource
 

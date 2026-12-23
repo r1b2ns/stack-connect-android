@@ -1,9 +1,12 @@
 package one.zerosixteen.stackconnect.feature.code
 
 import kotlinx.serialization.Serializable
+import one.zerosixteen.stackconnect.core.model.CodePushReference
 import one.zerosixteen.stackconnect.core.model.CodeRef
 import one.zerosixteen.stackconnect.core.model.CodeRefKind
 import one.zerosixteen.stackconnect.core.navigation.Route
+import one.zerosixteen.stackconnect.feature.code.browsing.reference
+import kotlin.time.Instant
 
 // Screens only this area opens. The others are in core/navigation.
 
@@ -15,6 +18,23 @@ internal data class NotImportedRepositoriesRoute(val accountId: String) : Route
 
 @Serializable
 internal data class CodeFeedRoute(val accountId: String) : Route
+
+/** What one git push brought, as the feed named it. */
+@Serializable
+internal data class PushRoute(
+    val accountId: String,
+    val repositoryId: String,
+    val branch: String,
+    val beforeSha: String? = null,
+    val headSha: String? = null,
+    val pushId: String? = null,
+    val actor: String? = null,
+    val dateMs: Long? = null,
+    val commitCount: Int? = null,
+) : Route {
+    val reference: CodePushReference
+        get() = CodePushReference(branch, beforeSha, headSha, pushId, actor, dateMs?.let(Instant::fromEpochMilliseconds), commitCount)
+}
 
 @Serializable
 internal data class BranchesRoute(val accountId: String, val repositoryId: String) : Route

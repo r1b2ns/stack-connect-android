@@ -63,7 +63,6 @@ import one.zerosixteen.stackconnect.core.sync.data.ProjectRepository
 import one.zerosixteen.stackconnect.feature.code.browsing.CommitRow
 import one.zerosixteen.stackconnect.feature.code.browsing.RefSelections
 import one.zerosixteen.stackconnect.feature.code.browsing.RepositoryDocument
-import one.zerosixteen.stackconnect.feature.code.browsing.documentOf
 import one.zerosixteen.stackconnect.feature.code.browsing.reference
 import one.zerosixteen.stackconnect.feature.code.browsing.toRow
 import one.zerosixteen.stackconnect.feature.code.browsing.with
@@ -71,6 +70,10 @@ import one.zerosixteen.stackconnect.feature.code.common.CodeHosts
 import one.zerosixteen.stackconnect.feature.code.common.Part
 import one.zerosixteen.stackconnect.feature.code.common.RepositoryRef
 import one.zerosixteen.stackconnect.feature.code.common.RepositoryViewModel
+import one.zerosixteen.stackconnect.feature.code.diff.change
+import one.zerosixteen.stackconnect.feature.code.files.Readmes
+import one.zerosixteen.stackconnect.feature.code.history.HistoryStore
+import one.zerosixteen.stackconnect.feature.code.history.summary
 
 @Immutable
 data class RepositoryHomeState(
@@ -110,6 +113,8 @@ class RepositoryHomeDependencies(
     val repositories: CodeRepositoryRepository,
     val projects: ProjectRepository,
     val selections: RefSelections,
+    val readmes: Readmes,
+    val history: HistoryStore,
 )
 
 class RepositoryHomeViewModel(target: RepositoryRef, private val dependencies: RepositoryHomeDependencies, tracker: AnalyticsTracker) :
@@ -167,7 +172,7 @@ class RepositoryHomeViewModel(target: RepositoryRef, private val dependencies: R
             launch { loadReference(clears = false).join() }
             launch { loadAbout(repository) }
             launch { loadCounts(repository) }
-            launch { loadReadme(repository) }
+            launch { loadReadme() }
         }
     }
 
@@ -202,9 +207,8 @@ class RepositoryHomeViewModel(target: RepositoryRef, private val dependencies: R
     }
 
     /** Always the one of the default branch, whatever is being browsed. */
-    private suspend fun loadReadme(repository: CodeRepository) {
-        val readme = ask { contents.readme(repository) }.getOrNull() ?: return
-        val document = documentOf(repository, readme.path, readme.text, repository.defaultBranch.orEmpty(), readme.webUrl)
+    private suspend fun loadReadme() {
+        val document = dependencies.readmes.read(target, isFresh = true).getOrNull() ?: return
         loads.update { it.copy(readme = document) }
     }
 
@@ -239,6 +243,7 @@ class RepositoryHomeViewModel(target: RepositoryRef, private val dependencies: R
         val commits = ask { history.commits(repository, reference) }.map { page -> page.items.take(RECENT).map { it.toRow() } }
         loads.update { it.copy(commits = it.commits.with(commits, host)) }
         val rows = commits.getOrNull()?.ifEmpty { null } ?: return
+        dependencies.history.remember(target, rows)
         val statuses = ask { pipelines.commitStatuses(repository, rows.map(CommitRow::sha), reference) }.getOrNull()
         loads.update { it.copy(commits = it.commits.copy(value = rows.with(statuses))) }
     }

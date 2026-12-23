@@ -1,10 +1,29 @@
 package one.zerosixteen.stackconnect.feature.code
 
+import one.zerosixteen.stackconnect.core.model.CodePushReference
+import one.zerosixteen.stackconnect.core.model.CodeRef
 import one.zerosixteen.stackconnect.core.navigation.FeatureEntry
+import one.zerosixteen.stackconnect.core.navigation.RemoteRunLookup
 import one.zerosixteen.stackconnect.feature.code.browsing.RefSelections
+import one.zerosixteen.stackconnect.feature.code.browsing.reference
 import one.zerosixteen.stackconnect.feature.code.common.CodeHosts
 import one.zerosixteen.stackconnect.feature.code.common.RepositoryRef
+import one.zerosixteen.stackconnect.feature.code.common.RunLookup
+import one.zerosixteen.stackconnect.feature.code.feed.FeedDependencies
+import one.zerosixteen.stackconnect.feature.code.feed.FeedTargets
+import one.zerosixteen.stackconnect.feature.code.feed.FeedViewModel
 import one.zerosixteen.stackconnect.feature.code.feed.InboxCounts
+import one.zerosixteen.stackconnect.feature.code.feed.PushViewModel
+import one.zerosixteen.stackconnect.feature.code.files.FileViewModel
+import one.zerosixteen.stackconnect.feature.code.files.FilesViewModel
+import one.zerosixteen.stackconnect.feature.code.files.ReadmeViewModel
+import one.zerosixteen.stackconnect.feature.code.files.Readmes
+import one.zerosixteen.stackconnect.feature.code.files.RepositoryImageFetchers
+import one.zerosixteen.stackconnect.feature.code.history.CommitCheckReader
+import one.zerosixteen.stackconnect.feature.code.history.CommitFileViewModel
+import one.zerosixteen.stackconnect.feature.code.history.CommitViewModel
+import one.zerosixteen.stackconnect.feature.code.history.CommitsViewModel
+import one.zerosixteen.stackconnect.feature.code.history.HistoryStore
 import one.zerosixteen.stackconnect.feature.code.home.ForkViewModel
 import one.zerosixteen.stackconnect.feature.code.home.RepositoryHomeDependencies
 import one.zerosixteen.stackconnect.feature.code.home.RepositoryHomeViewModel
@@ -13,6 +32,10 @@ import one.zerosixteen.stackconnect.feature.code.list.HiddenRepositoriesViewMode
 import one.zerosixteen.stackconnect.feature.code.list.NotImportedRepositoriesViewModel
 import one.zerosixteen.stackconnect.feature.code.list.RepositoryListDependencies
 import one.zerosixteen.stackconnect.feature.code.list.RepositoryListViewModel
+import one.zerosixteen.stackconnect.feature.code.people.ContributorsViewModel
+import one.zerosixteen.stackconnect.feature.code.refs.BranchesViewModel
+import one.zerosixteen.stackconnect.feature.code.refs.NewTagViewModel
+import one.zerosixteen.stackconnect.feature.code.refs.TagsViewModel
 import org.koin.core.module.Module
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.bind
@@ -24,7 +47,7 @@ val codeModule: Module = module {
     single { CodeHosts(get(), get()) }
     single { InboxCounts(get(), get(), get()) }
     single { RefSelections() }
-    single { RepositoryHomeDependencies(get(), get(), get(), get()) }
+    single { RepositoryHomeDependencies(get(), get(), get(), get(), get(), get()) }
     viewModel { (target: RepositoryRef) -> RepositoryHomeViewModel(target, get(), get()) }
     viewModel { (target: RepositoryRef) -> ForkViewModel(get(), get(), target) }
     viewModel { (target: RepositoryRef) -> RepositoryProjectsViewModel(target, get(), get(), get()) }
@@ -33,4 +56,23 @@ val codeModule: Module = module {
     }
     viewModel { (accountId: String) -> HiddenRepositoriesViewModel(accountId, get(), get()) }
     viewModel { (accountId: String) -> NotImportedRepositoriesViewModel(accountId, get(), get(), get(), get()) }
+    single { HistoryStore(get()) }
+    single { CommitCheckReader(get(), get()) }
+    viewModel { (target: RepositoryRef, reference: CodeRef) -> CommitsViewModel(target, reference, get(), get(), get()) }
+    viewModel { (target: RepositoryRef, sha: String) -> CommitViewModel(target, sha, get(), get(), get(), get()) }
+    viewModel { (target: RepositoryRef, sha: String, path: String) -> CommitFileViewModel(target, sha, path, get(), get(), get()) }
+    viewModel { (target: RepositoryRef) -> BranchesViewModel(target, get(), get(), get(), get()) }
+    viewModel { (target: RepositoryRef) -> TagsViewModel(target, get(), get(), get()) }
+    viewModel { (target: RepositoryRef) -> NewTagViewModel(target, get(), get(), get()) }
+    single { RepositoryImageFetchers(get()) }
+    single { Readmes(get()) }
+    single<RemoteRunLookup> { RunLookup(get()) }
+    viewModel { (target: RepositoryRef, reference: CodeRef, path: String) -> FilesViewModel(target, reference, path, get(), get()) }
+    viewModel { (target: RepositoryRef, reference: CodeRef, path: String) -> FileViewModel(target, reference, path, get(), get()) }
+    viewModel { (target: RepositoryRef) -> ReadmeViewModel(target, get(), get(), get()) }
+    viewModel { (target: RepositoryRef) -> ContributorsViewModel(target, get(), get()) }
+    single { FeedTargets(get()) }
+    single { FeedDependencies(get(), get(), get(), get()) }
+    viewModel { (accountId: String) -> FeedViewModel(accountId, get(), get()) }
+    viewModel { (target: RepositoryRef, reference: CodePushReference) -> PushViewModel(target, reference, get(), get(), get(), get()) }
 }

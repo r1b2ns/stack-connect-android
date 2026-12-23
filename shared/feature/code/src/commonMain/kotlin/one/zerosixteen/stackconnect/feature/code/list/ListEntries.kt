@@ -23,6 +23,7 @@ import one.zerosixteen.stackconnect.feature.code.common.CodeScreen
 import one.zerosixteen.stackconnect.feature.code.common.RepositoryRef
 import one.zerosixteen.stackconnect.feature.code.common.ScreenScope
 import one.zerosixteen.stackconnect.feature.code.common.updateToken
+import one.zerosixteen.stackconnect.feature.code.history.route
 import one.zerosixteen.stackconnect.feature.code.home.RepositoryHome
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf

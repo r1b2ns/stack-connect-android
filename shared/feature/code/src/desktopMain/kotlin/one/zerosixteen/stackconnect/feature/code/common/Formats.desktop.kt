@@ -1,5 +1,6 @@
 package one.zerosixteen.stackconnect.feature.code.common
 
+import one.zerosixteen.stackconnect.core.resources.format
 import java.text.NumberFormat
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle

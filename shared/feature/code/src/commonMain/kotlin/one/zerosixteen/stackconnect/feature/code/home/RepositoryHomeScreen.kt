@@ -124,6 +124,7 @@ import one.zerosixteen.stackconnect.feature.code.common.issuesTitle
 import one.zerosixteen.stackconnect.feature.code.common.pullRequestsTitle
 import one.zerosixteen.stackconnect.feature.code.common.restartsStages
 import one.zerosixteen.stackconnect.feature.code.common.runsTitle
+import one.zerosixteen.stackconnect.feature.code.history.summary
 import one.zerosixteen.stackconnect.feature.code.isTag
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.StringResource

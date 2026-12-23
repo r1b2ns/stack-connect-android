@@ -52,7 +52,6 @@ import one.zerosixteen.stackconnect.core.model.CodeHostKind
 import one.zerosixteen.stackconnect.core.model.CodeRepositorySearchSort
 import one.zerosixteen.stackconnect.core.model.id
 import one.zerosixteen.stackconnect.core.model.matches
-import one.zerosixteen.stackconnect.core.model.with
 import one.zerosixteen.stackconnect.core.providers.codehosts.CodeHostCapability
 import one.zerosixteen.stackconnect.core.providers.codehosts.capabilities
 import one.zerosixteen.stackconnect.core.providers.codehosts.displayName
@@ -75,6 +74,7 @@ import one.zerosixteen.stackconnect.feature.code.browsing.RepositoryItem
 import one.zerosixteen.stackconnect.feature.code.browsing.RepositoryRow
 import one.zerosixteen.stackconnect.feature.code.common.ProblemRow
 import one.zerosixteen.stackconnect.feature.code.common.compact
+import one.zerosixteen.stackconnect.feature.code.refs.with
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 

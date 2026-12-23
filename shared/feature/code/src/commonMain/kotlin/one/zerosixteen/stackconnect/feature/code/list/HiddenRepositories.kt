@@ -54,6 +54,7 @@ import one.zerosixteen.stackconnect.feature.code.browsing.RepositoryRow
 import one.zerosixteen.stackconnect.feature.code.browsing.previewRepositories
 import one.zerosixteen.stackconnect.feature.code.browsing.toRow
 import one.zerosixteen.stackconnect.feature.code.common.CodeViewModel
+import one.zerosixteen.stackconnect.feature.code.history.summary
 import org.jetbrains.compose.resources.stringResource
 
 @Immutable
