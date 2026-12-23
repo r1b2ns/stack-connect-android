@@ -71,11 +71,17 @@ private fun ProjectsRoot(navigator: Navigator) {
     }
 }
 
-/** The editor over nothing: a shortcut or another area asked for it. */
+/** A shortcut or another area asked for it. On a wide window the editor does not cover the page: the projects are behind it. */
 @Composable
-private fun NewProject(navigator: Navigator) = ProjectEditor(EditorMode.New(), session = "new", onClose = navigator::back) { id ->
-    navigator.back()
-    navigator.open(ProjectRoute(id))
+private fun NewProject(navigator: Navigator) {
+    if (currentWidthClass() != WidthClass.COMPACT) {
+        val state by koinViewModel<ProjectListViewModel>().state.collectAsStateWithLifecycle()
+        ProjectListScreen(state, ProjectListActions(), rememberStackSnackbarState())
+    }
+    ProjectEditor(EditorMode.New(), session = "new", onClose = navigator::back) { id ->
+        navigator.back()
+        navigator.open(ProjectRoute(id))
+    }
 }
 
 @Composable
