@@ -1,0 +1,40 @@
+package one.zerosixteen.stackconnect.feature.now
+
+import one.zerosixteen.stackconnect.core.appstoreui.appStoreUiModule
+import one.zerosixteen.stackconnect.core.navigation.FeatureEntry
+import one.zerosixteen.stackconnect.core.now.nowDataModule
+import one.zerosixteen.stackconnect.feature.now.board.BannerSource
+import one.zerosixteen.stackconnect.feature.now.board.NowBanners
+import one.zerosixteen.stackconnect.feature.now.board.NowDependencies
+import one.zerosixteen.stackconnect.feature.now.board.NowViewModel
+import one.zerosixteen.stackconnect.feature.now.common.NowScreenDependencies
+import one.zerosixteen.stackconnect.feature.now.common.WidgetRefresher
+import one.zerosixteen.stackconnect.feature.now.edit.EditNowViewModel
+import one.zerosixteen.stackconnect.feature.now.gallery.GalleryViewModel
+import one.zerosixteen.stackconnect.feature.now.home.CustomizeViewModel
+import one.zerosixteen.stackconnect.feature.now.home.HomeViewModel
+import one.zerosixteen.stackconnect.feature.now.list.ListSubject
+import one.zerosixteen.stackconnect.feature.now.list.WidgetListViewModel
+import org.koin.core.module.Module
+import org.koin.core.module.dsl.viewModel
+import org.koin.dsl.bind
+import org.koin.dsl.module
+
+/**
+ * The Now tab. Needs the core modules, `deliveriesModule` and an `AccountAttention`. Other features may bind a `NowBanner`.
+ */
+val nowModule: Module = module {
+    includes(nowDataModule, appStoreUiModule)
+    single { NowEntry() } bind FeatureEntry::class
+    single { BannerSource(get(), get(), get(), get(), get()) }
+    single { WidgetRefresher(get(), get(), get(), get(), get()) }
+    single { NowBanners(getAll()) }
+    factory { NowScreenDependencies(get(), get(), get(), get()) }
+
+    viewModel { NowViewModel(NowDependencies(get(), get(), get(), get(), get(), get()), get()) }
+    viewModel { (source: String) -> EditNowViewModel(source, get(), get(), get()) }
+    viewModel { (source: String) -> GalleryViewModel(source, get(), get(), get()) }
+    viewModel { (subject: ListSubject) -> WidgetListViewModel(subject, get(), get(), get(), get()) }
+    viewModel { HomeViewModel(get(), get(), get(), get()) }
+    viewModel { CustomizeViewModel(get(), get(), get()) }
+}
