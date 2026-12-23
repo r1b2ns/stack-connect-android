@@ -46,6 +46,7 @@ import one.zerosixteen.stackconnect.core.designsystem.component.StackFilterChips
 import one.zerosixteen.stackconnect.core.designsystem.component.StackMessageCard
 import one.zerosixteen.stackconnect.core.designsystem.component.StackNoResults
 import one.zerosixteen.stackconnect.core.designsystem.component.StackScaffold
+import one.zerosixteen.stackconnect.core.designsystem.component.StackSectionFooter
 import one.zerosixteen.stackconnect.core.designsystem.component.StackSectionHeader
 import one.zerosixteen.stackconnect.core.designsystem.component.StackSkeletonRows
 import one.zerosixteen.stackconnect.core.designsystem.component.StackSnackbarState
@@ -57,6 +58,7 @@ import one.zerosixteen.stackconnect.core.designsystem.theme.PreviewTheme
 import one.zerosixteen.stackconnect.core.designsystem.theme.Spacing
 import one.zerosixteen.stackconnect.core.designsystem.theme.StackScreenPreview
 import one.zerosixteen.stackconnect.core.designsystem.theme.StatusTone
+import one.zerosixteen.stackconnect.core.designsystem.theme.isLargeText
 import one.zerosixteen.stackconnect.core.designsystem.theme.screenMargin
 import one.zerosixteen.stackconnect.core.navigation.Navigator
 import one.zerosixteen.stackconnect.core.providers.firebase.RemoteConfigChangeFilter
@@ -363,21 +365,30 @@ private fun LazyListScope.changes(changes: ShownChanges, filter: RemoteConfigCha
         }
         return
     }
-    item(key = "since") {
-        StackSectionHeader(stringResource(Res.string.remote_config_history_changes_since, changes.since)) {
-            Text(
-                changeCount(changes.parameterCount, changes.conditionCount, changes.groupCount),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.labelMedium,
-            )
-        }
-    }
+    item(key = "since") { ChangesHeader(changes) }
     if (changes.isSearchable) item(key = "search") { ChangeSearch(changes.filters, filter, actions.onFilter, actions.onSearch) }
     if (changes.hasUnknown) item(key = "unknown") { UnknownChange(actions.onJsonDiff) }
     if (changes.cards.all.isEmpty() && !changes.hasUnknown) item(key = "nothing") { StackNoResults("") }
     cards(Res.string.conditions_97d4, changes.cards.conditions, actions.onOpenValue)
     cards(Res.string.parameters, changes.cards.parameters, actions.onOpenValue)
     cards(Res.string.remote_config_groups, changes.cards.groups, actions.onOpenValue)
+}
+
+@Composable
+private fun ChangesHeader(changes: ShownChanges) {
+    val title = stringResource(Res.string.remote_config_history_changes_since, changes.since)
+    val count = changeCount(changes.parameterCount, changes.conditionCount, changes.groupCount)
+    // Beside large text the title would get a word per line.
+    if (isLargeText) {
+        Column {
+            StackSectionHeader(title)
+            StackSectionFooter(count)
+        }
+    } else {
+        StackSectionHeader(title) {
+            Text(count, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelMedium)
+        }
+    }
 }
 
 private fun LazyListScope.cards(title: StringResource, cards: List<ChangeCard>, onOpenValue: (ValueKey) -> Unit) {
