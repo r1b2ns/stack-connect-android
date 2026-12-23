@@ -27,4 +27,30 @@
         <item quantity="one">%1$d second</item>
         <item quantity="other">%1$d seconds</item>
     </plurals>
+    <!-- Accounts -->
+    <string name="android_open_the_page">Open the page</string>
+    <string name="android_or">%1$s or %2$s</string>
+    <string name="android_and_then">%1$s, %2$s</string>
+    <string name="android_screen_lock_required">Screen lock required</string>
+    <string name="android_secret_values_footer">Secret values are hidden. Showing or copying them asks for your fingerprint, face or screen lock. Copied values clear after 2 minutes.</string>
+    <string name="android_googles_page_opens_in_browser">Google's page opens in your browser.</string>
+    <string name="android_connecting_not_available">Connecting %1$s isn't available in this version of the app yet.</string>
+    <string name="android_save_to_device">Save to device</string>
+    <string name="android_export_ready">The file is ready. Only the password you chose opens it.</string>
+    <string name="android_export_saved">The file was saved. Share it with your team, and the password apart from it.</string>
+    <string name="android_export_not_saved">The file couldn't be saved. Try again.</string>
+    <string name="android_no_app_to_share">No app on this device can share the file. Save it to the device instead.</string>
+    <string name="android_source_code">Source code</string>
+    <string name="android_choose_permissions">Choose the permissions, or None.</string>
+    <string name="android_sign_in_expired">The sign-in of this account expired. Sign in again to sync it.</string>
+    <string name="android_open_on_target_device">Open StackConnect on the target device (phone or tablet).</string>
+    <string name="android_account_not_saved">The account couldn't be saved. Try again.</string>
+    <string name="android_account_gone">This account isn't connected anymore.</string>
+    <string name="android_choose_a_file">Choose the file to import.</string>
+    <string name="android_enter_the_file_password">Enter the password of the file.</string>
+    <string name="android_paste_the_token">Paste the token here.</string>
+    <string name="android_enter_the_code">Enter the whole code.</string>
+    <string name="android_select_one_team">Select at least one team.</string>
+    <string name="android_select_one_repository">Select at least one repository.</string>
+    <string name="android_add_these_accounts">Add accounts</string>
 </resources>
