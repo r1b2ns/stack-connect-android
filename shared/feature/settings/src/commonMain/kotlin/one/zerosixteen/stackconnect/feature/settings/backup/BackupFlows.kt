@@ -69,6 +69,7 @@ internal fun BackupExportFlow(navigator: Navigator) {
                 onSelectAll = viewModel::selectAllAccounts,
                 onToggleData = viewModel::toggleData,
                 onProtect = viewModel::setProtected,
+                onToggleReveal = { viewModel.tap(AnalyticsButton.TOGGLE_PASSWORD_VISIBILITY) },
                 onGenerate = viewModel::generatePassword,
                 onCopy = { if (viewModel.copyPassword()) say(copied) },
                 onExport = viewModel::export,
@@ -141,6 +142,7 @@ internal fun BackupImportFlow(source: BackupSource, navigator: Navigator) {
                 onOpen = viewModel::openWithPassword,
                 onBackToPick = { cancel(viewModel::backToPick) },
                 onForgotPassword = viewModel::askForgotPassword,
+                onToggleReveal = { viewModel.tap(AnalyticsButton.TOGGLE_PASSWORD_VISIBILITY) },
                 preview = BackupPreviewActions(
                     onBack = viewModel::backToPick,
                     onToggleAccount = viewModel::toggleAccount,

@@ -6,7 +6,9 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SkikoComposeUiTest
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -22,10 +24,14 @@ import one.zerosixteen.stackconnect.feature.settings.audit.EventActions
 import one.zerosixteen.stackconnect.feature.settings.audit.EventScreen
 import one.zerosixteen.stackconnect.feature.settings.audit.EventState
 import one.zerosixteen.stackconnect.feature.settings.audit.previewAudit
+import one.zerosixteen.stackconnect.feature.settings.backup.BackupExportActions
+import one.zerosixteen.stackconnect.feature.settings.backup.BackupExportScreen
+import one.zerosixteen.stackconnect.feature.settings.backup.BackupExportState
 import one.zerosixteen.stackconnect.feature.settings.backup.BackupImportActions
 import one.zerosixteen.stackconnect.feature.settings.backup.BackupImportPhase
 import one.zerosixteen.stackconnect.feature.settings.backup.BackupImportScreen
 import one.zerosixteen.stackconnect.feature.settings.backup.BackupImportState
+import one.zerosixteen.stackconnect.feature.settings.backup.BackupPasswordFields
 import one.zerosixteen.stackconnect.feature.settings.backup.BackupPreviewActions
 import one.zerosixteen.stackconnect.feature.settings.backup.BackupPreviewScreen
 import one.zerosixteen.stackconnect.feature.settings.backup.previewContents
@@ -115,6 +121,23 @@ class ScreensTest {
         everywhere("Backup contents", "Import 3 items") {
             BackupPreviewScreen(previewContents, BackupImportSelection(setOf("a")), 3, BackupPreviewActions())
         }
+    }
+
+    @Test
+    fun showingAPasswordIsHeard() {
+        var shown = 0
+        val import = BackupImportState(BackupImportPhase.PASSWORD, fileName = "a.scbackup")
+        screen(phone, 1f, { BackupImportScreen(import, TextFieldState("secret"), BackupImportActions(onToggleReveal = { shown++ })) }) {
+            onNodeWithContentDescription("Show").performScrollTo().performClick()
+        }
+        assertEquals(1, shown)
+        val actions = BackupExportActions(onToggleReveal = { shown++ })
+        val export = BackupExportState(isLoading = false, isProtected = true)
+        // Both passwords show at once: nothing is under the button at the bottom.
+        screen(Size(412f, 2400f), 1f, { BackupExportScreen(export, BackupPasswordFields(), canExport = false, actions) }) {
+            repeat(2) { onAllNodesWithContentDescription("Show")[0].performClick() }
+        }
+        assertEquals(3, shown)
     }
 
     @Test

@@ -144,6 +144,7 @@ internal class BackupExportActions(
     val onSelectAll: (Boolean) -> Unit = {},
     val onToggleData: (BackupDataItem) -> Unit = {},
     val onProtect: (Boolean) -> Unit = {},
+    val onToggleReveal: () -> Unit = {},
     val onGenerate: () -> Unit = {},
     val onCopy: () -> Unit = {},
     val onExport: () -> Unit = {},
@@ -278,6 +279,7 @@ private fun Protection(state: BackupExportState, fields: BackupPasswordFields, a
         Modifier.padding(top = Spacing.l).semantics { contentType = ContentType.NewPassword },
         supportingText = stringResource(Res.string.backup_export_protection_footer),
         imeAction = ImeAction.Next,
+        onToggleReveal = actions.onToggleReveal,
     )
     StackPasswordStrength(passwordStrength(fields.password.text), Modifier.padding(vertical = Spacing.s))
     StackSecretField(
@@ -286,6 +288,7 @@ private fun Protection(state: BackupExportState, fields: BackupPasswordFields, a
         Modifier.padding(top = Spacing.s).semantics { contentType = ContentType.NewPassword },
         errorText = stringResource(Res.string.backup_export_passwords_mismatch).takeIf { differs },
         imeAction = ImeAction.Done,
+        onToggleReveal = actions.onToggleReveal,
     )
     StackButton(
         stringResource(Res.string.generate_strong_password),

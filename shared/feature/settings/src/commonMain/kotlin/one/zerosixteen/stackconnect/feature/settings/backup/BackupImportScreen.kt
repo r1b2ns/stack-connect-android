@@ -134,6 +134,7 @@ internal class BackupImportActions(
     val onOpen: () -> Unit = {},
     val onBackToPick: () -> Unit = {},
     val onForgotPassword: () -> Unit = {},
+    val onToggleReveal: () -> Unit = {},
     val preview: BackupPreviewActions = BackupPreviewActions(),
     val result: BackupResultActions = BackupResultActions(),
     val dialogs: BackupImportDialogActions = BackupImportDialogActions(),
@@ -265,6 +266,7 @@ private fun Password(state: BackupImportState, password: TextFieldState, actions
                     supportingText = stringResource(Res.string.backup_import_password_footer),
                     errorText = stringResource(Res.string.backup_import_wrong_password).takeIf { state.isPasswordWrong },
                     imeAction = ImeAction.Go,
+                    onToggleReveal = actions.onToggleReveal,
                     onImeAction = actions.onOpen,
                 )
                 if (state.isPasswordWrong) {
