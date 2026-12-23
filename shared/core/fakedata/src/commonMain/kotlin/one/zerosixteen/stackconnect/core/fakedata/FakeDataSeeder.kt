@@ -44,7 +44,7 @@ class FakeDataSeeder(
         require(mode.isEnabled) { "The fake data mode is off" }
         val fakeClock = FakeClock(clock.now())
         val catalog = FakeCatalog(mode, fakeClock)
-        val marker = mode.copy(shouldReset = false).toString()
+        val marker = mode.copy(shouldReset = false, googleAnswer = FakeGoogleAnswer.EVERYTHING).toString()
         val isSeeded = caches.find(markerType, MARKER_ID) == "$VERSION $marker"
         if (mode.shouldReset || !isSeeded) {
             database.maintenanceDao().deleteEverything()

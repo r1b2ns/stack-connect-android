@@ -12,6 +12,7 @@ import one.zerosixteen.stackconnect.core.appstoreui.RemoteFiles
 import one.zerosixteen.stackconnect.core.common.ApplicationScope
 import one.zerosixteen.stackconnect.core.common.Outcome
 import one.zerosixteen.stackconnect.core.fakedata.FAKE_APPLE_ID
+import one.zerosixteen.stackconnect.core.fakedata.FAKE_GOOGLE_LOGIN_ID
 import one.zerosixteen.stackconnect.core.fakedata.FakeAppStoreRatings
 import one.zerosixteen.stackconnect.core.fakedata.FakeAppleSignIn
 import one.zerosixteen.stackconnect.core.fakedata.FakeAudit
@@ -20,6 +21,7 @@ import one.zerosixteen.stackconnect.core.fakedata.FakeClock
 import one.zerosixteen.stackconnect.core.fakedata.FakeCoreConnector
 import one.zerosixteen.stackconnect.core.fakedata.FakeDataMode
 import one.zerosixteen.stackconnect.core.fakedata.FakeDataSeeder
+import one.zerosixteen.stackconnect.core.fakedata.FakeGoogleAuthorizer
 import one.zerosixteen.stackconnect.core.fakedata.FakeMedia
 import one.zerosixteen.stackconnect.core.flags.DebugFlagOverrides
 import one.zerosixteen.stackconnect.core.flags.FeatureFlag
@@ -34,6 +36,8 @@ import one.zerosixteen.stackconnect.core.providers.CoreConnector
 import one.zerosixteen.stackconnect.core.providers.RustCoreConnector
 import one.zerosixteen.stackconnect.core.providers.appstore.AppleSignInFactory
 import one.zerosixteen.stackconnect.core.providers.appstore.CoreAppleSignInFactory
+import one.zerosixteen.stackconnect.core.providers.google.GoogleAuthorizer
+import one.zerosixteen.stackconnect.core.providers.google.PlayServicesAuthorizer
 import one.zerosixteen.stackconnect.core.resources.UiText
 import one.zerosixteen.stackconnect.core.security.AndroidOwnerAuthenticator
 import one.zerosixteen.stackconnect.core.security.AppLockOptions
@@ -108,6 +112,10 @@ val buildTypeModules: List<Module> = listOf(
         single<AppleSignInFactory> {
             if (get<LaunchOptions>().fakeData.isEnabled) FakeAppleSignIn.factory else get<CoreAppleSignInFactory>()
         }
+        single<GoogleAuthorizer> {
+            val mode = get<LaunchOptions>().fakeData
+            if (mode.isEnabled) FakeGoogleAuthorizer(mode.googleAnswer) else get<PlayServicesAuthorizer>()
+        }
         single<AppStoreRatings> {
             if (get<LaunchOptions>().fakeData.isEnabled) {
                 FakeAppStoreRatings(get())
@@ -162,11 +170,16 @@ fun readLaunchOptions(intent: Intent, koin: Koin) {
         val isLocked = options.fakeAppLock?.isYes() == true
         if (options.fakeAppLock != null) runBlocking { koin.get<PreferenceStore>().set(PreferenceKeys.appLockEnabled, isLocked) }
     }
-    if (options.fakeData.isEnabled && intent.getStringExtra("StackFakeAppleIdExpired") != null) {
-        // After the first sync: the demo answers it, and an answer means that the session works.
-        koin.get<CoroutineScope>(ApplicationScope).launch {
-            koin.get<SyncService>().state.first { !it.isSyncing && it.lastRun != null }
-            koin.get<PreferenceStore>().update(PreferenceKeys.expiredAppleIds) { it + FAKE_APPLE_ID }
+    if (options.fakeData.isEnabled) {
+        val appleIds = setOfNotNull(FAKE_APPLE_ID.takeIf { intent.getStringExtra("StackFakeAppleIdExpired") != null })
+        val googleLogins = setOfNotNull(FAKE_GOOGLE_LOGIN_ID.takeIf { intent.getStringExtra("StackFakeGoogleExpired") != null })
+        runBlocking { koin.get<PreferenceStore>().set(PreferenceKeys.expiredGoogleLoginIds, googleLogins) }
+        if (appleIds.isNotEmpty()) {
+            // After the first sync: the demo answers it, and an answer means that the session works.
+            koin.get<CoroutineScope>(ApplicationScope).launch {
+                koin.get<SyncService>().state.first { !it.isSyncing && it.lastRun != null }
+                koin.get<PreferenceStore>().update(PreferenceKeys.expiredAppleIds) { it + appleIds }
+            }
         }
     }
     val flags = FeatureFlag.entries

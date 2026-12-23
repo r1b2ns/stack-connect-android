@@ -26,6 +26,7 @@ internal const val PERSONAL_NAME = "Jordan Avery (Personal)"
 private const val NORTHWIND = "Northwind Labs"
 
 internal fun demoAccounts(mode: FakeDataMode, clock: FakeClock): List<AccountModel> {
+    val google = if (mode.seedsGoogleLogin) AccountAuthMethod.GOOGLE_SIGN_IN else AccountAuthMethod.KEY_FILE
     val stores = listOf(
         AccountModel(FakeAccountIds.APP_STORE, NORTHWIND, ProviderType.APPLE, clock.daysAgo(420.0), role = AccountRole.ADMIN),
         AccountModel(
@@ -36,13 +37,21 @@ internal fun demoAccounts(mode: FakeDataMode, clock: FakeClock): List<AccountMod
             role = AccountRole.APP_MANAGER,
             authMethod = if (mode.seedsAppleIdSession) AccountAuthMethod.APPLE_ID_SIGN_IN else AccountAuthMethod.KEY_FILE,
         ),
-        AccountModel(FakeAccountIds.FIREBASE, NORTHWIND, ProviderType.FIREBASE, clock.daysAgo(300.0), role = AccountRole.ADMIN),
+        AccountModel(
+            FakeAccountIds.FIREBASE,
+            NORTHWIND,
+            ProviderType.FIREBASE,
+            clock.daysAgo(300.0),
+            role = AccountRole.ADMIN,
+            authMethod = google,
+        ),
         AccountModel(
             FakeAccountIds.GOOGLE_PLAY,
             NORTHWIND,
             ProviderType.GOOGLE_PLAY,
             clock.daysAgo(90.0),
             googlePlayDeveloperId = (mode.playDeveloperId ?: PlayCatalog.DEVELOPER_ID).ifEmpty { null },
+            authMethod = google,
         ),
     )
     val code = mode.codeHosts.map { host ->

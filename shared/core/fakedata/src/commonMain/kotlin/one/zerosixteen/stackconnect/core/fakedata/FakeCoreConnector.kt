@@ -88,13 +88,13 @@ class FakeCoreConnector(private val catalog: FakeCatalog, private val mode: Fake
     }
 
     private fun developer(login: String) = developers.getOrPut(login) {
-        val isDemo = login == PlayCatalog.CLIENT_EMAIL
+        val isDemo = login == PlayCatalog.CLIENT_EMAIL || login == FAKE_GOOGLE_LOGIN_ID
         FakeStore(if (isDemo) playState(catalog.play, mode.simulatesPlayQuota) else PlayState(mode.simulatesPlayQuota), clock)
     }
 
     private fun firebase(login: String): FirebaseProvider {
         val account = firebase.getOrPut(login) {
-            val isDemo = login == FirebaseCatalog.CLIENT_EMAIL
+            val isDemo = login == FirebaseCatalog.CLIENT_EMAIL || login == FAKE_GOOGLE_LOGIN_ID
             val denies = mode.deniesFirebaseAnalytics
             FakeStore(if (isDemo) firebaseState(catalog.clock, denies) else FirebaseState(catalog.clock, emptyList(), denies), clock)
         }

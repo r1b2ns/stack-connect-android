@@ -25,6 +25,10 @@ data class FakeDataMode(
     val simulatesPlayQuota: Boolean = false,
     /** Google refuses the link of the Firebase projects to Analytics. */
     val deniesFirebaseAnalytics: Boolean = false,
+    /** The Google Play and Firebase accounts use one Google login instead of keys. */
+    val seedsGoogleLogin: Boolean = false,
+    /** What the first page of "Sign in with Google" answers. */
+    val googleAnswer: FakeGoogleAnswer = FakeGoogleAnswer.EVERYTHING,
 ) {
     companion object {
         val allCodeHosts = setOf(CodeHostKind.GITHUB, CodeHostKind.GITLAB, CodeHostKind.AZURE_DEV_OPS)
@@ -43,6 +47,8 @@ data class FakeDataMode(
             "StackFakeProjectIcons",
             "StackFakePlayQuota",
             "StackFakeFirebaseAnalyticsDenied",
+            "StackFakeGoogleLogin",
+            "StackFakeGoogleSignIn",
         )
 
         fun parse(values: Map<String, String>): FakeDataMode {
@@ -59,6 +65,9 @@ data class FakeDataMode(
                 seedsProjectIcons = flag("StackFakeProjectIcons"),
                 simulatesPlayQuota = flag("StackFakePlayQuota"),
                 deniesFirebaseAnalytics = flag("StackFakeFirebaseAnalyticsDenied"),
+                seedsGoogleLogin = flag("StackFakeGoogleLogin"),
+                googleAnswer = values["StackFakeGoogleSignIn"].let { raw -> FakeGoogleAnswer.entries.find { it.raw == raw?.trim() } }
+                    ?: FakeGoogleAnswer.EVERYTHING,
             )
         }
 

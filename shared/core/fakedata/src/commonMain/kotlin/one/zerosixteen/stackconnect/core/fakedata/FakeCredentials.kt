@@ -9,17 +9,21 @@ import one.zerosixteen.stackconnect.core.model.AppleWebSessionReference
 import one.zerosixteen.stackconnect.core.model.CodeHostCredentials
 import one.zerosixteen.stackconnect.core.model.CodeHostKind
 import one.zerosixteen.stackconnect.core.model.FirebaseCredentials
+import one.zerosixteen.stackconnect.core.model.GoogleLoginGrant
 import one.zerosixteen.stackconnect.core.model.GooglePlayCredentials
 import one.zerosixteen.stackconnect.core.model.ProviderType
+import one.zerosixteen.stackconnect.core.providers.google.GoogleScopes
 import one.zerosixteen.stackconnect.core.secrets.SecretKeys
 import one.zerosixteen.stackconnect.core.secrets.SecretStore
 import one.zerosixteen.stackconnect.core.secrets.writeObject
 import kotlin.io.encoding.Base64
+import kotlin.time.Instant
 
 /** Credentials that look right and open nothing. The fake providers never send them. */
 internal suspend fun writeFakeCredentials(secrets: SecretStore, accounts: List<AccountModel>) = accounts.forEach { account ->
     val key = SecretKeys.credentials(account.id)
     val slug = slug(account.id)
+    if (account.authMethod == AccountAuthMethod.GOOGLE_SIGN_IN) return@forEach secrets.writeFakeGoogleLogin(account)
     when (account.providerType) {
         ProviderType.APPLE -> {
             secrets.writeObject(key, appleCredentials(account, slug))
@@ -55,6 +59,23 @@ internal suspend fun writeFakeCredentials(secrets: SecretStore, accounts: List<A
             // The demo has none.
         }
     }
+}
+
+/** With what the sign-in asks for: Remote Config and Analytics still have to ask. */
+private suspend fun SecretStore.writeFakeGoogleLogin(account: AccountModel) {
+    val key = SecretKeys.credentials(account.id)
+    if (account.providerType == ProviderType.FIREBASE) {
+        writeObject(key, FirebaseCredentials("", FAKE_GOOGLE_LOGIN_ID))
+    } else {
+        writeObject(key, GooglePlayCredentials("", FAKE_GOOGLE_LOGIN_ID))
+    }
+    val grant = GoogleLoginGrant(
+        FAKE_GOOGLE_LOGIN_ID,
+        FAKE_GOOGLE_EMAIL,
+        grantedScopes = GoogleScopes.signIn.sorted(),
+        updatedAt = Instant.fromEpochSeconds(0),
+    )
+    writeObject(SecretKeys.googleLogin(FAKE_GOOGLE_LOGIN_ID), grant)
 }
 
 private fun appleCredentials(account: AccountModel, slug: String): AppleCredentials {

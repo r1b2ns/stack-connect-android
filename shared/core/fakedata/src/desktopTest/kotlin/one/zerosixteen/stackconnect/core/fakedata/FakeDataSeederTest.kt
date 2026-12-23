@@ -8,6 +8,9 @@ import one.zerosixteen.stackconnect.core.database.CacheStore
 import one.zerosixteen.stackconnect.core.database.CacheTypes
 import one.zerosixteen.stackconnect.core.database.createInMemoryDatabase
 import one.zerosixteen.stackconnect.core.model.AppleCredentials
+import one.zerosixteen.stackconnect.core.model.FirebaseCredentials
+import one.zerosixteen.stackconnect.core.model.GoogleLoginGrant
+import one.zerosixteen.stackconnect.core.providers.google.GoogleScopes
 import one.zerosixteen.stackconnect.core.secrets.InMemorySecretStore
 import one.zerosixteen.stackconnect.core.secrets.SecretKeys
 import one.zerosixteen.stackconnect.core.secrets.SecretRead
@@ -105,6 +108,20 @@ class FakeDataSeederTest {
             .first()
             .single()
         assertTrue(clock.now().toEpochMilliseconds() - assertNotNull(review.createdDate) < 1.days.inWholeMilliseconds)
+    }
+
+    @Test
+    fun theGoogleAccountsCanUseALogin() = runTest {
+        val secrets = InMemorySecretStore()
+        seed(mode.copy(seedsGoogleLogin = true), secrets)
+
+        val stored = secrets.readObject<FirebaseCredentials>(SecretKeys.credentials(FakeAccountIds.FIREBASE))
+        assertEquals(FirebaseCredentials("", FAKE_GOOGLE_LOGIN_ID), assertIs<SecretRead.Found<FirebaseCredentials>>(stored).value)
+        val login = secrets.readObject<GoogleLoginGrant>(SecretKeys.googleLogin(FAKE_GOOGLE_LOGIN_ID))
+        val scopes = assertIs<SecretRead.Found<GoogleLoginGrant>>(login).value.grantedScopes
+        assertEquals(GoogleScopes.signIn.sorted(), scopes)
+        val methods = listOf(FakeAccountIds.FIREBASE, FakeAccountIds.GOOGLE_PLAY).map { database.accountDao().find(it)?.authMethod }
+        assertEquals(1, methods.toSet().size)
     }
 
     @Test
