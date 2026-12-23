@@ -279,7 +279,7 @@ private fun LazyListScope.comments(state: IssueState, comment: TextFieldState, i
             stringResource(Res.string.code_issues_comment_placeholder),
             stringResource(Res.string.code_issues_send),
             actions.onSend,
-            Modifier.padding(horizontal = screenMargin(), vertical = Spacing.s),
+            Modifier.padding(horizontal = screenMargin() - Spacing.l, vertical = Spacing.s),
             isSending = isWriting,
         )
     }
@@ -287,9 +287,9 @@ private fun LazyListScope.comments(state: IssueState, comment: TextFieldState, i
 
 @Composable
 private fun StateButtons(issue: CodeIssue, host: CodeHostKind, isWriting: Boolean, actions: IssueActions) = Column(
-    Modifier.padding(horizontal = screenMargin(), vertical = Spacing.m),
+    Modifier.padding(vertical = Spacing.m),
 ) {
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
+    FlowRow(Modifier.padding(horizontal = screenMargin()), horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
         if (issue.state == CodeIssueState.CLOSED) {
             StackButton(
                 stringResource(if (host.isAzure) Res.string.code_issues_reopen_azure else Res.string.code_issues_reopen),

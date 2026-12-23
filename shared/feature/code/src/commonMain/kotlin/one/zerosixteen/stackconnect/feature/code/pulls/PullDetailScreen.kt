@@ -461,7 +461,7 @@ private fun Conversation(
                     ),
                     stringResource(Res.string.send),
                     actions.onSend,
-                    Modifier.padding(horizontal = screenMargin()).onFocusChanged { onTyping(it.hasFocus) },
+                    Modifier.padding(horizontal = screenMargin() - Spacing.l).onFocusChanged { onTyping(it.hasFocus) },
                     isSending = isSending,
                 )
             }

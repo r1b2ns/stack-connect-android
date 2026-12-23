@@ -7,12 +7,15 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import one.zerosixteen.stackconnect.core.designsystem.code.DiffHunk
 import one.zerosixteen.stackconnect.core.designsystem.code.DiffLine
 import one.zerosixteen.stackconnect.core.designsystem.code.DiffRows
 import one.zerosixteen.stackconnect.core.designsystem.component.ButtonEmphasis
+import one.zerosixteen.stackconnect.core.designsystem.component.LocalGroupMargin
 import one.zerosixteen.stackconnect.core.designsystem.component.StackButton
 import one.zerosixteen.stackconnect.core.designsystem.component.StackFilterChip
 import one.zerosixteen.stackconnect.core.designsystem.component.StackSectionHeader
@@ -88,7 +91,10 @@ internal fun PullFileScreen(state: PullFileState, actions: PullFileActions, snac
     ) {
         StackFilterChip(stringResource(Res.string.code_review_viewed), state.isViewed, { actions.onSetViewed(!state.isViewed) })
         if (state.outside.threads.isNotEmpty() || state.outside.pending.isNotEmpty()) {
-            StackSectionHeader(stringResource(Res.string.code_review_outside_diff))
+            // What is above the lines has the margin of the screen already.
+            CompositionLocalProvider(LocalGroupMargin provides 0.dp) {
+                StackSectionHeader(stringResource(Res.string.code_review_outside_diff))
+            }
             Notes(state.outside, host, state.canComment, showsLocation = true, code = { at ->
                 codeOf.firstOrNull { it.newNumber == at?.newLine && at?.newLine != null }?.text
             }, actions)
