@@ -80,7 +80,7 @@ fun StackCard(
     val colors = CardDefaults.outlinedCardColors(containerColor = scheme.surfaceContainerLow)
     val border = BorderStroke(1.dp, scheme.outlineVariant)
     val body: @Composable ColumnScope.() -> Unit = {
-        CompositionLocalProvider(LocalGroupMargin provides 0.dp) {
+        CompositionLocalProvider(LocalGroupMargin provides 0.dp, LocalRowContainer provides Color.Transparent) {
             Column(Modifier.fillMaxWidth().padding(Spacing.l), verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
                 if (title != null) CardHeader(title, subtitle, icon, accessory)
                 content()

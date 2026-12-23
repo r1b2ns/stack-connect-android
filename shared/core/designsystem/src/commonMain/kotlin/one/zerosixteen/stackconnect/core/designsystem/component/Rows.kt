@@ -109,7 +109,11 @@ fun StackRow(
     val colors = if (position == null) {
         ListItemDefaults.colors(containerColor = LocalRowContainer.current.takeOrElse { scheme.surface })
     } else {
-        ListItemDefaults.segmentedColors(containerColor = scheme.surfaceContainerLow)
+        // A row that is off stays part of its group.
+        ListItemDefaults.segmentedColors(
+            containerColor = scheme.surfaceContainerLow,
+            disabledContainerColor = scheme.surfaceContainerLow,
+        )
     }
     val shapes = if (position == null) ListItemDefaults.shapes() else ListItemDefaults.segmentedShapes(position.index, position.count)
     val placed = if (position == null) {
