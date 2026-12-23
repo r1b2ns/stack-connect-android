@@ -4,6 +4,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldState
@@ -11,11 +13,14 @@ import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -251,7 +256,14 @@ private fun ColumnScope.GoogleForm(state: WizardState, connector: GoogleConnecto
         )
     }
     if (google.missingFeatures.isNotEmpty()) {
-        StackCard(title = stringResource(Res.string.access_not_granted)) {
+        // With large text it starts below the screen, where nobody would see why the step stays.
+        val position = remember { BringIntoViewRequester() }
+        LaunchedEffect(google.missingFeatures) {
+            // The form is only as long as the card makes it after the next frame.
+            withFrameNanos { }
+            position.bringIntoView()
+        }
+        StackCard(Modifier.bringIntoViewRequester(position), title = stringResource(Res.string.access_not_granted)) {
             google.missingFeatures.forEach { StackNoticeRow(it.asString(), icon = StackIcons.WarningFilled, tone = StatusTone.WARNING) }
             StackSectionFooter(stringResource(Res.string.these_stay_off_because_their_checkbox))
             StackButton(
