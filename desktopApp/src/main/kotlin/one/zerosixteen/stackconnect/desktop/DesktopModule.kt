@@ -32,6 +32,7 @@ import one.zerosixteen.stackconnect.core.preferences.PreferenceStore
 import one.zerosixteen.stackconnect.core.preferences.createPreferencesDataStore
 import one.zerosixteen.stackconnect.core.providers.appstore.AppleAutoSignInHost
 import one.zerosixteen.stackconnect.core.providers.providersModule
+import one.zerosixteen.stackconnect.core.push.pushModule
 import one.zerosixteen.stackconnect.core.secrets.AuthenticatorRepository
 import one.zerosixteen.stackconnect.core.secrets.SecretAuthenticatorRepository
 import one.zerosixteen.stackconnect.core.secrets.SecretStore
@@ -62,7 +63,7 @@ import java.io.File
 import java.nio.file.Files
 
 val desktopModules: List<Module>
-    get() = listOf(commonModule, providersModule, syncModule, deliveriesModule, backupModule, desktopModule, shellModule) +
+    get() = listOf(commonModule, providersModule, syncModule, deliveriesModule, backupModule, desktopModule, shellModule, pushModule) +
         listOf(accountsModule, appStoreModule, appStoreTeamModule, authenticatorModule, codeModule, firebaseModule) +
         listOf(googlePlayModule, nowModule, onboardingModule, projectsModule, settingsModule)
 

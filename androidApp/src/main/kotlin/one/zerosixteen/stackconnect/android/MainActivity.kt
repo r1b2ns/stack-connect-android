@@ -17,6 +17,7 @@ import kotlinx.coroutines.runBlocking
 import one.zerosixteen.stackconnect.core.analytics.generated.DeepLinkSource
 import one.zerosixteen.stackconnect.core.files.DocumentFile
 import one.zerosixteen.stackconnect.core.providers.google.GoogleConsentPage
+import one.zerosixteen.stackconnect.core.push.notify.EXTRA_LINK_SOURCE
 import one.zerosixteen.stackconnect.core.resources.resolve
 import one.zerosixteen.stackconnect.core.security.AndroidOwnerAuthenticator
 import one.zerosixteen.stackconnect.core.security.AppLock
@@ -109,8 +110,5 @@ class MainActivity : ComponentActivity() {
     companion object {
         private var isFollowingProcess = false
         private const val EXTRA_MOVED = "one.zerosixteen.stackconnect.MOVED"
-
-        /** A [DeepLinkSource] value: who sent the link, for the notifications, widgets and shortcuts of the app. */
-        const val EXTRA_LINK_SOURCE = "one.zerosixteen.stackconnect.LINK_SOURCE"
     }
 }

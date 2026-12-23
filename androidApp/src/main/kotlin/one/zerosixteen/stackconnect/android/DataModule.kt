@@ -20,6 +20,8 @@ import one.zerosixteen.stackconnect.core.providers.appstore.AppleAutoSignInHost
 import one.zerosixteen.stackconnect.core.providers.google.GoogleAuthorizer
 import one.zerosixteen.stackconnect.core.providers.google.GoogleConsentPage
 import one.zerosixteen.stackconnect.core.providers.google.PlayServicesAuthorizer
+import one.zerosixteen.stackconnect.core.push.entitlement.RelayPushEntitlements
+import one.zerosixteen.stackconnect.core.push.hooks.PushDevice
 import one.zerosixteen.stackconnect.core.security.AppLock
 import one.zerosixteen.stackconnect.core.security.OwnerAuthenticator
 import one.zerosixteen.stackconnect.core.sync.SyncRequest
@@ -79,10 +81,15 @@ private class AppDataWork(koin: Scope) : DataStartup.Work {
     private val autoSignIn = koin.get<AppleAutoSignIn>()
     private val audit = koin.get<AuditRecorder>()
     private val remoteFlags = koin.get<RemoteFlagSource>()
+    private val pushDevice = koin.get<PushDevice>()
+    private val pushEntitlements = koin.get<RelayPushEntitlements>()
+    private val isAppActive = koin.get<AppForeground>().isActive
 
     override fun onStart() {
         autoSignIn.start()
         scheduler.schedulePeriodic()
+        pushEntitlements.start()
+        pushDevice.start(isAppActive)
     }
 
     override fun onForeground() {

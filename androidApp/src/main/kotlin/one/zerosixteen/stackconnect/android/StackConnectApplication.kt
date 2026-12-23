@@ -7,6 +7,7 @@ import one.zerosixteen.stackconnect.core.common.StackLog
 import one.zerosixteen.stackconnect.core.common.commonModule
 import one.zerosixteen.stackconnect.core.deliveries.deliveriesModule
 import one.zerosixteen.stackconnect.core.providers.providersModule
+import one.zerosixteen.stackconnect.core.push.pushModule
 import one.zerosixteen.stackconnect.core.sync.SyncService
 import one.zerosixteen.stackconnect.core.sync.SyncWorkerFactory
 import one.zerosixteen.stackconnect.core.sync.syncModule
@@ -65,7 +66,7 @@ class StackConnectApplication : Application(), Configuration.Provider {
             androidContext(this@StackConnectApplication)
             modules(
                 listOf(commonModule, providersModule, syncModule, deliveriesModule, backupModule, dataModule, appModule, shellModule) +
-                    featureModules + buildTypeModules,
+                    listOf(pushModule, pushAppModule) + featureModules + buildTypeModules,
             )
         }
     }

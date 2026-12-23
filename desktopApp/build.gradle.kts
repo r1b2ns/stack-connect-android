@@ -30,6 +30,7 @@ dependencies {
     implementation(projects.shared.core.flags)
     implementation(projects.shared.core.preferences)
     implementation(projects.shared.core.providers)
+    implementation(projects.shared.core.push)
     implementation(projects.shared.core.resources)
     implementation(projects.shared.core.rustcore)
     implementation(projects.shared.core.secrets)

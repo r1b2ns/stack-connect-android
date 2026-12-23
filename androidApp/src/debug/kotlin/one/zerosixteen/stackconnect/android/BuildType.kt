@@ -23,6 +23,8 @@ import one.zerosixteen.stackconnect.core.fakedata.FakeDataMode
 import one.zerosixteen.stackconnect.core.fakedata.FakeDataSeeder
 import one.zerosixteen.stackconnect.core.fakedata.FakeGoogleAuthorizer
 import one.zerosixteen.stackconnect.core.fakedata.FakeMedia
+import one.zerosixteen.stackconnect.core.fakedata.push.FakePushPlan
+import one.zerosixteen.stackconnect.core.fakedata.push.FakePushService
 import one.zerosixteen.stackconnect.core.flags.DebugFlagOverrides
 import one.zerosixteen.stackconnect.core.flags.FeatureFlag
 import one.zerosixteen.stackconnect.core.flags.FlagOverrides
@@ -81,6 +83,7 @@ private object FakeOwner : OwnerAuthenticator {
 }
 
 val buildTypeModules: List<Module> = listOf(
+    fakePushModule,
     module {
         single { LaunchOptions() }
         single {
@@ -136,6 +139,7 @@ val buildTypeModules: List<Module> = listOf(
                 val mode = get<LaunchOptions>().fakeData
                 if (mode.isEnabled) {
                     FakeDataSeeder(get(), get(), mode, get()).seed()
+                    get<FakePushService>().signIn(get())
                     if (!mode.startsEmpty) FakeAudit(get(), get()).seed()
                     setAccountExpiry(get(), get<LaunchOptions>().accountExpiry, get<Clock>().now())
                 }
@@ -162,6 +166,7 @@ fun readLaunchOptions(intent: Intent, koin: Koin) {
         // The onboarding covers the demo only when it is asked for, or when there is nothing else to see.
         val showsOnboarding = intent.getStringExtra("StackFakeShowOnboarding")?.isYes() ?: options.fakeData.startsEmpty
         runBlocking { koin.get<PreferenceStore>().set(PreferenceKeys.hasSeenWelcome, !showsOnboarding) }
+        koin.get<FakePushOptions>().plan = FakePushPlan.of(intent.getStringExtra("StackFakePushSubscription"))
         options.accountExpiry = intent.getStringExtra("StackFakeAccountExpiry")
         options.supportSheet = intent.getStringExtra("StackFakeSupportSheet")?.let { name -> SupportKind.entries.find { it.raw == name } }
         if (intent.getStringExtra("StackAllowCaptures") != null) allowCapturesOfProtectedWindows()
