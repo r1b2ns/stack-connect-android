@@ -107,7 +107,7 @@ private fun LockCover(isPrompting: () -> Boolean, lockScreen: @Composable () -> 
     var generation by remember { mutableIntStateOf(0) }
     LaunchedEffect(Unit) { keyboard?.hide() }
     key(generation) {
-        StackCover(onBack = { sendToBackground?.invoke() }) {
+        StackCover(onBack = { sendToBackground?.invoke() }, title = stringResource(Res.string.stackconnect_is_locked)) {
             val window = LocalWindowInfo.current
             // A dialog that opens while the app is locked would lie above: open again, over it.
             LaunchedEffect(window) {

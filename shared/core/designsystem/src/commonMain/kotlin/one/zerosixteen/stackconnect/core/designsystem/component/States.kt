@@ -370,7 +370,12 @@ fun StackDoneState(
 ) {
     val colors = tone.colors
     Column(
-        modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(Spacing.xl),
+        // It takes the place of a form: TalkBack says that it is done.
+        modifier
+            .fillMaxWidth()
+            .namesPane(title)
+            .verticalScroll(rememberScrollState())
+            .padding(Spacing.xl),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(Spacing.m),
     ) {

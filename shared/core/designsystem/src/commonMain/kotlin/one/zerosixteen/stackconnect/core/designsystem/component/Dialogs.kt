@@ -348,11 +348,12 @@ internal fun OwnWindow(content: @Composable () -> Unit) = CompositionLocalProvid
 
 /** Fills the window, above everything that was open before it: a camera, the lock of the app. Back calls [onBack]. */
 @Composable
-fun StackCover(onBack: () -> Unit, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+fun StackCover(onBack: () -> Unit, modifier: Modifier = Modifier, title: String? = null, content: @Composable () -> Unit) {
     CountsAsOpenWindow()
     Dialog(onBack, fullScreenDialogProperties()) {
         FullScreenDialogSystemBars()
-        Surface(modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) { OwnWindow(content) }
+        val frame = if (title == null) modifier else modifier.namesPane(title)
+        Surface(frame.fillMaxSize(), color = MaterialTheme.colorScheme.surface) { OwnWindow(content) }
     }
 }
 

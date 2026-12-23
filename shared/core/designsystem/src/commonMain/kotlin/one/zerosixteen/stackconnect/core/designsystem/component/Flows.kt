@@ -165,7 +165,7 @@ fun StackFlowActions(
         StackButton(
             primaryText,
             onPrimary,
-            Modifier.widthIn(max = MAX_BUTTON_WIDTH).fillMaxWidth(),
+            Modifier.fillMaxWidth(),
             emphasis = primaryEmphasis,
             size = ButtonSize.MEDIUM,
             enabled = isPrimaryEnabled,
@@ -174,8 +174,6 @@ fun StackFlowActions(
         if (secondaryText != null && onSecondary != null) StackButton(secondaryText, onSecondary, emphasis = ButtonEmphasis.TEXT)
     }
 }
-
-private val MAX_BUTTON_WIDTH = 400.dp
 
 /** A short walkthrough: swipe or use the button, which ends it on the last page. */
 @Composable
@@ -275,7 +273,7 @@ fun StackStepPage(
         Text(title, Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
         Text(
             message,
-            Modifier.widthIn(max = MAX_BUTTON_WIDTH),
+            Modifier.widthIn(max = Sizes.maxButtonWidth),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,

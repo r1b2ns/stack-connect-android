@@ -33,6 +33,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
@@ -42,10 +43,12 @@ import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.constrainWidth
 import androidx.compose.ui.unit.dp
 import one.zerosixteen.stackconnect.core.designsystem.icon.StackIcon
 import one.zerosixteen.stackconnect.core.designsystem.icon.generated.StackIcons
 import one.zerosixteen.stackconnect.core.designsystem.theme.PreviewTheme
+import one.zerosixteen.stackconnect.core.designsystem.theme.Sizes
 import one.zerosixteen.stackconnect.core.designsystem.theme.StackPreview
 import one.zerosixteen.stackconnect.core.resources.Res
 import one.zerosixteen.stackconnect.core.resources.android_more_options
@@ -101,6 +104,7 @@ fun StackButton(
     val isOn = enabled && !isBusy
     val item = LocalItemName.current
     val sized = modifier
+        .notWiderThan(Sizes.maxButtonWidth)
         .heightIn(min = size.height)
         .then(if (isBusy) Modifier.semantics { stateDescription = busyLabel } else Modifier)
     val padding = ButtonDefaults.contentPaddingFor(size.height, hasStartIcon = icon != null || isBusy)
@@ -152,6 +156,16 @@ fun StackButton(
             content = content,
         )
     }
+}
+
+/** In the middle of a wider place: a button that is told to fill a wide window does not become a bar. */
+private fun Modifier.notWiderThan(max: Dp) = layout { measurable, constraints ->
+    val limit = max.roundToPx()
+    val placeable = measurable.measure(
+        constraints.copy(minWidth = minOf(constraints.minWidth, limit), maxWidth = minOf(constraints.maxWidth, limit)),
+    )
+    val width = constraints.constrainWidth(placeable.width)
+    layout(width, placeable.height) { placeable.place((width - placeable.width) / 2, 0) }
 }
 
 @Composable

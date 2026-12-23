@@ -4,7 +4,9 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
@@ -62,6 +64,8 @@ import one.zerosixteen.stackconnect.core.designsystem.component.StackActionBar
 import one.zerosixteen.stackconnect.core.designsystem.component.StackButton
 import one.zerosixteen.stackconnect.core.designsystem.component.StackCodeField
 import one.zerosixteen.stackconnect.core.designsystem.component.StackCopyableRow
+import one.zerosixteen.stackconnect.core.designsystem.component.StackCover
+import one.zerosixteen.stackconnect.core.designsystem.component.StackDoneState
 import one.zerosixteen.stackconnect.core.designsystem.component.StackDropdownField
 import one.zerosixteen.stackconnect.core.designsystem.component.StackFilterChips
 import one.zerosixteen.stackconnect.core.designsystem.component.StackFormDialog
@@ -229,6 +233,38 @@ class ComponentAccessibilityTest {
         }
         onNodeWithTag("low").assertHeightIsEqualTo(64.dp)
         onNodeWithTag("tall").assertHeightIsAtLeast(120.dp)
+    }
+
+    @Test
+    fun aButtonThatFillsAWideWindowStaysAButton() = stackUiTest {
+        setContent {
+            StackTheme {
+                Column(Modifier.requiredWidth(1000.dp)) {
+                    StackActionBar { StackButton("Publish", {}, Modifier.weight(1f)) }
+                    StackButton("Create", {}, Modifier.fillMaxWidth())
+                    StackButton("Close", {})
+                }
+            }
+        }
+        // The bar of 480 dp, less its margins.
+        val published = onNodeWithText("Publish").getUnclippedBoundsInRoot()
+        val created = onNodeWithText("Create").getUnclippedBoundsInRoot()
+        assertTrue(published.right - published.left <= 448.dp, "$published")
+        assertEquals(400.dp, created.right - created.left)
+        assertTrue(onNodeWithText("Close").getUnclippedBoundsInRoot().run { right - left } < 200.dp)
+    }
+
+    @Test
+    fun whatTakesThePlaceOfAScreenHasANameForTalkBack() = stackUiTest {
+        fun pane(name: String) = SemanticsMatcher.expectValue(SemanticsProperties.PaneTitle, name)
+        setContent {
+            StackTheme {
+                StackDoneState("Review sent", "The author gets it now.", "Done", {})
+                StackCover({}, title = "The app is locked") { }
+            }
+        }
+        onNode(pane("Review sent")).assertExists()
+        onNode(pane("The app is locked")).assertExists()
     }
 
     @Test

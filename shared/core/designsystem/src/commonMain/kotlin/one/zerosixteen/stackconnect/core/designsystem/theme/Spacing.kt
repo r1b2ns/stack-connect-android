@@ -33,6 +33,10 @@ object Sizes {
 
     /** Lists and cards do not get wider than this in a pane alone on a wide window: a row reads from one end to the other. */
     val maxListWidth = 840.dp
+
+    /** A button that fills its place stops here, in the middle of it. */
+    val maxButtonWidth = 400.dp
+    val maxActionBarWidth = 480.dp
     val maxDialogWidth = 560.dp
     val maxDialogHeight = 640.dp
 }

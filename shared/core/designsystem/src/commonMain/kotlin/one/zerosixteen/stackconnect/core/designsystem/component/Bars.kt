@@ -13,7 +13,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
@@ -299,7 +301,8 @@ private fun MenuItem(action: StackAction, onClick: () -> Unit) {
 }
 
 /**
- * The actions of a detail screen, docked at the bottom. Never on a screen that shows the navigation bar.
+ * The actions of a detail screen, docked at the bottom. Never on a screen that shows the navigation bar. On a wide
+ * window they stay together at the end: a button as wide as the window is hard to tell from a bar.
  *
  * A docked toolbar of Material, except that it grows: `FlexibleBottomAppBar` has a fixed height and cuts large text and a
  * second line of buttons.
@@ -311,6 +314,9 @@ fun StackActionBar(modifier: Modifier = Modifier, content: @Composable RowScope.
             Modifier
                 .fillMaxWidth()
                 .windowInsetsPadding(BottomAppBarDefaults.windowInsets)
+                .wrapContentWidth(Alignment.End)
+                .widthIn(max = Sizes.maxActionBarWidth)
+                .fillMaxWidth()
                 .heightIn(min = BottomAppBarDefaults.FlexibleBottomAppBarHeight)
                 .padding(BottomAppBarDefaults.FlexibleContentPadding)
                 .padding(vertical = Spacing.s),
