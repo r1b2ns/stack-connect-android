@@ -96,7 +96,7 @@ class PlayPushViewModel(target: PushTarget, private val parts: PlayParts, servic
     private fun notSaved() = PushFailure(
         PushFailure.Kind.OTHER,
         UiText.of(Res.string.the_setting_couldnt_be_saved_try_again),
-        AnalyticsErrorCategory.UNKNOWN,
+        AnalyticsErrorCategory.STORAGE,
         isRetryable = true,
     )
 

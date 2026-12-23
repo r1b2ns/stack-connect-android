@@ -3,9 +3,12 @@ package one.zerosixteen.stackconnect.feature.push
 import kotlinx.coroutines.flow.first
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsAction
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsUserProperty
+import one.zerosixteen.stackconnect.core.database.StackDatabase
 import one.zerosixteen.stackconnect.core.fakedata.push.FakePushPlan
+import one.zerosixteen.stackconnect.core.flags.FeatureFlag
 import one.zerosixteen.stackconnect.core.model.CIPushScope
 import one.zerosixteen.stackconnect.core.model.ProviderType
+import one.zerosixteen.stackconnect.core.model.StackProjectItem
 import one.zerosixteen.stackconnect.core.navigation.LaunchNotice
 import one.zerosixteen.stackconnect.core.navigation.OnboardingPushResult
 import one.zerosixteen.stackconnect.core.navigation.PushPaywallResult
@@ -17,6 +20,7 @@ import one.zerosixteen.stackconnect.core.push.hooks.CodePush
 import one.zerosixteen.stackconnect.core.push.relay.PushRelay
 import one.zerosixteen.stackconnect.core.sync.data.ProjectRepository
 import one.zerosixteen.stackconnect.feature.push.common.GateDecision
+import one.zerosixteen.stackconnect.feature.push.common.NotificationPermission
 import one.zerosixteen.stackconnect.feature.push.common.PushAccess
 import one.zerosixteen.stackconnect.feature.push.flow.FlowAudience
 import one.zerosixteen.stackconnect.feature.push.flow.FlowSource
@@ -25,7 +29,9 @@ import one.zerosixteen.stackconnect.feature.push.flow.FlowViewModel
 import one.zerosixteen.stackconnect.feature.push.hub.HubReader
 import one.zerosixteen.stackconnect.feature.push.hub.HubViewModel
 import one.zerosixteen.stackconnect.feature.push.hub.ProviderAlerts
+import one.zerosixteen.stackconnect.feature.push.project.ProjectProvider
 import one.zerosixteen.stackconnect.feature.push.project.ProjectPushViewModel
+import one.zerosixteen.stackconnect.feature.push.project.count
 import one.zerosixteen.stackconnect.feature.push.removal.RemovalProgress
 import one.zerosixteen.stackconnect.feature.push.removal.WebhookRemoval
 import kotlin.test.Test
@@ -222,5 +228,41 @@ class AccessTest {
         removal.start()
         val second = assertNotNull(removal.progress.until { it?.isRunning == false && it.accounts.isNotEmpty() })
         assertTrue(second.leftovers.containsAll(first.leftovers))
+    }
+
+    @Test
+    fun googlePlayLeavesTheHubWithItsFlagUnlessItHasAnAccount() = demoTest {
+        val model = keep(HubViewModel(isInFlow = false, koin.get(), koin.get()))
+        flags.set(FeatureFlag.GOOGLE_PLAY_ACCOUNTS, false)
+        assertTrue(ProviderType.GOOGLE_PLAY in model.state.until { it.providers.isNotEmpty() }.stores)
+        koin.get<StackDatabase>().accountDao().delete(PLAY)
+        assertEquals(listOf(ProviderType.APPLE), model.state.until { ProviderType.GOOGLE_PLAY !in it.stores }.stores)
+        flags.set(FeatureFlag.GOOGLE_PLAY_ACCOUNTS, true)
+        model.state.until { ProviderType.GOOGLE_PLAY in it.stores }
+    }
+
+    @Test
+    fun anAppOfGooglePlayCountsAsOnWithItsAccount() = demoTest {
+        val item = StackProjectItem.GooglePlayApp(PLAY, "one.example.not.synced.yet")
+        val project = koin
+            .get<ProjectRepository>()
+            .observe()
+            .first()
+            .first()
+            .copy(items = listOf(item))
+        val sources = koin.get<HubReader>().sources.first { PLAY in it.releaseAlertAccountIds }
+        assertEquals(listOf(ProjectProvider(ProviderType.GOOGLE_PLAY, 1, 1)), count(project, sources))
+        val off = sources.copy(releaseAlertAccountIds = emptySet(), playRevenueHooks = emptyList())
+        assertEquals(listOf(ProjectProvider(ProviderType.GOOGLE_PLAY, 0, 1)), count(project, off))
+    }
+
+    @Test
+    fun theSettingOfTheSystemIsReportedWhenTheAppComesBack() = demoTest {
+        val permission = koin.get<NotificationPermission>()
+        permission.reportSetting()
+        assertEquals("true", properties[AnalyticsUserProperty.NOTIFICATIONS_ENABLED])
+        access.isAllowed.value = false
+        permission.reportSetting()
+        assertEquals("false", properties[AnalyticsUserProperty.NOTIFICATIONS_ENABLED])
     }
 }

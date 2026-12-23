@@ -123,7 +123,7 @@ class AppStorePushViewModel(target: PushTarget, private val parts: AppStoreParts
     private fun urlInUse() = PushFailure(
         PushFailure.Kind.OTHER,
         UiText.of(Res.string.this_app_already_sends_its_app_store),
-        AnalyticsErrorCategory.VALIDATION,
+        AnalyticsErrorCategory.DUPLICATE,
     )
 
     fun onSendTest(row: AppAlertRow) {

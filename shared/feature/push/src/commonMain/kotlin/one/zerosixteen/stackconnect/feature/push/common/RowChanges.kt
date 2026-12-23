@@ -82,10 +82,12 @@ class RowChanges(private val scope: CoroutineScope, private val tracker: Analyti
     }
 }
 
+private val final = setOf(AnalyticsErrorCategory.VALIDATION, AnalyticsErrorCategory.DUPLICATE)
+
 /** The same again would end the same way for what the app itself refuses. */
 private fun PushFailure.toProblem(request: AdminRequest?) = RowProblem(
     text,
-    canRetry = kind != PushFailure.Kind.LEFT_ON_HOST && category != AnalyticsErrorCategory.VALIDATION,
+    canRetry = kind != PushFailure.Kind.LEFT_ON_HOST && category !in final,
     request,
 )
 

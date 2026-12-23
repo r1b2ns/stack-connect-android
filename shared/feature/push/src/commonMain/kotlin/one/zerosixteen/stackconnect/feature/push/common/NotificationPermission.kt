@@ -5,7 +5,9 @@ import one.zerosixteen.stackconnect.core.analytics.AnalyticsEvent
 import one.zerosixteen.stackconnect.core.analytics.AnalyticsResult
 import one.zerosixteen.stackconnect.core.analytics.AnalyticsTracker
 import one.zerosixteen.stackconnect.core.analytics.UserPropertySetter
+import one.zerosixteen.stackconnect.core.analytics.analytics
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsAction
+import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsParameterKey
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsScreen
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsUserProperty
 import one.zerosixteen.stackconnect.core.preferences.PreferenceKeys
@@ -45,7 +47,23 @@ class NotificationPermission(
         preferences.set(PreferenceKeys.notificationPermissionAsked, true)
         access.refresh()
         val result = if (isAllowed) AnalyticsResult.SUCCESS else AnalyticsResult.CANCELLED
-        tracker.track(AnalyticsEvent.action(AnalyticsAction.REQUEST_NOTIFICATION_PERMISSION, result, screen))
-        userProperties.setUserProperties(mapOf(AnalyticsUserProperty.NOTIFICATIONS_ENABLED to isAllowed.toString()))
+        tracker.track(
+            AnalyticsEvent.action(
+                AnalyticsAction.REQUEST_NOTIFICATION_PERMISSION,
+                result,
+                screen,
+                mapOf(AnalyticsParameterKey.ENABLED to isAllowed.analytics),
+            ),
+        )
+        report(isAllowed)
     }
+
+    /** When the app comes to the front: the settings of the system may have changed. */
+    fun reportSetting() {
+        access.refresh()
+        report(access.isAllowed.value)
+    }
+
+    private fun report(isAllowed: Boolean) =
+        userProperties.setUserProperties(mapOf(AnalyticsUserProperty.NOTIFICATIONS_ENABLED to isAllowed.toString()))
 }
