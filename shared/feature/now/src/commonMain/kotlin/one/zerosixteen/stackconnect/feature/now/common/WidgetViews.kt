@@ -423,6 +423,7 @@ internal fun StabilityBody(body: NowWidgetBody.Stability, context: WidgetContext
             },
         )
     }
+    body.project.metrics?.let { UpdatedLine(it) }
 }
 
 @Composable
