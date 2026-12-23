@@ -269,14 +269,17 @@ private fun <T> Grouped(
 /** Above the items of one account. */
 @Composable
 internal fun AccountHeader(account: AccountModel, modifier: Modifier = Modifier) = Row(
-    modifier.fillMaxWidth().padding(horizontal = LocalGroupMargin.current ?: screenMargin(), vertical = Spacing.s),
+    // One heading: the service and the account, not a stop for each.
+    modifier
+        .fillMaxWidth()
+        .padding(horizontal = LocalGroupMargin.current ?: screenMargin(), vertical = Spacing.s)
+        .semantics(mergeDescendants = true) { heading() },
     horizontalArrangement = Arrangement.spacedBy(Spacing.s),
     verticalAlignment = Alignment.CenterVertically,
 ) {
     StackProviderTile(account.providerType, size = Sizes.iconSmall, isDecorative = false)
     Text(
         account.name,
-        Modifier.semantics { heading() },
         style = MaterialTheme.typography.titleSmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
