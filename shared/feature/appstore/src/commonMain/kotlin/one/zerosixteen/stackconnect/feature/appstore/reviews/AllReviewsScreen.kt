@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -247,15 +246,16 @@ private fun AppHeader(app: ReviewApp, onOpen: () -> Unit) = Row(
     Alignment.CenterVertically,
 ) {
     StackAppIcon(app.iconUrl, size = 24.dp)
-    Text(
-        app.name,
-        Modifier.weight(1f, fill = false).semantics { heading() },
-        maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
-        style = MaterialTheme.typography.titleSmall,
-    )
-    StackPlatformIcon(if (app.isPlay) PlatformGlyph.ANDROID else PlatformGlyph.APPLE)
-    Spacer(Modifier.weight(1f))
+    Row(Modifier.weight(1f), Arrangement.spacedBy(Spacing.s), Alignment.CenterVertically) {
+        Text(
+            app.name,
+            Modifier.weight(1f, fill = false).semantics { heading() },
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            style = MaterialTheme.typography.titleSmall,
+        )
+        StackPlatformIcon(if (app.isPlay) PlatformGlyph.ANDROID else PlatformGlyph.APPLE)
+    }
     val more = stringResource(Res.string.see_more)
     StackButton(more, onOpen, Modifier.semantics { contentDescription = "$more, ${app.name}" }, ButtonEmphasis.TEXT)
 }

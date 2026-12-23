@@ -9,8 +9,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
 import androidx.compose.foundation.lazy.staggeredgrid.items
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
@@ -261,17 +259,15 @@ private fun familyName(declaration: AccessibilityDeclarationModel): String =
 @Composable
 internal fun FamilySheet(families: List<DeviceFamily>, isAdding: Boolean, onPick: (DeviceFamily) -> Unit, onClose: () -> Unit) =
     StackBottomSheet(onClose, title = stringResource(Res.string.select_device_family)) {
-        Column(Modifier.verticalScroll(rememberScrollState())) {
-            families.forEach { family ->
-                StackListRow(
-                    stringResource(family.title),
-                    leading = { StackIcon(family.icon, contentDescription = null) },
-                    onClick = { onPick(family) },
-                    enabled = !isAdding,
-                )
-            }
-            StackSectionFooter(stringResource(Res.string.a_new_accessibility_declaration_will_be))
+        families.forEach { family ->
+            StackListRow(
+                stringResource(family.title),
+                leading = { StackIcon(family.icon, contentDescription = null) },
+                onClick = { onPick(family) },
+                enabled = !isAdding,
+            )
         }
+        StackSectionFooter(stringResource(Res.string.a_new_accessibility_declaration_will_be))
     }
 
 @Composable

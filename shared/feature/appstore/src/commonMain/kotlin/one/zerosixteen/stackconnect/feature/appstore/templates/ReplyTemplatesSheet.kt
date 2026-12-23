@@ -1,14 +1,10 @@
 package one.zerosixteen.stackconnect.feature.appstore.templates
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.MaterialTheme
@@ -16,6 +12,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -46,6 +43,7 @@ import one.zerosixteen.stackconnect.core.designsystem.component.StackRow
 import one.zerosixteen.stackconnect.core.designsystem.component.StackSectionFooter
 import one.zerosixteen.stackconnect.core.designsystem.component.StackSkeletonRows
 import one.zerosixteen.stackconnect.core.designsystem.component.StackSnackbarHost
+import one.zerosixteen.stackconnect.core.designsystem.component.StackSnackbarState
 import one.zerosixteen.stackconnect.core.designsystem.component.StackTextField
 import one.zerosixteen.stackconnect.core.designsystem.component.rememberStackSnackbarState
 import one.zerosixteen.stackconnect.core.designsystem.icon.generated.StackIcons
@@ -92,23 +90,21 @@ internal fun ReplyTemplates(accountId: String, onPick: (ReplyTemplateModel) -> U
             viewModel.tap(AnalyticsButton.DONE)
             onClose()
         }) {
-            Box {
-                TemplateList(
-                    state,
-                    TemplateActions(
-                        onPick = {
-                            viewModel.tap(AnalyticsButton.TEMPLATE)
-                            onPick(it)
-                        },
-                        onAdd = { viewModel.create(AnalyticsButton.ADD) },
-                        onCreate = { viewModel.create(AnalyticsButton.CREATE) },
-                        onEdit = viewModel::edit,
-                        onDelete = viewModel::delete,
-                    ),
-                )
+            TemplateList(
+                state,
+                TemplateActions(
+                    onPick = {
+                        viewModel.tap(AnalyticsButton.TEMPLATE)
+                        onPick(it)
+                    },
+                    onAdd = { viewModel.create(AnalyticsButton.ADD) },
+                    onCreate = { viewModel.create(AnalyticsButton.CREATE) },
+                    onEdit = viewModel::edit,
+                    onDelete = viewModel::delete,
+                ),
                 // The snackbars of the screen are behind the sheet.
-                StackSnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter))
-            }
+                snackbar = snackbar,
+            )
         }
         form?.let {
             TrackedScreen(AnalyticsScreen.REPLY_TEMPLATE_FORM) { TemplateDialog(it, isWriting, viewModel::save, viewModel::closeForm) }
@@ -130,6 +126,7 @@ internal fun TemplateList(
     state: ReplyTemplatesState,
     actions: TemplateActions,
     modifier: Modifier = Modifier,
+    snackbar: StackSnackbarState = rememberStackSnackbarState(),
 ) = Column(modifier.fillMaxWidth()) {
     Row(Modifier.padding(horizontal = Spacing.l), Arrangement.spacedBy(Spacing.s), Alignment.CenterVertically) {
         Text(
@@ -141,6 +138,7 @@ internal fun TemplateList(
             StackButton(stringResource(Res.string.new_template), actions.onAdd, emphasis = ButtonEmphasis.TEXT, icon = StackIcons.Add)
         }
     }
+    StackSnackbarHost(snackbar)
     when {
         state.isLoading -> StackSkeletonRows(count = 3)
 
@@ -167,8 +165,8 @@ private fun Templates(templates: List<ReplyTemplateModel>, actions: TemplateActi
         StackNoResults(text)
         return
     }
-    LazyColumn(contentPadding = PaddingValues(bottom = Spacing.xl)) {
-        items(found, key = { it.id }) { template ->
+    found.forEach { template ->
+        key(template.id) {
             StackRow(
                 action = RowAction.Click { actions.onPick(template) },
                 trailing = {
@@ -186,8 +184,8 @@ private fun Templates(templates: List<ReplyTemplateModel>, actions: TemplateActi
                 supporting = { Text(template.body, maxLines = 2, overflow = TextOverflow.Ellipsis) },
             ) { Text(template.title) }
         }
-        item(key = "footer") { StackSectionFooter(stringResource(Res.string.android_template_menu_tip)) }
     }
+    StackSectionFooter(stringResource(Res.string.android_template_menu_tip), Modifier.padding(bottom = Spacing.xl))
 }
 
 @Composable

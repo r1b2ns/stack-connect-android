@@ -1,6 +1,7 @@
 package one.zerosixteen.stackconnect.feature.appstore.reviews
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
@@ -84,7 +85,7 @@ internal fun ReviewRow(
                 review.reviewerNickname?.let { Text(it, style = MaterialTheme.typography.labelMedium) }
                 if (review.responseBody != null) StatusLabelView(StatusLabel(UiText.of(Res.string.replied), StatusTone.SUCCESS))
             }
-            below?.invoke()
+            if (below != null) Box(Modifier.align(Alignment.End)) { below() }
         }
     },
 ) {

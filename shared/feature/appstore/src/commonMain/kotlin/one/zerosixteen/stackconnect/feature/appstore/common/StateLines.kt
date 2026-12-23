@@ -61,7 +61,7 @@ internal fun StateLines(lines: List<StateLine>, modifier: Modifier = Modifier) =
             StackStatusLine(
                 line.text.asString(),
                 line.tone,
-                detail = line.version?.let { "($it)" },
+                detail = line.version,
                 trailing = line.platform?.let { platform -> { StackPlatformIcon(platform.glyph) } },
             )
         }
