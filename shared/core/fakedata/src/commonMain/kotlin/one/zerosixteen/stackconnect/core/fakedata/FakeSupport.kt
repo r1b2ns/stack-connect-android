@@ -14,7 +14,7 @@ data class FakeClock(val now: Instant) {
     fun daysFromNow(days: Double): Instant = now + days.days
 }
 
-private const val MEDIA = "https://media.fakedata.example"
+internal const val MEDIA = "https://media.fakedata.example"
 private const val FNV_OFFSET = 0xcbf29ce484222325uL
 private const val FNV_PRIME = 0x100000001b3uL
 
