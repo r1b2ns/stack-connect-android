@@ -97,6 +97,7 @@ internal fun AccountsRoot(reimportAccountId: String?, navigator: Navigator) {
             when (effect) {
                 // Its settings open from the gear of what it shows.
                 is AccountsEffect.Open -> accountHomeRoute(effect.account.id, effect.account.providerType)?.let(navigator::open)
+
                 is AccountsEffect.Reconnect -> navigator.open(ConnectAccountRoute.reconnect(effect.accountId, ConnectSource.ACCOUNTS_LIST))
             }
         }
