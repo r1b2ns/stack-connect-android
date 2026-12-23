@@ -11,5 +11,9 @@ expect fun rememberFileSharing(mimeType: String): ((File) -> Unit)?
 @Composable
 expect fun rememberFileSaver(mimeType: String, onDone: (Boolean) -> Unit): (File) -> Unit
 
+/** Shows a file of [shareFolder] in another app. `false` when none can. */
+@Composable
+expect fun rememberFileOpener(mimeType: String): (File) -> Boolean
+
 /** Temporary files that other apps may read. On Android it is in the cache of the app. */
 fun shareFolder(): File = File(System.getProperty("java.io.tmpdir"), "appstore-exports")

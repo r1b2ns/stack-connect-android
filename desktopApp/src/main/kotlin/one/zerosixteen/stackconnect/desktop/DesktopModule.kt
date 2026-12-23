@@ -39,6 +39,7 @@ import one.zerosixteen.stackconnect.core.sync.NoSyncScheduler
 import one.zerosixteen.stackconnect.core.sync.SyncRequest
 import one.zerosixteen.stackconnect.core.sync.SyncScheduler
 import one.zerosixteen.stackconnect.core.sync.SyncService
+import one.zerosixteen.stackconnect.core.sync.data.AnalyticsReportStore
 import one.zerosixteen.stackconnect.core.sync.data.ProjectPhotoStore
 import one.zerosixteen.stackconnect.core.sync.syncModule
 import one.zerosixteen.stackconnect.feature.accounts.accountsModule
@@ -99,6 +100,7 @@ private val desktopModule: Module = module {
     // Nothing is kept yet: the log and the photos go when the app closes.
     single<AuditStore> { FileAuditStore(temporaryFolder(), get<AppDispatchers>().io) }
     single { ProjectPhotoStore(temporaryFolder(), get<AppDispatchers>().io) }
+    single { AnalyticsReportStore(temporaryFolder(), get<AppDispatchers>().io) }
     single { AuditAppIdentity(applicationIds = listOf(get<AppInfo>().applicationId)) }
     single { AppleAutoSignInHost(MutableStateFlow(true), onRenewed = { get<SyncService>().syncAgain(SyncRequest()) }) }
     single<SyncScheduler> { NoSyncScheduler }

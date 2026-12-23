@@ -22,6 +22,7 @@ import one.zerosixteen.stackconnect.core.sync.SyncRequest
 import one.zerosixteen.stackconnect.core.sync.SyncScheduler
 import one.zerosixteen.stackconnect.core.sync.SyncService
 import one.zerosixteen.stackconnect.core.sync.WorkSyncScheduler
+import one.zerosixteen.stackconnect.core.sync.data.AnalyticsReportStore
 import one.zerosixteen.stackconnect.core.sync.data.ProjectPhotoStore
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.module.Module
@@ -33,6 +34,7 @@ import java.io.File
 val dataModule: Module = module {
     single<AuditStore> { FileAuditStore(folder("NetworkAudit"), get<AppDispatchers>().io) }
     single { ProjectPhotoStore(folder("ProjectIcons"), get<AppDispatchers>().io) }
+    single { AnalyticsReportStore(folder("AnalyticsReports"), get<AppDispatchers>().io) }
     single {
         AuditAppIdentity(
             applicationIds = listOf(get<AppInfo>().applicationId),

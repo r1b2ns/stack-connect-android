@@ -54,6 +54,21 @@ private fun Context.share(file: File, mimeType: String) {
     }
 }
 
+@Composable
+actual fun rememberFileOpener(mimeType: String): (File) -> Boolean {
+    val context = LocalContext.current
+    return remember(context, mimeType) { { file -> context.open(file, mimeType) } }
+}
+
+private fun Context.open(file: File, mimeType: String): Boolean = try {
+    val uri = FileProvider.getUriForFile(this, packageName + AUTHORITY, file)
+    startActivity(Intent(Intent.ACTION_VIEW).setDataAndType(uri, mimeType).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION))
+    true
+} catch (error: ActivityNotFoundException) {
+    log.w(error) { "No app can open the file" }
+    false
+}
+
 /** Choosing a place takes the app off the screen, but it is not leaving it: the lock is told. */
 @Composable
 actual fun rememberFileSaver(mimeType: String, onDone: (Boolean) -> Unit): (File) -> Unit {

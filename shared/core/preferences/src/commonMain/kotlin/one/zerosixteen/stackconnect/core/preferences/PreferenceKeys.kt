@@ -30,6 +30,9 @@ object PreferenceKeys {
 
     fun analyticsHidden(appId: String) = PreferenceKey.stringSet("analytics.hidden.$appId")
 
+    /** When the reports of the app were asked for from this device. */
+    fun analyticsRequestedAt(appId: String) = PreferenceKey.long("analytics.requestedAt.$appId")
+
     /** Absent means "on by default for the category", so read it with that default. */
     fun pushAlertCategory(category: String, default: Boolean) = PreferenceKey.boolean("pushalert.preferences.$category", default)
 

@@ -1,5 +1,6 @@
 package one.zerosixteen.stackconnect.core.sync
 
+import kotlinx.coroutines.Dispatchers
 import one.zerosixteen.stackconnect.core.common.ApplicationScope
 import one.zerosixteen.stackconnect.core.database.StackDatabase
 import one.zerosixteen.stackconnect.core.sync.appstore.AppStoreAccountSync
@@ -19,6 +20,7 @@ import one.zerosixteen.stackconnect.core.sync.data.AppStoreBuildRepository
 import one.zerosixteen.stackconnect.core.sync.data.AppStoreFeedbackRepository
 import one.zerosixteen.stackconnect.core.sync.data.AppStoreMetadataRepository
 import one.zerosixteen.stackconnect.core.sync.data.AppStoreProvisioningRepository
+import one.zerosixteen.stackconnect.core.sync.data.AppStoreReportsRepository
 import one.zerosixteen.stackconnect.core.sync.data.AppStoreTestFlightRepository
 import one.zerosixteen.stackconnect.core.sync.data.AppStoreUserRepository
 import one.zerosixteen.stackconnect.core.sync.data.CodeRepositoryDependencies
@@ -102,6 +104,7 @@ val syncModule: Module = module {
     single { AppStoreTestFlightRepository(get()) }
     single { AppStoreFeedbackRepository(get()) }
     single { AppStoreProvisioningRepository(get(), get()) }
+    single { AppStoreReportsRepository(get(), get(), get(), get(), Dispatchers.IO) }
     single { AppRatingRepository(get(), get(), get()) }
     single { ProjectRepository(get<StackDatabase>().projectDao()) }
     single { ReplyTemplateRepository(get<StackDatabase>().replyTemplateDao(), get()) }

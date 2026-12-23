@@ -5,6 +5,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.awt.Desktop
 import java.awt.FileDialog
 import java.awt.Frame
 import java.io.File
@@ -25,6 +26,18 @@ actual fun rememberFileSaver(mimeType: String, onDone: (Boolean) -> Unit): (File
         if (folder != null && name != null) {
             val _ = scope.launch { onDone(copy(file, File(folder, name))) }
         }
+    }
+}
+
+@Composable
+actual fun rememberFileOpener(mimeType: String): (File) -> Boolean = { file ->
+    try {
+        Desktop.getDesktop().open(file)
+        true
+    } catch (_: IOException) {
+        false
+    } catch (_: UnsupportedOperationException) {
+        false
     }
 }
 
