@@ -21,6 +21,7 @@ import one.zerosixteen.stackconnect.core.designsystem.component.StackSnackbarSta
 import one.zerosixteen.stackconnect.core.designsystem.component.StackStatusLabel
 import one.zerosixteen.stackconnect.core.providers.category
 import one.zerosixteen.stackconnect.core.resources.Res
+import one.zerosixteen.stackconnect.core.resources.UiText
 import one.zerosixteen.stackconnect.core.resources.android_admin_request
 import one.zerosixteen.stackconnect.core.resources.app_store_connect_api_key_request
 import one.zerosixteen.stackconnect.core.resources.asString
@@ -33,6 +34,7 @@ import one.zerosixteen.stackconnect.core.resources.in_app_store_connect_go_to_us
 import one.zerosixteen.stackconnect.core.resources.name_it_for_example_stackconnect_and
 import one.zerosixteen.stackconnect.core.resources.resolve
 import one.zerosixteen.stackconnect.core.resources.send_me_the_issuer_id_shown_above_the
+import one.zerosixteen.stackconnect.core.resources.share_error
 import one.zerosixteen.stackconnect.core.resources.thanks
 import org.jetbrains.compose.resources.stringResource
 
@@ -102,11 +104,30 @@ fun ProblemDialog(problem: Problem, onClose: () -> Unit, onTap: (AnalyticsButton
             dismissText = stringResource(Res.string.close),
         )
     } else {
-        StackErrorDialog(problem.title.asString(), message, {
-            onTap(AnalyticsButton.OK)
-            onClose()
-        })
+        StackErrorDialog(
+            problem.title.asString(),
+            message,
+            {
+                onTap(AnalyticsButton.OK)
+                onClose()
+            },
+            onShare = rememberReport(message, problem.report)?.let { shareReport ->
+                {
+                    onTap(AnalyticsButton.SHARE_ERROR)
+                    shareReport()
+                }
+            },
+        )
     }
+}
+
+/** Shares what an error said with its technical [lines]. `null` without any. */
+@Composable
+fun rememberReport(message: String, lines: List<UiText>): (() -> Unit)? {
+    val share = rememberTextSharer()
+    val subject = stringResource(Res.string.share_error)
+    val text = (listOf(message) + lines.map { it.asString() }).joinToString("\n")
+    return if (lines.isEmpty()) null else ({ share(text, subject) })
 }
 
 /** Never a key, an id or the name of the account: only what to do. */

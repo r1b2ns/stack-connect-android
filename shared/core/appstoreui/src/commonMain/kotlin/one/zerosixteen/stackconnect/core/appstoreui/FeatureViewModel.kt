@@ -48,6 +48,8 @@ data class Problem(
     val asksAdmin: Boolean = false,
     val title: UiText = UiText.of(Res.string.error),
     val link: Link? = null,
+    /** Technical lines, without secrets, for whoever can help. With them the dialog offers to share the error. */
+    val report: List<UiText> = emptyList(),
 ) {
     /** The page that can do what the app could not. */
     data class Link(val text: UiText, val url: String, val button: AnalyticsButton = AnalyticsButton.OPEN_APP_STORE_CONNECT)
