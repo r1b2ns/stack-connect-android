@@ -37,6 +37,23 @@ Its README lists what that needs (Rust, `cargo-ndk`, the NDK). Another location 
 `-Pstackconnect.coreMaven=<path>/build/maven`. Without the core the build stops with a message that says so. On CI
 the workflow builds it from source first.
 
+### Sign in with Google
+
+Without it, Google Play and Firebase connect with a service account key. To offer the sign-in in your own build:
+
+1. In a Google Cloud project, turn on the APIs the app calls with the login: Firebase Management, Firebase Remote Config, Firebase
+   Cloud Messaging (and its Data API), Google Analytics Data, Google Play Android Developer, and Google Play Developer
+   Reporting.
+2. Under "Google Auth Platform", fill in the branding, the audience and the data access. The scopes are in `GoogleScopes.kt`.
+   While the app is in testing, only the test users you list can sign in.
+3. Create an OAuth client of type Android **for each pair of application id and signing certificate**: debug builds are
+   `one.zerosixteen.stackconnect.debug` with your debug key; a release needs one for the upload key and one for the key of Play App
+   Signing. `./gradlew :androidApp:signingReport` prints the SHA-1.
+4. Put one of the client ids in `stackconnect.googleOAuthClientId` of `local.properties`. It only turns the option on.
+
+Then it is behind the flags `googleSignIn` (Firebase) and `googlePlaySignIn`. Remote Config and Analytics need more access, which is
+asked for behind `googleSensitiveScopes`: leave it off until Google has verified those scopes.
+
 ## Try it without accounts
 
 Debug builds can run on invented data, kept apart from yours:
@@ -61,6 +78,9 @@ adb shell am start -S -n one.zerosixteen.stackconnect.debug/one.zerosixteen.stac
 | `--es StackFakeSupportSheet tipJar` | this support sheet: `openSource`, `gitHubStar`, `appStoreRating`, `pushPlan` or `tipJar` |
 | `--es StackFakeAccountExpiry expired` | the first account came from a file that ended, or ends `soon` |
 | `--es StackFakeAppleIdExpired YES` | the Apple ID session ended |
+| `--es StackFakeGoogleLogin YES` | the Google Play and Firebase accounts use one Google login instead of keys |
+| `--es StackFakeGoogleExpired YES` | that login has to sign in again |
+| `--es StackFakeGoogleSignIn partial` | the first page of "Sign in with Google" answers `partial` or `denied` (checkboxes left empty), `cancelled` or `offline` |
 | `--es StackFakeAppLock YES` | the app lock is on, `available`: off; its check always passes |
 | `--ez featureFlag.<name> true` | forces a feature flag for this launch, with or without fake data |
 

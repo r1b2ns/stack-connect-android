@@ -116,6 +116,26 @@ slow down, the account waits until the time the host gave. Firebase accounts hav
 `getAll()` finds the first, second, fourth and fifth, so bind each with its own implementation type:
 `single { MySync(get()) } bind AccountSync::class`.
 
+## Google logins
+
+Google Play and Firebase connect with a service account, or with a Google login (`GooglePlayCredentials` and
+`FirebaseCredentials` with a `googleLoginId`). One login serves many accounts.
+
+- `GoogleAuthorizer` is the platform: `PlayServicesAuthorizer` on Android (`AuthorizationClient` of Google Identity Services),
+  `GoogleAuthorizerNotConfigured` on the desktop and `FakeGoogleAuthorizer` in the demo. A sign-in in a browser (PKCE) would be
+  another one: `Granted.refreshToken` and `Granted.lifetime` are there for it.
+- `GoogleLogins` is everything else, for all platforms. It is the `GoogleAccountSignIn` of the screens and the
+  `GoogleAccessTokens` of the core. Secure storage keeps who signed in and the scopes; access tokens are in memory only.
+- A token is renewed five minutes before it ends, once for everyone who waits. When a service answers 401 the token is dropped
+  and the call runs again, once.
+- When Google wants to show its page again, the login goes to `PreferenceKeys.expiredGoogleLoginIds`: its accounts show "needs
+  attention" and the background sync leaves them alone until the user signs in again.
+- The sign-in asks for `GoogleScopes.signIn`. `GoogleSensitiveAccess` lists the scopes of Remote Config and Analytics: their screens
+  ask with `requestAccess`, and only while the flag `googleSensitiveScopes` is on.
+- `GoogleSignOut` forgets a login and revokes it at Google: with its last account, with "delete everything", and when the wizard
+  closes without using it.
+- An export has no login. The account is "disconnected" after an import, until someone signs in.
+
 ## Delete
 
 Screens ask and then call `DeletionRunner`: it runs in the scope of the app, and `feature/accounts` covers the app with its progress.
@@ -148,6 +168,5 @@ SQLite and the core load on the desktop JVM only, so tests that need them go to 
 ## Not there yet
 
 - CI runs are not reported to the push service, and no `CodeRepositoryHooks` is bound: both belong to push.
-- "Sign in with Google": `NoGoogleSignIn` stands in for it, so only service accounts connect.
 - Push, notifications, widgets and deliveries: only the extension points above. Push settings of an imported backup
   wait in `CacheTypes.backupPendingPush`.

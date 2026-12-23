@@ -8,8 +8,10 @@ sdk.dir=/path/to/Android/sdk
 # Push relay base URL. Empty: push is unavailable.
 stackconnect.pushRelayUrl=
 
-# OAuth client id of the Android app for "Sign in with Google". Empty: only
-# service account keys are offered.
+# OAuth client id of the Android app for "Sign in with Google", ending in
+# .apps.googleusercontent.com. Empty: only service account keys are offered.
+# It only turns the sign-in on: Google finds the client by the application id
+# and the signing certificate. See "Sign in with Google" in the README.
 stackconnect.googleOAuthClientId=
 
 # Firebase: put google-services.json in androidApp/ (also git-ignored).
