@@ -26,6 +26,8 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
+import one.zerosixteen.stackconnect.core.analytics.analytics
+import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsParameterKey
 import one.zerosixteen.stackconnect.core.designsystem.theme.StackTheme
 import one.zerosixteen.stackconnect.core.fakedata.FakeDataMode
 import one.zerosixteen.stackconnect.core.fakedata.push.FakePushPlan
@@ -166,6 +168,29 @@ class ScreensTest {
             see("Restore purchases")
             assertTrue(onAllNodes(hasText("See plans")).fetchSemanticsNodes().isEmpty(), "nothing is for sale")
         }
+
+    @Test
+    fun theLinkToSubscribeCountsAsTheSettings() {
+        var opened: Demo? = null
+        screen(
+            plan = FakePushPlan.NONE,
+            content = { demo ->
+                opened = demo
+                PushSubscription(navigator)
+            },
+        ) {
+            see("StackConnect Push · 1 of 3")
+            onNodeWithText("Continue").performClick()
+            see("Know the moment it happens")
+            val sources = opened
+                ?.events
+                ?.toList()
+                .orEmpty()
+                .mapNotNull { it.parameters[AnalyticsParameterKey.SOURCE] }
+                .distinct()
+            assertEquals(listOf("push_settings".analytics), sources)
+        }
+    }
 
     @Test
     fun aPurchaseThatWaitsIsNotCalledNothing() = screen(

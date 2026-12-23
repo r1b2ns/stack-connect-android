@@ -102,7 +102,7 @@ internal fun PushSubscription(navigator: Navigator) {
     when (gate.hasSubscription.collectAsStateWithLifecycle().value) {
         null -> StackLoading()
         true -> HubPanes(navigator, onSeePlans = { navigator.open(PushSubscriptionRoute) })
-        false -> PushFlow(FlowSource.SUPPORT_SHEET) { navigator.back() }
+        false -> PushFlow(FlowSource.PUSH_SETTINGS) { navigator.back() }
     }
 }
 
