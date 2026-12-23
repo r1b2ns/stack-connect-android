@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
@@ -169,27 +170,30 @@ internal fun BackupExportScreen(
     snackbar: StackSnackbarState = rememberStackSnackbarState(),
 ) {
     val done = state.done
-    StackScaffold(
-        topBar = { StackTopAppBar(stringResource(Res.string.backup_export_title), onBack = actions.onBack, scrollBehavior = it) },
-        snackbar = snackbar,
-        bottomBar = {
+    // Another screen, which starts at its top.
+    key(done != null) {
+        StackScaffold(
+            topBar = { StackTopAppBar(stringResource(Res.string.backup_export_title), onBack = actions.onBack, scrollBehavior = it) },
+            snackbar = snackbar,
+            bottomBar = {
+                when {
+                    done != null -> DoneButtons(done, actions)
+
+                    state.isLoading -> Unit
+
+                    else -> StackFlowActions(
+                        pluralStringResource(Res.plurals.backup_export_button, state.itemCount, state.itemCount),
+                        actions.onExport,
+                        isPrimaryEnabled = canExport,
+                    )
+                }
+            },
+        ) { padding ->
             when {
-                done != null -> DoneButtons(done, actions)
-
-                state.isLoading -> Unit
-
-                else -> StackFlowActions(
-                    pluralStringResource(Res.plurals.backup_export_button, state.itemCount, state.itemCount),
-                    actions.onExport,
-                    isPrimaryEnabled = canExport,
-                )
+                done != null -> FileCreated(done, padding)
+                state.isLoading -> StackLoading(Modifier.padding(padding))
+                else -> ExportForm(state, fields, actions, padding)
             }
-        },
-    ) { padding ->
-        when {
-            done != null -> FileCreated(done, padding)
-            state.isLoading -> StackLoading(Modifier.padding(padding))
-            else -> ExportForm(state, fields, actions, padding)
         }
     }
     ExportDialogs(state.dialog, actions.dialogs)

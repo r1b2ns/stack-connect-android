@@ -1,9 +1,9 @@
 package one.zerosixteen.stackconnect.feature.settings.backup
 
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.graphics.Color
 import one.zerosixteen.stackconnect.core.backup.BackupAccount
 import one.zerosixteen.stackconnect.core.backup.BackupAccountEntry
 import one.zerosixteen.stackconnect.core.backup.BackupCounts
@@ -15,11 +15,13 @@ import one.zerosixteen.stackconnect.core.backup.BackupPreview
 import one.zerosixteen.stackconnect.core.backup.BackupSections
 import one.zerosixteen.stackconnect.core.backup.ConflictChoice
 import one.zerosixteen.stackconnect.core.backup.PreviewAccount
+import one.zerosixteen.stackconnect.core.designsystem.component.LocalRowContainer
 import one.zerosixteen.stackconnect.core.designsystem.component.RowPosition
 import one.zerosixteen.stackconnect.core.designsystem.component.StackCheckRow
 import one.zerosixteen.stackconnect.core.designsystem.component.StackFlowActions
 import one.zerosixteen.stackconnect.core.designsystem.component.StackFormColumn
 import one.zerosixteen.stackconnect.core.designsystem.component.StackListRow
+import one.zerosixteen.stackconnect.core.designsystem.component.StackRow
 import one.zerosixteen.stackconnect.core.designsystem.component.StackScaffold
 import one.zerosixteen.stackconnect.core.designsystem.component.StackSectionFooter
 import one.zerosixteen.stackconnect.core.designsystem.component.StackSectionHeader
@@ -28,7 +30,6 @@ import one.zerosixteen.stackconnect.core.designsystem.component.StackTopAppBar
 import one.zerosixteen.stackconnect.core.designsystem.icon.StackIconTile
 import one.zerosixteen.stackconnect.core.designsystem.icon.StackProviderTile
 import one.zerosixteen.stackconnect.core.designsystem.theme.PreviewTheme
-import one.zerosixteen.stackconnect.core.designsystem.theme.Spacing
 import one.zerosixteen.stackconnect.core.designsystem.theme.StackScreenPreview
 import one.zerosixteen.stackconnect.core.resources.Res
 import one.zerosixteen.stackconnect.core.resources.account
@@ -128,8 +129,18 @@ private fun Accounts(preview: BackupPreview, selection: BackupImportSelection, a
     } else {
         StackSectionHeader(title)
     }
-    preview.accounts.forEachIndexed { index, account ->
-        AccountRow(account, selection, RowPosition(index, preview.accounts.size), actions)
+    // A chosen account that is already here has a second row, for what to do with it.
+    val rows = preview.accounts.flatMap { account ->
+        val hasChoice = account.isAlreadyHere && account.fileId in selection.accountIds
+        listOfNotNull(account to false, (account to true).takeIf { hasChoice })
+    }
+    rows.forEachIndexed { index, (account, isChoice) ->
+        val position = RowPosition(index, rows.size)
+        if (isChoice) {
+            ConflictRow(selection.choice(account.fileId), { actions.onChoose(account.fileId, it) }, position)
+        } else {
+            AccountRow(account, account.fileId in selection.accountIds, { actions.onToggleAccount(account.fileId) }, position)
+        }
     }
     if (preview.accounts.any { it.isAlreadyHere || it.entry.needsSignIn }) {
         StackSectionFooter(stringResource(Res.string.backup_import_preview_accounts_footer))
@@ -140,9 +151,8 @@ private fun Accounts(preview: BackupPreview, selection: BackupImportSelection, a
 }
 
 @Composable
-private fun AccountRow(account: PreviewAccount, selection: BackupImportSelection, position: RowPosition, actions: BackupPreviewActions) {
+private fun AccountRow(account: PreviewAccount, isSelected: Boolean, onToggle: () -> Unit, position: RowPosition) {
     val model = account.entry.account
-    val isSelected = account.fileId in selection.accountIds
     val facts = listOfNotNull(
         accountFacts(model.providerType, model.authMethod, model.role),
         model.appsBundles
@@ -154,29 +164,28 @@ private fun AccountRow(account: PreviewAccount, selection: BackupImportSelection
         Res.string.backup_import_preview_conflict.takeIf { account.isAlreadyHere },
         Res.string.backup_import_preview_sign_in.takeIf { account.entry.needsSignIn },
     ).map { stringResource(it) }
+        .joinToString(" · ")
     StackCheckRow(
         model.name,
         isSelected,
-        { actions.onToggleAccount(account.fileId) },
-        subtitle = facts,
-        note = if (account.isUnusable) {
-            stringResource(Res.string.backup_import_preview_unusable)
-        } else {
-            notes.joinToString(" · ").ifEmpty { null }
-        },
+        { onToggle() },
+        subtitle = listOf(facts, notes).filter { it.isNotEmpty() }.joinToString("\n"),
+        note = if (account.isUnusable) stringResource(Res.string.backup_import_preview_unusable) else null,
         leading = { StackProviderTile(model.providerType) },
         enabled = !account.isUnusable,
         position = position,
     )
-    if (isSelected && account.isAlreadyHere) {
-        val labels = ConflictChoice.entries.associateWith { stringResource(it.label) }
-        StackSegmentedChoice(
-            ConflictChoice.entries,
-            selection.choice(account.fileId),
-            { labels.getValue(it) },
-            { actions.onChoose(account.fileId, it) },
-            Modifier.padding(vertical = Spacing.s),
-        )
+}
+
+/** What to do with the account that is already here. */
+@Composable
+private fun ConflictRow(choice: ConflictChoice, onChoose: (ConflictChoice) -> Unit, position: RowPosition) {
+    val labels = ConflictChoice.entries.associateWith { stringResource(it.label) }
+    StackRow(position = position) {
+        // With large text the choice is a list of rows, in the color of this one.
+        CompositionLocalProvider(LocalRowContainer provides Color.Transparent) {
+            StackSegmentedChoice(ConflictChoice.entries, choice, { labels.getValue(it) }, onChoose)
+        }
     }
 }
 
