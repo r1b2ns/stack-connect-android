@@ -46,14 +46,14 @@ class AccountRepository(private val dao: AccountDao, private val secrets: Secret
 
     suspend fun find(id: String): AccountModel? = dao.find(id)?.toCompleteModel()
 
-    /** Credentials first: an account must never exist without them. If the account cannot be saved, they are removed. */
+    /** Credentials first: an account must never exist without them. If the account cannot be saved they go back to what they were. */
     suspend fun <C> add(account: AccountModel, credentials: C, serializer: KSerializer<C>): Outcome<Unit> {
-        val isNew = dao.find(account.id) == null
         val key = SecretKeys.credentials(account.id)
+        val previous = (secrets.read(key) as? SecretRead.Found)?.value
         return storageOutcome {
             secrets.write(key, StackJson.encodeToString(serializer, credentials))
             dao.save(account.toEntity())
-        }.onFailure { if (isNew) storageOutcome { secrets.delete(key) } }
+        }.onFailure { storageOutcome { if (previous == null) secrets.delete(key) else secrets.write(key, previous) } }
     }
 
     /** Never writes the credentials nor the release alerts. */

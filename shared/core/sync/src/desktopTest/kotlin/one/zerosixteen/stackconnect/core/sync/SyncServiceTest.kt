@@ -282,7 +282,7 @@ class SyncServiceTest {
     fun aBrokenStepDoesNotStopTheNext() = bench { bench ->
         bench.steps.getValue(PostSyncPhase.WIDGETS).work = { error("a bug") }
         bench.service.sync().join()
-        assertEquals(listOf("WIDGET_ICONS", "DELIVERIES", "PENDING_FLAGS", "PUSH"), bench.log)
+        assertEquals(listOf("WIDGET_ICONS", "DELIVERIES", "PUSH"), bench.log)
     }
 
     @Test

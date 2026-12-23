@@ -38,12 +38,23 @@ interface ProjectDao {
     @Insert
     suspend fun insertItems(items: List<StackProjectItemEntity>)
 
+    @Query("SELECT id FROM account")
+    suspend fun accountIds(): List<String>
+
+    /** An item can be of an account that is not on this device, as after a restored backup: it is kept, without the link. */
     @Transaction
     suspend fun save(project: ProjectWithItems) {
+        val accounts = accountIds()
         upsertProject(project.project)
         deleteItems(project.project.id)
-        insertItems(project.items)
+        insertItems(project.items.map { if (it.accountId in accounts) it else it.copy(accountId = null) })
     }
+
+    @Query("SELECT id FROM stack_project")
+    suspend fun projectIds(): List<String>
+
+    @Query("SELECT id FROM stack_project_group")
+    suspend fun groupIds(): List<String>
 
     @Query("DELETE FROM stack_project WHERE id = :id")
     suspend fun delete(id: String)

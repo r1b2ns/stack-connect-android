@@ -227,6 +227,21 @@ class StackDatabaseTest {
     }
 
     @Test
+    fun anItemOfAnAccountThatIsNotHereIsKept() = runTest {
+        val item = StackProjectItem.AppStoreApp("elsewhere", "42")
+        val project = StackProject("s1", "Field app", items = listOf(item), createdAt = now, sortIndex = 0)
+        database.projectDao().save(project.toEntities())
+        assertEquals(
+            project,
+            database
+                .projectDao()
+                .observe("s1")
+                .first()
+                ?.toModel(),
+        )
+    }
+
+    @Test
     fun projectsKeepOrderFavoritesAndUnknownItems() = runTest {
         saveAccounts()
         val store = StackProjectItem.AppStoreApp("a1", "42")

@@ -8,7 +8,6 @@ import kotlinx.serialization.serializer
 import one.zerosixteen.stackconnect.core.common.StackLog
 import one.zerosixteen.stackconnect.core.model.AppStoreDeliveryRecoveryRecord
 import one.zerosixteen.stackconnect.core.model.AppleSigningAssetsSnapshot
-import one.zerosixteen.stackconnect.core.model.BackupPendingAppFlags
 import one.zerosixteen.stackconnect.core.model.BackupPendingPush
 import one.zerosixteen.stackconnect.core.model.CodeHostAccountSnapshot
 import one.zerosixteen.stackconnect.core.model.CodeHostRepositorySnapshot
@@ -57,7 +56,6 @@ object CacheTypes {
     val deliveryAppDistribution = type<DeliveryAppDistributionReleases>("DeliveryAppDistributionReleases")
     val serviceSnapshot = type<ServiceSnapshotEntry>("ServiceSnapshotEntry")
     val appStoreDeliveryRecovery = type<AppStoreDeliveryRecoveryRecord>("AppStoreDeliveryRecoveryRecord")
-    val backupPendingAppFlags = type<BackupPendingAppFlags>("BackupPendingAppFlags")
     val backupPendingPush = type<BackupPendingPush>("BackupPendingPush")
 
     private inline fun <reified T> type(name: String) = CacheType<T>(name, serializer())
@@ -68,7 +66,6 @@ object CacheIds {
     const val PULL_REQUEST_COMMENTS_READ = "today.pullRequestComments.readState"
     const val DELIVERY_MEMORY = "today.deliveries"
     const val APP_STORE_DELIVERY_RECOVERY = "ascpush.recovery"
-    const val BACKUP_PENDING_APP_FLAGS = "backup.pendingAppFlags"
     const val BACKUP_PENDING_PUSH = "backup.pendingPush"
 
     fun signingAssets(accountId: String) = "today.signing.$accountId"

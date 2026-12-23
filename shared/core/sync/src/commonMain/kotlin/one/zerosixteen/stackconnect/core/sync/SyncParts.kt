@@ -21,7 +21,7 @@ interface AccountSync {
 }
 
 /** What follows the accounts, in this order. A feature adds its own [PostSyncStep]. */
-enum class PostSyncPhase { WIDGET_ICONS, WIDGETS, DELIVERIES, PENDING_FLAGS, PUSH }
+enum class PostSyncPhase { WIDGET_ICONS, WIDGETS, DELIVERIES, PUSH }
 
 interface PostSyncStep {
     val phase: PostSyncPhase
