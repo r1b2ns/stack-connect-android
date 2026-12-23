@@ -92,6 +92,34 @@
     <string name="android_rc_pick_date">Escolha uma data e hora</string>
     <string name="android_rc_new_condition_value">Escolha uma condição</string>
     <string name="android_rc_from_to">%1$s → %2$s</string>
+    <string name="android_fcm_campaigns">Campanhas</string>
+    <string name="android_fcm_reports">Relatórios</string>
+    <string name="android_fcm_user_segment">Segmento de usuários</string>
+    <string name="android_fcm_send_title">Enviar esta notificação?</string>
+    <string name="android_fcm_send_topic">Todos os dispositivos inscritos em %1$s vão recebê-la. Não é possível cancelar um push enviado.</string>
+    <string name="android_fcm_send_condition">Todos os dispositivos que atendem a %1$s vão recebê-la. Não é possível cancelar um push enviado.</string>
+    <plurals name="android_fcm_send_apps">
+        <item quantity="one">Os dispositivos de %1$d app vão recebê-la. Não é possível cancelar um push enviado.</item>
+        <item quantity="other">Os dispositivos de %1$d apps vão recebê-la. Não é possível cancelar um push enviado.</item>
+    </plurals>
+    <plurals name="android_fcm_apps">
+        <item quantity="one">%1$d app</item>
+        <item quantity="other">%1$d apps</item>
+    </plurals>
+    <string name="android_fcm_partly_failed">Falhou em parte</string>
+    <string name="android_fcm_unknown">Resultado desconhecido</string>
+    <string name="android_fcm_unknown_message">A resposta não chegou, então este push pode ter sido enviado. Confira em um dispositivo antes de enviar de novo.</string>
+    <string name="android_fcm_campaign_deleted">Campanha apagada</string>
+    <string name="android_fcm_reports_failed">Não foi possível carregar os relatórios de %1$s</string>
+    <string name="android_fcm_already_sent">Já enviado, não vai receber de novo</string>
+    <string name="android_fcm_title_missing">Digite um título.</string>
+    <string name="android_fcm_body_missing">Digite um texto.</string>
+    <string name="android_fcm_topic_missing">Digite um tópico.</string>
+    <string name="android_fcm_condition_missing">Digite uma condição.</string>
+    <string name="android_fcm_remove_data">Remover valor %1$d</string>
+    <string name="android_ga_minutes">%1$dmin %2$ds</string>
+    <string name="android_ga_seconds">%1$ds</string>
+    <string name="android_ga_chart">%1$s, de %2$s a %3$s</string>
     <!-- End of Firebase -->
     <string name="android_result_unknown">A alteração foi enviada, mas a resposta não chegou. Ela pode ter sido feita: atualize e confira antes de tentar de novo.</string>
     <string name="android_play_releases_hint">Use o menu de uma versão para promovê-la, ou para interromper, retomar ou concluir o lançamento. Abrir todas as faixas ou uma versão abre rapidamente uma edição no Play, como as seções de presença na loja abaixo.</string>

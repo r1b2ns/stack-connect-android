@@ -92,6 +92,34 @@
     <string name="android_rc_pick_date">Choose a date and time</string>
     <string name="android_rc_new_condition_value">Choose a condition</string>
     <string name="android_rc_from_to">%1$s → %2$s</string>
+    <string name="android_fcm_campaigns">Campaigns</string>
+    <string name="android_fcm_reports">Reports</string>
+    <string name="android_fcm_user_segment">User segment</string>
+    <string name="android_fcm_send_title">Send this notification?</string>
+    <string name="android_fcm_send_topic">Every device subscribed to %1$s gets it. A push cannot be recalled.</string>
+    <string name="android_fcm_send_condition">Every device that matches %1$s gets it. A push cannot be recalled.</string>
+    <plurals name="android_fcm_send_apps">
+        <item quantity="one">The devices of %1$d app get it. A push cannot be recalled.</item>
+        <item quantity="other">The devices of %1$d apps get it. A push cannot be recalled.</item>
+    </plurals>
+    <plurals name="android_fcm_apps">
+        <item quantity="one">%1$d app</item>
+        <item quantity="other">%1$d apps</item>
+    </plurals>
+    <string name="android_fcm_partly_failed">Partly failed</string>
+    <string name="android_fcm_unknown">Result unknown</string>
+    <string name="android_fcm_unknown_message">No answer came, so this push may have been sent. Check a device before you send it again.</string>
+    <string name="android_fcm_campaign_deleted">Campaign deleted</string>
+    <string name="android_fcm_reports_failed">Reports of %1$s could not be loaded</string>
+    <string name="android_fcm_already_sent">Already sent, it will not get it again</string>
+    <string name="android_fcm_title_missing">Enter a title.</string>
+    <string name="android_fcm_body_missing">Enter a body.</string>
+    <string name="android_fcm_topic_missing">Enter a topic.</string>
+    <string name="android_fcm_condition_missing">Enter a condition.</string>
+    <string name="android_fcm_remove_data">Remove value %1$d</string>
+    <string name="android_ga_minutes">%1$dm %2$ds</string>
+    <string name="android_ga_seconds">%1$ds</string>
+    <string name="android_ga_chart">%1$s, from %2$s to %3$s</string>
     <!-- End of Firebase -->
     <string name="android_result_unknown">The change was sent, but no answer came. It may have been made: refresh and check before you try again.</string>
     <string name="android_play_releases_hint">Use the menu of a release to promote it, or to halt, resume or complete its rollout. Opening all tracks or a release briefly opens a Play edit, like the store presence sections below.</string>
