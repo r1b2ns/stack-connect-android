@@ -38,6 +38,12 @@ import one.zerosixteen.stackconnect.feature.firebase.config.ConditionEditor
 import one.zerosixteen.stackconnect.feature.firebase.config.ConditionList
 import one.zerosixteen.stackconnect.feature.firebase.config.ParameterDetail
 import one.zerosixteen.stackconnect.feature.firebase.config.ParameterListPanes
+import one.zerosixteen.stackconnect.feature.firebase.history.ComparisonPanes
+import one.zerosixteen.stackconnect.feature.firebase.history.ValueDetail
+import one.zerosixteen.stackconnect.feature.firebase.history.ValueKey
+import one.zerosixteen.stackconnect.feature.firebase.history.VersionContents
+import one.zerosixteen.stackconnect.feature.firebase.history.VersionDetail
+import one.zerosixteen.stackconnect.feature.firebase.history.VersionListPanes
 import one.zerosixteen.stackconnect.feature.firebase.project.ProjectDetail
 import one.zerosixteen.stackconnect.feature.firebase.projects.ProjectListPanes
 import org.koin.compose.KoinIsolatedContext
@@ -135,10 +141,41 @@ class ScreensTest {
     }
 
     @Test
+    fun theHistoryAndItsVersions() {
+        everywhere("Enable the shade forecast for iOS") { VersionListPanes(NORTHWIND, TRAILHEAD, navigator) }
+        everywhere("Changes since #46") { VersionDetail(NORTHWIND, TRAILHEAD, "47", navigator, navigator::back) }
+        everywhere("1 · iOS users") { VersionContents(NORTHWIND, TRAILHEAD, "46", parameter = null, navigator) }
+        everywhere("Regions a user can keep offline") { VersionContents(NORTHWIND, TRAILHEAD, "46", "max_offline_regions", navigator) }
+        everywhere("low_power_mode_enabled") { ComparisonPanes(NORTHWIND, TRAILHEAD, "44", "47", navigator) }
+        everywhere("shadeOpacity") {
+            ValueDetail(NORTHWIND, TRAILHEAD, "46", "47", ValueKey("map_style_config"), navigator)
+        }
+    }
+
+    @Test
+    fun twoVersionsArePickedToCompare() = screen(content = { VersionListPanes(NORTHWIND, TRAILHEAD, navigator) }) {
+        waitFor("Enable the shade forecast for iOS")
+        onNodeWithContentDescription("Compare").performClick()
+        waitFor("Choose 2 versions")
+        onNodeWithText("#47").performClick()
+        onNodeWithText("#45").performClick()
+        onNodeWithText("Compare #45 and #47").performClick()
+        assertEquals(RemoteConfigComparisonRoute(NORTHWIND, TRAILHEAD, "45", "47"), navigator.routes.single())
+    }
+
+    @Test
+    fun aDifferenceOpensBesideTheOthers() = screen(WIDE, content = { ComparisonPanes(NORTHWIND, TRAILHEAD, "46", "47", navigator) }) {
+        waitFor("min_supported_version")
+        onNodeWithText("min_supported_version").performClick()
+        waitFor("#46 → #47")
+        waitFor("Older versions must update")
+    }
+
+    @Test
     fun aDraftIsAskedAboutBeforeItIsPublishedOrLost() = screen(content = { ParameterListPanes(NORTHWIND, TRAILHEAD, navigator) }) {
         waitFor("gps_interval_seconds")
         onNodeWithContentDescription("New parameter").performClick()
-        waitFor("Optional description")
+        waitFor("Use in-app default")
         onNodeWithText("Name").performTextInput("a_new_one")
         onNodeWithText("Create").performClick()
         waitFor("1 unpublished change")
