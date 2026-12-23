@@ -319,8 +319,9 @@ fun StackPriceCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     note: String? = null,
+    tag: String? = null,
 ) {
-    StackOptionCard(title, onClick, modifier, message = price, fact = note, isSelected = isSelected)
+    StackOptionCard(title, onClick, modifier, message = price, fact = note, isSelected = isSelected, tag = tag)
 }
 
 /** How a long operation that locks the app goes. */

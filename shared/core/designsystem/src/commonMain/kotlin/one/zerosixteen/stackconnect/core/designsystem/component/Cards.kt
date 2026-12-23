@@ -291,6 +291,7 @@ fun StackOptionCard(
     fact: String? = null,
     isSelected: Boolean? = null,
     leading: (@Composable () -> Unit)? = null,
+    tag: String? = null,
 ) {
     val scheme = MaterialTheme.colorScheme
     val picked = isSelected == true
@@ -316,7 +317,13 @@ fun StackOptionCard(
             leading?.invoke()
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Spacing.xxs)) {
                 val secondary = if (picked) scheme.onSecondaryContainer else scheme.onSurfaceVariant
-                Text(title, style = MaterialTheme.typography.titleMedium)
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.s),
+                    itemVerticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(title, style = MaterialTheme.typography.titleMedium)
+                    if (tag != null) StackTag(tag)
+                }
                 if (message != null) Text(message, style = MaterialTheme.typography.bodyMedium, color = secondary)
                 if (fact != null) Text(fact, style = MaterialTheme.typography.bodySmall, color = secondary)
             }
