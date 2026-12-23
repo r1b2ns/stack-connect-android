@@ -131,7 +131,11 @@ fun StackBulletRow(text: String, modifier: Modifier = Modifier, icon: DrawableRe
     }
 }
 
-/** The bottom of a step: the action that goes on and, below, the one that does not. */
+/**
+ * The bottom of a step: the action that goes on and, below, the one that does not.
+ *
+ * @param primaryEmphasis less than filled when going on means to skip what the step asks for
+ */
 @Composable
 fun StackFlowActions(
     primaryText: String,
@@ -141,6 +145,7 @@ fun StackFlowActions(
     isPrimaryEnabled: Boolean = true,
     secondaryText: String? = null,
     onSecondary: (() -> Unit)? = null,
+    primaryEmphasis: ButtonEmphasis = ButtonEmphasis.FILLED,
     accessory: (@Composable () -> Unit)? = null,
 ) {
     Column(
@@ -156,6 +161,7 @@ fun StackFlowActions(
             primaryText,
             onPrimary,
             Modifier.widthIn(max = MAX_BUTTON_WIDTH).fillMaxWidth(),
+            emphasis = primaryEmphasis,
             size = ButtonSize.MEDIUM,
             enabled = isPrimaryEnabled,
             isBusy = isPrimaryBusy,

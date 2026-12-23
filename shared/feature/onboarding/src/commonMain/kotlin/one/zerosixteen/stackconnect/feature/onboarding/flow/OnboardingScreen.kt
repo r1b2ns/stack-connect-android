@@ -192,6 +192,8 @@ private fun OnboardingBar(state: OnboardingUiState, actions: OnboardingActions) 
 @Composable
 private fun OnboardingButtons(state: OnboardingUiState, actions: OnboardingActions) {
     val secondary = state.secondaryText
+    val step = state.step
+    val isSkipping = step is OnboardingStep.Connect && state.accountsOf(step.category).isEmpty()
     StackFlowActions(
         state.primaryText,
         actions.onPrimary,
@@ -199,6 +201,7 @@ private fun OnboardingButtons(state: OnboardingUiState, actions: OnboardingActio
         isPrimaryEnabled = state.isPrimaryEnabled,
         secondaryText = secondary,
         onSecondary = actions.onSecondary.takeIf { secondary != null && state.isSecondaryEnabled },
+        primaryEmphasis = if (isSkipping) ButtonEmphasis.OUTLINED else ButtonEmphasis.FILLED,
         accessory = accessory(state),
     )
 }
