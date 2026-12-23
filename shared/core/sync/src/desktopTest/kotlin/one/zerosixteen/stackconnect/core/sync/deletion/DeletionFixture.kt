@@ -37,17 +37,21 @@ internal class DeletionFixture(context: CoroutineContext) : AutoCloseable {
     val secrets = FakeSecretStore()
     val preferences = FakePreferenceStore()
     val signedOut = mutableListOf<String>()
+    val googleSignOut = GoogleSignOut {
+        signedOut += it
+        secrets.delete(SecretKeys.googleLogin(it))
+    }
     val hooks = RecordingHooks()
     val sessionStatus = AppleSessionStatus(preferences)
     private val sessions = AppleSessionReferences(secrets, AppleSessionStore(secrets), ApplePasswordStore(secrets), sessionStatus)
 
     fun deleter(cleanup: AccountCleanupDao = database.accountCleanupDao(), hooks: List<AccountHooks> = listOf(this.hooks)) =
-        AccountDeleter(AccountDeletionDependencies(database.accountDao(), cleanup, secrets, sessions, { signedOut += it }, hooks))
+        AccountDeleter(AccountDeletionDependencies(database.accountDao(), cleanup, secrets, sessions, googleSignOut, hooks))
 
     fun reset(deleter: AccountDeleter = deleter()) = FactoryReset(deleter, database, secrets, preferences, emptyList())
 
     fun interrupted(deleter: AccountDeleter = deleter(), reset: FactoryReset = reset(deleter)) =
-        InterruptedDeletion(database.accountDao(), secrets, preferences, deleter, reset)
+        InterruptedDeletion(database.accountDao(), secrets, preferences, deleter, reset, googleSignOut)
 
     suspend fun apple(id: String, appleId: String? = null): AccountModel {
         val account = sync.account(id, ProviderType.APPLE)

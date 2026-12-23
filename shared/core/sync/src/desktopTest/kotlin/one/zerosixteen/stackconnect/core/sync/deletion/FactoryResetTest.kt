@@ -53,6 +53,15 @@ class FactoryResetTest {
     }
 
     @Test
+    fun aGoogleLoginWithoutAnAccountEndsAtGoogleToo() = test {
+        play("a", googleLogin = "used")
+        listOf("used", "left").forEach { secrets.write(SecretKeys.googleLogin(it), "{}") }
+        assertEquals(1, reset(LeftoverGoogleLogins(secrets, googleSignOut)).run().getOrThrow().accountCount)
+        assertEquals(listOf("used", "left"), signedOut)
+        assertEquals(emptySet(), secrets.keys())
+    }
+
+    @Test
     fun anAccountThatTakesTooLongIsWipedAnyway() = test {
         apple("a")
         val stuck = object : AccountHooks {

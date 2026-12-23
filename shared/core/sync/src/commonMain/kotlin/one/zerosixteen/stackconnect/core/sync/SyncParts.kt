@@ -1,10 +1,13 @@
 package one.zerosixteen.stackconnect.core.sync
 
+import one.zerosixteen.stackconnect.core.model.AccountAuthMethod
 import one.zerosixteen.stackconnect.core.model.AccountModel
 import one.zerosixteen.stackconnect.core.model.AppleCredentials
+import one.zerosixteen.stackconnect.core.model.GooglePlayCredentials
 import one.zerosixteen.stackconnect.core.model.ProviderType
 import one.zerosixteen.stackconnect.core.model.isAppleIdSession
 import one.zerosixteen.stackconnect.core.providers.appstore.AppleSessionStatus
+import one.zerosixteen.stackconnect.core.providers.google.GoogleLoginStatus
 import one.zerosixteen.stackconnect.core.secrets.SecretKeys
 import one.zerosixteen.stackconnect.core.secrets.SecretRead
 import one.zerosixteen.stackconnect.core.secrets.SecretStore
@@ -46,11 +49,26 @@ fun interface ExpiredSessions {
     suspend fun isExpired(account: AccountModel): Boolean
 }
 
-class ExpiredAppleSessions(private val secrets: SecretStore, private val status: AppleSessionStatus) : ExpiredSessions {
-    override suspend fun isExpired(account: AccountModel): Boolean {
-        if (!account.isAppleIdSession) return false
-        val read = secrets.readObject<AppleCredentials>(SecretKeys.credentials(account.id))
-        val appleId = (read as? SecretRead.Found)?.value?.webSession?.appleId
-        return appleId != null && status.isExpired(appleId)
+class ExpiredSignIns(
+    private val secrets: SecretStore,
+    private val appleIds: AppleSessionStatus,
+    private val googleLogins: GoogleLoginStatus,
+) : ExpiredSessions {
+    override suspend fun isExpired(account: AccountModel): Boolean = when {
+        account.isAppleIdSession -> {
+            stored<AppleCredentials>(account)?.webSession?.appleId?.let { appleIds.isExpired(it) } == true
+        }
+
+        account.authMethod == AccountAuthMethod.GOOGLE_SIGN_IN -> {
+            // Google Play and Firebase store the same.
+            stored<GooglePlayCredentials>(account)?.googleLoginId?.let { googleLogins.isExpired(it) } == true
+        }
+
+        else -> {
+            false
+        }
     }
+
+    private suspend inline fun <reified T> stored(account: AccountModel): T? =
+        (secrets.readObject<T>(SecretKeys.credentials(account.id)) as? SecretRead.Found)?.value
 }

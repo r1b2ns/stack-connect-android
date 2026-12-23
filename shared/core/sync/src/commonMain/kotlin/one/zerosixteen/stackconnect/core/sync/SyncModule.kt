@@ -3,6 +3,8 @@ package one.zerosixteen.stackconnect.core.sync
 import kotlinx.coroutines.Dispatchers
 import one.zerosixteen.stackconnect.core.common.ApplicationScope
 import one.zerosixteen.stackconnect.core.database.StackDatabase
+import one.zerosixteen.stackconnect.core.providers.google.GoogleLoginStatus
+import one.zerosixteen.stackconnect.core.providers.google.GoogleLogins
 import one.zerosixteen.stackconnect.core.sync.appstore.AppStoreAccountSync
 import one.zerosixteen.stackconnect.core.sync.appstore.AppStoreSources
 import one.zerosixteen.stackconnect.core.sync.appstore.AppStoreSubmissionRepository
@@ -42,8 +44,8 @@ import one.zerosixteen.stackconnect.core.sync.deletion.DeletionRunner
 import one.zerosixteen.stackconnect.core.sync.deletion.FactoryReset
 import one.zerosixteen.stackconnect.core.sync.deletion.GoogleSignOut
 import one.zerosixteen.stackconnect.core.sync.deletion.InterruptedDeletion
+import one.zerosixteen.stackconnect.core.sync.deletion.LeftoverGoogleLogins
 import one.zerosixteen.stackconnect.core.sync.deletion.LocalFilesReset
-import one.zerosixteen.stackconnect.core.sync.deletion.LocalGoogleSignOut
 import one.zerosixteen.stackconnect.core.sync.deletion.ResetStep
 import one.zerosixteen.stackconnect.core.sync.play.ConnectedPlaySources
 import one.zerosixteen.stackconnect.core.sync.play.PlayAccountCaller
@@ -124,7 +126,8 @@ val syncModule: Module = module {
     single { PlayUserRepository(get(), get(), get()) }
     single { CustomerReviewRepository(get<StackDatabase>().customerReviewDao(), get()) }
 
-    single<GoogleSignOut> { LocalGoogleSignOut(get()) }
+    single { GoogleSignOut(get<GoogleLogins>()::signOut) }
+    single { LeftoverGoogleLogins(get(), get()) } bind ResetStep::class
     single {
         val database: StackDatabase = get()
         val dependencies =
@@ -132,12 +135,12 @@ val syncModule: Module = module {
         AccountDeleter(dependencies)
     }
     single { FactoryReset(get(), get(), get(), get(), getAll()) }
-    single { InterruptedDeletion(get<StackDatabase>().accountDao(), get(), get(), get(), get()) }
+    single { InterruptedDeletion(get<StackDatabase>().accountDao(), get(), get(), get(), get(), get()) }
     single { DeletionRunner(get(), get(), get(), get(), get(ApplicationScope)) }
     single { LocalFilesReset(get(), get()) } bind ResetStep::class
 
     single<SyncNotifications> { NoSyncNotifications }
-    single<ExpiredSessions> { ExpiredAppleSessions(get(), get()) }
+    single<ExpiredSessions> { ExpiredSignIns(get(), get(), GoogleLoginStatus(get())) }
     single { FirstAppsLoaded(get(), get()) }
     single {
         val dependencies = SyncDependencies(

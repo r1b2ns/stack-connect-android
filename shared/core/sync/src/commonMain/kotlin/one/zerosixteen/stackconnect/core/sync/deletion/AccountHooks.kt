@@ -26,9 +26,14 @@ fun interface GoogleSignOut {
     suspend fun signOut(loginId: String)
 }
 
-/** Forgets the sign-in on this device. The sign-in feature replaces it with one that also revokes it at Google. */
-internal class LocalGoogleSignOut(private val secrets: SecretStore) : GoogleSignOut {
-    override suspend fun signOut(loginId: String) = secrets.delete(SecretKeys.googleLogin(loginId))
+/**
+ * "Delete All Accounts" ends each Google sign-in with its last account. This one ends those that no account had, such as
+ * the one of a wizard that the system closed.
+ */
+internal class LeftoverGoogleLogins(private val secrets: SecretStore, private val signOut: GoogleSignOut) : ResetStep {
+    override val phase = ResetStep.Phase.REMOTE
+
+    override suspend fun run() = secrets.keys().mapNotNull(SecretKeys::googleLoginId).forEach { signOut.signOut(it) }
 }
 
 /** The page that lists the webhooks of a repository. */

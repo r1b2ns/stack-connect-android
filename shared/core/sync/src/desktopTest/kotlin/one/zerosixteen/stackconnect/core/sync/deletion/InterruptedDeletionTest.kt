@@ -57,6 +57,8 @@ class InterruptedDeletionTest {
             SecretKeys.authenticator("1"),
         )
         assertEquals(left, secrets.keys())
+        // Google is told as well.
+        assertEquals(listOf("unused"), signedOut)
     }
 
     @Test

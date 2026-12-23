@@ -28,6 +28,7 @@ class InterruptedDeletion(
     private val preferences: PreferenceStore,
     private val deleter: AccountDeleter,
     private val reset: FactoryReset,
+    private val googleSignOut: GoogleSignOut,
 ) {
     private val log = StackLog.tag("AccountDeletion")
 
@@ -81,7 +82,7 @@ class InterruptedDeletion(
         SecretKeys.loginPrefixes
             .flatMap { secrets.keys(it) }
             .filterNot(used::contains)
-            .forEach { secrets.delete(it) }
+            .forEach { key -> SecretKeys.googleLoginId(key)?.let { googleSignOut.signOut(it) } ?: secrets.delete(key) }
     }
 
     internal companion object {
