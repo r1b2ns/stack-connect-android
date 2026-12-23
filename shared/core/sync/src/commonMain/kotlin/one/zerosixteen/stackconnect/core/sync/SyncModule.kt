@@ -18,6 +18,7 @@ import one.zerosixteen.stackconnect.core.sync.data.AppStoreAppRepository
 import one.zerosixteen.stackconnect.core.sync.data.AppStoreBuildRepository
 import one.zerosixteen.stackconnect.core.sync.data.AppStoreFeedbackRepository
 import one.zerosixteen.stackconnect.core.sync.data.AppStoreMetadataRepository
+import one.zerosixteen.stackconnect.core.sync.data.AppStoreProvisioningRepository
 import one.zerosixteen.stackconnect.core.sync.data.AppStoreTestFlightRepository
 import one.zerosixteen.stackconnect.core.sync.data.AppStoreUserRepository
 import one.zerosixteen.stackconnect.core.sync.data.CodeRepositoryDependencies
@@ -100,6 +101,7 @@ val syncModule: Module = module {
     single { AppStoreUserRepository(get()) }
     single { AppStoreTestFlightRepository(get()) }
     single { AppStoreFeedbackRepository(get()) }
+    single { AppStoreProvisioningRepository(get(), get()) }
     single { AppRatingRepository(get(), get(), get()) }
     single { ProjectRepository(get<StackDatabase>().projectDao()) }
     single { ReplyTemplateRepository(get<StackDatabase>().replyTemplateDao(), get()) }
