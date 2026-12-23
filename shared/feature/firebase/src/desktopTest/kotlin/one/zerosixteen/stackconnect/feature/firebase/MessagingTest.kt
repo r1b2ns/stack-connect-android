@@ -120,7 +120,7 @@ class MessagingTest {
     fun onlyTheAppsThatFailedGetItAgain() = demoTest {
         storeApps(app("1", "com.northwind.a"), app("2", "com.northwind.b"))
         val asked = mutableListOf<String>()
-        answer { Topics(it, asked, mapOf("com.northwind.b" to AppError.Server(503))) }
+        answer { Topics(it, asked, mapOf("com.northwind.b" to AppError.RateLimited())) }
         val model = campaign()
         model.write()
         model.pickAllApps()
