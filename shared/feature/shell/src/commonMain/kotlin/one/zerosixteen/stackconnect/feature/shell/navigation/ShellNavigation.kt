@@ -1,5 +1,8 @@
 package one.zerosixteen.stackconnect.feature.shell.navigation
 
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteItem
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
@@ -11,11 +14,13 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.sp
 import androidx.window.core.layout.WindowSizeClass
 import one.zerosixteen.stackconnect.core.designsystem.adaptive.WidthClass
 import one.zerosixteen.stackconnect.core.designsystem.adaptive.widthClass
 import one.zerosixteen.stackconnect.core.designsystem.icon.StackIcon
 import one.zerosixteen.stackconnect.core.designsystem.icon.generated.StackIcons
+import one.zerosixteen.stackconnect.core.designsystem.theme.Spacing
 import one.zerosixteen.stackconnect.core.navigation.TopLevelDestination
 import one.zerosixteen.stackconnect.core.resources.Res
 import one.zerosixteen.stackconnect.core.resources.authenticator
@@ -78,15 +83,28 @@ internal fun ShellNavigation(
  * would break or cut a word. The title of the screen tells the same at the full size.
  */
 @Composable
-private fun NavigationLabel(text: String, isBesideIcon: Boolean) {
+internal fun NavigationLabel(text: String, isBesideIcon: Boolean) {
     val density = LocalDensity.current
     val limit = if (isBesideIcon) density.fontScale else minOf(density.fontScale, MAX_LABEL_SCALE)
     CompositionLocalProvider(LocalDensity provides Density(density.density, limit)) {
-        Text(text, softWrap = false, maxLines = 1)
+        if (isBesideIcon) {
+            Text(text, softWrap = false, maxLines = 1)
+        } else {
+            val size = LocalTextStyle.current.fontSize
+            // The longest one gives in before it touches its neighbour.
+            Text(
+                text,
+                Modifier.padding(horizontal = Spacing.xs),
+                autoSize = TextAutoSize.StepBased(MIN_LABEL_SIZE, size),
+                softWrap = false,
+                maxLines = 1,
+            )
+        }
     }
 }
 
 private const val MAX_LABEL_SCALE = 1.3f
+private val MIN_LABEL_SIZE = 9.sp
 
 /** The name of the board, the same in every language. */
 private const val NOW = "Now"

@@ -1,6 +1,9 @@
 package one.zerosixteen.stackconnect.feature.shell
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
@@ -11,6 +14,7 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.semantics.Role
@@ -20,7 +24,9 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SkikoComposeUiTest
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
@@ -28,6 +34,9 @@ import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.v2.runSkikoComposeUiTest
 import androidx.compose.ui.test.withKeyDown
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.height
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import androidx.navigation.toRoute
@@ -45,11 +54,13 @@ import one.zerosixteen.stackconnect.core.navigation.Navigator
 import one.zerosixteen.stackconnect.core.navigation.NetworkAuditRoute
 import one.zerosixteen.stackconnect.core.navigation.OnTabReselected
 import one.zerosixteen.stackconnect.core.navigation.TopLevelDestination
+import one.zerosixteen.stackconnect.feature.shell.navigation.NavigationLabel
 import one.zerosixteen.stackconnect.feature.shell.navigation.navigationType
 import java.util.Locale
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 @OptIn(ExperimentalTestApi::class)
 class AppShellTest {
@@ -220,6 +231,23 @@ class AppShellTest {
         tab("Authenticator").performClick()
         shows("Not available yet")
         tab("Settings").performClick().assertIsSelected()
+    }
+
+    /** "Authenticator" and "Einstellungen" side by side at the largest text. */
+    @Test
+    fun theNamesOfTheTabsNeverTouch() = runSkikoComposeUiTest(size = Size(412f, 915f), Density(1f, 2f)) {
+        setContent {
+            StackTheme {
+                Row {
+                    repeat(4) {
+                        Box(Modifier.width(103.dp)) { NavigationLabel("Authenticators", isBesideIcon = false) }
+                    }
+                }
+            }
+        }
+        val names = List(4) { onAllNodesWithText("Authenticators")[it].getUnclippedBoundsInRoot() }
+        assertTrue(names.zipWithNext().all { (left, right) -> right.left - left.right >= 8.dp }, "$names")
+        assertEquals(1, names.map { it.height }.toSet().size)
     }
 
     @Test
