@@ -8,6 +8,7 @@ import one.zerosixteen.stackconnect.core.database.StackDatabase
 import one.zerosixteen.stackconnect.core.flags.FeatureFlag
 import one.zerosixteen.stackconnect.core.flags.FeatureFlags
 import one.zerosixteen.stackconnect.core.network.AppStoreRatings
+import one.zerosixteen.stackconnect.core.network.HttpClientExtension
 import one.zerosixteen.stackconnect.core.network.HttpClientFactory
 import one.zerosixteen.stackconnect.core.network.LookupAppStoreRatings
 import one.zerosixteen.stackconnect.core.networkaudit.AuditAccountNames
@@ -16,6 +17,8 @@ import one.zerosixteen.stackconnect.core.networkaudit.AuditRecorder
 import one.zerosixteen.stackconnect.core.networkaudit.AuditRelayMasker
 import one.zerosixteen.stackconnect.core.networkaudit.AuditSecretVault
 import one.zerosixteen.stackconnect.core.networkaudit.AuditSettings
+import one.zerosixteen.stackconnect.core.networkaudit.CoreExchangeObserver
+import one.zerosixteen.stackconnect.core.networkaudit.ObservedCoreSink
 import one.zerosixteen.stackconnect.core.providers.appstore.AppleAutoSignIn
 import one.zerosixteen.stackconnect.core.providers.appstore.ApplePasswordStore
 import one.zerosixteen.stackconnect.core.providers.appstore.AppleSessionReferences
@@ -60,7 +63,7 @@ val providersModule: Module = module {
     single {
         val isAudited = auditSwitch()
         val recorder = get<AuditRecorder>()
-        HttpClientFactory({ recorder.takeIf { isAudited() } })
+        HttpClientFactory({ recorder.takeIf { isAudited() } }, extension = getOrNull<HttpClientExtension>())
     }
     single<AppStoreRatings> { LookupAppStoreRatings(get<HttpClientFactory>().create()) }
 
@@ -97,5 +100,9 @@ private fun Scope.auditSwitch(): () -> Boolean {
 private fun Scope.coreAudit(): () -> NetworkAuditSink? {
     val isAudited = auditSwitch()
     val sink = get<AuditCoreSink>()
-    return { sink.takeIf { isAudited() } }
+    val observer = getOrNull<CoreExchangeObserver>()
+    return {
+        val audit = sink.takeIf { isAudited() }
+        if (observer?.isObserving == true) ObservedCoreSink(audit, observer) else audit
+    }
 }

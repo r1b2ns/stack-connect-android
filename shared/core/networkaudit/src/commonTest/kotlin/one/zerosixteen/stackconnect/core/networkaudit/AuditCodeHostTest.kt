@@ -15,6 +15,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 /** The core reports code hosts as "other", with the token as one of Google. */
 class AuditCodeHostTest {
@@ -114,5 +115,24 @@ class AuditCodeHostTest {
         val annotations = entry("https://firebase.googleapis.com/v1beta1/projects", "firebase_projects.fetch_projects").toAnnotations()
         assertNull(annotations.category)
         assertEquals(CredentialHint.Known(AuditCredentialKind.GOOGLE_ACCESS_TOKEN, null), annotations.credential)
+    }
+
+    @Test
+    fun anotherReaderGetsTheExchangeAsTheAuditDoes() {
+        val seen = mutableListOf<Pair<AuditExchange, AuditAnnotations>>()
+        val observer = object : CoreExchangeObserver {
+            override val isObserving = true
+
+            override fun onExchange(exchange: AuditExchange, annotations: AuditAnnotations) {
+                seen += exchange to annotations
+            }
+        }
+        // The audit of the user is off.
+        val sink = ObservedCoreSink(audit = null, observer)
+        sink.record(entry("https://api.github.com/user", "code_host.current_user"))
+        val (exchange, annotations) = seen.single()
+        assertEquals("https://api.github.com/user", exchange.url)
+        assertEquals("code_host.current_user", annotations.operation)
+        assertTrue(sink.captureBodies())
     }
 }

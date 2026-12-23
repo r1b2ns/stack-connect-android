@@ -25,6 +25,7 @@ class HttpClientFactory(
     /** `null` while the audit is turned off. Asked for each request, so a flag takes effect at once. */
     private val audit: () -> AuditRecorder?,
     private val engine: HttpClientEngine? = null,
+    private val extension: HttpClientExtension? = null,
 ) {
     fun create(configure: HttpClientConfig<*>.() -> Unit = {}): HttpClient {
         val settings: HttpClientConfig<*>.() -> Unit = {
@@ -36,6 +37,7 @@ class HttpClientFactory(
                 socketTimeoutMillis = REQUEST_TIMEOUT
             }
             install(NetworkAuditPlugin) { recorder = audit }
+            extension?.install(this)
             configure()
         }
         return if (engine == null) HttpClient(OkHttp) { settings() } else HttpClient(engine) { settings() }
@@ -45,6 +47,11 @@ class HttpClientFactory(
         const val REQUEST_TIMEOUT = 60_000L
         const val CONNECT_TIMEOUT = 15_000L
     }
+}
+
+/** What a build adds to every client of the app. Bound in Koin by debug builds only. */
+fun interface HttpClientExtension {
+    fun install(config: HttpClientConfig<*>)
 }
 
 /** Why a request is made, for the network audit. Never sent. */

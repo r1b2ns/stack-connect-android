@@ -16,5 +16,7 @@ val AppActive = named("appActive")
 val commonModule: Module = module {
     single { platformDispatchers() }
     single<Clock> { Clock.System }
+    // A debug build puts its own in place of this one.
+    single<DebugInspector> { NoDebugInspector }
     single(ApplicationScope) { CoroutineScope(SupervisorJob() + get<AppDispatchers>().default) }
 }

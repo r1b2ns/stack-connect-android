@@ -16,6 +16,25 @@ class AuditCoreSink(private val recorder: AuditRecorder, private val settings: A
     override fun captureBodies(): Boolean = settings.capturesBodies.value
 }
 
+/** A second reader of what the core sends, raw. Bound in Koin by debug builds only. It must return at once. */
+interface CoreExchangeObserver {
+    /** Asked for each connection. */
+    val isObserving: Boolean
+
+    fun onExchange(exchange: AuditExchange, annotations: AuditAnnotations)
+}
+
+/** Hands each exchange to the [observer] and, unless the user's audit is off, to the [audit]. The core takes one sink only. */
+class ObservedCoreSink(private val audit: AuditCoreSink?, private val observer: CoreExchangeObserver) : NetworkAuditSink {
+    override fun record(entry: NetworkAuditEntry) {
+        audit?.record(entry)
+        observer.onExchange(entry.toExchange(), entry.toAnnotations())
+    }
+
+    /** The audit leaves out by itself the bodies that the user does not want kept. */
+    override fun captureBodies(): Boolean = true
+}
+
 internal fun NetworkAuditEntry.toExchange() = AuditExchange(
     source = AuditSource.RUST_CORE,
     startedAt = Instant.fromEpochMilliseconds(startedAtMs),
