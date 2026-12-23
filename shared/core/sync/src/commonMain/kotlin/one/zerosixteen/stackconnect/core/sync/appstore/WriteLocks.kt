@@ -17,7 +17,7 @@ internal class WriteLocks {
 }
 
 /** The change may have been made although its answer never came: read again before saying that it failed. */
-internal val AppError.isAmbiguous: Boolean
+val AppError.isAmbiguous: Boolean
     get() = this is AppError.Network || (this is AppError.Server && status >= SERVER_ERRORS)
 
 private const val SERVER_ERRORS = 500

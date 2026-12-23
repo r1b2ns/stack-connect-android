@@ -7,6 +7,7 @@ import one.zerosixteen.stackconnect.core.resources.UiText
 import one.zerosixteen.stackconnect.core.resources.access_was_denied
 import one.zerosixteen.stackconnect.core.resources.an_item_with_the_same_value_already
 import one.zerosixteen.stackconnect.core.resources.android_code_host_single_sign_on
+import one.zerosixteen.stackconnect.core.resources.android_result_unknown
 import one.zerosixteen.stackconnect.core.resources.app_store_connect_has_agreements_waiting
 import one.zerosixteen.stackconnect.core.resources.code_merge_error_bypass_unsupported
 import one.zerosixteen.stackconnect.core.resources.code_repo_settings_error_not_admin
@@ -113,6 +114,8 @@ private val AppError.Refused.refusedText: ErrorText
         Reason.SCOPE_MISSING -> ErrorText(UiText.of(Res.string.this_needs_a_google_permission_you_didnt))
 
         Reason.CHANGED_ELSEWHERE -> ErrorText(httpStatusText(409))
+
+        Reason.RESULT_UNKNOWN -> ErrorText(UiText.of(Res.string.android_result_unknown))
 
         Reason.VERSION_EXPIRED -> ErrorText(UiText.of(Res.string.remote_config_history_expired_message))
 

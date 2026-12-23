@@ -24,6 +24,7 @@
     <string name="android_name_does_not_match">The name doesn't match.</string>
     <string name="android_azure_merge_semi_linear">Semi-linear</string>
     <!-- End of the code repositories -->
+    <string name="android_result_unknown">The change was sent, but no answer came. It may have been made: refresh and check before you try again.</string>
     <string name="android_more_options">More options</string>
     <string name="android_code_host_not_available">%1$s accounts can't be connected in this version of the app yet.</string>
     <string name="android_code_host_single_sign_on">Your organization requires single sign-on. Authorize this token for it on the host's website, then try again.</string>

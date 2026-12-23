@@ -24,6 +24,7 @@
     <string name="android_name_does_not_match">O nome não confere.</string>
     <string name="android_azure_merge_semi_linear">Semilinear</string>
     <!-- End of the code repositories -->
+    <string name="android_result_unknown">A alteração foi enviada, mas a resposta não chegou. Ela pode ter sido feita: atualize e confira antes de tentar de novo.</string>
     <string name="android_more_options">Mais opções</string>
     <string name="android_code_host_not_available">Ainda não é possível conectar contas do %1$s nesta versão do app.</string>
     <string name="android_code_host_single_sign_on">Sua organização exige login único (SSO). Autorize este token no site do serviço e tente de novo.</string>

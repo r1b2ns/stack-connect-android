@@ -72,6 +72,9 @@ sealed class AppError(message: String?, cause: Throwable? = null) : Exception(me
             /** Someone else changed it since it was read: load it again and repeat the change. */
             CHANGED_ELSEWHERE,
 
+            /** A change was sent and its answer never came: it may have been made. Read again before repeating it. */
+            RESULT_UNKNOWN,
+
             /** The service no longer keeps this version. */
             VERSION_EXPIRED,
 
