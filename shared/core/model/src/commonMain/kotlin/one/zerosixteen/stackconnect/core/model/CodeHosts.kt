@@ -323,6 +323,10 @@ data class CodeRepositoryListCache(
     val fetchedAt: Instant,
 )
 
+/** When the repositories of an account were last read: their rows and their extras are stored apart. */
+@Serializable
+data class CodeRepositoryListState(val fetchedAt: Instant)
+
 /**
  * What the sync stored of one code host account for Today: who the token belongs to (for "awaiting your
  * review"), which repositories it watches and when the host last asked to slow down. Saved under
