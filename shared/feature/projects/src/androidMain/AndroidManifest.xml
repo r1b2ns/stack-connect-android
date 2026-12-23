@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <!-- Where the camera app writes the photo for the icon of a project. -->
+        <provider
+            android:name="one.zerosixteen.stackconnect.feature.projects.platform.ProjectPhotosProvider"
+            android:authorities="${applicationId}.project.photos"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/project_photos" />
+        </provider>
+    </application>
+</manifest>
