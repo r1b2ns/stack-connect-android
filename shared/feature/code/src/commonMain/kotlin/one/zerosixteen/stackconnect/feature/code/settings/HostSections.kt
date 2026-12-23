@@ -15,6 +15,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
@@ -23,8 +24,14 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import one.zerosixteen.stackconnect.core.analytics.AnalyticsEvent
+import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsButton
+import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsScreen
+import one.zerosixteen.stackconnect.core.designsystem.analytics.LocalAnalyticsTracker
+import one.zerosixteen.stackconnect.core.designsystem.component.ButtonEmphasis
 import one.zerosixteen.stackconnect.core.designsystem.component.RowPosition
 import one.zerosixteen.stackconnect.core.designsystem.component.SaveState
+import one.zerosixteen.stackconnect.core.designsystem.component.StackButton
 import one.zerosixteen.stackconnect.core.designsystem.component.StackIconButton
 import one.zerosixteen.stackconnect.core.designsystem.component.StackListRow
 import one.zerosixteen.stackconnect.core.designsystem.component.StackLoading
@@ -76,7 +83,9 @@ import one.zerosixteen.stackconnect.core.resources.code_repo_settings_gitlab_pro
 import one.zerosixteen.stackconnect.core.resources.code_repo_settings_gitlab_rules_count
 import one.zerosixteen.stackconnect.core.resources.code_repo_settings_merge_methods
 import one.zerosixteen.stackconnect.core.resources.code_repo_settings_off
+import one.zerosixteen.stackconnect.core.resources.code_repo_settings_plan_button
 import one.zerosixteen.stackconnect.core.resources.code_repo_settings_plan_message
+import one.zerosixteen.stackconnect.core.resources.code_repo_settings_plan_share_intro
 import one.zerosixteen.stackconnect.core.resources.code_repo_settings_plan_title
 import one.zerosixteen.stackconnect.core.resources.code_repo_settings_rulesets_footer
 import one.zerosixteen.stackconnect.core.resources.code_repo_settings_section_access
@@ -90,8 +99,10 @@ import one.zerosixteen.stackconnect.core.resources.code_repo_settings_section_pu
 import one.zerosixteen.stackconnect.core.resources.code_repo_settings_section_repository
 import one.zerosixteen.stackconnect.core.resources.increase
 import one.zerosixteen.stackconnect.core.resources.loading
+import one.zerosixteen.stackconnect.core.resources.share_link
 import one.zerosixteen.stackconnect.feature.code.browsing.reference
 import one.zerosixteen.stackconnect.feature.code.common.ProblemRow
+import one.zerosixteen.stackconnect.feature.code.common.rememberTextSharer
 import one.zerosixteen.stackconnect.feature.code.diff.change
 import one.zerosixteen.stackconnect.feature.code.refs.BranchPickerDialog
 import org.jetbrains.compose.resources.StringResource
@@ -163,14 +174,34 @@ internal fun LazyListScope.gitHubSections(
     }
 }
 
-/** A limit of the plan. The page that sells plans is not linked: whether Google Play allows it is an open question. */
+/** A limit of the plan. The people who can change it are often others: the page can be shared. */
 @Composable
-internal fun PlanCard(modifier: Modifier = Modifier) = StackMessageCard(
-    stringResource(Res.string.code_repo_settings_plan_message),
-    modifier,
-    title = stringResource(Res.string.code_repo_settings_plan_title),
-    icon = StackIcons.Lock,
-)
+internal fun PlanCard(modifier: Modifier = Modifier) {
+    val browser = LocalUriHandler.current
+    val tracker = LocalAnalyticsTracker.current
+    val share = rememberTextSharer()
+    val request = stringResource(Res.string.code_repo_settings_plan_share_intro) + "\n" + GITHUB_PLANS
+
+    fun tap(button: AnalyticsButton) = tracker?.track(AnalyticsEvent.buttonTap(button, AnalyticsScreen.CODE_REPOSITORY_SETTINGS))
+    StackMessageCard(
+        stringResource(Res.string.code_repo_settings_plan_message),
+        modifier,
+        title = stringResource(Res.string.code_repo_settings_plan_title),
+        icon = StackIcons.Lock,
+        actions = {
+            StackButton(stringResource(Res.string.code_repo_settings_plan_button), {
+                tap(AnalyticsButton.OPEN_REPOSITORY_SETTINGS_ON_WEB)
+                browser.openUri(GITHUB_PLANS)
+            }, emphasis = ButtonEmphasis.TEXT)
+            StackButton(stringResource(Res.string.share_link), {
+                tap(AnalyticsButton.SHARE_LINK)
+                share(request, "")
+            }, emphasis = ButtonEmphasis.TEXT)
+        },
+    )
+}
+
+private const val GITHUB_PLANS = "https://github.com/pricing"
 
 private fun LazyListScope.branchProtection(
     settings: CodeRepositorySettings,
