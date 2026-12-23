@@ -73,8 +73,9 @@ class MainActivity : ComponentActivity() {
             .setClass(this, MainActivity::class.java)
             .putExtra(EXTRA_MOVED, true)
             .setFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        startActivity(moved)
+        // First: on top of the other app, this one would get the intent itself.
         finish()
+        startActivity(moved)
         return true
     }
 
