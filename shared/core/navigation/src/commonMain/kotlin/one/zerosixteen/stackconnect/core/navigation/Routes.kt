@@ -303,6 +303,10 @@ data class RepositoryPushSettingsRoute(val accountId: String, val repositoryId: 
 @Serializable
 data object PushSubscriptionRoute : Route
 
+/** Monthly or yearly, for who has a subscription. */
+@Serializable
+data object PushPlanRoute : Route
+
 /** How the codes of the Authenticator show. Its list opens it too. */
 @Serializable
 data object AuthenticatorSettingsRoute : Route
