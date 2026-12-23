@@ -92,6 +92,7 @@ class FeatureFlagsTest {
                 "networkAudit",
                 "codeFeed",
                 "supportSheets",
+                "tipJar",
                 "fullBackup",
             ),
             on,

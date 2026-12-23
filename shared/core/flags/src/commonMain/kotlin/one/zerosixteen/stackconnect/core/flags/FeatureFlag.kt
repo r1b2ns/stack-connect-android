@@ -31,8 +31,8 @@ enum class FeatureFlag(
     CODE_FEED("codeFeed", "code_feed_enabled", releaseDefault = true),
     SUPPORT_SHEETS("supportSheets", "support_sheets_enabled", releaseDefault = true),
 
-    /** Every place that asks for a tip. Off in release until the owner decides about the payments policy of Google Play. */
-    TIP_JAR("tipJar", "android_tip_jar_enabled", releaseDefault = false, debugDefault = true),
+    /** Every place that asks for a tip. Off hides them all at once, should Google Play object. */
+    TIP_JAR("tipJar", "android_tip_jar_enabled", releaseDefault = true),
     FULL_BACKUP("fullBackup", "full_backup_enabled", releaseDefault = true),
     ;
 
