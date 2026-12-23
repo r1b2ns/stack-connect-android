@@ -22,3 +22,40 @@ internal data class RemoteConfigConditionsRoute(val accountId: String, val proje
 
 @Serializable
 internal data class MessagingRoute(val accountId: String, val projectId: String) : Route
+
+// The published versions of Remote Config
+
+@Serializable
+internal data class RemoteConfigHistoryRoute(val accountId: String, val projectId: String) : Route
+
+@Serializable
+internal data class RemoteConfigVersionRoute(val accountId: String, val projectId: String, val number: String) : Route
+
+@Serializable
+internal data class RemoteConfigComparisonRoute(val accountId: String, val projectId: String, val from: String, val to: String) : Route
+
+/**
+ * @param from `null` to show the value of one version.
+ * @param parameter `null` for the whole template.
+ * @param condition `null` for the default value.
+ */
+@Serializable
+internal data class RemoteConfigValueRoute(
+    val accountId: String,
+    val projectId: String,
+    val from: String?,
+    val to: String,
+    val parameter: String? = null,
+    val condition: String? = null,
+) : Route
+
+@Serializable
+internal data class RemoteConfigContentsRoute(val accountId: String, val projectId: String, val number: String) : Route
+
+@Serializable
+internal data class RemoteConfigVersionParameterRoute(
+    val accountId: String,
+    val projectId: String,
+    val number: String,
+    val name: String,
+) : Route
