@@ -51,6 +51,9 @@ object PreferenceKeys {
     val onboardingImportedBackup = PreferenceKey.string("onboarding.importedBackup")
     val onboardingProfile = PreferenceKey.string("onboarding.profile")
     val projectsIntroSeen = PreferenceKey.boolean("projectsIntro.seen")
+
+    /** The tip about moving and deleting projects was closed, or one of both was used. */
+    val projectsTipDone = PreferenceKey.boolean("projectsTip.done")
     val authenticatorIntroSeen = PreferenceKey.boolean("authenticatorIntro.seen")
     val submissionsIntroSeen = PreferenceKey.boolean("submissionsIntro.seen")
     val connectionGuideShownAutomatically = PreferenceKey.boolean("connectionGuide.hasShownAutomatically")
@@ -94,6 +97,7 @@ object PreferenceKeys {
         hasSeenWelcome,
         lastSeenReleaseNotesVersion,
         projectsIntroSeen,
+        projectsTipDone,
         authenticatorIntroSeen,
         submissionsIntroSeen,
         connectionGuideShownAutomatically,
