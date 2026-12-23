@@ -44,12 +44,14 @@ import one.zerosixteen.stackconnect.core.sync.deletion.LocalFilesReset
 import one.zerosixteen.stackconnect.core.sync.deletion.LocalGoogleSignOut
 import one.zerosixteen.stackconnect.core.sync.deletion.ResetStep
 import one.zerosixteen.stackconnect.core.sync.play.ConnectedPlaySources
+import one.zerosixteen.stackconnect.core.sync.play.PlayAccountCaller
 import one.zerosixteen.stackconnect.core.sync.play.PlayAccountSync
 import one.zerosixteen.stackconnect.core.sync.play.PlayAppList
 import one.zerosixteen.stackconnect.core.sync.play.PlayReleaseSummaries
 import one.zerosixteen.stackconnect.core.sync.play.PlayReleaseWriter
 import one.zerosixteen.stackconnect.core.sync.play.PlaySources
 import one.zerosixteen.stackconnect.core.sync.play.PlaySyncDependencies
+import one.zerosixteen.stackconnect.core.sync.play.PlayUserWriter
 import org.koin.core.module.Module
 import org.koin.dsl.bind
 import org.koin.dsl.module
@@ -74,6 +76,8 @@ val syncModule: Module = module {
         PlayAccountSync(dependencies)
     } bind AccountSync::class
     single { PlayReleaseWriter(get(), get(), get(), get()) }
+    single { PlayAccountCaller(get(), get(), get(), get()) }
+    single { PlayUserWriter(get(), get(), get()) }
 
     single { CodeRepositoryList(get<StackDatabase>().codeRepositoryDao(), get(), get()) }
     single { CodeHostAccountSync(CodeHostSyncDependencies(get(), get(), get(), get(), get(), get(), get())) } bind AccountSync::class

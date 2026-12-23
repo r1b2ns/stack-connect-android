@@ -2,6 +2,7 @@ package one.zerosixteen.stackconnect.core.sync.play
 
 import one.zerosixteen.stackconnect.core.common.AppError
 import one.zerosixteen.stackconnect.core.common.Outcome
+import one.zerosixteen.stackconnect.core.common.getOrNull
 import one.zerosixteen.stackconnect.core.common.getOrThrow
 import one.zerosixteen.stackconnect.core.common.map
 import one.zerosixteen.stackconnect.core.common.onSuccess
@@ -18,19 +19,29 @@ import one.zerosixteen.stackconnect.core.model.GooglePlayReleaseSummaryModel
 import one.zerosixteen.stackconnect.core.model.GooglePlayTrackModel
 import one.zerosixteen.stackconnect.core.model.GooglePlayTracksCache
 import one.zerosixteen.stackconnect.core.providers.AccountConnections
+import one.zerosixteen.stackconnect.core.providers.googleplay.PlayConnection
 import one.zerosixteen.stackconnect.core.providers.googleplay.PlayReleaseWrite
 import one.zerosixteen.stackconnect.core.providers.googleplay.playReleaseWriteDenial
+import one.zerosixteen.stackconnect.core.sync.appstore.WriteLocks
 import one.zerosixteen.stackconnect.core.sync.data.saveUnlessGone
 import one.zerosixteen.stackconnect.core.sync.data.storageOutcome
 import kotlin.time.Clock
+import kotlin.time.Instant
 
-/** Changes the releases of a Google Play app and keeps the stored tracks and release states right afterwards. */
+/**
+ * Changes the releases of a Google Play app and keeps the stored tracks and release states right afterwards.
+ *
+ * One change of an app at a time. When the answer of a change gets lost the tracks are read again: the change is either
+ * found there or the result is `RESULT_UNKNOWN`. It is never sent a second time.
+ */
 class PlayReleaseWriter(
     private val connections: AccountConnections,
     private val caches: CacheStore,
     private val flags: FeatureFlags,
     private val clock: Clock,
 ) {
+    private val locks = WriteLocks()
+
     suspend fun apply(
         account: AccountModel,
         packageName: String,
@@ -38,13 +49,40 @@ class PlayReleaseWriter(
         change: GooglePlayReleaseChange,
         options: GooglePlayCommitOptions = GooglePlayCommitOptions(),
     ): Outcome<GooglePlayTrackModel> = storageOutcome {
-        requireAllowed(PlayReleaseWrite.of(change), account, packageName)
-        val connection = connections.play(account.id).getOrThrow()
-        val committed = connection.applyReleaseChange(packageName, track, change, options).getOrThrow()
-        saveTrack(account.id, packageName, committed)
-        // The change is made: not knowing its new state yet is no failure.
-        connection.releaseSummaries(packageName, track).onSuccess { saveSummaries(account.id, packageName, track, it) }
-        committed
+        val askedAt = clock.now()
+        locks.withLock(account.id, packageName) {
+            requireAllowed(PlayReleaseWrite.of(change), account, packageName)
+            // A second tap waited for the first one, which did it.
+            madeSince(askedAt, account.id, packageName, track, change)?.let { return@withLock it }
+            val connection = connections.play(account.id).getOrThrow()
+            val committed = when (val answer = connection.applyReleaseChange(packageName, track, change, options)) {
+                is Outcome.Success -> answer.value
+                is Outcome.Failure -> connection.afterLostAnswer(packageName, track, change, answer.error)
+            }
+            saveTrack(account.id, packageName, committed)
+            // The change is made: not knowing its new state yet is no failure.
+            connection.releaseSummaries(packageName, track).onSuccess { saveSummaries(account.id, packageName, track, it) }
+            committed
+        }
+    }
+
+    private suspend fun madeSince(askedAt: Instant, accountId: String, packageName: String, track: String, change: GooglePlayReleaseChange) =
+        caches
+            .find(CacheTypes.playTracks, CacheIds.playTracks(accountId, packageName))
+            ?.takeIf { stored -> stored.fetchedAt?.let { it >= askedAt } == true }
+            ?.tracks
+            ?.firstOrNull { it.track == track }
+            ?.takeIf(change::isMadeIn)
+
+    private suspend fun PlayConnection.afterLostAnswer(
+        packageName: String,
+        track: String,
+        change: GooglePlayReleaseChange,
+        error: AppError,
+    ): GooglePlayTrackModel {
+        if (!error.mayHaveBeenMade) throw error
+        return tracks(packageName).getOrNull()?.firstOrNull { it.track == track }?.takeIf(change::isMadeIn)
+            ?: throw AppError.Refused(AppError.Refused.Reason.RESULT_UNKNOWN)
     }
 
     /** The app bundles a new release can use, newest first. */
@@ -83,15 +121,7 @@ class PlayReleaseWriter(
         val id = CacheIds.playTracks(accountId, packageName)
         val stored = caches.find(CacheTypes.playTracks, id)?.tracks.orEmpty()
         val tracks = if (stored.any { it.track == track.track }) {
-            stored.map {
-                if (it.track ==
-                    track.track
-                ) {
-                    track
-                } else {
-                    it
-                }
-            }
+            stored.map { if (it.track == track.track) track else it }
         } else {
             stored + track
         }
