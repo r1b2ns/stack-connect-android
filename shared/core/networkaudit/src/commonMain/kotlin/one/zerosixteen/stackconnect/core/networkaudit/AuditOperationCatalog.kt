@@ -129,7 +129,9 @@ object AuditOperationCatalog {
         titles[operation]?.let { return UiText.of(it) }
         val area = operation.substringBefore('.')
         if (area == operation) return UiText.Plain(readable(operation))
-        val areaTitle = areas[area]?.let { UiText.of(it) } ?: UiText.Plain(readable(area.removePrefix(CODE_HOST_PREFIX)).replaceFirstChar(Char::uppercase))
+        val areaTitle =
+            areas[area]?.let { UiText.of(it) }
+                ?: UiText.Plain(readable(area.removePrefix(CODE_HOST_PREFIX)).replaceFirstChar(Char::uppercase))
         return UiText.of(Res.string.text_ce12, areaTitle, UiText.Plain(readable(operation.substringAfter('.'))))
     }
 
