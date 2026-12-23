@@ -18,7 +18,6 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import io.ktor.client.call.save
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsButton
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsScreen
 import one.zerosixteen.stackconnect.core.appstoreui.AvailableBuilds

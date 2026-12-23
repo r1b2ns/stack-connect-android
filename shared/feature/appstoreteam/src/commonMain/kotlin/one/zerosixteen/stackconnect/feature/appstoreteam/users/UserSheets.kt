@@ -8,7 +8,6 @@ import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.role
-import io.ktor.client.call.save
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsButton
 import one.zerosixteen.stackconnect.core.appstoreui.FilterField
 import one.zerosixteen.stackconnect.core.catalog.UserRoles

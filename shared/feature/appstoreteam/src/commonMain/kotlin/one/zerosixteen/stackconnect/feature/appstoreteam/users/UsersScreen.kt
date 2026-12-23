@@ -18,9 +18,6 @@ import one.zerosixteen.stackconnect.core.appstoreui.FeatureScreen
 import one.zerosixteen.stackconnect.core.appstoreui.ScreenScope
 import one.zerosixteen.stackconnect.core.appstoreui.formatted
 import one.zerosixteen.stackconnect.core.catalog.UserRoles
-import one.zerosixteen.stackconnect.core.designsystem.adaptive.StackListDetail
-import one.zerosixteen.stackconnect.core.designsystem.adaptive.WidthClass
-import one.zerosixteen.stackconnect.core.designsystem.adaptive.currentWidthClass
 import one.zerosixteen.stackconnect.core.designsystem.analytics.TrackSearch
 import one.zerosixteen.stackconnect.core.designsystem.component.RowAction
 import one.zerosixteen.stackconnect.core.designsystem.component.RowPosition
@@ -73,6 +70,7 @@ import one.zerosixteen.stackconnect.feature.appstoreteam.common.ActionRow
 import one.zerosixteen.stackconnect.feature.appstoreteam.common.FabSpace
 import one.zerosixteen.stackconnect.feature.appstoreteam.common.LoadState
 import one.zerosixteen.stackconnect.feature.appstoreteam.common.LoadedList
+import one.zerosixteen.stackconnect.feature.appstoreteam.common.Panes
 import one.zerosixteen.stackconnect.feature.appstoreteam.common.initialsOf
 import one.zerosixteen.stackconnect.feature.appstoreteam.common.refreshMenu
 import org.jetbrains.compose.resources.StringResource
@@ -81,16 +79,12 @@ import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 
 @Composable
-internal fun UsersPanes(accountId: String, navigator: Navigator) {
-    if (currentWidthClass() >= WidthClass.EXPANDED) {
-        StackListDetail(
-            list = { selectedId, onOpen -> Users(accountId, navigator, onOpen, selectedId) },
-            detail = { id, onBack -> key(id) { ScreenScope { UserDetail(accountId, id, onBack) } } },
-        )
-    } else {
-        Users(accountId, navigator, onOpen = { navigator.open(UserRoute(accountId, it)) })
-    }
-}
+internal fun UsersPanes(accountId: String, navigator: Navigator) = Panes(
+    navigator,
+    route = { UserRoute(accountId, it) },
+    list = { selectedId, onOpen -> Users(accountId, navigator, onOpen, selectedId) },
+    detail = { id, onBack -> UserDetail(accountId, id, onBack) },
+)
 
 @Composable
 private fun Users(accountId: String, navigator: Navigator, onOpen: (String) -> Unit, selectedId: String? = null) {

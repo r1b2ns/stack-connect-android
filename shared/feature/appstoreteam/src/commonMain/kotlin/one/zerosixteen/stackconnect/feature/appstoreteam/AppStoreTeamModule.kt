@@ -9,6 +9,21 @@ import one.zerosixteen.stackconnect.feature.appstoreteam.feedback.FeedbackDetail
 import one.zerosixteen.stackconnect.feature.appstoreteam.feedback.FeedbackExporter
 import one.zerosixteen.stackconnect.feature.appstoreteam.feedback.FeedbackListViewModel
 import one.zerosixteen.stackconnect.feature.appstoreteam.feedback.FeedbackSource
+import one.zerosixteen.stackconnect.feature.appstoreteam.signing.CertificateViewModel
+import one.zerosixteen.stackconnect.feature.appstoreteam.signing.CertificatesViewModel
+import one.zerosixteen.stackconnect.feature.appstoreteam.signing.CreateCertificateViewModel
+import one.zerosixteen.stackconnect.feature.appstoreteam.signing.CreateProfileViewModel
+import one.zerosixteen.stackconnect.feature.appstoreteam.signing.DeviceViewModel
+import one.zerosixteen.stackconnect.feature.appstoreteam.signing.DevicesViewModel
+import one.zerosixteen.stackconnect.feature.appstoreteam.signing.IdentifierViewModel
+import one.zerosixteen.stackconnect.feature.appstoreteam.signing.IdentifiersViewModel
+import one.zerosixteen.stackconnect.feature.appstoreteam.signing.ImportDevicesViewModel
+import one.zerosixteen.stackconnect.feature.appstoreteam.signing.NewDeviceViewModel
+import one.zerosixteen.stackconnect.feature.appstoreteam.signing.NewIdentifierViewModel
+import one.zerosixteen.stackconnect.feature.appstoreteam.signing.ProfileViewModel
+import one.zerosixteen.stackconnect.feature.appstoreteam.signing.ProfilesViewModel
+import one.zerosixteen.stackconnect.feature.appstoreteam.signing.SignedFiles
+import one.zerosixteen.stackconnect.feature.appstoreteam.signing.SigningDependencies
 import one.zerosixteen.stackconnect.feature.appstoreteam.testflight.AddTesterViewModel
 import one.zerosixteen.stackconnect.feature.appstoreteam.testflight.BuildDetailViewModel
 import one.zerosixteen.stackconnect.feature.appstoreteam.testflight.BuildsViewModel
@@ -57,4 +72,18 @@ val appStoreTeamModule: Module = module {
     single { FeedbackDependencies(get(), get(), FeedbackExporter(get(), get()), get()) }
     viewModel { (source: FeedbackSource) -> FeedbackListViewModel(source, get(), get()) }
     viewModel { (source: FeedbackSource, feedbackId: String) -> FeedbackDetailViewModel(source, feedbackId, get(), get()) }
+    single { SigningDependencies(get(), get(), SignedFiles(get()), get()) }
+    viewModel { (accountId: String) -> CertificatesViewModel(accountId, get(), get()) }
+    viewModel { (accountId: String, id: String) -> CertificateViewModel(accountId, id, get(), get()) }
+    viewModel { (accountId: String) -> CreateCertificateViewModel(accountId, get(), get()) }
+    viewModel { (accountId: String) -> IdentifiersViewModel(accountId, get(), get()) }
+    viewModel { (accountId: String, id: String) -> IdentifierViewModel(accountId, id, get(), get()) }
+    viewModel { (accountId: String) -> NewIdentifierViewModel(accountId, get(), get()) }
+    viewModel { (accountId: String) -> DevicesViewModel(accountId, get(), get()) }
+    viewModel { (accountId: String, id: String) -> DeviceViewModel(accountId, id, get(), get()) }
+    viewModel { (accountId: String) -> NewDeviceViewModel(accountId, get(), get()) }
+    viewModel { (accountId: String) -> ImportDevicesViewModel(accountId, get(), get()) }
+    viewModel { (accountId: String) -> ProfilesViewModel(accountId, get(), get()) }
+    viewModel { (accountId: String, id: String) -> ProfileViewModel(accountId, id, get(), get()) }
+    viewModel { (accountId: String) -> CreateProfileViewModel(accountId, get(), get()) }
 }

@@ -11,8 +11,8 @@ import one.zerosixteen.stackconnect.core.model.AccountPermission
 import one.zerosixteen.stackconnect.core.model.BetaFeedbackKind
 import one.zerosixteen.stackconnect.core.model.BetaFeedbackModel
 import one.zerosixteen.stackconnect.core.model.canDelete
+import one.zerosixteen.stackconnect.feature.appstoreteam.common.ExportType
 import one.zerosixteen.stackconnect.feature.appstoreteam.feedback.CrashLogState
-import one.zerosixteen.stackconnect.feature.appstoreteam.feedback.ExportType
 import one.zerosixteen.stackconnect.feature.appstoreteam.feedback.FeedbackDetailViewModel
 import one.zerosixteen.stackconnect.feature.appstoreteam.feedback.FeedbackListViewModel
 import one.zerosixteen.stackconnect.feature.appstoreteam.feedback.FeedbackSource

@@ -1,7 +1,6 @@
 package one.zerosixteen.stackconnect.feature.appstoreteam
 
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
-import io.ktor.client.call.save
 import kotlinx.coroutines.flow.first
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsAction
 import one.zerosixteen.stackconnect.core.common.getOrThrow

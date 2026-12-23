@@ -1,7 +1,6 @@
 package one.zerosixteen.stackconnect.feature.appstoreteam.testflight
 
 import androidx.compose.runtime.Immutable
-import io.ktor.client.call.save
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow

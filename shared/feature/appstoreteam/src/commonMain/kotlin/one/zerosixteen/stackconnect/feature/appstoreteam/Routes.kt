@@ -30,3 +30,26 @@ internal data class FeedbackRoute(val accountId: String, val appId: String, val 
 
 @Serializable
 internal data class FeedbackDetailRoute(val accountId: String, val appId: String, val areCrashes: Boolean, val feedbackId: String) : Route
+
+// Signing
+
+@Serializable
+internal data class CertificateRoute(val accountId: String, val certificateId: String) : Route
+
+@Serializable
+internal data class CreateCertificateRoute(val accountId: String) : Route
+
+@Serializable
+internal data class IdentifierRoute(val accountId: String, val identifierId: String) : Route
+
+@Serializable
+internal data class DeviceRoute(val accountId: String, val deviceId: String) : Route
+
+@Serializable
+internal data class ImportDevicesRoute(val accountId: String) : Route
+
+@Serializable
+internal data class ProfileRoute(val accountId: String, val profileId: String) : Route
+
+@Serializable
+internal data class CreateProfileRoute(val accountId: String) : Route

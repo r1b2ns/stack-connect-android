@@ -211,4 +211,36 @@
     <string name="android_save_logs">Save logs</string>
     <string name="android_save_screenshots">Save screenshots</string>
     <string name="android_disk_total">%1$s total</string>
+    <string name="android_step_of">Step %1$d of %2$d: %3$s</string>
+    <string name="android_name_saved">Name saved</string>
+    <string name="android_device_enabled">Device enabled</string>
+    <string name="android_device_disabled">Device disabled</string>
+    <string name="android_revoke_certificate_text">Profiles made with this certificate stop working. This action cannot be undone.</string>
+    <string name="android_disable_device">Disable this device?</string>
+    <string name="android_disable_device_text">New profiles cannot include it until you enable it again.</string>
+    <string name="android_disable_capability">Disable %1$s?</string>
+    <string name="android_disable_capability_text">Profiles made with this identifier can stop working and have to be made again.</string>
+    <string name="android_edit_name">Edit name</string>
+    <string name="android_disabled_devices_none">No devices match this filter.</string>
+    <string name="android_udid_shape">This does not look like a UDID. Check it before you register it.</string>
+    <string name="android_udid_registered">Already registered</string>
+    <string name="android_udid_repeated">Twice in the file</string>
+    <string name="android_udid_wrong">Not a UDID</string>
+    <plurals name="android_register_devices">
+        <item quantity="one">Register %1$d device</item>
+        <item quantity="other">Register %1$d devices</item>
+    </plurals>
+    <string name="android_devices_stop_text">Devices already registered stay in the account.</string>
+    <string name="android_slow_down">Apple asked to slow down. The import goes on by itself.</string>
+    <string name="android_devices_not_tried">Not sent: the import was stopped.</string>
+    <string name="android_csr_invalid">This file is not a certificate signing request.</string>
+    <string name="android_csr_subject">%1$s · RSA %2$d bits</string>
+    <string name="android_csr_missing">Choose the request first</string>
+    <string name="android_expired_not_shown">Only signing certificates appear here. Expired ones cannot be used.</string>
+    <string name="android_devices_enabled_only">Development and Ad Hoc profiles need at least one device. Disabled devices are not listed.</string>
+    <string name="android_platform_ios_family">iOS, tvOS, visionOS, watchOS</string>
+    <string name="android_platform_tvos">tvOS</string>
+    <string name="android_platform_catalyst">Mac Catalyst</string>
+    <string name="android_discard_wizard_text">What you chose here is lost.</string>
+    <string name="android_search_to_filter">Filter this list</string>
 </resources>

@@ -18,7 +18,6 @@ import androidx.lifecycle.ViewModelStoreOwner
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
@@ -31,6 +30,13 @@ import one.zerosixteen.stackconnect.core.navigation.Route
 import one.zerosixteen.stackconnect.feature.appstoreteam.feedback.FeedbackDetail
 import one.zerosixteen.stackconnect.feature.appstoreteam.feedback.FeedbackPanes
 import one.zerosixteen.stackconnect.feature.appstoreteam.feedback.FeedbackSource
+import one.zerosixteen.stackconnect.feature.appstoreteam.signing.CertificatesPanes
+import one.zerosixteen.stackconnect.feature.appstoreteam.signing.CreateCertificate
+import one.zerosixteen.stackconnect.feature.appstoreteam.signing.CreateProfile
+import one.zerosixteen.stackconnect.feature.appstoreteam.signing.DevicesPanes
+import one.zerosixteen.stackconnect.feature.appstoreteam.signing.IdentifiersPanes
+import one.zerosixteen.stackconnect.feature.appstoreteam.signing.ImportDevices
+import one.zerosixteen.stackconnect.feature.appstoreteam.signing.ProfilesPanes
 import one.zerosixteen.stackconnect.feature.appstoreteam.testflight.BetaGroup
 import one.zerosixteen.stackconnect.feature.appstoreteam.testflight.BuildsPanes
 import one.zerosixteen.stackconnect.feature.appstoreteam.testflight.TestFlightPanes
@@ -133,6 +139,21 @@ class ScreensTest {
             FeedbackDetail(FeedbackSource(STUDIO, TRAILHEAD, BetaFeedbackKind.SCREENSHOT), "screenshot-trailhead-0", navigator::back)
         }
         everywhere("feedback") { FeedbackPanes(FeedbackSource(STUDIO, TRAILHEAD, BetaFeedbackKind.SCREENSHOT), navigator) }
+    }
+
+    @Test
+    fun certificatesAndProfiles() {
+        everywhere("Developer ID Application") { CertificatesPanes(STUDIO, navigator) }
+        everywhere("Apple Development") { CreateCertificate(STUDIO, navigator::back) }
+        everywhere("Team Development") { ProfilesPanes(STUDIO, navigator) }
+        everywhere("iOS App Store") { CreateProfile(STUDIO, navigator::back) }
+    }
+
+    @Test
+    fun identifiersAndDevices() {
+        everywhere("Amperia") { IdentifiersPanes(STUDIO, navigator) }
+        everywhere("iPhone") { DevicesPanes(STUDIO, navigator) }
+        everywhere("Choose file") { ImportDevices(STUDIO, navigator::back) }
     }
 
     private companion object {

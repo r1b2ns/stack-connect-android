@@ -18,13 +18,9 @@ import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsButton
 import one.zerosixteen.stackconnect.core.appstoreui.FeatureScreen
-import one.zerosixteen.stackconnect.core.appstoreui.ScreenScope
 import one.zerosixteen.stackconnect.core.appstoreui.asDate
 import one.zerosixteen.stackconnect.core.catalog.Platforms
 import one.zerosixteen.stackconnect.core.catalog.label
-import one.zerosixteen.stackconnect.core.designsystem.adaptive.StackListDetail
-import one.zerosixteen.stackconnect.core.designsystem.adaptive.WidthClass
-import one.zerosixteen.stackconnect.core.designsystem.adaptive.currentWidthClass
 import one.zerosixteen.stackconnect.core.designsystem.analytics.TrackSearch
 import one.zerosixteen.stackconnect.core.designsystem.component.RowAction
 import one.zerosixteen.stackconnect.core.designsystem.component.StackEmptyState
@@ -68,6 +64,7 @@ import one.zerosixteen.stackconnect.core.resources.version_69ea
 import one.zerosixteen.stackconnect.feature.appstoreteam.BuildRoute
 import one.zerosixteen.stackconnect.feature.appstoreteam.common.LoadState
 import one.zerosixteen.stackconnect.feature.appstoreteam.common.LoadedList
+import one.zerosixteen.stackconnect.feature.appstoreteam.common.Panes
 import one.zerosixteen.stackconnect.feature.appstoreteam.common.refreshMenu
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
@@ -75,16 +72,12 @@ import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 
 @Composable
-internal fun BuildsPanes(accountId: String, appId: String, platform: AppPlatform?, navigator: Navigator) {
-    if (currentWidthClass() >= WidthClass.EXPANDED) {
-        StackListDetail(
-            list = { selectedId, onOpen -> Builds(accountId, appId, platform, navigator, onOpen, selectedId) },
-            detail = { id, onBack -> key(id) { ScreenScope { BuildDetail(accountId, appId, id, onBack) } } },
-        )
-    } else {
-        Builds(accountId, appId, platform, navigator, onOpen = { navigator.open(BuildRoute(accountId, appId, it)) })
-    }
-}
+internal fun BuildsPanes(accountId: String, appId: String, platform: AppPlatform?, navigator: Navigator) = Panes(
+    navigator,
+    route = { BuildRoute(accountId, appId, it) },
+    list = { selectedId, onOpen -> Builds(accountId, appId, platform, navigator, onOpen, selectedId) },
+    detail = { id, onBack -> BuildDetail(accountId, appId, id, onBack) },
+)
 
 @Composable
 private fun Builds(

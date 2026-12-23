@@ -23,17 +23,14 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsButton
 import one.zerosixteen.stackconnect.core.appstoreui.FeatureScreen
-import one.zerosixteen.stackconnect.core.appstoreui.ScreenScope
 import one.zerosixteen.stackconnect.core.appstoreui.ScreenshotThumbnail
 import one.zerosixteen.stackconnect.core.appstoreui.asDate
 import one.zerosixteen.stackconnect.core.appstoreui.asTime
-import one.zerosixteen.stackconnect.core.designsystem.adaptive.StackListDetail
-import one.zerosixteen.stackconnect.core.designsystem.adaptive.WidthClass
-import one.zerosixteen.stackconnect.core.designsystem.adaptive.currentWidthClass
 import one.zerosixteen.stackconnect.core.designsystem.analytics.TrackSearch
 import one.zerosixteen.stackconnect.core.designsystem.component.RowAction
 import one.zerosixteen.stackconnect.core.designsystem.component.RowPosition
 import one.zerosixteen.stackconnect.core.designsystem.component.StackAction
+import one.zerosixteen.stackconnect.core.designsystem.component.StackConfirmDialog
 import one.zerosixteen.stackconnect.core.designsystem.component.StackEmptyState
 import one.zerosixteen.stackconnect.core.designsystem.component.StackNoResults
 import one.zerosixteen.stackconnect.core.designsystem.component.StackRow
@@ -66,6 +63,7 @@ import one.zerosixteen.stackconnect.core.resources.build
 import one.zerosixteen.stackconnect.core.resources.crash_feedback
 import one.zerosixteen.stackconnect.core.resources.crashes_that_testers_choose_to_report
 import one.zerosixteen.stackconnect.core.resources.delete
+import one.zerosixteen.stackconnect.core.resources.delete_feedback
 import one.zerosixteen.stackconnect.core.resources.feedback
 import one.zerosixteen.stackconnect.core.resources.feedback_unavailable
 import one.zerosixteen.stackconnect.core.resources.no_comment
@@ -77,11 +75,14 @@ import one.zerosixteen.stackconnect.core.resources.screenshots_that_testers_shar
 import one.zerosixteen.stackconnect.core.resources.search_by_tester_comment_device_or_build
 import one.zerosixteen.stackconnect.core.resources.share_all_zip
 import one.zerosixteen.stackconnect.core.resources.share_logs_zip
+import one.zerosixteen.stackconnect.core.resources.this_feedback_will_be_deleted_from_app
 import one.zerosixteen.stackconnect.core.resources.yesterday
 import one.zerosixteen.stackconnect.feature.appstoreteam.FeedbackDetailRoute
 import one.zerosixteen.stackconnect.feature.appstoreteam.common.ActionRow
+import one.zerosixteen.stackconnect.feature.appstoreteam.common.ExportFiles
 import one.zerosixteen.stackconnect.feature.appstoreteam.common.LoadState
 import one.zerosixteen.stackconnect.feature.appstoreteam.common.LoadedList
+import one.zerosixteen.stackconnect.feature.appstoreteam.common.Panes
 import one.zerosixteen.stackconnect.feature.appstoreteam.common.refreshMenu
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.StringResource
@@ -95,18 +96,12 @@ import kotlin.time.Instant
 import kotlin.time.toJavaInstant
 
 @Composable
-internal fun FeedbackPanes(source: FeedbackSource, navigator: Navigator) {
-    if (currentWidthClass() >= WidthClass.EXPANDED) {
-        StackListDetail(
-            list = { selectedId, onOpen -> FeedbackList(source, navigator, onOpen, selectedId) },
-            detail = { id, onBack -> key(id) { ScreenScope { FeedbackDetail(source, id, onBack) } } },
-        )
-    } else {
-        FeedbackList(source, navigator, onOpen = {
-            navigator.open(FeedbackDetailRoute(source.accountId, source.appId, source.kind == BetaFeedbackKind.CRASH, it))
-        })
-    }
-}
+internal fun FeedbackPanes(source: FeedbackSource, navigator: Navigator) = Panes(
+    navigator,
+    route = { FeedbackDetailRoute(source.accountId, source.appId, source.kind == BetaFeedbackKind.CRASH, it) },
+    list = { selectedId, onOpen -> FeedbackList(source, navigator, onOpen, selectedId) },
+    detail = { id, onBack -> FeedbackDetail(source, id, onBack) },
+)
 
 @Composable
 private fun FeedbackList(source: FeedbackSource, navigator: Navigator, onOpen: (String) -> Unit, selectedId: String? = null) {
@@ -114,7 +109,7 @@ private fun FeedbackList(source: FeedbackSource, navigator: Navigator, onOpen: (
     val state by viewModel.state.collectAsStateWithLifecycle()
     val work by viewModel.work.collectAsStateWithLifecycle()
     val snackbar = rememberStackSnackbarState()
-    FeedbackFiles(viewModel.exports, viewModel::onSaved)
+    ExportFiles(viewModel.exports, viewModel::onSaved)
     FeatureScreen(viewModel, snackbar) {
         FeedbackListScreen(
             source.kind,
@@ -135,6 +130,19 @@ private fun FeedbackList(source: FeedbackSource, navigator: Navigator, onOpen: (
         )
         DeleteFeedbackDialog(work, viewModel::confirmDelete, viewModel::closePrompt)
     }
+}
+
+@Composable
+internal fun DeleteFeedbackDialog(work: FeedbackWork, onConfirm: () -> Unit, onClose: () -> Unit) {
+    if (work.prompt == null) return
+    StackConfirmDialog(
+        stringResource(Res.string.delete_feedback),
+        stringResource(Res.string.this_feedback_will_be_deleted_from_app),
+        stringResource(Res.string.delete),
+        onConfirm,
+        onClose,
+        isDestructive = true,
+    )
 }
 
 internal class FeedbackActions(

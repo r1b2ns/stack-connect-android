@@ -3,7 +3,6 @@ package one.zerosixteen.stackconnect.feature.appstoreteam.users
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.semantics.role
 import androidx.lifecycle.viewModelScope
-import io.ktor.client.call.save
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow

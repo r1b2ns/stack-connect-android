@@ -22,24 +22,17 @@ import one.zerosixteen.stackconnect.core.common.outcomeOf
 import one.zerosixteen.stackconnect.core.model.BetaFeedbackKind
 import one.zerosixteen.stackconnect.core.model.BetaFeedbackModel
 import one.zerosixteen.stackconnect.core.model.kind
+import one.zerosixteen.stackconnect.feature.appstoreteam.common.newExportFolder
 import java.io.File
 import java.io.IOException
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 import java.util.Locale
-import java.util.UUID
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
 import kotlin.time.Clock
-import kotlin.time.Duration.Companion.days
 import kotlin.time.Instant
 import kotlin.time.toJavaInstant
-
-/** The share sheet of a phone and the file picker want to know what they get. */
-internal enum class ExportType(val mime: String) { ZIP("application/zip"), IMAGE("image/*"), TEXT("text/plain") }
-
-/** A file for another app. @param saves the user asked for a copy on the device, and not to share it. */
-internal class Export(val file: File, val type: ExportType, val saves: Boolean)
 
 /** What goes into a file. */
 internal sealed interface ExportContent {
@@ -54,17 +47,12 @@ internal sealed interface ExportContent {
     data class Log(val log: String) : ExportContent
 }
 
-/**
- * Writes what App Store Connect gives with its "Download". Every file has a folder of its own, because its name has to stay as it
- * is. Android does not say when the other app has read it: the folders go away with the first export after a day.
- */
+/** Writes what App Store Connect gives with its "Download". */
 class FeedbackExporter(private val files: RemoteFiles, private val clock: Clock, private val root: File = shareFolder()) {
     internal suspend fun create(feedback: BetaFeedbackModel, content: ExportContent): Outcome<File> = outcomeOf {
         withContext(Dispatchers.IO) {
-            deleteOld()
-            val folder = File(root, "$FOLDER/${UUID.randomUUID()}")
+            val folder = newExportFolder(root, clock.now())
             try {
-                if (!folder.mkdirs()) throw AppError.Storage()
                 write(feedback, content, folder)
             } catch (error: IOException) {
                 val _ = folder.deleteRecursively()
@@ -117,17 +105,7 @@ class FeedbackExporter(private val files: RemoteFiles, private val clock: Clock,
         closeEntry()
     }
 
-    private fun deleteOld() {
-        val oldest = (clock.now() - 1.days).toEpochMilliseconds()
-        File(root, FOLDER)
-            .listFiles()
-            .orEmpty()
-            .filter { it.lastModified() < oldest }
-            .forEach { val _ = it.deleteRecursively() }
-    }
-
     private companion object {
-        const val FOLDER = "feedback"
         const val LOG_FILE = "crashlog.crash"
         const val JSON_FILE = "feedback.json"
     }

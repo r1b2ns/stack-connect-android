@@ -94,6 +94,7 @@ import one.zerosixteen.stackconnect.core.resources.share_logs_zip
 import one.zerosixteen.stackconnect.core.resources.share_screenshot
 import one.zerosixteen.stackconnect.core.resources.share_text
 import one.zerosixteen.stackconnect.core.resources.this_feedback_has_no_crash_log
+import one.zerosixteen.stackconnect.feature.appstoreteam.common.ExportFiles
 import one.zerosixteen.stackconnect.feature.appstoreteam.common.LoadState
 import one.zerosixteen.stackconnect.feature.appstoreteam.common.LoadedList
 import one.zerosixteen.stackconnect.feature.appstoreteam.common.refreshMenu
@@ -119,7 +120,7 @@ internal fun FeedbackDetail(source: FeedbackSource, feedbackId: String, onBack: 
     val subject = stringResource(Res.string.crash_log)
 
     LaunchedEffect(state.isDeleted) { if (state.isDeleted) onBack?.invoke() }
-    FeedbackFiles(viewModel.exports, viewModel::onSaved)
+    ExportFiles(viewModel.exports, viewModel::onSaved)
     FeatureScreen(viewModel, snackbar) {
         if (state.isDeleted) {
             StackNothingSelected()

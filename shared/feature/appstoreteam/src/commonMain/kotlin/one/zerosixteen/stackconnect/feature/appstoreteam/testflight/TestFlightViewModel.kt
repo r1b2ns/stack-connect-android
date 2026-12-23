@@ -13,7 +13,6 @@ import one.zerosixteen.stackconnect.core.analytics.AnalyticsTracker
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsAction
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsButton
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsScreen
-import one.zerosixteen.stackconnect.core.appstoreui.byPlatform
 import one.zerosixteen.stackconnect.core.appstoreui.toProblem
 import one.zerosixteen.stackconnect.core.common.Outcome
 import one.zerosixteen.stackconnect.core.model.AccountRuleResource

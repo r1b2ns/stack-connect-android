@@ -2,7 +2,6 @@ package one.zerosixteen.stackconnect.feature.appstoreteam.common
 
 import one.zerosixteen.stackconnect.core.appstoreui.DraftField
 import one.zerosixteen.stackconnect.core.appstoreui.Problem
-import one.zerosixteen.stackconnect.core.model.matches
 import one.zerosixteen.stackconnect.core.resources.Res
 import one.zerosixteen.stackconnect.core.resources.UiText
 import one.zerosixteen.stackconnect.core.resources.android_email_invalid
