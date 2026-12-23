@@ -16,11 +16,11 @@ import one.zerosixteen.stackconnect.core.common.getOrNull
 import one.zerosixteen.stackconnect.core.model.FirebaseProjectModel
 import one.zerosixteen.stackconnect.core.resources.Res
 import one.zerosixteen.stackconnect.core.resources.the_new_order_couldnt_be_saved
+import one.zerosixteen.stackconnect.core.sync.data.FirebaseProjectRepository
 import one.zerosixteen.stackconnect.feature.firebase.common.FirebaseAccess
 import one.zerosixteen.stackconnect.feature.firebase.common.FirebaseArea
 import one.zerosixteen.stackconnect.feature.firebase.common.FirebaseViewModel
 import one.zerosixteen.stackconnect.feature.firebase.common.LoadState
-import one.zerosixteen.stackconnect.feature.firebase.data.FirebaseProjectRepository
 import one.zerosixteen.stackconnect.feature.firebase.data.FirebaseService
 import one.zerosixteen.stackconnect.feature.firebase.data.ServiceOrder
 

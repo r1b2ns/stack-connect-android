@@ -20,6 +20,7 @@ import one.zerosixteen.stackconnect.core.resources.Res
 import one.zerosixteen.stackconnect.core.resources.UiText
 import one.zerosixteen.stackconnect.core.resources.android_firebase_uncertain
 import one.zerosixteen.stackconnect.core.resources.retry_9420
+import one.zerosixteen.stackconnect.core.sync.data.isUncertain
 
 /** The access prompt while the page of Google is open, and what it gave. */
 @Immutable

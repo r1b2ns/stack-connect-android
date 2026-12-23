@@ -3,8 +3,6 @@ package one.zerosixteen.stackconnect.feature.firebase.common
 import androidx.compose.runtime.Immutable
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsButton
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsErrorCategory
-import one.zerosixteen.stackconnect.core.common.AppError
-import one.zerosixteen.stackconnect.core.common.AppError.Refused.Reason
 import one.zerosixteen.stackconnect.core.resources.Res
 import one.zerosixteen.stackconnect.core.resources.UiText
 import one.zerosixteen.stackconnect.core.resources.could_you_enable_this_api_in_our_google
@@ -14,7 +12,6 @@ import one.zerosixteen.stackconnect.core.resources.enable_api
 import one.zerosixteen.stackconnect.core.resources.open_google_analytics
 import one.zerosixteen.stackconnect.core.resources.open_google_cloud_iam
 import one.zerosixteen.stackconnect.core.resources.this_needs_a_google_permission_you_didnt
-import one.zerosixteen.stackconnect.core.sync.appstore.isAmbiguous
 import java.net.URLEncoder
 
 /** A part of Firebase with its own access and its own words for a refusal. */
@@ -104,10 +101,6 @@ val FirebaseFailure.details: String?
         is FirebaseFailure.Other -> detail
         else -> null
     }
-
-/** The change was sent and nobody knows whether it was made. */
-val AppError.isUncertain: Boolean
-    get() = isAmbiguous || this is AppError.InvalidResponse || (this is AppError.Refused && reason == Reason.RESULT_UNKNOWN)
 
 internal fun iamPage(projectId: String) = "https://console.cloud.google.com/iam-admin/iam?project=${encoded(projectId)}"
 

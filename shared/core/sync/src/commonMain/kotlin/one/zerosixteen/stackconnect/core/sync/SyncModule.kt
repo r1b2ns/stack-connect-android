@@ -27,6 +27,7 @@ import one.zerosixteen.stackconnect.core.sync.data.CodeRepositoryDependencies
 import one.zerosixteen.stackconnect.core.sync.data.CodeRepositoryRepository
 import one.zerosixteen.stackconnect.core.sync.data.CodeReviewRepository
 import one.zerosixteen.stackconnect.core.sync.data.CustomerReviewRepository
+import one.zerosixteen.stackconnect.core.sync.data.FirebaseProjectRepository
 import one.zerosixteen.stackconnect.core.sync.data.PlayAppDependencies
 import one.zerosixteen.stackconnect.core.sync.data.PlayAppRepository
 import one.zerosixteen.stackconnect.core.sync.data.PlayUserRepository
@@ -110,6 +111,7 @@ val syncModule: Module = module {
     single { ReplyTemplateRepository(get<StackDatabase>().replyTemplateDao(), get()) }
     single {
     single { ProjectInventory(get(), get(), get(), get(), get()) }
+    single { FirebaseProjectRepository(get(), get(), get()) }
         PlayAppRepository(PlayAppDependencies(get<StackDatabase>().playAppDao(), get(), get(), get(), get(), get(), get(), get()))
     }
     single { PlayUserRepository(get(), get(), get()) }

@@ -23,12 +23,12 @@ import one.zerosixteen.stackconnect.core.resources.android_firebase_package_miss
 import one.zerosixteen.stackconnect.core.resources.android_firebase_uncertain
 import one.zerosixteen.stackconnect.core.resources.app_created
 import one.zerosixteen.stackconnect.core.resources.failed_to_create_app
+import one.zerosixteen.stackconnect.core.sync.data.FirebaseProjectRepository
+import one.zerosixteen.stackconnect.core.sync.data.isUncertain
 import one.zerosixteen.stackconnect.feature.firebase.common.FirebaseAccess
 import one.zerosixteen.stackconnect.feature.firebase.common.FirebaseArea
 import one.zerosixteen.stackconnect.feature.firebase.common.FirebaseFailure
 import one.zerosixteen.stackconnect.feature.firebase.common.FirebaseViewModel
-import one.zerosixteen.stackconnect.feature.firebase.common.isUncertain
-import one.zerosixteen.stackconnect.feature.firebase.data.FirebaseProjectRepository
 
 @Immutable
 data class NewAppState(

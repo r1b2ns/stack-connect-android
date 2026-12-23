@@ -19,11 +19,11 @@ import one.zerosixteen.stackconnect.core.resources.UiText
 import one.zerosixteen.stackconnect.core.resources.android_firebase_bundle_id_missing
 import one.zerosixteen.stackconnect.core.resources.android_firebase_uncertain
 import one.zerosixteen.stackconnect.core.resources.app_removed
+import one.zerosixteen.stackconnect.core.sync.data.FirebaseProjectRepository
 import one.zerosixteen.stackconnect.feature.firebase.apps.AppDetailViewModel
 import one.zerosixteen.stackconnect.feature.firebase.apps.AppListViewModel
 import one.zerosixteen.stackconnect.feature.firebase.apps.ConfigFile
 import one.zerosixteen.stackconnect.feature.firebase.apps.NewAppViewModel
-import one.zerosixteen.stackconnect.feature.firebase.data.FirebaseProjectRepository
 import org.koin.core.parameter.parametersOf
 import kotlin.io.path.createTempDirectory
 import kotlin.test.Test

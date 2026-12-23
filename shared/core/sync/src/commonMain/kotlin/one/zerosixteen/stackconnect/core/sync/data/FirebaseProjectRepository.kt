@@ -1,4 +1,4 @@
-package one.zerosixteen.stackconnect.feature.firebase.data
+package one.zerosixteen.stackconnect.core.sync.data
 
 import io.github.r1b2ns.stackcore.FirebaseAppConfigFile
 import io.github.r1b2ns.stackcore.FirebaseAppKind
@@ -13,9 +13,7 @@ import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import one.zerosixteen.stackconnect.core.common.AppError
-import one.zerosixteen.stackconnect.core.common.AppError.Refused.Reason
 import one.zerosixteen.stackconnect.core.common.Outcome
-import one.zerosixteen.stackconnect.core.common.errorOrNull
 import one.zerosixteen.stackconnect.core.common.getOrNull
 import one.zerosixteen.stackconnect.core.common.getOrThrow
 import one.zerosixteen.stackconnect.core.common.toAppError
@@ -31,9 +29,6 @@ import one.zerosixteen.stackconnect.core.model.FirebaseProjectsCache
 import one.zerosixteen.stackconnect.core.model.allowsApp
 import one.zerosixteen.stackconnect.core.model.displayName
 import one.zerosixteen.stackconnect.core.providers.AccountConnections
-import one.zerosixteen.stackconnect.core.sync.data.AccountRepository
-import one.zerosixteen.stackconnect.core.sync.data.storageOutcome
-import one.zerosixteen.stackconnect.feature.firebase.common.isUncertain
 
 /** One platform whose apps could not be read. Those of the others are there. */
 class PlatformFailure(val platform: FirebaseAppPlatform, val error: AppError)
@@ -147,13 +142,6 @@ class FirebaseProjectRepository(
     }
 }
 
-/** Throws the failure of a change, unless [isDone] finds it made after its answer got lost. */
-internal suspend fun <T> settled(outcome: Outcome<T>, isDone: suspend () -> Boolean) {
-    val error = outcome.errorOrNull() ?: return
-    if (!error.isUncertain) throw error
-    if (!isDone()) throw AppError.Refused(Reason.RESULT_UNKNOWN)
-}
-
 private fun FirebaseAppModel.fits(app: NewFirebaseApp): Boolean = when (app) {
     is NewFirebaseApp.Ios -> platform == FirebaseAppPlatform.IOS && identifier == app.bundleId
     is NewFirebaseApp.Android -> platform == FirebaseAppPlatform.ANDROID && identifier == app.packageName
@@ -182,7 +170,7 @@ private val FirebaseAppKind.platform: FirebaseAppPlatform
         FirebaseAppKind.WEB -> FirebaseAppPlatform.WEB
     }
 
-internal val FirebaseAppPlatform.kind: FirebaseAppKind
+private val FirebaseAppPlatform.kind: FirebaseAppKind
     get() = when (this) {
         FirebaseAppPlatform.IOS -> FirebaseAppKind.IOS
         FirebaseAppPlatform.ANDROID -> FirebaseAppKind.ANDROID

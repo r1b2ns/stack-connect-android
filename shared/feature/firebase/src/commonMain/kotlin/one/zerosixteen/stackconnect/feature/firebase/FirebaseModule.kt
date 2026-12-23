@@ -7,7 +7,6 @@ import one.zerosixteen.stackconnect.feature.firebase.apps.AppEvents
 import one.zerosixteen.stackconnect.feature.firebase.apps.AppListViewModel
 import one.zerosixteen.stackconnect.feature.firebase.apps.NewAppViewModel
 import one.zerosixteen.stackconnect.feature.firebase.common.FirebaseAccess
-import one.zerosixteen.stackconnect.feature.firebase.data.FirebaseProjectRepository
 import one.zerosixteen.stackconnect.feature.firebase.data.ServiceOrder
 import one.zerosixteen.stackconnect.feature.firebase.project.ProjectDetailViewModel
 import one.zerosixteen.stackconnect.feature.firebase.projects.ProjectListViewModel
@@ -21,7 +20,6 @@ val firebaseModule: Module = module {
     includes(appStoreUiModule)
     single { FirebaseEntry() } bind FeatureEntry::class
     single { FirebaseAccess(get(), get(), get(), get(), get(), get()) }
-    single { FirebaseProjectRepository(get(), get(), get()) }
     single { ServiceOrder(get()) }
     single { AppEvents() }
     viewModel { (accountId: String) -> ProjectListViewModel(accountId, get(), get(), get(), get()) }

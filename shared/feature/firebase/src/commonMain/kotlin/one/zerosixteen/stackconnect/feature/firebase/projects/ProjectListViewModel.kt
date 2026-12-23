@@ -11,11 +11,11 @@ import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsScreen
 import one.zerosixteen.stackconnect.core.model.FirebaseProjectModel
 import one.zerosixteen.stackconnect.core.providers.AccountIssue
 import one.zerosixteen.stackconnect.core.sync.data.AccountRepository
+import one.zerosixteen.stackconnect.core.sync.data.FirebaseProjectRepository
 import one.zerosixteen.stackconnect.feature.firebase.common.FirebaseAccess
 import one.zerosixteen.stackconnect.feature.firebase.common.FirebaseArea
 import one.zerosixteen.stackconnect.feature.firebase.common.FirebaseViewModel
 import one.zerosixteen.stackconnect.feature.firebase.common.LoadState
-import one.zerosixteen.stackconnect.feature.firebase.data.FirebaseProjectRepository
 
 @Immutable
 data class ProjectListState(

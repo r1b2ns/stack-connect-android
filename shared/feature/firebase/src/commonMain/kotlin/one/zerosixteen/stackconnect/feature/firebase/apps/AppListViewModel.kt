@@ -29,12 +29,12 @@ import one.zerosixteen.stackconnect.core.resources.app_removed
 import one.zerosixteen.stackconnect.core.resources.failed_to_remove_app
 import one.zerosixteen.stackconnect.core.sync.FirstAppsLoaded
 import one.zerosixteen.stackconnect.core.sync.SyncChange
+import one.zerosixteen.stackconnect.core.sync.data.FirebaseProjectRepository
 import one.zerosixteen.stackconnect.feature.firebase.common.FirebaseAccess
 import one.zerosixteen.stackconnect.feature.firebase.common.FirebaseArea
 import one.zerosixteen.stackconnect.feature.firebase.common.FirebaseViewModel
 import one.zerosixteen.stackconnect.feature.firebase.common.LoadState
 import one.zerosixteen.stackconnect.feature.firebase.common.text
-import one.zerosixteen.stackconnect.feature.firebase.data.FirebaseProjectRepository
 
 /** @param isStored apps of before are still on screen for it. */
 @Immutable
