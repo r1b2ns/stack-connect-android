@@ -38,3 +38,6 @@ internal val AccountModel.login: Login?
         authMethod == AccountAuthMethod.GOOGLE_SIGN_IN -> Login.GOOGLE
         else -> null
     }
+
+/** An Apple ID or a Google login that has to sign in again. Keys and tokens are repaired from the list of accounts. */
+fun AccountModel.needsSignIn(issue: AccountIssue?): Boolean = login != null && issue.needsSignIn
