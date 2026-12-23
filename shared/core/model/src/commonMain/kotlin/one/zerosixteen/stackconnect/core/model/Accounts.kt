@@ -141,7 +141,9 @@ data class AccountRules(
     val testFlight: List<AccountPermission> = emptyList(),
     val analytics: List<AccountPermission> = emptyList(),
     val provisioning: List<AccountPermission> = emptyList(),
-)
+) {
+    companion object
+}
 
 @Serializable
 data class SyncMetadata(
