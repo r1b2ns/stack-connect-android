@@ -108,7 +108,7 @@ internal fun ParameterScreen(
                 actions = if (state.form == null) {
                     emptyList()
                 } else {
-                    listOf(StackAction(stringResource(Res.string.save), StackIcons.Save, onClick = actions.onSave))
+                    listOf(StackAction(stringResource(Res.string.save), onClick = actions.onSave))
                 },
                 scrollBehavior = it,
             )
