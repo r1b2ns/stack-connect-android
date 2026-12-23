@@ -287,6 +287,10 @@ data object NewProjectRoute : Route
 @Serializable
 data class PushSettingsRoute(val managesSubscription: Boolean = false) : Route
 
+/** The alerts of one account: of its apps, or of its repositories. */
+@Serializable
+data class AccountPushSettingsRoute(val accountId: String) : Route
+
 /** The alerts of one app. @param appId as in [ReviewRoute]. */
 @Serializable
 data class AppPushSettingsRoute(val accountId: String, val appId: String) : Route
