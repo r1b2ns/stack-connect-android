@@ -6,6 +6,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
+import one.zerosixteen.stackconnect.core.common.DebugInspector
 import one.zerosixteen.stackconnect.core.flags.FeatureFlag
 import one.zerosixteen.stackconnect.core.model.ProviderType
 import one.zerosixteen.stackconnect.core.preferences.PreferenceKeys
@@ -28,6 +29,7 @@ import kotlin.test.assertTrue
 class SettingsViewModelTest {
     private var deletions = 0
     private val sharing = MutableStateFlow(true)
+    private val inspector = ScriptedInspector()
 
     private fun TestScope.viewModel(app: SettingsFixture): SettingsViewModel {
         val viewModel = SettingsViewModel(
@@ -40,6 +42,7 @@ class SettingsViewModelTest {
             { sharing.value = it },
             { deletions++ },
             app.analytics,
+            inspector,
         )
         with(app) { viewModel.watched() }
         backgroundScope.launch { viewModel.state.collect {} }
@@ -75,6 +78,16 @@ class SettingsViewModelTest {
         app.flags[FeatureFlag.TIP_JAR] = true
         runCurrent()
         assertTrue(viewModel.state.value.hasTipJar)
+    }
+
+    @Test
+    fun theInspectorShowsOnlyWhileItRuns() = settingsTest { app ->
+        assertNull(viewModel(app).state.value.inspectorName)
+        inspector.isRunning = true
+        val viewModel = viewModel(app)
+        assertEquals("Inspector", viewModel.state.value.inspectorName)
+        viewModel.openInspector()
+        assertEquals(1, inspector.opened)
     }
 
     @Test
@@ -134,5 +147,18 @@ class SettingsViewModelTest {
         assertEquals(1, deletions)
         assertNull(viewModel.state.value.dialog)
         assertNotNull(app.event("confirm_delete_all_accounts"))
+    }
+}
+
+private class ScriptedInspector : DebugInspector {
+    override val name = "Inspector"
+    override var isRunning = false
+    var opened = 0
+
+    override fun start() = Unit
+
+    override fun open(): Boolean {
+        opened++
+        return isRunning
     }
 }

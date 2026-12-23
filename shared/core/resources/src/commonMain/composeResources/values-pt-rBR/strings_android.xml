@@ -295,6 +295,8 @@
     <string name="android_appearance">Aparência</string>
     <string name="android_dynamic_color">Cores dinâmicas</string>
     <string name="android_dynamic_color_note">Usa as cores do seu papel de parede</string>
+    <string name="android_open_inspector">Abrir %1$s</string>
+    <string name="android_open_inspector_note">Requisições, analytics e feature flags deste build de debug. Agitar o dispositivo também o abre.</string>
     <string name="android_open_source_licenses">Licenças de código aberto</string>
     <string name="android_open_source_message">O StackConnect é feito com estas bibliotecas de código aberto.</string>
     <string name="android_backup_saved">Backup salvo.</string>

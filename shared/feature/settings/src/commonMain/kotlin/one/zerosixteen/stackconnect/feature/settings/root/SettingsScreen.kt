@@ -63,6 +63,8 @@ import one.zerosixteen.stackconnect.core.resources.after_5_minutes
 import one.zerosixteen.stackconnect.core.resources.android_appearance
 import one.zerosixteen.stackconnect.core.resources.android_dynamic_color
 import one.zerosixteen.stackconnect.core.resources.android_dynamic_color_note
+import one.zerosixteen.stackconnect.core.resources.android_open_inspector
+import one.zerosixteen.stackconnect.core.resources.android_open_inspector_note
 import one.zerosixteen.stackconnect.core.resources.android_open_source_licenses
 import one.zerosixteen.stackconnect.core.resources.android_require_screen_lock
 import one.zerosixteen.stackconnect.core.resources.android_set_screen_lock_message
@@ -78,6 +80,7 @@ import one.zerosixteen.stackconnect.core.resources.check_list_pre_review
 import one.zerosixteen.stackconnect.core.resources.data_cec3
 import one.zerosixteen.stackconnect.core.resources.delete_all
 import one.zerosixteen.stackconnect.core.resources.delete_all_accounts
+import one.zerosixteen.stackconnect.core.resources.developer_tools
 import one.zerosixteen.stackconnect.core.resources.enabled
 import one.zerosixteen.stackconnect.core.resources.features
 import one.zerosixteen.stackconnect.core.resources.follow_your_ci_runs_live_on_the_lock
@@ -150,6 +153,7 @@ internal class SettingsActions(
     val onAskDeleteAll: () -> Unit = {},
     val onDeleteAll: () -> Unit = {},
     val onCloseDialog: () -> Unit = {},
+    val onOpenInspector: () -> Unit = {},
 )
 
 /** @param canUseDynamicColor whether the device has colors of its own to offer */
@@ -176,6 +180,7 @@ internal fun SettingsScreen(
             SystemSection(system, actions)
             About(state.hasTipJar, actions)
             Data(actions.onAskDeleteAll)
+            state.inspectorName?.let { DeveloperTools(it, actions.onOpenInspector) }
             Text(
                 stringResource(Res.string.stackconnect_v, app.versionName, app.versionCode.toString()),
                 Modifier.fillMaxWidth().padding(vertical = Spacing.l),
@@ -446,6 +451,18 @@ private fun Data(onDeleteAll: () -> Unit) = Section(Res.string.data_cec3) {
         leading = { StackIconTile(StackIcons.Delete, TileColors.red) },
     ) { Text(stringResource(Res.string.delete_all_accounts), color = MaterialTheme.colorScheme.error) }
     StackSectionFooter(stringResource(Res.string.removes_every_account_its_credentials))
+}
+
+/** Debug builds only. */
+@Composable
+private fun DeveloperTools(inspectorName: String, onOpen: () -> Unit) = Section(Res.string.developer_tools) {
+    StackListRow(
+        stringResource(Res.string.android_open_inspector, inspectorName),
+        subtitle = stringResource(Res.string.android_open_inspector_note),
+        leading = { StackIconTile(StackIcons.BugReportFilled, TileColors.orange) },
+        onClick = onOpen,
+        position = RowPosition(0, 1),
+    )
 }
 
 @Composable

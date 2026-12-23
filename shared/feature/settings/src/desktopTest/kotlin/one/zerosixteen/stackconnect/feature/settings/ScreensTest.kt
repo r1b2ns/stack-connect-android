@@ -78,8 +78,22 @@ class ScreensTest {
         }) {
             listOf("Audit", "License").forEach { onNodeWithText(it).performScrollTo().performClick() }
             assertEquals(0, onAllNodesWithText("Dynamic color").fetchSemanticsNodes().size)
+            assertEquals(0, onAllNodesWithText("Developer tools").fetchSemanticsNodes().size)
         }
         assertEquals(listOf(SettingsPlace.AUDIT, SettingsPlace.LICENSE), opened)
+    }
+
+    @Test
+    fun aDebugBuildOffersItsInspector() {
+        var opened = 0
+        val state = previewSettings.copy(inspectorName = "Inspector")
+        screen(phone, 1f, {
+            val actions = SettingsActions(onOpenInspector = { opened++ })
+            SettingsScreen(state, previewApp, SystemPages({}, {}, {}), canUseDynamicColor = false, actions)
+        }) {
+            onNodeWithText("Open Inspector").performScrollTo().performClick()
+        }
+        assertEquals(1, opened)
     }
 
     @Test

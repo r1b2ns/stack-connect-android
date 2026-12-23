@@ -112,6 +112,7 @@ private fun SettingsRoot(navigator: Navigator) {
                 onAskDeleteAll = viewModel::askDeleteAll,
                 onDeleteAll = viewModel::deleteAll,
                 onCloseDialog = viewModel::closeDialog,
+                onOpenInspector = viewModel::openInspector,
             ),
         )
     }

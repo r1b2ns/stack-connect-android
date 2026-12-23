@@ -20,6 +20,7 @@ import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsAction
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsButton
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsParameterKey
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsScreen
+import one.zerosixteen.stackconnect.core.common.DebugInspector
 import one.zerosixteen.stackconnect.core.common.Outcome
 import one.zerosixteen.stackconnect.core.flags.FeatureFlag
 import one.zerosixteen.stackconnect.core.flags.FeatureFlags
@@ -71,6 +72,8 @@ internal data class SettingsState(
     val hasBackup: Boolean = false,
     val hasTipJar: Boolean = false,
     val lastBackup: Instant? = null,
+    /** The inspector of a debug build, `null` while none runs. */
+    val inspectorName: String? = null,
     val dialog: SettingsDialog? = null,
 )
 
@@ -95,6 +98,7 @@ internal class SettingsViewModel(
     private val setSharesAnalytics: suspend (Boolean) -> Unit,
     private val deleteEverything: () -> Unit,
     private val analytics: AnalyticsTracker,
+    private val inspector: DebugInspector,
 ) : ViewModel() {
     private val dialog = MutableStateFlow<SettingsDialog?>(null)
 
@@ -123,6 +127,7 @@ internal class SettingsViewModel(
             hasAudit = values.isEnabled(FeatureFlag.NETWORK_AUDIT),
             hasBackup = values.isEnabled(FeatureFlag.FULL_BACKUP),
             hasTipJar = values.isEnabled(FeatureFlag.TIP_JAR),
+            inspectorName = inspector.name.takeIf { inspector.isRunning },
             dialog = open,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(KEEP_MILLIS), SettingsState())
@@ -164,6 +169,10 @@ internal class SettingsViewModel(
 
     fun setUsesDynamicColor(isOn: Boolean) {
         viewModelScope.launch { preferences.set(PreferenceKeys.usesDynamicColor, isOn) }
+    }
+
+    fun openInspector() {
+        inspector.open()
     }
 
     fun askDeleteAll() {

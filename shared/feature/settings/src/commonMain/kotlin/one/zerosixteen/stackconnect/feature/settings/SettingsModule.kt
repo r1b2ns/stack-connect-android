@@ -64,6 +64,7 @@ val settingsModule: Module = module {
             analytics::setEnabled,
             deleteEverything = { runner.deleteAll(AnalyticsScreen.SETTINGS) },
             get(),
+            get(),
         )
     }
 }
