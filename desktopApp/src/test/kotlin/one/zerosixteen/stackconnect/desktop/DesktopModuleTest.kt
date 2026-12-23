@@ -8,6 +8,7 @@ import one.zerosixteen.stackconnect.core.backup.transfer.AccountExporter
 import one.zerosixteen.stackconnect.core.backup.transfer.AccountImporter
 import one.zerosixteen.stackconnect.core.navigation.AppOverlay
 import one.zerosixteen.stackconnect.core.navigation.FeatureEntry
+import one.zerosixteen.stackconnect.core.navigation.SupportOffer
 import one.zerosixteen.stackconnect.core.navigation.TopLevelDestination
 import one.zerosixteen.stackconnect.core.sync.SyncService
 import one.zerosixteen.stackconnect.core.sync.data.AccountAttention
@@ -44,5 +45,7 @@ class DesktopModuleTest {
         // The screen of a deletion.
         assertTrue(koin.getAll<AppOverlay>().isNotEmpty())
         koin.get<AccountAttention>()
+        // Nothing is for sale here, and the screens that sell say so.
+        assertTrue(koin.getAll<SupportOffer>().size == 2)
     }
 }

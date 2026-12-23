@@ -3,6 +3,7 @@ package one.zerosixteen.stackconnect.android
 import android.app.Application
 import androidx.work.Configuration
 import one.zerosixteen.stackconnect.core.backup.backupModule
+import one.zerosixteen.stackconnect.core.billing.billingModule
 import one.zerosixteen.stackconnect.core.common.StackLog
 import one.zerosixteen.stackconnect.core.common.commonModule
 import one.zerosixteen.stackconnect.core.deliveries.deliveriesModule
@@ -15,6 +16,7 @@ import one.zerosixteen.stackconnect.feature.accounts.accountsModule
 import one.zerosixteen.stackconnect.feature.appstore.appStoreModule
 import one.zerosixteen.stackconnect.feature.appstoreteam.appStoreTeamModule
 import one.zerosixteen.stackconnect.feature.authenticator.authenticatorModule
+import one.zerosixteen.stackconnect.feature.billing.billingFeatureModule
 import one.zerosixteen.stackconnect.feature.code.codeModule
 import one.zerosixteen.stackconnect.feature.firebase.firebaseModule
 import one.zerosixteen.stackconnect.feature.googleplay.googlePlayModule
@@ -34,6 +36,7 @@ private val featureModules = listOf(
     appStoreModule,
     appStoreTeamModule,
     authenticatorModule,
+    billingFeatureModule,
     codeModule,
     firebaseModule,
     googlePlayModule,
@@ -68,7 +71,7 @@ class StackConnectApplication : Application(), Configuration.Provider {
             androidContext(this@StackConnectApplication)
             modules(
                 listOf(commonModule, providersModule, syncModule, deliveriesModule, backupModule, dataModule, appModule, shellModule) +
-                    listOf(pushModule, pushAppModule) + featureModules + buildTypeModules,
+                    listOf(pushModule, billingModule, pushAppModule) + featureModules + buildTypeModules,
             )
         }
     }

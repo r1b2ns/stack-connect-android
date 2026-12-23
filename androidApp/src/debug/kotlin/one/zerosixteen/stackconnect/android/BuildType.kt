@@ -23,6 +23,7 @@ import one.zerosixteen.stackconnect.core.fakedata.FakeDataMode
 import one.zerosixteen.stackconnect.core.fakedata.FakeDataSeeder
 import one.zerosixteen.stackconnect.core.fakedata.FakeGoogleAuthorizer
 import one.zerosixteen.stackconnect.core.fakedata.FakeMedia
+import one.zerosixteen.stackconnect.core.fakedata.billing.FakeStoreMode
 import one.zerosixteen.stackconnect.core.fakedata.push.FakePushPlan
 import one.zerosixteen.stackconnect.core.fakedata.push.FakePushService
 import one.zerosixteen.stackconnect.core.flags.DebugFlagOverrides
@@ -84,6 +85,7 @@ private object FakeOwner : OwnerAuthenticator {
 
 val buildTypeModules: List<Module> = listOf(
     fakePushModule,
+    fakeBillingModule,
     module {
         single { LaunchOptions() }
         single {
@@ -167,6 +169,10 @@ fun readLaunchOptions(intent: Intent, koin: Koin) {
         val showsOnboarding = intent.getStringExtra("StackFakeShowOnboarding")?.isYes() ?: options.fakeData.startsEmpty
         runBlocking { koin.get<PreferenceStore>().set(PreferenceKeys.hasSeenWelcome, !showsOnboarding) }
         koin.get<FakePushOptions>().plan = FakePushPlan.of(intent.getStringExtra("StackFakePushSubscription"))
+        with(koin.get<FakeBillingOptions>()) {
+            store = FakeStoreMode.of(intent.getStringExtra("StackFakeStore"))
+            showsTipCard = intent.getStringExtra("StackFakeTipCard")?.isYes() == true
+        }
         options.accountExpiry = intent.getStringExtra("StackFakeAccountExpiry")
         options.supportSheet = intent.getStringExtra("StackFakeSupportSheet")?.let { name -> SupportKind.entries.find { it.raw == name } }
         if (intent.getStringExtra("StackAllowCaptures") != null) allowCapturesOfProtectedWindows()

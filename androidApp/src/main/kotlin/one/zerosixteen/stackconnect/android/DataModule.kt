@@ -6,6 +6,8 @@ import kotlinx.coroutines.flow.stateIn
 import one.zerosixteen.stackconnect.core.analytics.AnalyticsService
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsUserProperty
 import one.zerosixteen.stackconnect.core.backup.BackupHost
+import one.zerosixteen.stackconnect.core.billing.BillingStartup
+import one.zerosixteen.stackconnect.core.billing.StoreSheetWatcher
 import one.zerosixteen.stackconnect.core.common.AppDispatchers
 import one.zerosixteen.stackconnect.core.common.AppInfo
 import one.zerosixteen.stackconnect.core.common.ApplicationScope
@@ -64,6 +66,15 @@ val dataModule: Module = module {
         val context = androidContext()
         WorkSyncScheduler { WorkManager.getInstance(context) }
     }
+    single<StoreSheetWatcher> {
+        val lock = get<AppLock>()
+        // Paying is not leaving the app either.
+        object : StoreSheetWatcher {
+            override fun onOpened() = lock.onSystemScreenOpened()
+
+            override fun onClosed() = lock.onSystemScreenClosed()
+        }
+    }
     single<BackupHost> { AndroidBackupHost(get(), get()) }
     single { DataStartup(get(ApplicationScope), get<AppForeground>().isActive, AppDataWork(this)) }
 }
@@ -83,6 +94,7 @@ private class AppDataWork(koin: Scope) : DataStartup.Work {
     private val remoteFlags = koin.get<RemoteFlagSource>()
     private val pushDevice = koin.get<PushDevice>()
     private val pushEntitlements = koin.get<RelayPushEntitlements>()
+    private val billing = koin.get<BillingStartup>()
     private val isAppActive = koin.get<AppForeground>().isActive
 
     override fun onStart() {
@@ -90,6 +102,7 @@ private class AppDataWork(koin: Scope) : DataStartup.Work {
         scheduler.schedulePeriodic()
         pushEntitlements.start()
         pushDevice.start(isAppActive)
+        billing.start(isAppActive)
     }
 
     override fun onForeground() {

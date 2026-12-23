@@ -9,6 +9,7 @@ import one.zerosixteen.stackconnect.core.analytics.NoOpAnalyticsSender
 import one.zerosixteen.stackconnect.core.analytics.UserPropertySetter
 import one.zerosixteen.stackconnect.core.backup.BackupHost
 import one.zerosixteen.stackconnect.core.backup.backupModule
+import one.zerosixteen.stackconnect.core.billing.billingModule
 import one.zerosixteen.stackconnect.core.common.AppActive
 import one.zerosixteen.stackconnect.core.common.AppDispatchers
 import one.zerosixteen.stackconnect.core.common.AppInfo
@@ -48,6 +49,7 @@ import one.zerosixteen.stackconnect.feature.accounts.accountsModule
 import one.zerosixteen.stackconnect.feature.appstore.appStoreModule
 import one.zerosixteen.stackconnect.feature.appstoreteam.appStoreTeamModule
 import one.zerosixteen.stackconnect.feature.authenticator.authenticatorModule
+import one.zerosixteen.stackconnect.feature.billing.billingFeatureModule
 import one.zerosixteen.stackconnect.feature.code.codeModule
 import one.zerosixteen.stackconnect.feature.firebase.firebaseModule
 import one.zerosixteen.stackconnect.feature.googleplay.googlePlayModule
@@ -65,6 +67,7 @@ import java.nio.file.Files
 
 val desktopModules: List<Module>
     get() = listOf(commonModule, providersModule, syncModule, deliveriesModule, backupModule, desktopModule, shellModule, pushModule) +
+        listOf(billingModule, billingFeatureModule) +
         listOf(accountsModule, appStoreModule, appStoreTeamModule, authenticatorModule, codeModule, firebaseModule) +
         listOf(googlePlayModule, nowModule, onboardingModule, projectsModule, pushFeatureModule, settingsModule)
 

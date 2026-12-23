@@ -24,6 +24,7 @@ compose.desktop {
 dependencies {
     implementation(projects.shared.core.analytics)
     implementation(projects.shared.core.backup)
+    implementation(projects.shared.core.billing)
     implementation(projects.shared.core.common)
     implementation(projects.shared.core.database)
     implementation(projects.shared.core.deliveries)
@@ -39,6 +40,7 @@ dependencies {
     implementation(projects.shared.feature.appstore)
     implementation(projects.shared.feature.appstoreteam)
     implementation(projects.shared.feature.authenticator)
+    implementation(projects.shared.feature.billing)
     implementation(projects.shared.feature.code)
     implementation(projects.shared.feature.firebase)
     implementation(projects.shared.feature.googleplay)

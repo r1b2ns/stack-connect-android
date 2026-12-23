@@ -8,15 +8,25 @@ import one.zerosixteen.stackconnect.core.backup.BackupReader
 import one.zerosixteen.stackconnect.core.backup.BackupRestorer
 import one.zerosixteen.stackconnect.core.backup.transfer.AccountExporter
 import one.zerosixteen.stackconnect.core.backup.transfer.AccountImporter
+import one.zerosixteen.stackconnect.core.billing.BillingStartup
+import one.zerosixteen.stackconnect.core.billing.PushShop
+import one.zerosixteen.stackconnect.core.billing.Store
+import one.zerosixteen.stackconnect.core.billing.StoreOfThisDevice
+import one.zerosixteen.stackconnect.core.billing.StorePushStore
+import one.zerosixteen.stackconnect.core.billing.TipJar
 import one.zerosixteen.stackconnect.core.fakedata.FakeAppStoreRatings
 import one.zerosixteen.stackconnect.core.fakedata.FakeCoreConnector
+import one.zerosixteen.stackconnect.core.fakedata.billing.FakeStore
 import one.zerosixteen.stackconnect.core.flags.FeatureFlag
 import one.zerosixteen.stackconnect.core.flags.FeatureFlags
+import one.zerosixteen.stackconnect.core.navigation.SupportOffer
+import one.zerosixteen.stackconnect.core.navigation.SupportOfferKind
 import one.zerosixteen.stackconnect.core.network.AppStoreRatings
 import one.zerosixteen.stackconnect.core.preferences.PreferenceKeys
 import one.zerosixteen.stackconnect.core.preferences.PreferenceStore
 import one.zerosixteen.stackconnect.core.providers.CoreConnector
 import one.zerosixteen.stackconnect.core.providers.RustCoreConnector
+import one.zerosixteen.stackconnect.core.push.entitlement.PushStore
 import one.zerosixteen.stackconnect.core.secrets.AuthenticatorRepository
 import one.zerosixteen.stackconnect.core.secrets.InMemorySecretStore
 import one.zerosixteen.stackconnect.core.secrets.SecretStore
@@ -89,6 +99,26 @@ class AppModuleTest {
         assertTrue(koin.get<FeatureFlags>().isEnabled(FeatureFlag.GOOGLE_PLAY_RELEASE_WRITES))
         assertIs<FakeCoreConnector>(koin.get<CoreConnector>())
         assertIs<FakeAppStoreRatings>(koin.get<AppStoreRatings>())
+    }
+
+    @Test
+    fun theDemoBuysNothingInGooglePlay() {
+        readLaunchOptions(Intent().putExtra("StackFakeData", "YES").putExtra("StackFakeStore", "pending"), koin)
+
+        assertIs<FakeStore>(koin.get<Store>())
+        assertSame<Any>(koin.get<StorePushStore>(), koin.get<PushStore>())
+        koin.get<PushShop>()
+        koin.get<TipJar>()
+        koin.get<BillingStartup>()
+        assertEquals(SupportOfferKind.entries.toSet(), koin.getAll<SupportOffer>().map { it.kind }.toSet())
+    }
+
+    @Test
+    fun aNormalLaunchSellsThroughTheStoreOfTheDevice() {
+        readLaunchOptions(Intent().putExtra("StackFakeStore", "pending"), koin)
+
+        assertSame(koin.get<Store>(StoreOfThisDevice), koin.get<Store>())
+        assertSame<Any>(koin.get<StorePushStore>(), koin.get<PushStore>())
     }
 
     @Test
