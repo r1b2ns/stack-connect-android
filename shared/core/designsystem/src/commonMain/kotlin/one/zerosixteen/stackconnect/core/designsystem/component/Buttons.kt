@@ -37,6 +37,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import one.zerosixteen.stackconnect.core.designsystem.icon.StackIcon
@@ -148,7 +149,7 @@ private fun RowScope.ButtonLabel(text: String, icon: DrawableResource?, isBusy: 
         icon != null -> StackIcon(icon, contentDescription = null, size = iconSize)
     }
     if (isBusy || icon != null) Spacer(Modifier.width(ButtonDefaults.iconSpacingFor(height)))
-    Text(text, Modifier.weight(1f, fill = false), style = ButtonDefaults.textStyleFor(height))
+    Text(text, Modifier.weight(1f, fill = false), style = ButtonDefaults.textStyleFor(height), textAlign = TextAlign.Center)
 }
 
 enum class IconButtonEmphasis { STANDARD, TONAL, FILLED }
