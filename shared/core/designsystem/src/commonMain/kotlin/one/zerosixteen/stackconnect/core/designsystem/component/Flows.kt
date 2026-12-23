@@ -77,10 +77,10 @@ import one.zerosixteen.stackconnect.core.resources.skip
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.stringResource
 
-/** The top of one step of a flow. */
+/** The top of one step of a flow. TalkBack says its title when the step takes the place of another one. */
 @Composable
 fun StackStepHeader(title: String, modifier: Modifier = Modifier, eyebrow: String? = null, message: String? = null) {
-    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
+    Column(modifier.fillMaxWidth().namesPane(title), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
         if (eyebrow != null) Text(eyebrow, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
         Text(title, Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineSmall)
         if (message != null) {
@@ -103,7 +103,11 @@ fun StackPageDots(current: Int, total: Int, modifier: Modifier = Modifier) {
     val label = stringResource(Res.string.page_of, current + 1, total)
     val scheme = MaterialTheme.colorScheme
     Row(
-        modifier.clearAndSetSemantics { contentDescription = label },
+        modifier.clearAndSetSemantics {
+            contentDescription = label
+            // The button that turns the page keeps the focus: this says that it did something.
+            liveRegion = LiveRegionMode.Polite
+        },
         horizontalArrangement = Arrangement.spacedBy(Spacing.s),
     ) {
         repeat(total) { index ->

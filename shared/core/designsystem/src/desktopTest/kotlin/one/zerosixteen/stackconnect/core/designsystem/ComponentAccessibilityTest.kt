@@ -67,9 +67,11 @@ import one.zerosixteen.stackconnect.core.designsystem.component.StackIconButton
 import one.zerosixteen.stackconnect.core.designsystem.component.StackInputChip
 import one.zerosixteen.stackconnect.core.designsystem.component.StackIntroStage
 import one.zerosixteen.stackconnect.core.designsystem.component.StackListRow
+import one.zerosixteen.stackconnect.core.designsystem.component.StackPageDots
 import one.zerosixteen.stackconnect.core.designsystem.component.StackRepositoryName
 import one.zerosixteen.stackconnect.core.designsystem.component.StackScaffold
 import one.zerosixteen.stackconnect.core.designsystem.component.StackSecretRow
+import one.zerosixteen.stackconnect.core.designsystem.component.StackStepHeader
 import one.zerosixteen.stackconnect.core.designsystem.component.StackSwipeRow
 import one.zerosixteen.stackconnect.core.designsystem.component.StackTopAppBar
 import one.zerosixteen.stackconnect.core.designsystem.icon.generated.StackIcons
@@ -176,6 +178,21 @@ class ComponentAccessibilityTest {
             onNode(hasText(shown), useUnmergedTree = true).assert(hasContentDescriptionExactly(spoken))
             onNode(hasContentDescription(spoken) and hasClickAction()).assertExists()
         }
+    }
+
+    /** The button that opened the step keeps the focus, so nothing else would tell that the screen changed. */
+    @Test
+    fun aNewStepOfAFlowAndANewPageAreSaid() = stackUiTest {
+        setContent {
+            StackTheme {
+                Column {
+                    StackStepHeader("Your keys stay here")
+                    StackPageDots(1, 3)
+                }
+            }
+        }
+        onNode(SemanticsMatcher.expectValue(SemanticsProperties.PaneTitle, "Your keys stay here")).assertExists()
+        onNodeWithContentDescription("Page 2 of 3").assert(SemanticsMatcher.keyIsDefined(SemanticsProperties.LiveRegion))
     }
 
     @Test
