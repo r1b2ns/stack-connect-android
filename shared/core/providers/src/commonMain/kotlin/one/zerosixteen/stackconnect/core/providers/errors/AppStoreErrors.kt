@@ -229,7 +229,7 @@ val ErrorText.joined: UiText
 
 /** Product names: not translated. */
 fun profileTypeName(raw: String): String = profileTypeNames[raw]
-    ?: raw.split('_').joinToString(" ") { it.lowercase().replaceFirstChar(Char::uppercase) }
+    ?: raw.replace('_', ' ').lowercase().replaceFirstChar(Char::uppercase)
 
 private val profileTypeNames = mapOf(
     "IOS_APP_DEVELOPMENT" to "iOS App Development",

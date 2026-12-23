@@ -168,7 +168,7 @@
     "pt-BR": "Importar não apaga nada. As contas que já estão neste celular são marcadas na prévia e você escolhe o que fazer com cada uma."
   },
   "backup.import.pick.step1": {
-    "en": "On the old phone, open Settings › Backup › Export Backup.",
+    "en": "On the old phone, open Settings › Backup › Export backup.",
     "pt-BR": "No celular antigo, abra Ajustes › Backup › Exportar backup."
   },
   "backup.import.pick.step2": {

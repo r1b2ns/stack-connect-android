@@ -325,9 +325,14 @@ def read(path, problems):
 
 def verify():
     """What can be checked without the iOS repository: every language is complete in the committed files."""
-    problems, allowed = Problems(), allowed_english()
+    problems, allowed, case = Problems(), allowed_english(), SentenceCase.load()
     for file in ("strings.xml", "strings_android.xml"):
         english = read(OUT / "values" / file, problems)
+        for name, value in english.items():
+            for text in [value] if isinstance(value, str) else value.values():
+                if left := case.capitals_left(text):
+                    problems.add(f"values/{file}: {name}: {', '.join(left)} not in sentence case (a name goes in "
+                                 "sentence_case.json)")
         for language, directories in LANGUAGES.items():
             for directory in directories:
                 path = OUT / directory / file

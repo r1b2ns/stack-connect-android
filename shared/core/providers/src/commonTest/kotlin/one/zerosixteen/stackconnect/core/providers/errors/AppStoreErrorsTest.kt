@@ -69,7 +69,7 @@ class AppStoreErrorsTest {
     fun certificatesNameTheProfileType() {
         val detail = "There are no current certificates on this team compatible with MAC_APP_DIRECT profiles"
         assertEquals(listOf<Any>("Mac Direct"), assertIs<UiText.Resource>(AppStoreErrors.text(conflict("X", detail))).arguments)
-        assertEquals("Watch App Store", profileTypeName("WATCH_APP_STORE"))
+        assertEquals("Watch app store", profileTypeName("WATCH_APP_STORE"))
     }
 
     @Test

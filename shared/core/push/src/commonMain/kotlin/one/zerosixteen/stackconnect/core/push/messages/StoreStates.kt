@@ -42,7 +42,7 @@ object StoreStates {
         else -> readable(raw)
     }
 
-    /** `SOME_STATE` is "Some State". */
+    /** `SOME_STATE` is "Some state". */
     private fun readable(raw: String): UiText =
-        UiText.Plain(raw.split('_').filter { it.isNotEmpty() }.joinToString(" ") { it.lowercase().replaceFirstChar(Char::uppercase) })
+        UiText.Plain(raw.split('_').filter { it.isNotEmpty() }.joinToString(" ").lowercase().replaceFirstChar(Char::uppercase))
 }

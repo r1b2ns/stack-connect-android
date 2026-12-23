@@ -210,7 +210,7 @@
     <string name="already_masked">Already masked</string>
     <string name="always">Always</string>
     <string name="always_falls_back_to_your_passcode_if">Always falls back to your screen lock if needed.</string>
-    <string name="always_masked_curl_included">Always Masked, cURL Included</string>
+    <string name="always_masked_curl_included">Always masked, cURL included</string>
     <string name="an_account_with_these_credentials">An account with these credentials already exists: "%1$s".</string>
     <string name="an_admin_must_enable_analytics_reports">An Admin must enable analytics reports for this app.</string>
     <string name="an_admin_must_enable_analytics_reports_093d">An Admin must enable analytics reports.</string>
@@ -561,7 +561,7 @@
     <string name="backup_import_password_footer">The password set when the backup was exported on the other phone.</string>
     <string name="backup_import_password_title">This backup has a password</string>
     <string name="backup_import_pick_footer">Importing deletes nothing. Accounts already on this phone are marked in the preview, and you choose what to do with each one.</string>
-    <string name="backup_import_pick_step1">On the old phone, open Settings › Backup › Export Backup.</string>
+    <string name="backup_import_pick_step1">On the old phone, open Settings › Backup › Export backup.</string>
     <string name="backup_import_pick_step2">Send the file to this phone with Quick Share, Drive or email.</string>
     <string name="backup_import_pick_step3">Choose the file here and type its password, if it has one.</string>
     <string name="backup_import_pick_title">Bring everything from another phone</string>
@@ -818,7 +818,7 @@
     <string name="click_save_changes">Click Save changes.</string>
     <string name="click_send_test_notification">Click Send test notification.</string>
     <string name="click_set_policy">Click Set policy.</string>
-    <string name="click_the_line_under_the_device_name">Click the line under the device name (capacity / iOS version) — it cycles between Serial number, UDID and ECID</string>
+    <string name="click_the_line_under_the_device_name">Click the line under the device name (capacity / iOS version) — it cycles between serial number, UDID and ECID</string>
     <string name="click_then_add_users">Click +, then Add users.</string>
     <string name="client_email">Client email</string>
     <string name="client_secret_and_private_key_of_service">client_secret and private_key of service accounts</string>
@@ -946,7 +946,7 @@
     <string name="code_feed_open_failed">Couldn't open this item.</string>
     <string name="code_feed_read_all">Read all</string>
     <string name="code_feed_read_only_github">To mark notifications read, the token needs to be a classic token with the notifications scope.</string>
-    <string name="code_feed_read_only_gitlab">To mark To-Do items done, the token needs the api scope. Reading keeps working without it.</string>
+    <string name="code_feed_read_only_gitlab">To mark to-do items done, the token needs the api scope. Reading keeps working without it.</string>
     <string name="code_feed_reason_approval_required">Approval requested</string>
     <string name="code_feed_reason_assigned">Assigned to you</string>
     <string name="code_feed_reason_author">You're the author</string>
@@ -965,7 +965,7 @@
     <string name="code_feed_tab_activity">Activity</string>
     <string name="code_feed_tab_notifications">Notifications</string>
     <string name="code_feed_tab_pending">Pending</string>
-    <string name="code_feed_tab_todo">To-Do</string>
+    <string name="code_feed_tab_todo">To-do</string>
     <string name="code_feed_title">Feed</string>
     <string name="code_feed_toast_all_read">All caught up</string>
     <string name="code_feed_toast_marked_read">Marked as read</string>
@@ -1171,7 +1171,7 @@
     <string name="code_merge_mark_ok">OK</string>
     <string name="code_merge_mark_unknown">Not known yet</string>
     <string name="code_merge_mark_warning">Needs attention</string>
-    <string name="code_merge_method_fast_forward">Fast-Forward</string>
+    <string name="code_merge_method_fast_forward">Fast-forward</string>
     <string name="code_merge_method_fast_forward_help">Moves %1$s forward to the branch, without a merge commit.</string>
     <string name="code_merge_method_header">Merge method</string>
     <string name="code_merge_method_merge">Merge</string>
@@ -1182,7 +1182,7 @@
     <string name="code_merge_method_rebase">Rebase</string>
     <string name="code_merge_method_rebase_help">Replays the commits onto %1$s, without a merge commit.</string>
     <string name="code_merge_method_rebase_help_azure">Rebases the commits onto %1$s and fast-forwards it.</string>
-    <string name="code_merge_method_semi_linear">Semi-Linear</string>
+    <string name="code_merge_method_semi_linear">Semi-linear</string>
     <string name="code_merge_method_semi_linear_help">Rebases the commits onto %1$s, then adds a merge commit.</string>
     <string name="code_merge_method_squash">Squash</string>
     <string name="code_merge_method_squash_help">Combines every commit into one commit on %1$s.</string>
@@ -2841,9 +2841,9 @@
     <string name="ios_development">iOS Development</string>
     <string name="ios_distribution">iOS Distribution</string>
     <string name="ios_distribution_app_store_connect_and">iOS Distribution (App Store Connect and Ad Hoc)</string>
-    <string name="ios_files">iOS Files</string>
+    <string name="ios_files">iOS files</string>
     <string name="ios_in_house">iOS In-House</string>
-    <string name="ios_submission">iOS Submission</string>
+    <string name="ios_submission">iOS submission</string>
     <string name="ios_tvos_watchos_visionos">iOS, tvOS, watchOS, visionOS</string>
     <string name="ipad">iPad</string>
     <string name="ipad_pro_2nd_generation">iPad Pro (2nd generation)</string>
@@ -3716,7 +3716,7 @@
     <string name="pr_merged">PR merged</string>
     <string name="pre_order_ready">Pre-order ready</string>
     <string name="pre_order_ready_for_sale">Pre-order ready for sale</string>
-    <string name="pre_orders">Pre-Orders</string>
+    <string name="pre_orders">Pre-orders</string>
     <string name="pre_orders_started_and_canceled_before">Pre-orders started and canceled before your app's release.</string>
     <string name="prepare_for_submission">Prepare for submission</string>
     <string name="preparing">Preparing</string>
@@ -4406,7 +4406,7 @@
     <string name="require_passcode">Require passcode</string>
     <string name="require_touch_id">Require biometrics</string>
     <string name="required">Required</string>
-    <string name="requires_a_merchant_id_and_accepted">Requires a Merchant ID and accepted agreement</string>
+    <string name="requires_a_merchant_id_and_accepted">Requires a merchant ID and accepted agreement</string>
     <string name="requires_a_pass_type_id">Requires a Pass Type ID</string>
     <string name="resend">Resend</string>
     <string name="resend_invitation">Resend invitation</string>
@@ -4653,7 +4653,7 @@
     <string name="service">Service</string>
     <string name="service_account">Service account</string>
     <string name="service_account_34d3">Service account: %1$s</string>
-    <string name="service_account_json_is_required">Service Account JSON is required.</string>
+    <string name="service_account_json_is_required">Service account JSON is required.</string>
     <string name="service_account_key">Service account key</string>
     <string name="service_account_key_file">Service account key file</string>
     <string name="service_account_key_json">Service account key (JSON)</string>
@@ -4678,15 +4678,15 @@
     <string name="share">Share</string>
     <string name="share_88f5">Share %1$s</string>
     <string name="share_access_with_your_team">Share access with your team</string>
-    <string name="share_all_zip">Share All (.zip)</string>
+    <string name="share_all_zip">Share all (.zip)</string>
     <string name="share_credentials_and_rules_with_others">Share credentials and rules with others</string>
     <string name="share_error">Share error</string>
     <string name="share_failed">Share failed</string>
     <string name="share_link">Share link</string>
-    <string name="share_logs_zip">Share Logs (.zip)</string>
+    <string name="share_logs_zip">Share logs (.zip)</string>
     <string name="share_of_each_weeks_new_users_who_came">Share of each week's new users who came back</string>
     <string name="share_screenshot">Share screenshot</string>
-    <string name="share_screenshots_zip">Share Screenshots (.zip)</string>
+    <string name="share_screenshots_zip">Share screenshots (.zip)</string>
     <string name="share_steps">Share steps</string>
     <string name="share_text">Share text</string>
     <string name="share_the_generated_scexport_file">Share the generated .scexport file (Quick Share, Drive, email, etc.)</string>
@@ -5026,10 +5026,10 @@
     <string name="text_028f">(%1$d)</string>
     <string name="text_0_default">0 (default)</string>
     <string name="text_1945">%1$d / %2$d</string>
-    <string name="text_1_app">1 App</string>
+    <string name="text_1_app">1 app</string>
     <string name="text_1_app_6f8e">1 app</string>
     <string name="text_1_language_characters">1 language · %1$d characters</string>
-    <string name="text_28_days">28 Days</string>
+    <string name="text_28_days">28 days</string>
     <string name="text_2_repositories">2 repositories</string>
     <string name="text_37ad"> (%1$s)</string>
     <string name="text_4413">{}</string>
@@ -5037,7 +5037,7 @@
     <string name="text_62ae">%1$s: %2$d</string>
     <string name="text_7198">Text</string>
     <string name="text_740c">(%1$s)</string>
-    <string name="text_7_days">7 Days</string>
+    <string name="text_7_days">7 days</string>
     <string name="text_9">%1$d/9</string>
     <string name="text_a137">·</string>
     <string name="text_b947">%1$s: %2$s</string>
@@ -5071,7 +5071,7 @@
     <string name="the_apps_compiled_in_default_value_will">The app's compiled-in default value will be used.</string>
     <string name="the_audit_shows_everything_the_app_sends">The Audit shows everything the app sends and receives, so you can check it anytime.</string>
     <string name="the_azure_devops_account_of_this">The Azure DevOps account of this repository isn't connected in StackConnect anymore.</string>
-    <string name="the_bundle_id_must_match_your_xcode">The Bundle ID must match your Xcode project. Example: com.example.myapp</string>
+    <string name="the_bundle_id_must_match_your_xcode">The bundle ID must match your Xcode project. Example: com.example.myapp</string>
     <string name="the_cloud_pub_sub_api_is_off_in_project">The Cloud Pub/Sub API is off in project %1$s. Enable it in Google Cloud › APIs &amp; Services, wait a few minutes, then try again.</string>
     <string name="the_code_couldnt_be_deleted">The code couldn't be deleted.</string>
     <string name="the_code_couldnt_be_saved_to_the">The code couldn't be saved to secure storage.</string>
@@ -5124,7 +5124,7 @@
     <string name="the_number_in_play_console_settings">The number in Play Console › Settings › Developer account. The Users tab needs it.</string>
     <string name="the_ones_below_couldnt_be_removed_try">The ones below couldn't be removed. Try again, or remove them yourself. StackConnect's push service stops them 30 days after your subscription ended.</string>
     <string name="the_p8_private_key_only_signs_short">The .p8 private key only signs short-lived tokens on this device; the key itself is never sent. It leaves this device only if you export the account yourself, in a file encrypted with a password you choose.</string>
-    <string name="the_package_name_must_match_your_android">The Package name must match your Android app. Example: com.example.myapp</string>
+    <string name="the_package_name_must_match_your_android">The package name must match your Android app. Example: com.example.myapp</string>
     <string name="the_password_was_copied_to_your">The password was copied to your clipboard. Share it with your team securely — you will need it to import the account.</string>
     <string name="the_private_key_in_this_file_cant_be">The private key in this file can't be read. Download a new JSON key from Firebase Console.</string>
     <string name="the_private_key_isnt_a_valid_app_store">The private key isn't a valid App Store Connect .p8 key. Import the AuthKey_&lt;Key ID&gt;.p8 file you downloaded, or paste its full content.</string>
@@ -5597,7 +5597,7 @@
     <string name="user_retention">User retention</string>
     <string name="username">Username</string>
     <string name="users">Users</string>
-    <string name="users_and_access">Users and Access</string>
+    <string name="users_and_access">Users and access</string>
     <string name="users_and_access_your_user">Users and Access › your user</string>
     <string name="users_by_app_version">Users by app version</string>
     <string name="users_by_country">Users by country</string>
@@ -5648,7 +5648,7 @@
     <string name="view_app_analytics_trends_and_metrics">View app analytics, trends, and metrics</string>
     <string name="view_app_information">View app information</string>
     <string name="view_app_information_is_always_included">“View app information” is always included with any other permission. Permissions the user already has for all apps are shown on and can't be turned off here.</string>
-    <string name="view_app_quality_vitals">View app quality (Vitals)</string>
+    <string name="view_app_quality_vitals">View app quality (vitals)</string>
     <string name="view_connected_apps">View connected apps</string>
     <string name="view_financial_data">View financial data</string>
     <string name="view_full_body">View full body</string>
@@ -5766,7 +5766,7 @@
     <string name="you_dont_have_permission_to_edit_app_a978">You don't have permission to edit app privacy.</string>
     <string name="you_dont_have_permission_to_edit_app_ac0f">You don't have permission to edit app information.</string>
     <string name="you_dont_have_permission_to_edit_app_b773">You don't have permission to edit app accessibility.</string>
-    <string name="you_dont_have_permission_to_edit_phased">You don't have permission to edit Phased release.</string>
+    <string name="you_dont_have_permission_to_edit_phased">You don't have permission to edit phased release.</string>
     <string name="you_dont_have_permission_to_view">You don't have permission to view TestFlight.</string>
     <string name="you_dont_have_permission_to_view_1ee0">You don't have permission to view analytics.</string>
     <string name="you_dont_have_permission_to_view_ratings">You don't have permission to view ratings and reviews.</string>

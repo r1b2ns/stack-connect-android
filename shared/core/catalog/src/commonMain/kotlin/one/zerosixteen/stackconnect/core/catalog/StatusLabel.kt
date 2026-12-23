@@ -13,6 +13,6 @@ internal fun unknownStatus(raw: String?) = StatusLabel(UiText.Plain(raw?.ifBlank
 
 internal const val MISSING = "–"
 
-/** `SOME_NEW_TYPE` → "Some New Type". */
+/** `SOME_NEW_TYPE` → "Some new type". */
 internal fun readableRaw(raw: String): String =
-    raw.split('_').filter(String::isNotEmpty).joinToString(" ") { it.lowercase().replaceFirstChar(Char::uppercase) }
+    raw.split('_').filter(String::isNotEmpty).joinToString(" ").lowercase().replaceFirstChar(Char::uppercase)

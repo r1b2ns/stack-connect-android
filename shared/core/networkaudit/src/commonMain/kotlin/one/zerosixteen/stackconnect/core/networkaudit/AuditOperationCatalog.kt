@@ -129,7 +129,7 @@ object AuditOperationCatalog {
         titles[operation]?.let { return UiText.of(it) }
         val area = operation.substringBefore('.')
         if (area == operation) return UiText.Plain(readable(operation))
-        val areaTitle = areas[area]?.let { UiText.of(it) } ?: UiText.Plain(readable(area.removePrefix(CODE_HOST_PREFIX)).capitalizedWords())
+        val areaTitle = areas[area]?.let { UiText.of(it) } ?: UiText.Plain(readable(area.removePrefix(CODE_HOST_PREFIX)).replaceFirstChar(Char::uppercase))
         return UiText.of(Res.string.text_ce12, areaTitle, UiText.Plain(readable(operation.substringAfter('.'))))
     }
 
@@ -138,6 +138,4 @@ object AuditOperationCatalog {
     private const val CODE_HOST_PREFIX = "code_"
 
     private fun readable(name: String) = name.replace('_', ' ').replace(".", " · ")
-
-    private fun String.capitalizedWords() = split(' ').joinToString(" ") { it.replaceFirstChar(Char::titlecase) }
 }

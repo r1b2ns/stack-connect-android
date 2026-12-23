@@ -48,7 +48,9 @@ Android resources: the system cannot read Compose resources.
 - **Sentence case, English only.** iOS writes titles, buttons and menu items in Title Case, Material does not. A
   text whose words all start with a capital becomes sentence case, and texts that quote it follow. In
   `sentence_case.json`, `proper_names` keep their capitals, `texts` are written as given, and `not_quoted` are titles
-  that other texts use as the name of something in another product.
+  that other texts use as the name of something in another product. `--verify` fails for a label with any other capital
+  inside: write it in sentence case, or add the name to `proper_names` (a phrase that quotes a button or a tab of
+  this app: to `capitals`).
 
 ## The check
 

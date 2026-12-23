@@ -287,7 +287,7 @@ class ScreensTest {
         waitFor("Next")
         onNodeWithText("Next").performClick()
         onNodeWithText("Create").performClick()
-        waitFor("Enter the Bundle ID.")
+        waitFor("Enter the bundle ID.")
         onNodeWithContentDescription("Back").performClick()
         waitFor("Android phones and tablets")
         assertEquals(0, navigator.backs)

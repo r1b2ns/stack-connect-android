@@ -82,7 +82,7 @@
     <string name="android_firebase_platform_failed">Couldn't load the %1$s apps</string>
     <string name="android_firebase_showing_stored">The ones below are from the last time they loaded.</string>
     <string name="android_firebase_app_unknown">Google's answer never came, so the app may have been created. Refresh the list before you create it again.</string>
-    <string name="android_firebase_bundle_id_missing">Enter the Bundle ID.</string>
+    <string name="android_firebase_bundle_id_missing">Enter the bundle ID.</string>
     <string name="android_firebase_package_missing">Enter the package name.</string>
     <string name="android_firebase_app_gone">This app is no longer in the project</string>
     <string name="android_firebase_uncertain">No answer from Google</string>
