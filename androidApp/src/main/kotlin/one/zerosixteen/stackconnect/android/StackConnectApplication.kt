@@ -5,6 +5,7 @@ import androidx.work.Configuration
 import coil3.ImageLoader
 import coil3.PlatformContext
 import coil3.SingletonImageLoader
+import one.zerosixteen.stackconnect.core.analytics.scrubCrashes
 import one.zerosixteen.stackconnect.core.backup.backupModule
 import one.zerosixteen.stackconnect.core.billing.billingModule
 import one.zerosixteen.stackconnect.core.common.StackLog
@@ -72,6 +73,8 @@ class StackConnectApplication : Application(), Configuration.Provider, Singleton
 
     override fun onCreate() {
         super.onCreate()
+        // Firebase has started before this, with the handler of Crashlytics.
+        scrubCrashes()
         StackLog.configure(BuildConfig.DEBUG)
         // Nothing is created here: a debug launch still has to say which data it wants (see AppStartup).
         startKoin {

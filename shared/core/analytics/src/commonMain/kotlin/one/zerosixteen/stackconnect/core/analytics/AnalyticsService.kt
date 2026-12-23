@@ -63,7 +63,7 @@ class AnalyticsService(
 
     override fun recordNonFatal(error: Throwable, category: AnalyticsErrorCategory) = inOrder {
         if (category != AnalyticsErrorCategory.SERVER && category != AnalyticsErrorCategory.UNKNOWN) return@inOrder
-        if (enabled()) sender.recordNonFatal(error::class.simpleName ?: "Unknown", scrubbed(error), category)
+        if (enabled()) sender.recordNonFatal(error::class.simpleName ?: "Unknown", error.scrubbed(), category)
     }
 
     /** The switch in Settings. Returns when the setting is stored. */
@@ -123,14 +123,7 @@ class AnalyticsService(
             AnalyticsPayload.userProperty(key.value, value)?.let { sender.setUserProperty(it.first, it.second) }
         }
 
-    /** The message can hold names or URLs: only the type and where it happened are kept. */
-    private fun scrubbed(error: Throwable): Throwable = ScrubbedError(error::class.simpleName).withStackTraceOf(error)
-
     private companion object {
         const val MAX_HELD = 20
     }
 }
-
-internal class ScrubbedError(type: String?) : Exception(type)
-
-internal expect fun Throwable.withStackTraceOf(other: Throwable): Throwable
