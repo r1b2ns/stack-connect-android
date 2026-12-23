@@ -421,6 +421,31 @@
         <item quantity="one">%1$s — %2$d new review</item>
         <item quantity="other">%1$s — %2$d new reviews</item>
     </plurals>
+    <string name="android_push_paused_text">You paused your subscription, so push alerts and live run notifications stopped. Resume it in Google Play to turn them back on.</string>
+    <string name="android_push_not_for_sale">StackConnect Push isn't for sale in this build of StackConnect.</string>
+    <string name="android_push_subscription_paused">Paused</string>
+    <string name="android_push_kinds">Kinds of alerts</string>
+    <string name="android_push_restored_wait_subscription">The alerts in the backup turn on once you have StackConnect Push.</string>
+    <string name="android_push_restored_wait_service">The alerts in the backup couldn't be turned on yet. StackConnect tries again on its own.</string>
+    <string name="android_push_restored_done">The alerts in the backup are on.</string>
+    <plurals name="android_push_restored_left">
+        <item quantity="one">%1$d alert from the backup isn't on yet. StackConnect tries again on its own.</item>
+        <item quantity="other">%1$d alerts from the backup aren't on yet. StackConnect tries again on its own.</item>
+    </plurals>
+    <string name="android_push_restored_wait_permission">Allow notifications to turn on the alerts in the backup.</string>
+    <string name="android_push_intro_support_body">Every new review on your apps, with the full text in the notification.</string>
+    <string name="android_push_intro_manager_body">The review status stays in a notification until it ends, and you hear the moment it’s approved.</string>
+    <string name="android_push_alert_approved_body">Ready for distribution. Tap to open the version and release it.</string>
+    <string name="android_push_example_live_run">Example: a notification follows a CI run until it succeeds, then an alert arrives.</string>
+    <string name="android_push_example_live_review">Example: a notification follows App Review from waiting to approved, then an alert arrives.</string>
+    <string name="android_push_example_alert">Example: an alert arrives as a notification.</string>
+    <string name="android_push_example_approval">Deployment waiting for approval</string>
+    <string name="android_push_example_approval_body">loyalty-android · production</string>
+    <string name="android_push_example_play">Checkout 2.4 is live on Google Play</string>
+    <string name="android_push_example_play_body">Production · full rollout</string>
+    <string name="android_push_already_text">Push alerts and live run notifications can be turned on for your apps and repositories.</string>
+    <string name="android_push_example_low_review_text">“The cart empties by itself when I switch cards.”</string>
+    <string name="android_push_example_five_stars_text">“Finally an app that shows all my stores.”</string>
     <!-- End of push -->
 
     <!-- Now -->

@@ -422,6 +422,31 @@
         <item quantity="one">%1$s — %2$d nova avaliação</item>
         <item quantity="other">%1$s — %2$d novas avaliações</item>
     </plurals>
+    <string name="android_push_paused_text">Você pausou sua assinatura, então os alertas push e as notificações ao vivo pararam. Retome-a no Google Play para reativá-los.</string>
+    <string name="android_push_not_for_sale">O StackConnect Push não está à venda nesta versão do StackConnect.</string>
+    <string name="android_push_subscription_paused">Pausada</string>
+    <string name="android_push_kinds">Tipos de alerta</string>
+    <string name="android_push_restored_wait_subscription">Os alertas do backup são ativados quando você tiver o StackConnect Push.</string>
+    <string name="android_push_restored_wait_service">Os alertas do backup ainda não puderam ser ativados. O StackConnect tenta de novo sozinho.</string>
+    <string name="android_push_restored_done">Os alertas do backup estão ativados.</string>
+    <plurals name="android_push_restored_left">
+        <item quantity="one">%1$d alerta do backup ainda não está ativado. O StackConnect tenta de novo sozinho.</item>
+        <item quantity="other">%1$d alertas do backup ainda não estão ativados. O StackConnect tenta de novo sozinho.</item>
+    </plurals>
+    <string name="android_push_restored_wait_permission">Permita as notificações para ativar os alertas do backup.</string>
+    <string name="android_push_intro_support_body">Cada nova avaliação dos seus apps, com o texto completo na notificação.</string>
+    <string name="android_push_intro_manager_body">O status da revisão fica em uma notificação até terminar, e você sabe na hora em que ela é aprovada.</string>
+    <string name="android_push_alert_approved_body">Pronta para distribuição. Toque para abrir a versão e lançá-la.</string>
+    <string name="android_push_example_live_run">Exemplo: uma notificação acompanha uma execução de CI até ela dar certo, e então chega um alerta.</string>
+    <string name="android_push_example_live_review">Exemplo: uma notificação acompanha a revisão do app da espera à aprovação, e então chega um alerta.</string>
+    <string name="android_push_example_alert">Exemplo: um alerta chega como notificação.</string>
+    <string name="android_push_example_approval">Implantação aguardando aprovação</string>
+    <string name="android_push_example_approval_body">loyalty-android · production</string>
+    <string name="android_push_example_play">Checkout 2.4 está no ar no Google Play</string>
+    <string name="android_push_example_play_body">Produção · lançamento completo</string>
+    <string name="android_push_already_text">Os alertas push e as notificações ao vivo podem ser ativados para seus apps e repositórios.</string>
+    <string name="android_push_example_low_review_text">“O carrinho esvazia sozinho quando troco de cartão.”</string>
+    <string name="android_push_example_five_stars_text">“Finalmente um app que mostra todas as minhas lojas.”</string>
     <!-- End of push -->
 
     <!-- Now -->
