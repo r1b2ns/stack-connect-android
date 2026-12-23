@@ -5,6 +5,9 @@ object PreferenceKeys {
     // User settings
     val preReviewChecklistEnabled = PreferenceKey.boolean("appSetting.preReviewChecklistEnabled", default = true)
     val analyticsEnabled = PreferenceKey.boolean("appSetting.analyticsEnabled", default = true)
+
+    /** The colors of the wallpaper instead of the brand's. Only Android has it. */
+    val usesDynamicColor = PreferenceKey.boolean("appearance.dynamicColor")
     val appLockEnabled = PreferenceKey.boolean("appLock.enabled")
 
     /** Seconds in the background before the app locks: 0, 60, 300, 900 or 3600. */

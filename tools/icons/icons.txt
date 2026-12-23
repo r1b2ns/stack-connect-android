@@ -135,6 +135,7 @@ shopping_cart_filled
 smartphone
 sports_esports_filled
 stacks
+stacks_filled
 star
 star_filled
 swap_vert
