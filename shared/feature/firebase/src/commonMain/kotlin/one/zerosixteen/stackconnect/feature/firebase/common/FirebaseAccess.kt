@@ -3,6 +3,7 @@ package one.zerosixteen.stackconnect.feature.firebase.common
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsErrorCategory
 import one.zerosixteen.stackconnect.core.common.AppError
 import one.zerosixteen.stackconnect.core.common.AppError.Refused.Reason
 import one.zerosixteen.stackconnect.core.flags.FeatureFlag
@@ -10,7 +11,6 @@ import one.zerosixteen.stackconnect.core.flags.FeatureFlags
 import one.zerosixteen.stackconnect.core.model.AccountModel
 import one.zerosixteen.stackconnect.core.model.FirebaseCredentials
 import one.zerosixteen.stackconnect.core.model.GoogleLoginGrant
-import one.zerosixteen.stackconnect.core.model.ProviderType
 import one.zerosixteen.stackconnect.core.preferences.PreferenceKeys
 import one.zerosixteen.stackconnect.core.preferences.PreferenceStore
 import one.zerosixteen.stackconnect.core.providers.AccountIssue
@@ -18,7 +18,7 @@ import one.zerosixteen.stackconnect.core.providers.errorCategory
 import one.zerosixteen.stackconnect.core.providers.errors.text
 import one.zerosixteen.stackconnect.core.providers.errors.withoutSecrets
 import one.zerosixteen.stackconnect.core.providers.google.GoogleAccountSignIn
-import one.zerosixteen.stackconnect.core.providers.google.GoogleLogin
+import one.zerosixteen.stackconnect.core.providers.google.GoogleSensitiveAccess
 import one.zerosixteen.stackconnect.core.providers.google.GoogleSignInResult
 import one.zerosixteen.stackconnect.core.providers.google.ServiceAccountFile
 import one.zerosixteen.stackconnect.core.resources.Res
@@ -188,27 +188,55 @@ class FirebaseAccess(
         return FirebaseFailure.Other(message ?: words.title, error.errorCategory, words.detail?.let(::withoutSecrets))
     }
 
-    /** Asks Google for what is missing. */
-    suspend fun grant(accountId: String): GrantResult {
+    /** What Google would answer in [area] when the login never allowed it: known without asking. */
+    suspend fun missingAccess(accountId: String, area: FirebaseArea): AppError? {
+        val access = area.sensitiveAccess ?: return null
+        val login = (accounts.credentials<FirebaseCredentials>(accountId) as? SecretRead.Found)?.value?.googleLoginId ?: return null
+        return if (signIn.hasAccess(login, access)) null else AppError.Refused(Reason.SCOPE_MISSING, requiredScope = access.scope)
+    }
+
+    /** Asks Google for what is missing in [area]. */
+    suspend fun grant(accountId: String, area: FirebaseArea): GrantResult {
         val caller = caller(accountId)
-        val login = GoogleLogin(caller.loginId ?: return GrantResult.Refused(null), caller.email, isNew = false)
-        return when (val result = signIn.grantMissingAccess(login, ProviderType.FIREBASE)) {
-            is GoogleSignInResult.SignedIn -> if (result.login.missingFeatures.isEmpty()) {
-                GrantResult.Granted
-            } else {
-                GrantResult.Refused(UiText.of(Res.string.google_didnt_grant_the_permission_its))
+        val access = area.sensitiveAccess ?: return GrantResult.Refused(null)
+        return when (val result = signIn.requestAccess(caller.loginId ?: return GrantResult.Refused(null), access)) {
+            is GoogleSignInResult.SignedIn -> {
+                if (result.login.missingFeatures.isEmpty()) {
+                    GrantResult.Granted
+                } else {
+                    GrantResult.Refused(UiText.of(Res.string.google_didnt_grant_the_permission_its), AnalyticsErrorCategory.SCOPE_DENIED)
+                }
             }
 
-            GoogleSignInResult.Cancelled -> GrantResult.Refused(null)
+            GoogleSignInResult.Cancelled -> {
+                GrantResult.Refused(null)
+            }
 
-            is GoogleSignInResult.Failed -> GrantResult.Refused(result.message)
+            is GoogleSignInResult.Failed -> {
+                val refusal = (result.error as? AppError.Refused)?.let { refusal(it, caller, area) }
+                if (refusal is FirebaseFailure.SignIn) {
+                    GrantResult.SignInNeeded(refusal)
+                } else {
+                    GrantResult.Refused(result.message, result.error.errorCategory)
+                }
+            }
         }
     }
+
+    private val FirebaseArea.sensitiveAccess: GoogleSensitiveAccess?
+        get() = when (this) {
+            FirebaseArea.REMOTE_CONFIG -> GoogleSensitiveAccess.REMOTE_CONFIG
+            FirebaseArea.ANALYTICS -> GoogleSensitiveAccess.ANALYTICS
+            FirebaseArea.PROJECTS, FirebaseArea.MESSAGING -> null
+        }
 }
 
 sealed interface GrantResult {
     data object Granted : GrantResult
 
     /** @param message `null` when the user closed the page: there is nothing to say. */
-    data class Refused(val message: UiText?) : GrantResult
+    data class Refused(val message: UiText?, val category: AnalyticsErrorCategory? = null) : GrantResult
+
+    /** The login ended meanwhile: only signing in again helps. */
+    data class SignInNeeded(val failure: FirebaseFailure.SignIn) : GrantResult
 }

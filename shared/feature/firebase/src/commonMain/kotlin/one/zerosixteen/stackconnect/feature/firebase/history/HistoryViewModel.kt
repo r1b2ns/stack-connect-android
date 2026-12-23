@@ -35,7 +35,7 @@ abstract class HistoryViewModel(
         job?.cancel()
         loads.value = LoadState(isSyncing = true)
         job = viewModelScope.launch {
-            val outcome = read()
+            val outcome = ifAllowed(read)
             if (isManual) track(AnalyticsAction.REFRESH, outcome)
             loads.value = LoadState(isSyncing = false, outcome.errorOrNull()?.let { explain(it) })
         }

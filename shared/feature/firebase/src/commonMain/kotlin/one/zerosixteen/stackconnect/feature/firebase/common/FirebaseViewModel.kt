@@ -7,9 +7,14 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import one.zerosixteen.stackconnect.core.analytics.AnalyticsEvent
+import one.zerosixteen.stackconnect.core.analytics.AnalyticsResult
 import one.zerosixteen.stackconnect.core.analytics.AnalyticsTracker
+import one.zerosixteen.stackconnect.core.analytics.analytics
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsAction
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsButton
+import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsErrorCategory
+import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsParameterKey
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsScreen
 import one.zerosixteen.stackconnect.core.appstoreui.FeatureViewModel
 import one.zerosixteen.stackconnect.core.appstoreui.Problem
@@ -53,7 +58,7 @@ abstract class FirebaseViewModel(
         if (!loading.compareAndSet(expect = false, update = true)) return
         loads.update { it.copy(isSyncing = true) }
         viewModelScope.launch {
-            val outcome = read()
+            val outcome = ifAllowed(read)
             if (isManual) track(AnalyticsAction.REFRESH, outcome)
             val failure = outcome.errorOrNull()?.let { explain(it) }
             if (failure != null && failure !is FirebaseFailure.SignIn && hasContent()) tellStale(failure, retry)
@@ -62,6 +67,10 @@ abstract class FirebaseViewModel(
             loads.value = LoadState(isSyncing = false, failure)
         }
     }
+
+    /** [read], unless the Google login never allowed it: the screen then asks for it first. */
+    protected suspend fun ifAllowed(read: suspend () -> Outcome<*>): Outcome<*> =
+        access.missingAccess(accountId, area)?.let { Outcome.Failure(it) } ?: read()
 
     protected open suspend fun explain(error: AppError): FirebaseFailure = access.explain(accountId, error, area, projectId)
 
@@ -72,11 +81,35 @@ abstract class FirebaseViewModel(
         if (granting.value.isWorking) return
         tap(AnalyticsButton.GRANT_GOOGLE_ACCESS)
         granting.value = GrantState(isWorking = true)
+        trackGrant(AnalyticsAction.GOOGLE_SCOPE_GRANT_STARTED)
         viewModelScope.launch {
-            val result = access.grant(accountId)
+            val result = access.grant(accountId, area)
             granting.value = GrantState(feedback = (result as? GrantResult.Refused)?.message)
-            if (result is GrantResult.Granted) onAccessGranted()
+            when (result) {
+                GrantResult.Granted -> {
+                    trackGrant(AnalyticsAction.GOOGLE_SCOPE_GRANT, AnalyticsResult.SUCCESS)
+                    onAccessGranted()
+                }
+
+                is GrantResult.Refused -> {
+                    val outcome = if (result.category == null) AnalyticsResult.CANCELLED else AnalyticsResult.FAILURE
+                    trackGrant(AnalyticsAction.GOOGLE_SCOPE_GRANT, outcome, result.category)
+                }
+
+                is GrantResult.SignInNeeded -> {
+                    trackGrant(AnalyticsAction.GOOGLE_SCOPE_GRANT, AnalyticsResult.FAILURE, result.failure.category)
+                    onSignInNeeded(result.failure)
+                }
+            }
         }
+    }
+
+    private fun trackGrant(action: AnalyticsAction, result: AnalyticsResult? = null, category: AnalyticsErrorCategory? = null) {
+        val details = buildMap {
+            put(AnalyticsParameterKey.KIND, area.name.lowercase().analytics)
+            category?.let { put(AnalyticsParameterKey.ERROR_CATEGORY, it.value.analytics) }
+        }
+        tracker.track(AnalyticsEvent.action(action, result, screen, details))
     }
 
     /**

@@ -2,6 +2,7 @@ package one.zerosixteen.stackconnect.feature.firebase
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelStore
+import androidx.lifecycle.viewModelScope
 import app.cash.turbine.test
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -12,6 +13,8 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.job
+import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
@@ -51,7 +54,10 @@ import one.zerosixteen.stackconnect.core.providers.appstore.AppleSessionStatus
 import one.zerosixteen.stackconnect.core.providers.firebase.FirebaseConnection
 import one.zerosixteen.stackconnect.core.providers.google.GoogleAccessTokens
 import one.zerosixteen.stackconnect.core.providers.google.GoogleAccountSignIn
+import one.zerosixteen.stackconnect.core.providers.google.GoogleLogin
+import one.zerosixteen.stackconnect.core.providers.google.GoogleSensitiveAccess
 import one.zerosixteen.stackconnect.core.providers.google.GoogleSignInNotConfigured
+import one.zerosixteen.stackconnect.core.providers.google.GoogleSignInResult
 import one.zerosixteen.stackconnect.core.rustcore.AppleSessionStore
 import one.zerosixteen.stackconnect.core.secrets.SecretStore
 import one.zerosixteen.stackconnect.core.sync.syncModule
@@ -95,13 +101,28 @@ class ScriptedConnections(private val real: AccountConnections) : AccountConnect
     override suspend fun firebase(accountId: String): Outcome<FirebaseConnection> = real.firebase(accountId).map { script(it) }
 }
 
+/** A Google login that allows what is asked, or answers [result]. */
+class ScriptedGoogle : GoogleAccountSignIn by GoogleSignInNotConfigured {
+    val granted = mutableSetOf<GoogleSensitiveAccess>()
+    var result: GoogleSignInResult? = null
+
+    override suspend fun hasAccess(loginId: String, access: GoogleSensitiveAccess) = access in granted
+
+    override suspend fun requestAccess(loginId: String, access: GoogleSensitiveAccess): GoogleSignInResult = result ?: run {
+        granted += access
+        GoogleSignInResult.SignedIn(GoogleLogin(loginId, email = null, isNew = false))
+    }
+}
+
 /** This area as the app wires it, on the services of the demo. */
 class Demo(mode: FakeDataMode) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val connectivity = FakeConnectivity()
     private val models = ViewModelStore()
+    private val kept = mutableListOf<ViewModel>()
     val tracker = RecordingTracker()
     val flags = TestFlags()
+    val google = ScriptedGoogle()
 
     val application = koinApplication {
         modules(
@@ -117,7 +138,7 @@ class Demo(mode: FakeDataMode) {
                 single<PreferenceStore> { FakePreferenceStore() }
                 single<AnalyticsTracker> { tracker }
                 single<FeatureFlags> { flags }
-                single<GoogleAccountSignIn> { GoogleSignInNotConfigured }
+                single<GoogleAccountSignIn> { google }
                 single { ScriptedConnections(StoredAccountConnections(get(), CoreConnectionFactory(core(mode, get())))) }
                 single<AccountConnections> { get<ScriptedConnections>() }
             },
@@ -152,11 +173,17 @@ class Demo(mode: FakeDataMode) {
 
     suspend fun seed(mode: FakeDataMode) = FakeDataSeeder(koin.get(), koin.get(), mode, koin.get()).seed()
 
-    fun <T : ViewModel> keep(model: T): T = model.also { models.put(it.toString(), it) }
+    fun <T : ViewModel> keep(model: T): T = model.also {
+        kept += it
+        models.put(it.toString(), it)
+    }
 
     fun close() {
+        val work = kept.map { it.viewModelScope.coroutineContext.job } + scope.coroutineContext.job
         models.clear()
         scope.cancel()
+        // SQLite crashes the whole process when the database closes under a statement that still runs.
+        runBlocking { withTimeout(20.seconds) { work.joinAll() } }
         koin.get<StackDatabase>().close()
         koin.close()
     }

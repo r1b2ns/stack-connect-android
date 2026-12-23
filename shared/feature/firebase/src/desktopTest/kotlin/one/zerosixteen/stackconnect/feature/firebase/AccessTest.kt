@@ -1,12 +1,18 @@
 package one.zerosixteen.stackconnect.feature.firebase
 
 import kotlinx.coroutines.flow.first
+import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsErrorCategory
 import one.zerosixteen.stackconnect.core.common.AppError
+import one.zerosixteen.stackconnect.core.fakedata.FAKE_GOOGLE_LOGIN_ID
 import one.zerosixteen.stackconnect.core.model.FirebaseCredentials
 import one.zerosixteen.stackconnect.core.model.GoogleLoginGrant
 import one.zerosixteen.stackconnect.core.preferences.PreferenceKeys
 import one.zerosixteen.stackconnect.core.preferences.PreferenceStore
 import one.zerosixteen.stackconnect.core.providers.AccountIssue
+import one.zerosixteen.stackconnect.core.providers.google.GoogleLogin
+import one.zerosixteen.stackconnect.core.providers.google.GoogleSensitiveAccess
+import one.zerosixteen.stackconnect.core.providers.google.GoogleSignInResult
+import one.zerosixteen.stackconnect.core.resources.UiText
 import one.zerosixteen.stackconnect.core.secrets.SecretKeys
 import one.zerosixteen.stackconnect.core.secrets.SecretStore
 import one.zerosixteen.stackconnect.core.secrets.writeObject
@@ -14,7 +20,10 @@ import one.zerosixteen.stackconnect.core.sync.data.credentials
 import one.zerosixteen.stackconnect.feature.firebase.common.FirebaseAccess
 import one.zerosixteen.stackconnect.feature.firebase.common.FirebaseArea
 import one.zerosixteen.stackconnect.feature.firebase.common.FirebaseFailure
+import one.zerosixteen.stackconnect.feature.firebase.common.GrantResult
 import one.zerosixteen.stackconnect.feature.firebase.common.compose
+import one.zerosixteen.stackconnect.feature.firebase.config.ParameterListViewModel
+import org.koin.core.parameter.parametersOf
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
@@ -30,10 +39,10 @@ class AccessTest {
     /** The account signs in with Google instead of a key. */
     private suspend fun Demo.useGoogleLogin() {
         val secrets = koin.get<SecretStore>()
-        secrets.writeObject(SecretKeys.credentials(NORTHWIND), FirebaseCredentials("", googleLoginId = "login"))
+        secrets.writeObject(SecretKeys.credentials(NORTHWIND), FirebaseCredentials("", googleLoginId = FAKE_GOOGLE_LOGIN_ID))
         secrets.writeObject(
-            SecretKeys.googleLogin("login"),
-            GoogleLoginGrant("login", "ana@northwind.example", "refresh", updatedAt = Clock.System.now()),
+            SecretKeys.googleLogin(FAKE_GOOGLE_LOGIN_ID),
+            GoogleLoginGrant(FAKE_GOOGLE_LOGIN_ID, "ana@northwind.example", "refresh", updatedAt = Clock.System.now()),
         )
     }
 
@@ -67,11 +76,51 @@ class AccessTest {
     }
 
     @Test
+    fun aPermissionIsAskedForWhereItIsNeeded() = demoTest {
+        val access = koin.get<FirebaseAccess>()
+        // A key has every permission.
+        assertNull(access.missingAccess(NORTHWIND, FirebaseArea.REMOTE_CONFIG))
+        useGoogleLogin()
+        assertNull(access.missingAccess(NORTHWIND, FirebaseArea.MESSAGING))
+        assertIs<AppError.Refused>(access.missingAccess(NORTHWIND, FirebaseArea.ANALYTICS))
+
+        var reads = 0
+        answer { connection ->
+            reads++
+            connection
+        }
+        val model = keep(koin.get<ParameterListViewModel> { parametersOf(NORTHWIND, TRAILHEAD) })
+        model.state.until { it.load.failure == FirebaseFailure.Grant(FirebaseArea.REMOTE_CONFIG) }
+        assertEquals(0, reads, "Google is not asked for what it cannot give")
+        model.grantAccess()
+        model.state.until { it.load.failure == null && !it.load.isSyncing && reads > 0 }
+        assertEquals(setOf(GoogleSensitiveAccess.REMOTE_CONFIG), google.granted)
+    }
+
+    @Test
+    fun aPermissionThatIsNotGivenIsExplained() = demoTest {
+        val access = koin.get<FirebaseAccess>()
+
+        suspend fun grant(result: GoogleSignInResult): GrantResult {
+            google.result = result
+            return access.grant(NORTHWIND, FirebaseArea.ANALYTICS)
+        }
+        useGoogleLogin()
+        assertEquals(GrantResult.Refused(null), grant(GoogleSignInResult.Cancelled))
+        val left = GoogleLogin(FAKE_GOOGLE_LOGIN_ID, null, listOf(UiText.Plain("Analytics")), isNew = false)
+        assertEquals(AnalyticsErrorCategory.SCOPE_DENIED, assertIs<GrantResult.Refused>(grant(GoogleSignInResult.SignedIn(left))).category)
+        val expired = AppError.Refused(AppError.Refused.Reason.GOOGLE_SESSION_EXPIRED)
+        assertIs<GrantResult.SignInNeeded>(grant(GoogleSignInResult.Failed(UiText.Plain("Expired"), expired)))
+        val offline = grant(GoogleSignInResult.Failed(UiText.Plain("Offline"), AppError.Network()))
+        assertEquals(UiText.Plain("Offline"), assertIs<GrantResult.Refused>(offline).message)
+    }
+
+    @Test
     fun theBannerFollowsTheAccount() = demoTest {
         val access = koin.get<FirebaseAccess>()
         assertNull(access.observeIssue(NORTHWIND).first())
         useGoogleLogin()
-        koin.get<PreferenceStore>().set(PreferenceKeys.expiredGoogleLoginIds, setOf("login"))
+        koin.get<PreferenceStore>().set(PreferenceKeys.expiredGoogleLoginIds, setOf(FAKE_GOOGLE_LOGIN_ID))
         access.observeIssue(NORTHWIND).until { it == AccountIssue.SIGN_IN_EXPIRED }
         koin.get<SecretStore>().delete(SecretKeys.credentials(NORTHWIND))
         access.observeIssue(NORTHWIND).until { it == AccountIssue.MISSING_CREDENTIALS }
