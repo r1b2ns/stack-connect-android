@@ -69,6 +69,12 @@ class SettingsViewModelTest {
         app.flags[FeatureFlag.FULL_BACKUP] = true
         runCurrent()
         assertTrue(viewModel.state.value.hasBackup)
+        app.flags[FeatureFlag.TIP_JAR] = false
+        runCurrent()
+        assertFalse(viewModel.state.value.hasTipJar)
+        app.flags[FeatureFlag.TIP_JAR] = true
+        runCurrent()
+        assertTrue(viewModel.state.value.hasTipJar)
     }
 
     @Test

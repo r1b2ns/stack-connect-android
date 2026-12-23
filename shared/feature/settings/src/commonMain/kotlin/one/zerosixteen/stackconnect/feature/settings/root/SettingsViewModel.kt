@@ -69,6 +69,7 @@ internal data class SettingsState(
     val usesDynamicColor: Boolean = false,
     val hasAudit: Boolean = false,
     val hasBackup: Boolean = false,
+    val hasTipJar: Boolean = false,
     val lastBackup: Instant? = null,
     val dialog: SettingsDialog? = null,
 )
@@ -121,6 +122,7 @@ internal class SettingsViewModel(
             lock = lockStatus,
             hasAudit = values.isEnabled(FeatureFlag.NETWORK_AUDIT),
             hasBackup = values.isEnabled(FeatureFlag.FULL_BACKUP),
+            hasTipJar = values.isEnabled(FeatureFlag.TIP_JAR),
             dialog = open,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(KEEP_MILLIS), SettingsState())

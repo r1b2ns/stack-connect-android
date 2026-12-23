@@ -174,7 +174,7 @@ internal fun SettingsScreen(
             if (state.hasBackup) Backup(state.lastBackup, actions)
             if (canUseDynamicColor) Appearance(state, actions)
             SystemSection(system, actions)
-            About(actions)
+            About(state.hasTipJar, actions)
             Data(actions.onAskDeleteAll)
             Text(
                 stringResource(Res.string.stackconnect_v, app.versionName, app.versionCode.toString()),
@@ -419,17 +419,21 @@ private fun SystemSection(system: SystemPages, actions: SettingsActions) {
 }
 
 @Composable
-private fun About(actions: SettingsActions) = Section(Res.string.about) {
-    PlaceRow(Res.string.support_the_project, StackIcons.FavoriteFilled, TileColors.pink, RowPosition(0, 4)) {
-        actions.onOpen(SettingsPlace.TIP_JAR)
+private fun About(hasTipJar: Boolean, actions: SettingsActions) = Section(Res.string.about) {
+    val first = if (hasTipJar) 1 else 0
+    val count = first + 3
+    if (hasTipJar) {
+        PlaceRow(Res.string.support_the_project, StackIcons.FavoriteFilled, TileColors.pink, RowPosition(0, count)) {
+            actions.onOpen(SettingsPlace.TIP_JAR)
+        }
     }
-    PlaceRow(Res.string.github, StackIcons.Code, TileColors.purple, RowPosition(1, 4), isExternal = true) {
+    PlaceRow(Res.string.github, StackIcons.Code, TileColors.purple, RowPosition(first, count), isExternal = true) {
         actions.onOpen(SettingsPlace.GITHUB)
     }
-    PlaceRow(Res.string.license, StackIcons.DescriptionFilled, TileColors.gray, RowPosition(2, 4)) {
+    PlaceRow(Res.string.license, StackIcons.DescriptionFilled, TileColors.gray, RowPosition(first + 1, count)) {
         actions.onOpen(SettingsPlace.LICENSE)
     }
-    PlaceRow(Res.string.android_open_source_licenses, StackIcons.MenuBookFilled, TileColors.gray, RowPosition(3, 4)) {
+    PlaceRow(Res.string.android_open_source_licenses, StackIcons.MenuBookFilled, TileColors.gray, RowPosition(first + 2, count)) {
         actions.onOpen(SettingsPlace.OPEN_SOURCE)
     }
 }
@@ -478,6 +482,7 @@ internal val previewSettings = SettingsState(
     lock = AppLockStatus(isLoaded = true, isEnabled = true, isLocked = false),
     hasAudit = true,
     hasBackup = true,
+    hasTipJar = true,
     lastBackup = Instant.fromEpochSeconds(1_780_000_000),
 )
 
