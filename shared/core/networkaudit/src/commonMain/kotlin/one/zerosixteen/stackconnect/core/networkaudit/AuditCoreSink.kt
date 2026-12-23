@@ -31,30 +31,60 @@ internal fun NetworkAuditEntry.toExchange() = AuditExchange(
     responseBodyLength = responseSizeBytes.toLong(),
     httpVersion = httpVersion?.uppercase()?.removeSuffix(".0")?.let { if (it == "HTTP/1") "HTTP/1.0" else it },
     errorDescription = error,
-    origin = AuditOperationCatalog.title(operation),
+    origin = AuditOperationCatalog.title(operation, codeHostName),
     purpose = AuditOperationCatalog.purpose(operation),
 )
 
+private val NetworkAuditEntry.codeHostName: String?
+    get() = if (AuditOperationCatalog.isCodeHost(
+            operation,
+        )
+    ) {
+        AuditUrl.of(url).let { AuditHostCatalog.codeHostName(it.host, it.path) }
+    } else {
+        null
+    }
+
 internal fun NetworkAuditEntry.toAnnotations(): AuditAnnotations {
     val isAppleSignIn = operation.startsWith("apple_id.") || AuditUrl.of(url).host.equals("idmsa.apple.com", ignoreCase = true)
+    val isCodeHost = AuditOperationCatalog.isCodeHost(operation)
     val expiry = tokenExpiresAtMs?.let(Instant::fromEpochMilliseconds)
     return AuditAnnotations(
         category = when (provider) {
             NetworkAuditProvider.APPLE_API, NetworkAuditProvider.APPLE_WEB_SESSION -> AuditCategory.APPLE
             NetworkAuditProvider.GOOGLE_PLAY, NetworkAuditProvider.GOOGLE_OAUTH, NetworkAuditProvider.FIREBASE -> AuditCategory.GOOGLE
-            NetworkAuditProvider.OTHER -> null
+            NetworkAuditProvider.OTHER -> if (isCodeHost) AuditCategory.CODE else null
         },
         credential = when (credentialKind) {
-            NetworkAuditCredentialKind.ASC_JWT -> CredentialHint.Known(AuditCredentialKind.APP_STORE_CONNECT_JWT, expiry)
-            NetworkAuditCredentialKind.GOOGLE_ACCESS_TOKEN -> CredentialHint.Known(AuditCredentialKind.GOOGLE_ACCESS_TOKEN, expiry)
-            NetworkAuditCredentialKind.APPLE_SESSION_COOKIE -> CredentialHint.Known(AuditCredentialKind.APPLE_SESSION_COOKIE, null)
-            NetworkAuditCredentialKind.OAUTH_ASSERTION -> CredentialHint.Known(AuditCredentialKind.OAUTH_ASSERTION, null)
-            NetworkAuditCredentialKind.UNAUTHENTICATED -> CredentialHint.Unauthenticated
+            NetworkAuditCredentialKind.ASC_JWT -> {
+                CredentialHint.Known(AuditCredentialKind.APP_STORE_CONNECT_JWT, expiry)
+            }
+
+            NetworkAuditCredentialKind.GOOGLE_ACCESS_TOKEN -> {
+                // The core has one kind for every bearer that is not a JWT.
+                if (isCodeHost) {
+                    CredentialHint.Known(AuditCredentialKind.ACCESS_TOKEN, null)
+                } else {
+                    CredentialHint.Known(AuditCredentialKind.GOOGLE_ACCESS_TOKEN, expiry)
+                }
+            }
+
+            NetworkAuditCredentialKind.APPLE_SESSION_COOKIE -> {
+                CredentialHint.Known(AuditCredentialKind.APPLE_SESSION_COOKIE, null)
+            }
+
+            NetworkAuditCredentialKind.OAUTH_ASSERTION -> {
+                CredentialHint.Known(AuditCredentialKind.OAUTH_ASSERTION, null)
+            }
+
+            NetworkAuditCredentialKind.UNAUTHENTICATED -> {
+                CredentialHint.Unauthenticated
+            }
         },
         requestBodyState = requestBodyState.toBodyState(),
         responseBodyState = responseBodyState.toBodyState(),
         operation = operation,
-        parentOrigin = parentOperation?.let(AuditOperationCatalog::title),
+        parentOrigin = parentOperation?.let { AuditOperationCatalog.title(it, codeHostName) },
         attempt = attempt.toInt(),
         coreAccountId = accountId,
         extraSecretFields = if (isAppleSignIn) AuditSecretMasker.appleSignInFields else emptySet(),

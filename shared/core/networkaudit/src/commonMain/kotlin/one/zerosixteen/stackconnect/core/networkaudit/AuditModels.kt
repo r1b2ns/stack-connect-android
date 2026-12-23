@@ -137,6 +137,10 @@ enum class AuditCredentialKind {
     @SerialName("oauthAssertion")
     OAUTH_ASSERTION,
 
+    /** The token of a code host. It lives for months, so it never leaves the app unmasked. */
+    @SerialName("accessToken")
+    ACCESS_TOKEN,
+
     @SerialName("other")
     OTHER,
     ;

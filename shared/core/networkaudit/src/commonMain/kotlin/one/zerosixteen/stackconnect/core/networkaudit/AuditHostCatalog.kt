@@ -30,6 +30,7 @@ object AuditHostCatalog {
 
     val relay = Entry(AuditCategory.CODE, Res.string.stackconnect_push_service_shows_your_ci)
 
+    private val gitHub = Entry(AuditCategory.CODE, Res.string.github_api_your_repositories_actions)
     private val gitLab = Entry(AuditCategory.CODE, Res.string.gitlab_api_your_projects_pipelines_and)
     private val azureDevOps = Entry(AuditCategory.CODE, Res.string.azure_devops_api_your_repositories)
     private val analytics = Entry(AuditCategory.TELEMETRY, Res.string.stackconnect_analytics_screens_visited)
@@ -60,7 +61,8 @@ object AuditHostCatalog {
         "update.crashlytics.com" to crashlytics,
         "firebaseinstallations.googleapis.com" to Entry(AuditCategory.TELEMETRY, Res.string.firebase_installation_id_used_by),
         "firebaseremoteconfigrealtime.googleapis.com" to appRemoteConfig,
-        "api.github.com" to Entry(AuditCategory.CODE, Res.string.github_api_your_repositories_actions),
+        "api.github.com" to gitHub,
+        "uploads.github.com" to gitHub,
         "gitlab.com" to gitLab,
         "dev.azure.com" to azureDevOps,
     )
@@ -95,10 +97,23 @@ object AuditHostCatalog {
                 gitLab
             }
 
+            // GitHub on a server of its own.
+            "/api/v3/" in path || path.endsWith("/api/graphql") -> {
+                gitHub
+            }
+
             else -> {
                 domains.firstOrNull { (domain, _) -> ".$name".endsWith(domain) }?.second
                     ?: Entry(AuditCategory.OTHER, Res.string.a_destination_outside_the_services_above)
             }
         }
+    }
+
+    /** The name of the code host behind an address, `null` for storage it redirects to and for any other service. */
+    fun codeHostName(host: String, path: String): String? = when (entry(host, path)) {
+        gitHub -> "GitHub"
+        gitLab -> "GitLab"
+        azureDevOps -> "Azure DevOps"
+        else -> null
     }
 }
