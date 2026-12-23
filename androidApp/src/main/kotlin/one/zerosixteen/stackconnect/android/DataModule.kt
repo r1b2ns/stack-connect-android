@@ -32,6 +32,7 @@ import one.zerosixteen.stackconnect.core.sync.SyncService
 import one.zerosixteen.stackconnect.core.sync.WorkSyncScheduler
 import one.zerosixteen.stackconnect.core.sync.data.AnalyticsReportStore
 import one.zerosixteen.stackconnect.core.sync.data.ProjectPhotoStore
+import one.zerosixteen.stackconnect.feature.now.homescreen.HomeScreenKeeper
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.module.Module
 import org.koin.core.scope.Scope
@@ -95,6 +96,7 @@ private class AppDataWork(koin: Scope) : DataStartup.Work {
     private val pushDevice = koin.get<PushDevice>()
     private val pushEntitlements = koin.get<RelayPushEntitlements>()
     private val billing = koin.get<BillingStartup>()
+    private val homeScreen = koin.get<HomeScreenKeeper>()
     private val isAppActive = koin.get<AppForeground>().isActive
 
     override fun onStart() {
@@ -103,6 +105,7 @@ private class AppDataWork(koin: Scope) : DataStartup.Work {
         pushEntitlements.start()
         pushDevice.start(isAppActive)
         billing.start(isAppActive)
+        homeScreen.start(isAppActive)
     }
 
     override fun onForeground() {

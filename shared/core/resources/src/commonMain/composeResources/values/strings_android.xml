@@ -458,6 +458,8 @@
     <string name="android_now_minutes_chart">Users in each of the last 30 minutes, %1$s now</string>
     <string name="android_now_syncing">Syncing %1$d of %2$d</string>
     <string name="android_now_crash">Crash</string>
+    <string name="android_widget_tap_to_choose">Tap to choose a project</string>
+    <string name="android_shortcut_app_gone">This app is no longer in StackConnect</string>
     <!-- End of Now -->
 
     <!-- Payments -->

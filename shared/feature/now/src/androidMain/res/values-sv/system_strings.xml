@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Written by tools/localization/system_strings.py. Do not edit. -->
+<resources>
+    <string name="widget_in_review">Under granskning</string>
+    <string name="widget_in_review_about">Appar som väntar på granskning i App Store eller Google Play.</string>
+    <string name="widget_awaiting_release">Väntar på släpp</string>
+    <string name="widget_awaiting_release_about">Godkända versioner och stegvisa lanseringar.</string>
+    <string name="widget_recent_reviews">Senaste recensioner</string>
+    <string name="widget_recent_reviews_about">De senaste kundrecensionerna för dina appar.</string>
+    <string name="widget_realtime">Användare i realtid</string>
+    <string name="widget_realtime_about">Användare de senaste 30 minuterna i ett Firebase-projekt.</string>
+    <string name="widget_active_users">Aktiva användare</string>
+    <string name="widget_active_users_about">Dagliga, veckovisa och månatliga aktiva användare i ett Firebase-projekt.</string>
+    <string name="widget_stability">Stabilitet</string>
+    <string name="widget_stability_about">Kraschfria användare i ett Firebase-projekt.</string>
+</resources>

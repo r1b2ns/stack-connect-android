@@ -5,6 +5,8 @@ plugins {
 }
 
 kotlin {
+    // The texts, pictures and settings of the widgets of the home screen.
+    android { androidResources { enable = true } }
     sourceSets {
         commonMain.dependencies {
             implementation(projects.shared.core.appstoreui)
@@ -17,6 +19,19 @@ kotlin {
             implementation(projects.shared.core.providers)
             implementation(projects.shared.core.rustcore)
             implementation(projects.shared.core.sync)
+        }
+        androidMain.dependencies {
+            implementation(libs.androidx.activity.compose)
+            implementation(libs.androidx.core.ktx)
+            implementation(libs.androidx.glance.appwidget)
+            implementation(libs.androidx.glance.material3)
+            implementation(libs.coil.compose)
+            implementation(libs.koin.android)
+        }
+        getByName("androidHostTest").dependencies {
+            implementation(libs.androidx.glance.testing)
+            implementation(libs.androidx.test.core)
+            implementation(libs.robolectric)
         }
         getByName("desktopTest").dependencies {
             // The screens are tested on the services of the demo, which keep the rules of the real ones.

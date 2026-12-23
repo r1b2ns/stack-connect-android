@@ -20,6 +20,7 @@ import one.zerosixteen.stackconnect.feature.billing.billingFeatureModule
 import one.zerosixteen.stackconnect.feature.code.codeModule
 import one.zerosixteen.stackconnect.feature.firebase.firebaseModule
 import one.zerosixteen.stackconnect.feature.googleplay.googlePlayModule
+import one.zerosixteen.stackconnect.feature.now.homescreen.homeScreenModule
 import one.zerosixteen.stackconnect.feature.now.nowModule
 import one.zerosixteen.stackconnect.feature.onboarding.onboardingModule
 import one.zerosixteen.stackconnect.feature.projects.projectsModule
@@ -71,7 +72,7 @@ class StackConnectApplication : Application(), Configuration.Provider {
             androidContext(this@StackConnectApplication)
             modules(
                 listOf(commonModule, providersModule, syncModule, deliveriesModule, backupModule, dataModule, appModule, shellModule) +
-                    listOf(pushModule, billingModule, pushAppModule) + featureModules + buildTypeModules,
+                    listOf(pushModule, billingModule, pushAppModule, homeScreenModule) + featureModules + buildTypeModules,
             )
         }
     }

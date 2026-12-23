@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Written by tools/localization/system_strings.py. Do not edit. -->
+<resources>
+    <string name="widget_in_review">審査中</string>
+    <string name="widget_in_review_about">App Store または Google Play の審査待ちのアプリ。</string>
+    <string name="widget_awaiting_release">リリース待ち</string>
+    <string name="widget_awaiting_release_about">承認済みのリリースと段階的な公開。</string>
+    <string name="widget_recent_reviews">最近のレビュー</string>
+    <string name="widget_recent_reviews_about">すべてのアプリの最新カスタマーレビュー。</string>
+    <string name="widget_realtime">リアルタイムユーザー</string>
+    <string name="widget_realtime_about">Firebase プロジェクトの過去 30 分間のユーザー。</string>
+    <string name="widget_active_users">アクティブユーザー</string>
+    <string name="widget_active_users_about">Firebase プロジェクトの日次・週次・月次アクティブユーザー。</string>
+    <string name="widget_stability">安定性</string>
+    <string name="widget_stability_about">Firebase プロジェクトのクラッシュフリーユーザー。</string>
+</resources>

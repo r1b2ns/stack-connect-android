@@ -3,6 +3,7 @@ package one.zerosixteen.stackconnect.feature.now.common
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.layout.layout
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.channels.Channel
@@ -16,6 +17,7 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
@@ -59,6 +61,8 @@ import one.zerosixteen.stackconnect.core.resources.ok
 import one.zerosixteen.stackconnect.core.sync.SyncMode
 import one.zerosixteen.stackconnect.core.sync.SyncRequest
 import one.zerosixteen.stackconnect.core.sync.SyncService
+import one.zerosixteen.stackconnect.feature.now.home.HomeScreen
+import one.zerosixteen.stackconnect.feature.now.homescreen.HomeScreen
 import one.zerosixteen.stackconnect.feature.now.route
 import org.jetbrains.compose.resources.stringResource
 
@@ -156,16 +160,21 @@ internal class WidgetRefresher(
     private val numbers: FirebaseNumbersRepository,
     layouts: NowLayoutStore,
     home: HomeWidgetStore,
+    homeScreen: HomeScreen?,
     private val connectivity: Connectivity,
 ) {
     /** The projects that a widget follows come first, and only their numbers are read. */
-    private val pinned: Flow<Pinned> = combine(layouts.layout, home.widgets) { layout, widgets ->
+    private val pinned: Flow<Pinned> = combine(
+        layouts.layout,
+        home.widgets,
+        homeScreen?.followedProjects ?: flowOf(emptySet()),
+    ) { layout, widgets, onHomeScreen ->
         val now = layout.widgets.filter { it.target is NowWidgetTarget.FirebaseProject }
         val targets = now.groupBy({ it.kind }, { it.target as NowWidgetTarget.FirebaseProject })
         val ofHome = widgets.mapNotNull { it.firebaseProject }.map { NowWidgetTarget.FirebaseProject(it.accountId, it.projectId) }
         Pinned(
             config = targets[NowWidgetKind.REMOTE_CONFIG].orEmpty().toSet(),
-            numbers = (targets.filterKeys { it != NowWidgetKind.REMOTE_CONFIG }.values.flatten() + ofHome).toSet(),
+            numbers = (targets.filterKeys { it != NowWidgetKind.REMOTE_CONFIG }.values.flatten() + ofHome + onHomeScreen).toSet(),
         )
     }.distinctUntilChanged()
 

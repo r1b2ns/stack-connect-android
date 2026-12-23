@@ -12,6 +12,9 @@ python3 -m unittest discover -s tools/localization
 
 Running it twice changes nothing. Never edit a generated `strings.xml`.
 
+`system_strings.py` then copies the few texts that Android itself shows, in the launcher and in the widget picker, to
+Android resources: the system cannot read Compose resources.
+
 ## Files
 
 | File | Written by | What it holds |

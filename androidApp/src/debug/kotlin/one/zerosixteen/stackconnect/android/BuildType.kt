@@ -1,5 +1,6 @@
 package one.zerosixteen.stackconnect.android
 
+import android.content.ComponentName
 import android.content.Intent
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.first
@@ -50,8 +51,10 @@ import one.zerosixteen.stackconnect.core.security.OwnerCheck
 import one.zerosixteen.stackconnect.core.security.allowCapturesOfProtectedWindows
 import one.zerosixteen.stackconnect.core.sync.SyncService
 import one.zerosixteen.stackconnect.core.sync.data.AccountRepository
+import one.zerosixteen.stackconnect.feature.now.homescreen.HomeScreenOptions
 import one.zerosixteen.stackconnect.feature.onboarding.notices.NoticeOptions
 import one.zerosixteen.stackconnect.feature.onboarding.support.SupportKind
+import org.koin.android.ext.koin.androidContext
 import org.koin.core.Koin
 import org.koin.core.module.Module
 import org.koin.dsl.bind
@@ -70,6 +73,9 @@ class LaunchOptions {
 
     /** Shows this support sheet at once, in the demo only. Without it the demo asks for nothing. */
     var supportSheet: SupportKind? = null
+
+    /** The apps of the demo in the launcher, for a look at them. */
+    var showsShortcuts = false
 
     /** `expired` or `soon`: the first account of the demo came from a file with an end. */
     var accountExpiry: String? = null
@@ -102,6 +108,14 @@ val buildTypeModules: List<Module> = listOf(
             } else {
                 AppSession()
             }
+        }
+        single {
+            val options = get<LaunchOptions>()
+            HomeScreenOptions(
+                offersApps = !options.fakeData.isEnabled || options.showsShortcuts,
+                // The gallery of components has an icon too.
+                icon = ComponentName(androidContext(), MainActivity::class.java),
+            )
         }
         single { StoredFlagOverrides(get(), get(ApplicationScope)) }
         single { DebugFlagOverrides(get<StoredFlagOverrides>().values, get(ApplicationScope)) } bind FlagOverrides::class
@@ -160,7 +174,7 @@ val buildTypeModules: List<Module> = listOf(
 
 /**
  * `--es StackFakeData YES`, with it `--es StackFakeShowOnboarding YES`, `--es StackFakeSupportSheet tipJar`,
- * `--es StackFakeAppLock YES`, `--es StackAllowCaptures YES`, and always `--ez featureFlag.codeFeed false`.
+ * `--es StackFakeShortcuts YES`, `--es StackFakeAppLock YES`, `--es StackAllowCaptures YES`, and always `--ez featureFlag.codeFeed false`.
  */
 fun readLaunchOptions(intent: Intent, koin: Koin) {
     val switches = FakeDataMode.switches.mapNotNull { name -> intent.getStringExtra(name)?.let { name to it } }
@@ -177,6 +191,7 @@ fun readLaunchOptions(intent: Intent, koin: Koin) {
             showsTipCard = intent.getStringExtra("StackFakeTipCard")?.isYes() == true
         }
         options.accountExpiry = intent.getStringExtra("StackFakeAccountExpiry")
+        options.showsShortcuts = intent.getStringExtra("StackFakeShortcuts")?.isYes() == true
         options.supportSheet = intent.getStringExtra("StackFakeSupportSheet")?.let { name -> SupportKind.entries.find { it.raw == name } }
         if (intent.getStringExtra("StackAllowCaptures") != null) allowCapturesOfProtectedWindows()
         options.fakeAppLock = intent.getStringExtra("StackFakeAppLock")

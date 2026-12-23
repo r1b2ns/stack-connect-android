@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Written by tools/localization/system_strings.py. Do not edit. -->
+<resources>
+    <string name="widget_in_review">In beoordeling</string>
+    <string name="widget_in_review_about">Apps die wachten op beoordeling in de App Store of Google Play.</string>
+    <string name="widget_awaiting_release">Wacht op publicatie</string>
+    <string name="widget_awaiting_release_about">Goedgekeurde releases en gefaseerde uitrol.</string>
+    <string name="widget_recent_reviews">Recente recensies</string>
+    <string name="widget_recent_reviews_about">De nieuwste klantrecensies van je apps.</string>
+    <string name="widget_realtime">Realtime gebruikers</string>
+    <string name="widget_realtime_about">Gebruikers van de afgelopen 30 minuten van een Firebase-project.</string>
+    <string name="widget_active_users">Actieve gebruikers</string>
+    <string name="widget_active_users_about">Dagelijkse, wekelijkse en maandelijkse actieve gebruikers van een Firebase-project.</string>
+    <string name="widget_stability">Stabiliteit</string>
+    <string name="widget_stability_about">Crashvrije gebruikers van een Firebase-project.</string>
+</resources>

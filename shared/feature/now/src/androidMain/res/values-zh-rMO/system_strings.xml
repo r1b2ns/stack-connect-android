@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Written by tools/localization/system_strings.py. Do not edit. -->
+<resources>
+    <string name="widget_in_review">審查中</string>
+    <string name="widget_in_review_about">等待 App Store 或 Google Play 審查的 App。</string>
+    <string name="widget_awaiting_release">等待發佈</string>
+    <string name="widget_awaiting_release_about">已核准的版本與分階段發布。</string>
+    <string name="widget_recent_reviews">最近的評論</string>
+    <string name="widget_recent_reviews_about">所有 App 的最新顧客評價。</string>
+    <string name="widget_realtime">即時使用者</string>
+    <string name="widget_realtime_about">Firebase 專案過去 30 分鐘的使用者。</string>
+    <string name="widget_active_users">活躍使用者</string>
+    <string name="widget_active_users_about">Firebase 專案的每日、每週和每月活躍使用者。</string>
+    <string name="widget_stability">穩定性</string>
+    <string name="widget_stability_about">Firebase 專案的無當機使用者。</string>
+</resources>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Written by tools/localization/system_strings.py. Do not edit. -->
+<resources>
+    <string name="widget_in_review">Em análise</string>
+    <string name="widget_in_review_about">Apps aguardando revisão na App Store ou no Google Play.</string>
+    <string name="widget_awaiting_release">Aguardando lançamento</string>
+    <string name="widget_awaiting_release_about">Versões aprovadas e lançamentos graduais.</string>
+    <string name="widget_recent_reviews">Comentários recentes</string>
+    <string name="widget_recent_reviews_about">As avaliações mais recentes dos seus apps.</string>
+    <string name="widget_realtime">Usuários em tempo real</string>
+    <string name="widget_realtime_about">Usuários dos últimos 30 minutos de um projeto do Firebase.</string>
+    <string name="widget_active_users">Usuários ativos</string>
+    <string name="widget_active_users_about">Usuários ativos diários, semanais e mensais de um projeto do Firebase.</string>
+    <string name="widget_stability">Estabilidade</string>
+    <string name="widget_stability_about">Usuários sem falhas de um projeto do Firebase.</string>
+</resources>

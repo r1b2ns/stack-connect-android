@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <application>
+        <!-- The widgets of the home screen, in the order of the picker. Launchers keep these names. -->
+        <receiver
+            android:name=".homescreen.InReviewReceiver"
+            android:exported="true"
+            android:label="@string/widget_in_review">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_in_review" />
+        </receiver>
+
+        <receiver
+            android:name=".homescreen.AwaitingReleaseReceiver"
+            android:exported="true"
+            android:label="@string/widget_awaiting_release">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_awaiting_release" />
+        </receiver>
+
+        <receiver
+            android:name=".homescreen.RecentReviewsReceiver"
+            android:exported="true"
+            android:label="@string/widget_recent_reviews">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_recent_reviews" />
+        </receiver>
+
+        <receiver
+            android:name=".homescreen.RealtimeReceiver"
+            android:exported="true"
+            android:label="@string/widget_realtime">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_realtime" />
+        </receiver>
+
+        <receiver
+            android:name=".homescreen.ActiveUsersReceiver"
+            android:exported="true"
+            android:label="@string/widget_active_users">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_active_users" />
+        </receiver>
+
+        <receiver
+            android:name=".homescreen.StabilityReceiver"
+            android:exported="true"
+            android:label="@string/widget_stability">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_stability" />
+        </receiver>
+
+        <!-- The launcher opens it. It looks at the widget it is given: another app can do nothing with it. -->
+        <activity
+            android:name=".homescreen.WidgetSettingsActivity"
+            android:exported="true"
+            android:theme="@android:style/Theme.Material.Light.NoActionBar">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>
