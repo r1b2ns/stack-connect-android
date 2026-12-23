@@ -46,15 +46,18 @@ android {
 
 dependencies {
     implementation(projects.shared.core.analytics)
+    implementation(projects.shared.core.backup)
     implementation(projects.shared.core.common)
     implementation(projects.shared.core.database)
     implementation(projects.shared.core.flags)
     implementation(projects.shared.core.model)
     implementation(projects.shared.core.preferences)
+    implementation(projects.shared.core.providers)
     implementation(projects.shared.core.resources)
     implementation(projects.shared.core.rustcore)
     implementation(projects.shared.core.secrets)
     implementation(projects.shared.core.security)
+    implementation(projects.shared.core.sync)
     implementation(projects.shared.feature.shell)
     debugImplementation(projects.shared.core.fakedata)
     debugImplementation(projects.shared.core.designsystem)
@@ -67,5 +70,6 @@ dependencies {
     testImplementation(kotlin("test-junit"))
     testImplementation(libs.junit)
     testImplementation(libs.koin.test)
+    testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.robolectric)
 }

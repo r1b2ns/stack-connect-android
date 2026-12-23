@@ -25,6 +25,7 @@ class AppStartup(
     private val appInfo: AppInfo,
     private val remoteFlags: RemoteFlagSource,
     private val tasks: List<StartupTask>,
+    private val data: () -> DataStartup,
 ) {
     private val isStarted = AtomicBoolean()
 
@@ -35,6 +36,8 @@ class AppStartup(
             // Loads the native library.
             withContext(dispatchers.io) { installCoreLogger(appInfo.isDebug) }
             tasks.forEach { it.run() }
+            // Built here, off the main thread: it opens the database.
+            data().start()
             StackLog.tag("App").i { "Started ${appInfo.versionName} (${appInfo.versionCode})" }
         }
     }

@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.map
 class AppForeground : Application.ActivityLifecycleCallbacks {
     private val started = MutableStateFlow(0)
     val isActive = started.map { it > 0 }
+    val isActiveNow: Boolean get() = started.value > 0
 
     override fun onActivityStarted(activity: Activity) {
         started.value++

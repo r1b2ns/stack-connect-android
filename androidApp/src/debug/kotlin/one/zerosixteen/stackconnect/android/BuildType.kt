@@ -5,14 +5,23 @@ import kotlinx.coroutines.runBlocking
 import one.zerosixteen.stackconnect.core.analytics.AnalyticsSender
 import one.zerosixteen.stackconnect.core.analytics.LogAnalyticsSender
 import one.zerosixteen.stackconnect.core.common.ApplicationScope
+import one.zerosixteen.stackconnect.core.fakedata.FakeAppStoreRatings
+import one.zerosixteen.stackconnect.core.fakedata.FakeCatalog
+import one.zerosixteen.stackconnect.core.fakedata.FakeClock
+import one.zerosixteen.stackconnect.core.fakedata.FakeCoreConnector
 import one.zerosixteen.stackconnect.core.fakedata.FakeDataMode
 import one.zerosixteen.stackconnect.core.fakedata.FakeDataSeeder
 import one.zerosixteen.stackconnect.core.flags.DebugFlagOverrides
 import one.zerosixteen.stackconnect.core.flags.FeatureFlag
 import one.zerosixteen.stackconnect.core.flags.FlagOverrides
 import one.zerosixteen.stackconnect.core.flags.StoredFlagOverrides
+import one.zerosixteen.stackconnect.core.network.AppStoreRatings
+import one.zerosixteen.stackconnect.core.network.HttpClientFactory
+import one.zerosixteen.stackconnect.core.network.LookupAppStoreRatings
 import one.zerosixteen.stackconnect.core.preferences.PreferenceKeys
 import one.zerosixteen.stackconnect.core.preferences.PreferenceStore
+import one.zerosixteen.stackconnect.core.providers.CoreConnector
+import one.zerosixteen.stackconnect.core.providers.RustCoreConnector
 import one.zerosixteen.stackconnect.core.resources.UiText
 import one.zerosixteen.stackconnect.core.security.AndroidOwnerAuthenticator
 import one.zerosixteen.stackconnect.core.security.AppLockOptions
@@ -22,6 +31,7 @@ import org.koin.core.Koin
 import org.koin.core.module.Module
 import org.koin.dsl.bind
 import org.koin.dsl.module
+import kotlin.time.Clock
 
 /** What the launch intent asked for. Only the first launch of a process counts: use `am start -S`. */
 class LaunchOptions {
@@ -48,6 +58,7 @@ val buildTypeModules: List<Module> = listOf(
                 AppSession(
                     databaseName = "fakedata.db",
                     preferencesName = "fakedata.preferences_pb",
+                    filesFolder = "fakedata/",
                     keepsSecrets = false,
                     usesFirebase = false,
                     flagDefaults = mapOf(FeatureFlag.GOOGLE_PLAY_RELEASE_WRITES to true),
@@ -59,6 +70,18 @@ val buildTypeModules: List<Module> = listOf(
         single { StoredFlagOverrides(get(), get(ApplicationScope)) }
         single { DebugFlagOverrides(get<StoredFlagOverrides>().values, get(ApplicationScope)) } bind FlagOverrides::class
         single<AnalyticsSender> { LogAnalyticsSender() }
+        single { FakeCatalog(get<LaunchOptions>().fakeData, FakeClock(get<Clock>().now())) }
+        single<CoreConnector> {
+            val mode = get<LaunchOptions>().fakeData
+            if (mode.isEnabled) FakeCoreConnector(get(), mode, get()) else get<RustCoreConnector>()
+        }
+        single<AppStoreRatings> {
+            if (get<LaunchOptions>().fakeData.isEnabled) {
+                FakeAppStoreRatings(get())
+            } else {
+                LookupAppStoreRatings(get<HttpClientFactory>().create())
+            }
+        }
         single<StartupTask> {
             StartupTask {
                 val mode = get<LaunchOptions>().fakeData

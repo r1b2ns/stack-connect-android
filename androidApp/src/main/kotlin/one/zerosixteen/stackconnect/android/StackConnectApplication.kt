@@ -1,20 +1,45 @@
 package one.zerosixteen.stackconnect.android
 
 import android.app.Application
+import androidx.work.Configuration
+import one.zerosixteen.stackconnect.core.backup.backupModule
 import one.zerosixteen.stackconnect.core.common.StackLog
 import one.zerosixteen.stackconnect.core.common.commonModule
+import one.zerosixteen.stackconnect.core.providers.providersModule
+import one.zerosixteen.stackconnect.core.sync.SyncService
+import one.zerosixteen.stackconnect.core.sync.SyncWorkerFactory
+import one.zerosixteen.stackconnect.core.sync.syncModule
 import one.zerosixteen.stackconnect.feature.shell.shellModule
+import org.koin.android.ext.android.get
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.context.startKoin
 
-class StackConnectApplication : Application() {
+class StackConnectApplication : Application(), Configuration.Provider {
+    /** Set here and not by androidx.startup: the workers need the parts of the app. */
+    override val workManagerConfiguration: Configuration
+        get() = Configuration
+            .Builder()
+            .setWorkerFactory(
+                SyncWorkerFactory(
+                    service = {
+                        // A worker can be the first thing the process does.
+                        get<AppStartup>().start()
+                        get<SyncService>()
+                    },
+                    isAppVisible = { get<AppForeground>().isActiveNow },
+                ),
+            ).build()
+
     override fun onCreate() {
         super.onCreate()
         StackLog.configure(BuildConfig.DEBUG)
         // Nothing is created here: a debug launch still has to say which data it wants (see AppStartup).
         startKoin {
             androidContext(this@StackConnectApplication)
-            modules(listOf(commonModule, appModule, shellModule) + buildTypeModules)
+            modules(
+                listOf(commonModule, providersModule, syncModule, backupModule, dataModule, appModule, shellModule) +
+                    buildTypeModules,
+            )
         }
     }
 }

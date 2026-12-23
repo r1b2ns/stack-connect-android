@@ -93,6 +93,6 @@ val appModule: Module = module {
     single {
         // Created with the app, not with the first event: until it has read the user's choice, Firebase collects nothing.
         get<AnalyticsService>()
-        AppStartup(get(ApplicationScope), get(), get(), get(), getAll())
+        AppStartup(get(ApplicationScope), get(), get(), get(), getAll(), data = { get<DataStartup>() })
     }
 }

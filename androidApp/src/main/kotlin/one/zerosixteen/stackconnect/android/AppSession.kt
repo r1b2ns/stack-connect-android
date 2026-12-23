@@ -7,6 +7,7 @@ import one.zerosixteen.stackconnect.core.flags.FeatureFlag
 data class AppSession(
     val databaseName: String = DATABASE_FILE_NAME,
     val preferencesName: String = "preferences.preferences_pb",
+    val filesFolder: String = "",
     val keepsSecrets: Boolean = true,
     val usesFirebase: Boolean = true,
     val flagDefaults: Map<FeatureFlag, Boolean> = emptyMap(),
