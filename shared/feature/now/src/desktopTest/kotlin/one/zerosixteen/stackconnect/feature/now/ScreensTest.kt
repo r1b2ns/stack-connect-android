@@ -8,6 +8,7 @@ import androidx.compose.ui.test.ComposeTimeoutException
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SkikoComposeUiTest
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
@@ -148,6 +149,13 @@ class ScreensTest {
             }
         }
     }
+
+    @Test
+    fun aReleaseWithoutADateShowsNone() =
+        screen(content = { WidgetList(ListSubject.Widget(NowWidgetKind.ATTENTION), navigator) }) {
+            waitFor("Not approved")
+            onAllNodes(hasText("99999", substring = true)).assertCountEquals(0)
+        }
 
     @Test
     fun withoutAccountsOneIsAdded() = screen(

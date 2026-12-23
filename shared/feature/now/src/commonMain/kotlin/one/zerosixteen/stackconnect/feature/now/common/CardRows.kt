@@ -89,6 +89,7 @@ import one.zerosixteen.stackconnect.core.resources.today_run_trigger_on_branch
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+import kotlin.time.Instant
 
 /** What the user can do with the items of a widget. Without [onOpen] they only show. */
 @Immutable
@@ -173,8 +174,8 @@ private fun EventRow(look: EventLook, card: NowCard, frame: RowFrame, isNew: Boo
 /** `App Store Connect · 5 minutes ago · 2 pushes` */
 @Composable
 private fun Origin(card: NowCard, note: UiText?) {
-    // Being signed out has no moment.
-    val time = card.date.takeIf { card.content !is NowCardContent.SignInRequired }?.ago(LocalNow.current)
+    // Nobody knows since when an account is signed out, and Google Play tells no dates.
+    val time = card.date.takeIf { it != Instant.DISTANT_PAST }?.ago(LocalNow.current)
     Text(
         listOfNotNull(card.source.provider.style.name, time, note?.asString()).joinToString(" · "),
         style = MaterialTheme.typography.bodySmall,
