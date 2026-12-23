@@ -236,4 +236,29 @@ class NowFeedTest {
         val ended = feed(data, sync = sync.copy(isSyncing = false)).accounts.associate { it.account.id to it.state }
         assertEquals(NowAccount.State.FAILED, ended[APPLE])
     }
+
+    /** The board says how many of the cards it shows are new. */
+    @Test
+    fun onlyWhatTheBoardShowsIsCountedAsNew() {
+        val failed = (1..6).map { run("$it", CodePipelineConclusion.FAILED, workflow = "Build $it") }
+        val feed = feed(data.copy(repositories = listOf(snapshot(*failed.toTypedArray()))), NowReadState(previousOpening = now - 1.days))
+        assertEquals(6, feed.newCardIds.size)
+        assertEquals(LIST_LIMIT, feed.newCount)
+    }
+
+    @Test
+    fun anAccountThatIsSigningInAgainHasNotFailed() {
+        val person = accounts.getValue(APPLE).copy(authMethod = AccountAuthMethod.APPLE_ID_SIGN_IN)
+        val reconnecting = data.copy(accounts = accounts + (APPLE to person), issues = mapOf(APPLE to AccountIssue.RECONNECTING))
+        val sync = NowSyncState(syncedAccountIds = setOf(APPLE), failedAccountIds = setOf(APPLE))
+        assertEquals(NowAccount.State.READY, feed(reconnecting, sync = sync).accounts.first { it.account.id == APPLE }.state)
+    }
+
+    @Test
+    fun theRunsOfTheLastDayAreInTheOrderTheyStarted() {
+        val long = run("1", CodePipelineConclusion.SUCCEEDED, minutesAgo = 5).copy(startedAt = now - 3.hours)
+        val short = run("2", CodePipelineConclusion.SUCCEEDED, minutesAgo = 60)
+        val rows = NowRowReaders.recentRuns(data.copy(repositories = listOf(snapshot(long, short))))
+        assertEquals(listOf("2" to short.startedAt, "1" to long.startedAt), rows.map { it.run.id to it.date })
+    }
 }

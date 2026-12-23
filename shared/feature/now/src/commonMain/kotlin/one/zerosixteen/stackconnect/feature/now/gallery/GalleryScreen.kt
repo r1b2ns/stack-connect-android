@@ -184,7 +184,7 @@ internal fun GalleryScreen(state: GalleryState, actions: GalleryActions, modifie
 
         is GalleryWindow.PickToAdd -> TargetPicker(
             open.kind,
-            entries.first { it.kind == open.kind }.targets,
+            entries.first { it.kind == open.kind }.targets.filter { !it.isGone },
             isRemoving = false,
             onPick = {
                 window = null
@@ -197,10 +197,7 @@ internal fun GalleryScreen(state: GalleryState, actions: GalleryActions, modifie
             open.kind,
             entries.first { it.kind == open.kind }.targets.filter { it.widgetId != null },
             isRemoving = true,
-            onPick = {
-                window = null
-                it.widgetId?.let { id -> actions.onRemove(open.kind, id) }
-            },
+            onPick = { window = it.widgetId?.let { id -> GalleryWindow.Remove(open.kind, id, it.option.name) } },
             onDismiss = { window = null },
         )
 

@@ -159,7 +159,7 @@ object NowRowReaders {
     /** What the number of the pipelines counts, the newest first. */
     fun recentRuns(data: NowData): List<PipelineRunRow> = CodeCards
         .recentRuns(data)
-        .map { (snapshot, run) -> PipelineRunRow(run, snapshot.repository, snapshot.accountId, run.endedAt ?: snapshot.fetchedAt) }
+        .map { (snapshot, run) -> PipelineRunRow(run, snapshot.repository, snapshot.accountId, run.startedAt ?: snapshot.fetchedAt) }
         .sortedWith(compareByDescending<PipelineRunRow> { it.date }.thenBy { it.id })
 
     /** The versions that crash the most, among those with enough users. */

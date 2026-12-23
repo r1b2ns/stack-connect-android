@@ -9,6 +9,7 @@ import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsParameterK
 import one.zerosixteen.stackconnect.core.fakedata.FakeDataMode
 import one.zerosixteen.stackconnect.core.model.HomeWidgetKind
 import one.zerosixteen.stackconnect.core.model.NowWidgetKind
+import one.zerosixteen.stackconnect.core.model.NowWidgetTarget
 import one.zerosixteen.stackconnect.core.model.ProviderType
 import one.zerosixteen.stackconnect.core.navigation.ConnectAccountRoute
 import one.zerosixteen.stackconnect.core.navigation.ConnectSource
@@ -257,5 +258,33 @@ class ViewModelsTest {
                 .let { accountHomeRoute(it.id, it.providerType) },
             home.routes.first(),
         )
+    }
+
+    @Test
+    fun aWidgetOfAProjectThatIsGoneCanStillBeRemoved() = demoTest {
+        koin.get<NowLayoutStore>().update { layout ->
+            with(NowLayouts) { layout.add(NowWidgetKind.PROJECT_SPOTLIGHT, NowWidgetTarget.Project("gone")) }
+        }
+        val model = keep(koin.get<GalleryViewModel> { parametersOf("toolbar") })
+        val entry = model.state
+            .until { !it.isLoading }
+            .groups
+            .flatMap { it.second }
+            .first { it.kind == NowWidgetKind.PROJECT_SPOTLIGHT }
+        assertTrue(entry.isOnNow)
+        assertEquals(listOf("gone"), entry.targets.filter { it.isGone }.map { it.option.name })
+        assertEquals(GalleryEntry.Status.CAN_ADD, entry.status)
+    }
+
+    @Test
+    fun aRefreshIsCountedWithItsResult() = demoTest {
+        val model = now()
+        model.loaded()
+        model.refresh()
+        val event = withTimeout(20.seconds) {
+            while (tracker.of(AnalyticsAction.REFRESH).isEmpty()) delay(5)
+            tracker.of(AnalyticsAction.REFRESH).single()
+        }
+        assertEquals("success".analytics, event[AnalyticsParameterKey.RESULT])
     }
 }

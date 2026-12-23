@@ -44,8 +44,8 @@ data class NowFeed(
 ) {
     val isEmpty: Boolean get() = sections.values.all { it.isEmpty() }
 
-    /** Those that came since the last opening and were not seen. */
-    val newCount: Int get() = newCardIds.size
+    /** Those that came since the last opening and were not seen, of the ones the board shows. */
+    val newCount: Int get() = sections.entries.sumOf { (section, cards) -> cards.take(section.limit).count { it.id in newCardIds } }
 
     /** All of them; the board shows the first ones. */
     fun cards(section: NowSection): List<NowCard> = sections[section].orEmpty()
@@ -87,8 +87,14 @@ data class NowFeed(
 
         private fun state(account: AccountModel, data: NowData, sync: NowSyncState): NowAccount.State = when {
             account.login != null && data.issues[account.id].needsSignIn -> NowAccount.State.SIGN_IN_REQUIRED
+
             sync.isSyncing && account.id !in sync.syncedAccountIds -> NowAccount.State.FIRST_LOAD
+
+            // Its password is being used again: the banner says so.
+            account.login != null && data.issues[account.id] == AccountIssue.RECONNECTING -> NowAccount.State.READY
+
             !sync.isSyncing && account.id in sync.failedAccountIds -> NowAccount.State.FAILED
+
             else -> NowAccount.State.READY
         }
 

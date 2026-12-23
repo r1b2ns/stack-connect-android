@@ -59,8 +59,9 @@ internal data class GalleryEntry(
     val isOnNow: Boolean get() = widgetId != null || targets.any { it.widgetId != null }
 }
 
+/** @param isGone a widget still follows it: it can only be removed */
 @Immutable
-internal data class GalleryTarget(val option: NowTargetOption, val widgetId: String?)
+internal data class GalleryTarget(val option: NowTargetOption, val widgetId: String?, val isGone: Boolean = false)
 
 @Immutable
 internal data class GalleryState(
@@ -96,8 +97,12 @@ internal class GalleryViewModel(
     }
 
     private fun entry(kind: NowWidgetKind, board: NowBoard, layout: NowWidgetLayout, providers: Set<ProviderType>): GalleryEntry {
-        val targets = board.targets(kind).map { option ->
+        val known = board.targets(kind).map { option ->
             GalleryTarget(option, layout.widgets.firstOrNull { it.kind == kind && it.target == option.target }?.id)
+        }
+        val targets = known + layout.widgets.filter { it.kind == kind }.mapNotNull { widget ->
+            val target = widget.target?.takeIf { target -> known.none { it.option.target == target } } ?: return@mapNotNull null
+            GalleryTarget(NowTargetOption(target, target.lastKnownName), widget.id, isGone = true)
         }
         val widgetId = layout.widgets.firstOrNull { it.kind == kind && !kind.pinsTarget }?.id
         val needsAccount = kind.providers.isNotEmpty() && kind.providers.none(providers::contains)
@@ -133,3 +138,9 @@ internal class GalleryViewModel(
     private fun action(action: AnalyticsAction, vararg details: Pair<String, String>) =
         tracker.track(AnalyticsEvent.action(action, result = null, screen, details.associate { it.first to it.second.analytics }))
 }
+
+private val NowWidgetTarget.lastKnownName: String
+    get() = when (this) {
+        is NowWidgetTarget.FirebaseProject -> projectId
+        is NowWidgetTarget.Project -> id
+    }

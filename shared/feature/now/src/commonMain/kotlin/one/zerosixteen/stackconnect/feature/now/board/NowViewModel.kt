@@ -70,7 +70,8 @@ internal data class NowState(
 ) {
     @Immutable
     data class Counts(val live: Int = 0, val attention: Int = 0, val new: Int = 0) {
-        val isQuiet: Boolean get() = live + attention + new == 0
+        /** Also with something new: that is only good news. */
+        val isQuiet: Boolean get() = live + attention == 0
     }
 
     val hasAccounts: Boolean get() = context.accounts.isNotEmpty()

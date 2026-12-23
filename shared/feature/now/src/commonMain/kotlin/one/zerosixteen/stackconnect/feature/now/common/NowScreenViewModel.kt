@@ -32,7 +32,9 @@ import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsScreen
 import one.zerosixteen.stackconnect.core.analytics.generated.SyncTrigger
 import one.zerosixteen.stackconnect.core.appstoreui.FeatureScreen
 import one.zerosixteen.stackconnect.core.appstoreui.FeatureViewModel
+import one.zerosixteen.stackconnect.core.common.AppError
 import one.zerosixteen.stackconnect.core.common.Connectivity
+import one.zerosixteen.stackconnect.core.common.Outcome
 import one.zerosixteen.stackconnect.core.designsystem.component.StackConfirmDialog
 import one.zerosixteen.stackconnect.core.designsystem.component.StackSnackbarState
 import one.zerosixteen.stackconnect.core.model.NowWidgetKind
@@ -40,6 +42,7 @@ import one.zerosixteen.stackconnect.core.model.NowWidgetTarget
 import one.zerosixteen.stackconnect.core.navigation.AccountsRoute
 import one.zerosixteen.stackconnect.core.navigation.Navigator
 import one.zerosixteen.stackconnect.core.navigation.Route
+import one.zerosixteen.stackconnect.core.now.NowAccount
 import one.zerosixteen.stackconnect.core.now.NowCard
 import one.zerosixteen.stackconnect.core.now.NowDestination
 import one.zerosixteen.stackconnect.core.now.analyticsValue
@@ -134,6 +137,12 @@ internal abstract class NowScreenViewModel(
             try {
                 dependencies.sync.sync(SyncRequest(SyncMode.FULL, SyncTrigger.MANUAL, screen)).join()
                 dependencies.refresher.refreshStale()
+                val accounts = dependencies.repository.snapshots
+                    .first()
+                    .board.feed.accounts
+                val hasFailed = dependencies.sync.state.value.lastRun
+                    ?.error != null || accounts.any { it.state == NowAccount.State.FAILED }
+                track(AnalyticsAction.REFRESH, if (hasFailed) Outcome.Failure(AppError.Unknown()) else Outcome.Success(Unit))
             } finally {
                 refreshing.value = false
             }

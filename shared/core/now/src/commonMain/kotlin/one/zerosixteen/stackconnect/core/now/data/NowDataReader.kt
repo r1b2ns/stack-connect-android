@@ -234,22 +234,23 @@ class NowDataReader(private val dependencies: NowDataDependencies) {
                     versionStability = read?.versionStability,
                     needsAccess = read?.needsAccess == true,
                     appStoreIds = apps
-                        .filter { it.bundleId in identifiers[FirebaseAppPlatform.IOS].orEmpty() }
+                        .filter { it.bundleId.lowercase() in identifiers[FirebaseAppPlatform.IOS].orEmpty() }
                         .mapTo(mutableSetOf()) { it.id },
                     playPackages = playApps
                         .map { it.app.packageName }
-                        .filterTo(mutableSetOf()) { it in identifiers[FirebaseAppPlatform.ANDROID].orEmpty() },
+                        .filterTo(mutableSetOf()) { it.lowercase() in identifiers[FirebaseAppPlatform.ANDROID].orEmpty() },
                     remoteConfig = services[ServiceSnapshotKey.remoteConfig(accountId, project.projectId)]
                         ?.decode(RemoteConfigSummary.serializer()),
                 )
             }.sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER, FirebaseProjectNumbers::name).thenBy { it.accountName })
     }
 
+    /** In lowercase: a bundle id may be written in two ways. */
     private suspend fun identifiers(accountId: String, projectId: String): Map<FirebaseAppPlatform, Set<String>> = caches
         .find(CacheTypes.firebaseApps, CacheIds.firebaseApps(accountId, projectId))
         ?.apps
         .orEmpty()
-        .groupBy({ it.platform }, { it.identifier })
+        .groupBy({ it.platform }, { it.identifier?.lowercase() })
         .mapValues { (_, identifiers) -> identifiers.filterNotNullTo(mutableSetOf()) }
 
     /** One this version cannot read is asked again. */
