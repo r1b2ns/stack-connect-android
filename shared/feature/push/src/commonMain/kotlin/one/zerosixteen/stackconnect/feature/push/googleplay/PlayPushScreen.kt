@@ -91,7 +91,7 @@ internal fun PlayPushScreen(
 
 private fun LazyListScope.content(alerts: PlayAlerts, conditions: PushConditions, actions: PlayPushActions) {
     item(key = "intro") { StackSectionFooter(stringResource(Res.string.get_a_notification_for_google_play)) }
-    if (alerts.isOneApp) {
+    if (alerts.isLimited) {
         item(key = "perAccount") { StackSectionFooter(stringResource(Res.string.google_play_alerts_are_set_per_account)) }
     }
     conditionCards(conditions, actions.provider.conditions)
@@ -219,7 +219,7 @@ private fun PlayPushPreview() = PreviewPlay(previewAccounts)
 @StackScreenPreview
 @Composable
 private fun PlayOneAppPreview() =
-    PreviewPlay(previewAccounts.copy(isOneApp = true, title = "Trailhead"), PushConditions(PushStatus.NeedsSubscription))
+    PreviewPlay(previewAccounts.copy(isLimited = true, title = "Trailhead"), PushConditions(PushStatus.NeedsSubscription))
 
 @StackScreenPreview
 @Composable

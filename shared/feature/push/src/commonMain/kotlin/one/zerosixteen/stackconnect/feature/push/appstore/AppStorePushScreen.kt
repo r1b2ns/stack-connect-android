@@ -139,7 +139,7 @@ private fun LazyListScope.content(alerts: AppStoreAlerts, conditions: PushCondit
                 StackPlaceholderRow(stringResource(Res.string.no_apps_yet_they_show_here_after_the))
             }
         }
-        rowGroup(section.rows.flatMap { appRows(it, conditions, actions, isWhole = alerts.isOneApp) })
+        rowGroup(section.rows.flatMap { appRows(it, conditions, actions, isWhole = alerts.isLimited) })
     }
     if (alerts.isOneApp && alerts.rows.isEmpty()) {
         item(key = "missing") { StackPlaceholderRow(stringResource(Res.string.this_app_isnt_in_the_accounts_app_list)) }
@@ -276,7 +276,7 @@ private fun AppSearch(rows: List<AppAlertRow>, conditions: PushConditions, actio
         if (found.isEmpty()) {
             StackNoResults(text)
         } else {
-            LazyColumn { rowGroup(found.flatMap { appRows(it, conditions, actions, isWhole = it.isReceiving) }) }
+            LazyColumn { rowGroup(found.flatMap { appRows(it, conditions, actions, isWhole = true) }) }
         }
     }
 }

@@ -19,6 +19,9 @@ data class PushTarget(
     val provider: ProviderType get() = ProviderType.fromRaw(providerName)
     val host: CodeHostKind get() = provider.codeHost ?: CodeHostKind.UNKNOWN
 
+    /** Only one item or those of a project, not all of an account. */
+    val isLimited: Boolean get() = itemId != null || projectId != null
+
     companion object {
         fun of(provider: ProviderType) = PushTarget(provider.raw)
     }

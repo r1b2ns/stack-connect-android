@@ -65,9 +65,9 @@ internal fun CodeSources.toAlerts(target: PushTarget): CodeAlerts {
         .filter { it.providerType == target.provider && (target.accountId == null || it.id == target.accountId) }
         .sortedBy { it.name.lowercase() }
     val items = if (target.projectId == null) null else project?.pushItems().orEmpty()
-    val isLimited = target.itemId != null || items != null
+    val isLimited = target.isLimited
     val byAccount = own.associateWith { account ->
-        rowsOf(account, hasName = target.accountId == null && own.size > 1).filter { row ->
+        rowsOf(account, target, hasName = target.accountId == null && own.size > 1).filter { row ->
             (target.itemId == null || row.repository.id.equals(target.itemId, ignoreCase = true)) &&
                 (items == null || ItemKey.of(target.provider, account.id, row.repository.fullPath) in items)
         }
@@ -94,9 +94,11 @@ internal fun CodeSources.toAlerts(target: PushTarget): CodeAlerts {
     )
 }
 
-private fun CodeSources.rowsOf(account: AccountModel, hasName: Boolean): List<CodeAlertRow> {
+private fun CodeSources.rowsOf(account: AccountModel, target: PushTarget, hasName: Boolean): List<CodeAlertRow> {
     val on = subscriptions.filter { it.accountId == account.id }.associateBy { rowKey(account.id, it.repositoryId) }
-    val listed = repositories.filter { it.accountId == account.id && (!it.isArchived || rowKey(account.id, it.repository.id) in on) }
+    val listed = repositories.filter {
+        it.accountId == account.id && (target.isLimited || !it.isArchived || rowKey(account.id, it.repository.id) in on)
+    }
     val order = watched[account.id].orEmpty().withIndex().associate { (index, id) -> id.lowercase() to index }
     val rows = listed
         .map { it.repository }

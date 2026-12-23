@@ -37,7 +37,8 @@ data class PlayAccountAlerts(
 data class PlayAlerts(
     /** The app or the account the screen is about; `null` for all. */
     val title: String? = null,
-    val isOneApp: Boolean = false,
+    /** Opened for some apps: its switches cover all of the account. */
+    val isLimited: Boolean = false,
     val hasAccounts: Boolean = true,
     /** Those that tell their sales first. */
     val accounts: List<PlayAccountAlerts> = emptyList(),
@@ -93,7 +94,7 @@ internal fun PlaySources.toAlerts(target: PushTarget): PlayAlerts {
             target.itemId != null || target.accountId != null -> shown.firstOrNull()?.name
             else -> null
         },
-        isOneApp = target.itemId != null,
+        isLimited = target.isLimited,
         hasAccounts = shown.isNotEmpty(),
         accounts = rows.sortedWith(compareBy({ it.hook == null }, { it.name.lowercase() })),
     )

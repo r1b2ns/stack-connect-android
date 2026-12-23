@@ -71,6 +71,8 @@ data class AppStoreAlerts(
     /** The app or the account the screen is about; `null` for all. */
     val title: String? = null,
     val isOneApp: Boolean = false,
+    /** Only some apps: there is room for everything about each. */
+    val isLimited: Boolean = false,
     val hasAccounts: Boolean = true,
     val receiving: List<AppAlertRow> = emptyList(),
     val sections: List<AppAccountSection> = emptyList(),
@@ -100,14 +102,14 @@ internal fun AppStoreSources.toAlerts(target: PushTarget): AppStoreAlerts {
         .sortedBy { it.name.lowercase() }
     val items = if (target.projectId == null) null else project?.pushItems().orEmpty()
     val byAccount = own
-        .associateWith { account -> rowsOf(account, hasName = target.accountId == null && own.size > 1) }
+        .associateWith { account -> rowsOf(account, target, hasName = target.accountId == null && own.size > 1) }
         .mapValues { (_, rows) ->
             rows.filter { row ->
                 (target.itemId == null || row.appId == target.itemId) &&
                     (items == null || ItemKey.of(ProviderType.APPLE, row.accountId, row.appId) in items)
             }
         }
-    val isLimited = target.itemId != null || items != null
+    val isLimited = target.isLimited
     val sections = byAccount.mapNotNull { (account, rows) ->
         // The header of the section names the account.
         val off = rows.filter { !it.isReceiving }.map { it.copy(accountName = null) }
@@ -124,6 +126,7 @@ internal fun AppStoreSources.toAlerts(target: PushTarget): AppStoreAlerts {
             own.firstOrNull()?.name.takeIf { target.accountId != null }
         },
         isOneApp = target.itemId != null,
+        isLimited = isLimited,
         hasAccounts = own.isNotEmpty(),
         receiving = byAccount.values
             .flatten()
@@ -133,11 +136,12 @@ internal fun AppStoreSources.toAlerts(target: PushTarget): AppStoreAlerts {
     )
 }
 
-private fun AppStoreSources.rowsOf(account: AccountModel, hasName: Boolean): List<AppAlertRow> {
+private fun AppStoreSources.rowsOf(account: AccountModel, target: PushTarget, hasName: Boolean): List<AppAlertRow> {
     val on = hooks.filter { it.hook.accountId == account.id }.associateBy { it.app.appId }
     val sold = revenueHooks.filter { it.accountId == account.id }.associateBy { it.apps.first().appId }
     val listed = apps.filter { it.accountId == account.id }.associateBy { it.id }
-    val shown = listed.values.filter { !it.isArchived && account.allowsApp(it.bundleId) }.map { it.id }
+    // Asked for by name, an archived app shows too: it can still be turned on.
+    val shown = listed.values.filter { target.isLimited || (!it.isArchived && account.allowsApp(it.bundleId)) }.map { it.id }
     return (shown + on.keys + sold.keys)
         .distinct()
         .map { id ->
