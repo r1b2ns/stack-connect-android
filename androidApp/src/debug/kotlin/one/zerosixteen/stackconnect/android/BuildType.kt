@@ -5,7 +5,9 @@ import kotlinx.coroutines.runBlocking
 import one.zerosixteen.stackconnect.core.analytics.AnalyticsSender
 import one.zerosixteen.stackconnect.core.analytics.LogAnalyticsSender
 import one.zerosixteen.stackconnect.core.common.ApplicationScope
+import one.zerosixteen.stackconnect.core.fakedata.FAKE_APPLE_ID
 import one.zerosixteen.stackconnect.core.fakedata.FakeAppStoreRatings
+import one.zerosixteen.stackconnect.core.fakedata.FakeAppleSignIn
 import one.zerosixteen.stackconnect.core.fakedata.FakeCatalog
 import one.zerosixteen.stackconnect.core.fakedata.FakeClock
 import one.zerosixteen.stackconnect.core.fakedata.FakeCoreConnector
@@ -22,6 +24,8 @@ import one.zerosixteen.stackconnect.core.preferences.PreferenceKeys
 import one.zerosixteen.stackconnect.core.preferences.PreferenceStore
 import one.zerosixteen.stackconnect.core.providers.CoreConnector
 import one.zerosixteen.stackconnect.core.providers.RustCoreConnector
+import one.zerosixteen.stackconnect.core.providers.appstore.AppleSignInFactory
+import one.zerosixteen.stackconnect.core.providers.appstore.CoreAppleSignInFactory
 import one.zerosixteen.stackconnect.core.resources.UiText
 import one.zerosixteen.stackconnect.core.security.AndroidOwnerAuthenticator
 import one.zerosixteen.stackconnect.core.security.AppLockOptions
@@ -76,6 +80,9 @@ val buildTypeModules: List<Module> = listOf(
             val mode = get<LaunchOptions>().fakeData
             if (mode.isEnabled) FakeCoreConnector(get(), mode, get()) else get<RustCoreConnector>()
         }
+        single<AppleSignInFactory> {
+            if (get<LaunchOptions>().fakeData.isEnabled) FakeAppleSignIn.factory else get<CoreAppleSignInFactory>()
+        }
         single<AppStoreRatings> {
             if (get<LaunchOptions>().fakeData.isEnabled) {
                 FakeAppStoreRatings(get())
@@ -108,6 +115,9 @@ fun readLaunchOptions(intent: Intent, koin: Koin) {
         // Before the lock reads it: the app has to start locked.
         val isLocked = options.fakeAppLock?.lowercase() in setOf("yes", "true", "1")
         if (options.fakeAppLock != null) runBlocking { koin.get<PreferenceStore>().set(PreferenceKeys.appLockEnabled, isLocked) }
+    }
+    if (options.fakeData.isEnabled && intent.getStringExtra("StackFakeAppleIdExpired") != null) {
+        runBlocking { koin.get<PreferenceStore>().update(PreferenceKeys.expiredAppleIds) { it + FAKE_APPLE_ID } }
     }
     val flags = FeatureFlag.entries
         .map { it to "featureFlag.${it.key}" }
