@@ -48,6 +48,7 @@ private val licenseUrls = mapOf(
     "CDLA Permissive 2.0" to "https://cdla.dev/permissive-2-0/",
     "Android Software Development Kit License" to "https://developer.android.com/studio/terms.html",
     "ML Kit Terms of Service" to "https://developers.google.com/ml-kit/terms",
+    "Play Integrity API Terms of Service" to "https://developer.android.com/google/play/integrity/overview#tos",
     "Play Core Software Development Kit Terms of Service" to "https://developer.android.com/guide/playcore/license",
 )
 

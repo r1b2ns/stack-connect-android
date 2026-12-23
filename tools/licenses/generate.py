@@ -42,6 +42,7 @@ NAMES = [
     (r"^cdla-permissive-2", "CDLA Permissive 2.0"),
     (r"android software development kit license|android sdk license", "Android Software Development Kit License"),
     (r"^ml kit terms", "ML Kit Terms of Service"),
+    (r"^play integrity api terms", "Play Integrity API Terms of Service"),
     (r"play core software development kit", "Play Core Software Development Kit Terms of Service"),
 ]
 
