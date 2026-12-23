@@ -2,6 +2,8 @@ package one.zerosixteen.stackconnect.feature.code
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ComposeTimeoutException
@@ -28,6 +30,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
+import one.zerosixteen.stackconnect.core.common.getOrNull
 import one.zerosixteen.stackconnect.core.designsystem.theme.StackTheme
 import one.zerosixteen.stackconnect.core.fakedata.FakeDataMode
 import one.zerosixteen.stackconnect.core.model.CodePushReference
@@ -36,6 +39,7 @@ import one.zerosixteen.stackconnect.core.model.CodeRefKind
 import one.zerosixteen.stackconnect.core.navigation.LinkTarget
 import one.zerosixteen.stackconnect.core.navigation.Navigator
 import one.zerosixteen.stackconnect.core.navigation.Route
+import one.zerosixteen.stackconnect.feature.code.common.CodeHosts
 import one.zerosixteen.stackconnect.feature.code.common.RepositoryRef
 import one.zerosixteen.stackconnect.feature.code.feed.Feed
 import one.zerosixteen.stackconnect.feature.code.feed.Push
@@ -49,13 +53,17 @@ import one.zerosixteen.stackconnect.feature.code.home.RepositoryHome
 import one.zerosixteen.stackconnect.feature.code.list.HiddenRepositories
 import one.zerosixteen.stackconnect.feature.code.list.NotImportedRepositories
 import one.zerosixteen.stackconnect.feature.code.list.RepositoryListPanes
+import one.zerosixteen.stackconnect.feature.code.merge.Merge
 import one.zerosixteen.stackconnect.feature.code.people.Contributors
 import one.zerosixteen.stackconnect.feature.code.pulls.Pull
 import one.zerosixteen.stackconnect.feature.code.pulls.PullPanes
 import one.zerosixteen.stackconnect.feature.code.refs.Branches
 import one.zerosixteen.stackconnect.feature.code.refs.Tags
+import one.zerosixteen.stackconnect.feature.code.review.PullFilePanes
+import one.zerosixteen.stackconnect.feature.code.review.Review
 import one.zerosixteen.stackconnect.feature.code.settings.RepositorySettings
 import org.koin.compose.KoinIsolatedContext
+import org.koin.compose.koinInject
 import java.util.Locale
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -190,6 +198,14 @@ class ScreensTest {
     }
 
     @Test
+    fun theFilesOfAPullRequestAndTheReview() {
+        everywhere("viewed") { PullFilePanes(gitHub, 42, navigator) }
+        everywhere("Verdict") { Review(gitHub, 42, navigator) { } }
+        everywhere("Approve with suggestions") { WithFirst(azure) { Review(azure, it, navigator) { } } }
+        everywhere("Checks") { Merge(gitHub, 42, navigator, onClose = {}, onMerged = {}) }
+    }
+
+    @Test
     fun theSettingsOnEachHost() {
         everywhere("Description") { RepositorySettings(gitHub, navigator) }
         everywhere("Description") { RepositorySettings(gitLab, navigator) }
@@ -230,6 +246,20 @@ class ScreensTest {
         waitUntilAtLeastOneExists(hasText("main ·", substring = true), timeoutMillis = 20_000)
         onNode(hasText("main ·", substring = true) and hasClickAction()).performClick()
         waitFor("Choose a branch")
+    }
+
+    /** The numbers of the demo depend on the host. */
+    @Composable
+    private fun WithFirst(target: RepositoryRef, content: @Composable (Int) -> Unit) {
+        val hosts = koinInject<CodeHosts>()
+        val number by produceState<Int?>(null) {
+            value = hosts
+                .ask(target) { pullRequests.open(it) }
+                .getOrNull()
+                ?.first()
+                ?.number
+        }
+        number?.let { content(it) }
     }
 
     private companion object {

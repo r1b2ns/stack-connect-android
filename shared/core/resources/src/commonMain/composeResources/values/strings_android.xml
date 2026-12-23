@@ -28,6 +28,17 @@
     <!-- Code collaboration -->
     <string name="android_code_permission_request">Hi, I need this permission on %1$s to make changes from StackConnect: %2$s. Could you grant it?</string>
     <string name="android_code_no_run">No run for this commit</string>
+    <string name="android_code_review_needs_text">Write a summary or comment on a line first.</string>
+    <string name="android_code_review_comment_empty">Write a comment first.</string>
+    <string name="android_code_review_discard_title">Discard this comment?</string>
+    <string name="android_code_review_comment_deleted">Pending comment deleted</string>
+    <plurals name="android_code_review_partly_sent">
+        <item quantity="one">%1$d comment was sent before the review failed. What is left is still pending.</item>
+        <item quantity="other">%1$d comments were sent before the review failed. What is left is still pending.</item>
+    </plurals>
+    <string name="android_code_merge_processing_title">Merge in progress</string>
+    <string name="android_code_merge_queued_title">In the merge queue</string>
+    <string name="android_code_merge_reason_needed">Azure DevOps asks for a reason.</string>
     <!-- End of code collaboration -->
 
     <!-- Firebase -->

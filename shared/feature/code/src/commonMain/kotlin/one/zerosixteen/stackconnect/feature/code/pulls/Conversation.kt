@@ -14,6 +14,7 @@ data class ConversationItem(
     val startsNew: Boolean = false,
 ) {
     val isReply: Boolean get() = thread.comments.first().id != comment.id
+    val isLast: Boolean get() = thread.comments.last().id == comment.id
     val key: String get() = "${thread.id}/${comment.id}"
 }
 

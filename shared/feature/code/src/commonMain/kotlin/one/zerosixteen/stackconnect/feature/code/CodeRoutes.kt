@@ -65,6 +65,14 @@ internal data class CommitRoute(val accountId: String, val repositoryId: String,
 @Serializable
 internal data class FileDiffRoute(val accountId: String, val repositoryId: String, val sha: String, val path: String) : Route
 
+/** What a pull request changes. */
+@Serializable
+internal data class PullFilesRoute(val accountId: String, val repositoryId: String, val number: Int) : Route
+
+/** The change of one file in a pull request, with its comments. */
+@Serializable
+internal data class PullFileRoute(val accountId: String, val repositoryId: String, val number: Int, val path: String) : Route
+
 @Serializable
 internal data class ContributorsRoute(val accountId: String, val repositoryId: String) : Route
 

@@ -30,6 +30,8 @@ import one.zerosixteen.stackconnect.feature.code.pulls.Pull
 import one.zerosixteen.stackconnect.feature.code.pulls.PullPanes
 import one.zerosixteen.stackconnect.feature.code.refs.Branches
 import one.zerosixteen.stackconnect.feature.code.refs.Tags
+import one.zerosixteen.stackconnect.feature.code.review.PullFile
+import one.zerosixteen.stackconnect.feature.code.review.PullFilePanes
 import one.zerosixteen.stackconnect.feature.code.settings.RepositorySettings
 
 /** The screens of the code hosts. */
@@ -77,7 +79,15 @@ internal class CodeEntry : FeatureEntry {
         }
         composable<PullRequestRoute> { entry ->
             entry.toRoute<PullRequestRoute>().let {
-                Pull(RepositoryRef(it.accountId, it.repositoryId), it.number, navigator, navigator::back, it.commentId)
+                Pull(RepositoryRef(it.accountId, it.repositoryId), it.number, navigator, navigator::back, it.commentId, it.opensReview)
+            }
+        }
+        composable<PullFilesRoute> { entry ->
+            entry.toRoute<PullFilesRoute>().let { PullFilePanes(RepositoryRef(it.accountId, it.repositoryId), it.number, navigator) }
+        }
+        composable<PullFileRoute> { entry ->
+            entry.toRoute<PullFileRoute>().let {
+                PullFile(RepositoryRef(it.accountId, it.repositoryId), it.number, it.path, navigator, navigator::back)
             }
         }
     }

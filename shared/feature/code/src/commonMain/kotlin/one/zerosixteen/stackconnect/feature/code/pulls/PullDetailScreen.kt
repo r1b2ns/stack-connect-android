@@ -53,6 +53,7 @@ import one.zerosixteen.stackconnect.core.designsystem.component.StackComposer
 import one.zerosixteen.stackconnect.core.designsystem.component.StackEmptyState
 import one.zerosixteen.stackconnect.core.designsystem.component.StackListRow
 import one.zerosixteen.stackconnect.core.designsystem.component.StackLoading
+import one.zerosixteen.stackconnect.core.designsystem.component.StackMessageCard
 import one.zerosixteen.stackconnect.core.designsystem.component.StackPersonRow
 import one.zerosixteen.stackconnect.core.designsystem.component.StackPlaceholderRow
 import one.zerosixteen.stackconnect.core.designsystem.component.StackPullToRefresh
@@ -73,6 +74,7 @@ import one.zerosixteen.stackconnect.core.designsystem.theme.PreviewTheme
 import one.zerosixteen.stackconnect.core.designsystem.theme.Sizes
 import one.zerosixteen.stackconnect.core.designsystem.theme.Spacing
 import one.zerosixteen.stackconnect.core.designsystem.theme.StackScreenPreview
+import one.zerosixteen.stackconnect.core.designsystem.theme.StatusTone
 import one.zerosixteen.stackconnect.core.designsystem.theme.screenMargin
 import one.zerosixteen.stackconnect.core.model.CodeHostKind
 import one.zerosixteen.stackconnect.core.model.CodeMergeBlock
@@ -127,6 +129,10 @@ import one.zerosixteen.stackconnect.feature.code.common.withoutTop
 import one.zerosixteen.stackconnect.feature.code.history.CommitChecks
 import one.zerosixteen.stackconnect.feature.code.history.summary
 import one.zerosixteen.stackconnect.feature.code.list.host
+import one.zerosixteen.stackconnect.feature.code.merge.text
+import one.zerosixteen.stackconnect.feature.code.review.ReplyButton
+import one.zerosixteen.stackconnect.feature.code.review.isOpen
+import one.zerosixteen.stackconnect.feature.code.review.position
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Clock
@@ -141,6 +147,7 @@ internal class PullDetailActions(
     val onOpenFiles: () -> Unit,
     val onOpenChecks: (CommitChecks) -> Unit,
     val onOpenLine: (CodeReviewLinePosition) -> Unit,
+    val onReply: (CodeReviewThread) -> Unit,
     val onOpenOnHost: (String) -> Unit,
     val onSend: () -> Unit,
     val onReview: () -> Unit,
@@ -244,6 +251,7 @@ private fun PullButtons(state: PullDetailState, actions: PullDetailActions) = St
         actions.onReview,
         Modifier.weight(1f).semantics { if (count > 0) contentDescription = "$review, $pending" },
     )
+    if (state.merge != null) return@StackActionBar
     StackButton(
         stringResource(if (state.host == CodeHostKind.AZURE_DEV_OPS) Res.string.code_merge_button_azure else Res.string.code_merge_button),
         actions.onMerge,
@@ -264,6 +272,16 @@ private fun Overview(state: PullDetailState, actions: PullDetailActions, padding
         if (detail == null) {
             if (state.detail.isLoading) item(key = "loading") { StackLoading(Modifier.fillMaxWidth().padding(Spacing.xl)) }
             return@LazyColumn
+        }
+        state.merge?.let { merge ->
+            item(key = "merge") {
+                StackMessageCard(
+                    merge.text(state.host).asString(),
+                    Modifier.padding(horizontal = screenMargin()).padding(bottom = Spacing.m),
+                    tone = StatusTone.INFO,
+                    icon = StackIcons.ScheduleFilled,
+                )
+            }
         }
         item(key = "files") { FilesRow(detail, state.host, actions.onOpenFiles) }
         state.checks?.let { checks -> item(key = "checks") { ChecksRow(checks) { actions.onOpenChecks(checks) } } }
@@ -421,6 +439,7 @@ private fun Conversation(
                     location = item.thread.position,
                     onOpenLocation = item.thread.position?.let { { actions.onOpenLine(it) } },
                     badges = if (item.isReply) null else ({ ThreadBadges(item.thread) }),
+                    actions = if (item.thread.canReply && item.isLast) ({ ReplyButton { actions.onReply(item.thread) } }) else null,
                 )
             }
         }
@@ -513,7 +532,7 @@ private val previewState = PullDetailState(
     conversation = Part(previewThreads.toConversation(Instant.DISTANT_PAST), isLoading = false),
     pendingCount = 2,
 )
-private val noActions = PullDetailActions({}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {})
+private val noActions = PullDetailActions({}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {})
 
 @StackScreenPreview
 @Composable

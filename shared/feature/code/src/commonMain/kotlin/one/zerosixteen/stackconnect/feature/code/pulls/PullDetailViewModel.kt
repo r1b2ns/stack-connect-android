@@ -41,6 +41,7 @@ import one.zerosixteen.stackconnect.feature.code.common.Viewers
 import one.zerosixteen.stackconnect.feature.code.common.outcome
 import one.zerosixteen.stackconnect.feature.code.history.CommitCheckReader
 import one.zerosixteen.stackconnect.feature.code.history.CommitChecks
+import one.zerosixteen.stackconnect.feature.code.review.isOpen
 import kotlin.time.Instant
 
 @Immutable
@@ -58,6 +59,8 @@ data class PullDetailState(
     /** Comments written here and not sent yet. */
     val pendingCount: Int = 0,
     val isRefreshing: Boolean = false,
+    /** Merging was asked for: it is not done yet. */
+    val merge: MergeProgress? = null,
 ) {
     val title: String? get() = detail.value?.title ?: row?.title
     val webUrl: String? get() = detail.value?.webUrl ?: row?.webUrl
@@ -71,7 +74,7 @@ data class PullDetailState(
         }
 
     /** Reviewing and merging: only an open one takes them, and only once it was read. */
-    val isOpen: Boolean get() = detail.value?.state.let { it == CodePullRequestState.OPEN || it == CodePullRequestState.DRAFT }
+    val isOpen: Boolean get() = detail.value?.isOpen == true
 }
 
 class PullDependencies(val store: PullRequestStore, val viewers: Viewers, val reviews: CodeReviewRepository, val checks: CommitCheckReader)
@@ -85,8 +88,6 @@ class PullDetailViewModel(
     tracker: AnalyticsTracker,
 ) : RepositoryViewModel(hosts, tracker, AnalyticsScreen.CODE_PULL_REQUEST_DETAIL, target) {
     private data class Around(
-        val reviewers: List<CodeReviewer>? = null,
-        val checks: CommitChecks? = null,
         val lastVisit: Instant? = null,
         val isRefreshing: Boolean = false,
     )
@@ -97,19 +98,21 @@ class PullDetailViewModel(
     val state: StateFlow<PullDetailState> = combine(
         pull.detail,
         pull.threads,
+        combine(pull.reviewers, pull.checks, pull.merge, ::Triple),
         around,
         dependencies.reviews.observeDraft(pull.key),
-    ) { detail, threads, around, draft ->
+    ) { detail, threads, (reviewers, checks, merge), around, draft ->
         PullDetailState(
             host,
             number,
             pull.row,
             detail,
-            around.reviewers,
-            around.checks,
+            reviewers,
+            checks,
             Part(threads.value?.toConversation(around.lastVisit), threads.isLoading, threads.problem),
             draft.comments.size,
             around.isRefreshing,
+            merge,
         )
     }.stateIn(viewModelScope, whileShown, PullDetailState(host, number, pull.row))
     private var isVisitRecorded = false
@@ -130,14 +133,8 @@ class PullDetailViewModel(
         }
         coroutineScope {
             launch { pull.readThreads() }
-            launch {
-                val reviewers = ask { pullRequests.reviewers(it, detail, dependencies.viewers.of(accountId)) }.getOrNull()
-                around.update { it.copy(reviewers = reviewers) }
-            }
-            launch {
-                val checks = dependencies.checks.read(target, detail)
-                around.update { it.copy(checks = checks) }
-            }
+            launch { pull.readReviewers() }
+            launch { pull.readChecks(dependencies.checks) }
         }
     }
 
@@ -151,6 +148,7 @@ class PullDetailViewModel(
     fun refresh() {
         if (around.value.isRefreshing) return
         around.update { it.copy(isRefreshing = true) }
+        pull.setMergeProgress(null)
         viewModelScope.launch {
             load()
             around.update { it.copy(isRefreshing = false) }

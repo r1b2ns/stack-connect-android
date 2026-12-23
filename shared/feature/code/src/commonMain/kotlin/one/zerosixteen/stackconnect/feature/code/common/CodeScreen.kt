@@ -54,7 +54,9 @@ import one.zerosixteen.stackconnect.core.resources.not_now
 import one.zerosixteen.stackconnect.core.resources.permission_request
 import one.zerosixteen.stackconnect.core.resources.resolve
 import one.zerosixteen.stackconnect.core.resources.update_token
+import one.zerosixteen.stackconnect.feature.code.list.host
 import org.jetbrains.compose.resources.stringResource
+import org.koin.core.module.dsl.viewModel
 
 /** Counts the screen and shows the snackbars, the failures and the missing permissions of its [viewModel]. */
 @Composable
@@ -69,14 +71,28 @@ internal fun CodeScreen(
     ShowNotices(viewModel.notices, snackbar)
     TrackedScreen(viewModel.screen) {
         content()
-        problem?.let { ProblemDialog(it, viewModel::closeProblem) }
-        missing?.let {
-            ReadOnlyTokenSheet(it, onUpdate = {
-                viewModel.tap(AnalyticsButton.UPDATE_TOKEN, AnalyticsScreen.CODE_READ_ONLY_TOKEN)
-                viewModel.closeMissingPermission()
-                navigator.updateToken(viewModel.accountId)
-            }, onClose = viewModel::closeMissingPermission)
-        }
+        Refusals(viewModel, problem, missing, navigator)
+    }
+}
+
+/** The same for a layer that belongs to a screen already counted, such as the form of a comment. */
+@Composable
+internal fun CodeScreenLayer(viewModel: CodeViewModel, navigator: Navigator, content: @Composable () -> Unit) {
+    val problem by viewModel.problem.collectAsStateWithLifecycle()
+    val missing by viewModel.missingPermission.collectAsStateWithLifecycle()
+    content()
+    Refusals(viewModel, problem, missing, navigator)
+}
+
+@Composable
+private fun Refusals(viewModel: CodeViewModel, problem: Problem?, missing: MissingPermission?, navigator: Navigator) {
+    problem?.let { ProblemDialog(it, viewModel::closeProblem) }
+    missing?.let {
+        ReadOnlyTokenSheet(it, onUpdate = {
+            viewModel.tap(AnalyticsButton.UPDATE_TOKEN, AnalyticsScreen.CODE_READ_ONLY_TOKEN)
+            viewModel.closeMissingPermission()
+            navigator.updateToken(viewModel.accountId)
+        }, onClose = viewModel::closeMissingPermission)
     }
 }
 

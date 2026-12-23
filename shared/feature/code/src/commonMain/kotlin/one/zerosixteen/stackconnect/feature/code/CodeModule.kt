@@ -34,6 +34,8 @@ import one.zerosixteen.stackconnect.feature.code.list.HiddenRepositoriesViewMode
 import one.zerosixteen.stackconnect.feature.code.list.NotImportedRepositoriesViewModel
 import one.zerosixteen.stackconnect.feature.code.list.RepositoryListDependencies
 import one.zerosixteen.stackconnect.feature.code.list.RepositoryListViewModel
+import one.zerosixteen.stackconnect.feature.code.merge.MergeDependencies
+import one.zerosixteen.stackconnect.feature.code.merge.MergeViewModel
 import one.zerosixteen.stackconnect.feature.code.people.ContributorsViewModel
 import one.zerosixteen.stackconnect.feature.code.pulls.PullDependencies
 import one.zerosixteen.stackconnect.feature.code.pulls.PullDetailViewModel
@@ -42,6 +44,10 @@ import one.zerosixteen.stackconnect.feature.code.pulls.PullRequestStore
 import one.zerosixteen.stackconnect.feature.code.refs.BranchesViewModel
 import one.zerosixteen.stackconnect.feature.code.refs.NewTagViewModel
 import one.zerosixteen.stackconnect.feature.code.refs.TagsViewModel
+import one.zerosixteen.stackconnect.feature.code.review.ComposerViewModel
+import one.zerosixteen.stackconnect.feature.code.review.PullFileViewModel
+import one.zerosixteen.stackconnect.feature.code.review.PullFilesViewModel
+import one.zerosixteen.stackconnect.feature.code.review.ReviewViewModel
 import one.zerosixteen.stackconnect.feature.code.settings.SettingsViewModel
 import org.koin.core.module.Module
 import org.koin.core.module.dsl.viewModel
@@ -83,6 +89,12 @@ val codeModule: Module = module {
     single { PullDependencies(get(), get(), get(), get()) }
     viewModel { (target: RepositoryRef) -> PullListViewModel(target, get(), get(), get(), get()) }
     viewModel { (target: RepositoryRef, number: Int) -> PullDetailViewModel(target, number, get(), get(), get()) }
+    viewModel { (target: RepositoryRef, number: Int) -> PullFilesViewModel(target, number, get(), get(), get()) }
+    viewModel { (target: RepositoryRef, number: Int, path: String) -> PullFileViewModel(target, number, path, get(), get(), get()) }
+    viewModel { (target: RepositoryRef, number: Int) -> ComposerViewModel(target, number, get(), get(), get()) }
+    viewModel { (target: RepositoryRef, number: Int) -> ReviewViewModel(target, number, get(), get(), get()) }
+    single { MergeDependencies(get(), get(), get()) }
+    viewModel { (target: RepositoryRef, number: Int) -> MergeViewModel(target, number, get(), get(), get()) }
     single { FeedTargets(get()) }
     single { FeedDependencies(get(), get(), get(), get()) }
     viewModel { (accountId: String) -> FeedViewModel(accountId, get(), get()) }

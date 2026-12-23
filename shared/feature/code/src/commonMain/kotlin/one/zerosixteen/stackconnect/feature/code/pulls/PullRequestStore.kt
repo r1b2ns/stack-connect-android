@@ -27,6 +27,8 @@ class PullRequestStore(private val hosts: CodeHosts, private val viewers: Viewer
     private val rows = ConcurrentHashMap<CodePullRequestKey, CodePullRequest>()
     private val merged = MutableStateFlow<Map<CodePullRequestKey, CodePullRequest>>(emptyMap())
 
+    private val noBypass = ConcurrentHashMap.newKeySet<String>()
+
     /** What was merged here: the host may still list it as open for a moment. */
     val merges: StateFlow<Map<CodePullRequestKey, CodePullRequest>> = merged.asStateFlow()
 
@@ -36,6 +38,13 @@ class PullRequestStore(private val hosts: CodeHosts, private val viewers: Viewer
         val key = target.pull(number)
         open.getOrPut(key) { PullRequestData(target, number, rows[key], hosts, viewers, scope) }
     }
+
+    /** The server of the account cannot bypass the rules: it is not offered again while the app runs. */
+    fun bypassRefused(accountId: String) {
+        noBypass += accountId
+    }
+
+    fun offersBypass(accountId: String): Boolean = accountId !in noBypass
 
     fun recordMerge(target: RepositoryRef, detail: CodePullRequestDetail, at: Instant) {
         val key = target.pull(detail.number)

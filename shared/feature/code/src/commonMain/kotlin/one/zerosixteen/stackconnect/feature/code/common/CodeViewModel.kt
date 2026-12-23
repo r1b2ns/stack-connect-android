@@ -82,6 +82,9 @@ abstract class CodeViewModel(protected val tracker: AnalyticsTracker, val screen
 
     protected fun tell(resource: StringResource) = tell(UiText.of(resource))
 
+    /** What a sheet that just closed did: its own snackbars go with it. */
+    fun announce(resource: StringResource) = tell(resource)
+
     protected fun offer(text: UiText, actionText: UiText, onAction: () -> Unit) {
         val _ = queue.trySend(Notice(text, actionText, onAction))
     }
@@ -144,6 +147,7 @@ abstract class RepositoryViewModel(
      *
      * @param recover for what must not be made twice: the answer never came, so it reads whether the change was made. Without
      * an answer the user is told that it may have been.
+     * @param handles a refusal the screen answers in its own way: the user is not told again.
      */
     protected fun <T> write(
         write: CodeHostWrite,
@@ -152,6 +156,7 @@ abstract class RepositoryViewModel(
         details: Map<String, AnalyticsValue> = emptyMap(),
         onFailure: (AppError) -> Unit = {},
         recover: (suspend () -> Outcome<T>?)? = null,
+        handles: (AppError) -> Boolean = { false },
         change: suspend CodeHostConnection.(CodeRepository) -> Outcome<T>,
         onSuccess: suspend (T) -> Unit,
     ) = single {
@@ -171,7 +176,7 @@ abstract class RepositoryViewModel(
 
             is Outcome.Failure -> {
                 onFailure(outcome.error)
-                showRefusal(outcome.error, host, write, operation)
+                if (!handles(outcome.error)) showRefusal(outcome.error, host, write, operation)
             }
         }
     }
