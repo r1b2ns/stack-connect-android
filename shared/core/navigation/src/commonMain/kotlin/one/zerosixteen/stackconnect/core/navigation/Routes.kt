@@ -17,7 +17,10 @@ interface Route
 @Serializable
 data class AccountsRoute(val reimportAccountId: String? = null) : Route
 
-/** The connection wizard. Without a provider it starts by asking for one. Navigation only stores plain values. */
+/**
+ * The connection wizard: adds an account of any kind, or repairs one. Build it with one of the functions below.
+ * Navigation only stores plain values.
+ */
 @Serializable
 data class ConnectAccountRoute(
     private val providerName: String? = null,
@@ -85,6 +88,17 @@ data class AppStoreAppsRoute(val accountId: String) : Route
 data class AppStoreAppRoute(val accountId: String, val appId: String) : Route
 
 @Serializable
+data class AppStoreVersionRoute(val accountId: String, val appId: String, val versionId: String) : Route
+
+/** The submissions of an app to App Review. */
+@Serializable
+data class SubmissionsRoute(val accountId: String, val appId: String) : Route
+
+/** The App Store Analytics reports of an app. Not for an account with an Apple ID session. */
+@Serializable
+data class AnalyticsReportsRoute(val accountId: String, val appId: String) : Route
+
+@Serializable
 data class TestFlightRoute(val accountId: String, val appId: String) : Route
 
 @Serializable
@@ -115,9 +129,25 @@ data class GooglePlayAppRoute(val accountId: String, val packageName: String) : 
 @Serializable
 data object AllReviewsRoute : Route
 
-/** @param appId the id in App Store Connect, or the package name on Google Play. */
+/** The apps the user hid from an account. */
 @Serializable
-data class ReviewRoute(val accountId: String, val appId: String, val reviewId: String) : Route
+data class HiddenAppsRoute(val accountId: String) : Route
+
+/** The ratings and reviews of one app. @param appId as in [ReviewRoute]. */
+@Serializable
+data class AppReviewsRoute(val accountId: String, val appId: String) : Route
+
+/**
+ * @param appId the id in App Store Connect, or the package name on Google Play.
+ * @param crashSpikeVersion the version whose crashes the review may be about.
+ */
+@Serializable
+data class ReviewRoute(
+    val accountId: String,
+    val appId: String,
+    val reviewId: String,
+    val crashSpikeVersion: String? = null,
+) : Route
 
 /** @param appId as in [ReviewRoute]. */
 @Serializable
@@ -161,6 +191,10 @@ data class ProjectRoute(val projectId: String) : Route
 /** @param managesSubscription opens the subscriptions of the store over it. */
 @Serializable
 data class PushSettingsRoute(val managesSubscription: Boolean = false) : Route
+
+/** The alerts of one app. @param appId as in [ReviewRoute]. */
+@Serializable
+data class AppPushSettingsRoute(val accountId: String, val appId: String) : Route
 
 /** The steps that explain and sell the Push subscription. */
 @Serializable
