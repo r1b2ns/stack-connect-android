@@ -111,11 +111,11 @@ val syncModule: Module = module {
     single { AppStoreProvisioningRepository(get(), get()) }
     single { AppStoreReportsRepository(get(), get(), get(), get(), Dispatchers.IO) }
     single { AppRatingRepository(get(), get(), get()) }
+    single { FirebaseProjectRepository(get(), get(), get()) }
     single { ProjectRepository(get<StackDatabase>().projectDao()) }
+    single { ProjectInventory(get(), get(), get(), get(), get()) }
     single { ReplyTemplateRepository(get<StackDatabase>().replyTemplateDao(), get()) }
     single {
-    single { ProjectInventory(get(), get(), get(), get(), get()) }
-    single { FirebaseProjectRepository(get(), get(), get()) }
         PlayAppRepository(PlayAppDependencies(get<StackDatabase>().playAppDao(), get(), get(), get(), get(), get(), get(), get()))
     }
     single { PlayUserRepository(get(), get(), get()) }
