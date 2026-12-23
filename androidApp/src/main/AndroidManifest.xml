@@ -58,6 +58,9 @@
                 <data android:mimeType="application/x-stackconnect-backup" />
                 <data android:mimeType="application/octet-stream" />
             </intent-filter>
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
         </activity>
 
         <!-- The app starts WorkManager itself, with its own workers. -->

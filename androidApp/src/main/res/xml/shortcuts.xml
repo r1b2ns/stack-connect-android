@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Launchers show four or five in all: these two, and the apps of the user (ShortcutPublisher). -->
+<!-- Change src/debug too: the system reads no string resource as the target package. -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="reviews"
+        android:icon="@drawable/shortcut_reviews"
+        android:shortcutShortLabel="@string/shortcut_reviews">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="stackconnect://reviews"
+            android:targetClass="one.zerosixteen.stackconnect.android.MainActivity"
+            android:targetPackage="one.zerosixteen.stackconnect">
+            <extra
+                android:name="one.zerosixteen.stackconnect.LINK_SOURCE"
+                android:value="shortcut" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:shortcutId="new_project"
+        android:icon="@drawable/shortcut_new_project"
+        android:shortcutShortLabel="@string/shortcut_new_project">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="stackconnect://new-project"
+            android:targetClass="one.zerosixteen.stackconnect.android.MainActivity"
+            android:targetPackage="one.zerosixteen.stackconnect">
+            <extra
+                android:name="one.zerosixteen.stackconnect.LINK_SOURCE"
+                android:value="shortcut" />
+        </intent>
+    </shortcut>
+</shortcuts>

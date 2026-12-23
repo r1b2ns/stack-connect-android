@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Written by tools/localization/system_strings.py. Do not edit. -->
+<resources>
+    <string name="shortcut_reviews">Recensioner</string>
+    <string name="shortcut_new_project">Nytt projekt</string>
+</resources>
