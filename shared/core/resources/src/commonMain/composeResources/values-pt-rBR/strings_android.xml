@@ -401,4 +401,14 @@
     <string name="android_size_kb">%1$s KB</string>
     <string name="android_size_mb">%1$s MB</string>
     <string name="android_weekly_data">Dados semanais</string>
+    <!-- Now -->
+    <string name="android_now_edit_hint">Arraste a alça para reordenar ou toque nela para mover um passo</string>
+    <string name="android_now_reorder_label">Reordenar %1$s</string>
+    <string name="android_now_widgets_intro">Cada prévia usa os seus dados. Adicionar coloca um widget no Now e Remover o retira. Para reordená-los, escolha Editar widgets.</string>
+    <string name="android_now_description_pull_requests">Pull e merge requests abertos, os mais novos primeiro, com os que esperam a sua revisão marcados.</string>
+    <string name="android_now_run_strip">Últimas execuções: %1$d com sucesso, %2$d com falha</string>
+    <string name="android_now_minutes_chart">Usuários em cada um dos últimos 30 minutos, %1$s agora</string>
+    <string name="android_now_syncing">Sincronizando %1$d de %2$d</string>
+    <string name="android_now_crash">Falha</string>
+    <!-- End of Now -->
 </resources>

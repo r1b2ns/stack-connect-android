@@ -400,4 +400,14 @@
     <string name="android_size_kb">%1$s KB</string>
     <string name="android_size_mb">%1$s MB</string>
     <string name="android_weekly_data">Weekly data</string>
+    <!-- Now -->
+    <string name="android_now_edit_hint">Drag a handle to reorder, or tap it to move one step</string>
+    <string name="android_now_reorder_label">Reorder %1$s</string>
+    <string name="android_now_widgets_intro">Each preview uses your own data. Add puts a widget on Now and Remove takes it off. To reorder them, choose Edit widgets.</string>
+    <string name="android_now_description_pull_requests">Open pull and merge requests, the newest first, with those waiting for your review marked.</string>
+    <string name="android_now_run_strip">Last runs: %1$d passed, %2$d failed</string>
+    <string name="android_now_minutes_chart">Users in each of the last 30 minutes, %1$s now</string>
+    <string name="android_now_syncing">Syncing %1$d of %2$d</string>
+    <string name="android_now_crash">Crash</string>
+    <!-- End of Now -->
 </resources>
