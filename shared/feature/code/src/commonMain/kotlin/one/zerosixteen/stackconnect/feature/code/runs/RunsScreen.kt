@@ -20,6 +20,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.style.TextOverflow
 import one.zerosixteen.stackconnect.core.catalog.runState
 import one.zerosixteen.stackconnect.core.catalog.text
+import one.zerosixteen.stackconnect.core.catalog.triggerText
 import one.zerosixteen.stackconnect.core.designsystem.component.RowAction
 import one.zerosixteen.stackconnect.core.designsystem.component.RowPosition
 import one.zerosixteen.stackconnect.core.designsystem.component.StackAction
@@ -210,7 +211,7 @@ private fun RunRow(run: CodePipelineRun, state: RunsState, onOpen: () -> Unit, p
         leading = { StackRunIcon(status.runState, label = null) },
         supporting = {
             val branch = run.branch?.takeIf { state.scope.reference == null }
-            Text(listOfNotNull(word, branch, run.triggerText(state.host), run.startedAt?.ago()).joinToString(" · "))
+            Text(listOfNotNull(word, branch, run.triggerText(state.host)?.asString(), run.startedAt?.ago()).joinToString(" · "))
         },
     ) { Text(run.label(), maxLines = 2, overflow = TextOverflow.Ellipsis) }
 }

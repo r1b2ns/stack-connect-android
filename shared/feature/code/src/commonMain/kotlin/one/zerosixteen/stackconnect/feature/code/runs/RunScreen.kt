@@ -30,6 +30,7 @@ import kotlinx.coroutines.job
 import one.zerosixteen.stackconnect.core.catalog.asElapsed
 import one.zerosixteen.stackconnect.core.catalog.runState
 import one.zerosixteen.stackconnect.core.catalog.text
+import one.zerosixteen.stackconnect.core.catalog.triggerText
 import one.zerosixteen.stackconnect.core.designsystem.adaptive.WidthClass
 import one.zerosixteen.stackconnect.core.designsystem.adaptive.currentWidthClass
 import one.zerosixteen.stackconnect.core.designsystem.component.ButtonEmphasis
@@ -297,7 +298,7 @@ private fun Facts(run: CodePipelineRun, host: CodeHostKind, now: Instant, action
     val rows = listOfNotNull(
         run.branch?.let { Triple(Res.string.today_run_detail_branch, it) { actions.onCopyBranch(it) } },
         run.commitSha?.let { Triple(Res.string.today_run_detail_commit, it.shortSha) { actions.onCopySha(it) } },
-        run.triggerText(host)?.let { Triple(Res.string.today_run_detail_triggered_by, it, null) },
+        run.triggerText(host)?.asString()?.let { Triple(Res.string.today_run_detail_triggered_by, it, null) },
         elapsed(run.startedAt, run.finishedAt, now)?.let { Triple(Res.string.today_run_detail_duration, it, null) },
         run.startedAt?.ago(now)?.let { Triple(Res.string.today_run_detail_started, it, null) },
     )

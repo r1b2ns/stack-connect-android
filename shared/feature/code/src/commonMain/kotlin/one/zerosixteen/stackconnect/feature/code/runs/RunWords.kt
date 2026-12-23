@@ -5,7 +5,6 @@ import one.zerosixteen.stackconnect.core.designsystem.component.RunState
 import one.zerosixteen.stackconnect.core.model.CodeHostKind
 import one.zerosixteen.stackconnect.core.model.CodePipelineJobDisplayState
 import one.zerosixteen.stackconnect.core.model.CodePipelineRun
-import one.zerosixteen.stackconnect.core.model.CodePipelineTrigger
 import one.zerosixteen.stackconnect.core.resources.Res
 import one.zerosixteen.stackconnect.core.resources.UiText
 import one.zerosixteen.stackconnect.core.resources.canceled
@@ -15,13 +14,6 @@ import one.zerosixteen.stackconnect.core.resources.code_job_waiting_for_jobs
 import one.zerosixteen.stackconnect.core.resources.code_job_waiting_for_stage
 import one.zerosixteen.stackconnect.core.resources.code_runs_title_pipelines
 import one.zerosixteen.stackconnect.core.resources.code_runs_title_runs
-import one.zerosixteen.stackconnect.core.resources.code_runs_trigger_by
-import one.zerosixteen.stackconnect.core.resources.code_runs_trigger_by_author
-import one.zerosixteen.stackconnect.core.resources.code_runs_trigger_manual
-import one.zerosixteen.stackconnect.core.resources.code_runs_trigger_pull_request
-import one.zerosixteen.stackconnect.core.resources.code_runs_trigger_pull_request_number
-import one.zerosixteen.stackconnect.core.resources.code_runs_trigger_push
-import one.zerosixteen.stackconnect.core.resources.code_runs_trigger_scheduled
 import one.zerosixteen.stackconnect.core.resources.code_stage_awaiting_approval
 import one.zerosixteen.stackconnect.core.resources.code_stage_waiting
 import one.zerosixteen.stackconnect.core.resources.code_write_run_pipeline
@@ -48,33 +40,6 @@ internal val CodePipelineRun.labelText: UiText
         val number = runNumber?.let { " #$it" }.orEmpty()
         return name?.ifBlank { null }?.let { UiText.Plain(it + number) } ?: UiText.Plain("#${runNumber ?: id}")
     }
-
-/** "push by avery", "PR #121 by avery", "scheduled". */
-@Composable
-internal fun CodePipelineRun.triggerText(host: CodeHostKind): String? {
-    val number = pullRequestNumber
-    val what = when (trigger) {
-        CodePipelineTrigger.PUSH -> stringResource(Res.string.code_runs_trigger_push)
-
-        CodePipelineTrigger.MANUAL -> stringResource(Res.string.code_runs_trigger_manual)
-
-        CodePipelineTrigger.SCHEDULE -> return stringResource(Res.string.code_runs_trigger_scheduled)
-
-        CodePipelineTrigger.PULL_REQUEST -> when {
-            number == null -> stringResource(Res.string.code_runs_trigger_pull_request)
-            host == CodeHostKind.GITLAB -> "!$number"
-            else -> stringResource(Res.string.code_runs_trigger_pull_request_number, number)
-        }
-
-        CodePipelineTrigger.OTHER, null -> null
-    }
-    val who = author
-    return when {
-        who == null -> what
-        what == null -> stringResource(Res.string.code_runs_trigger_by_author, who)
-        else -> stringResource(Res.string.code_runs_trigger_by, what, who)
-    }
-}
 
 internal val CodePipelineJobDisplayState.drawn: RunState
     get() = when (this) {

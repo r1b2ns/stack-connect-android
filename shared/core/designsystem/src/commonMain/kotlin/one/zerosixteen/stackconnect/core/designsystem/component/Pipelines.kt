@@ -55,8 +55,8 @@ internal val RunState.tone: StatusTone
         RunState.PASSED -> StatusTone.SUCCESS
         RunState.FAILED -> StatusTone.ERROR
         RunState.RUNNING -> StatusTone.INFO
-        RunState.WAITING, RunState.MANUAL -> StatusTone.WARNING
-        RunState.QUEUED, RunState.NOT_RUN, RunState.CANCELED, RunState.SKIPPED -> StatusTone.NEUTRAL
+        RunState.MANUAL -> StatusTone.WARNING
+        RunState.WAITING, RunState.QUEUED, RunState.NOT_RUN, RunState.CANCELED, RunState.SKIPPED -> StatusTone.NEUTRAL
     }
 
 internal val RunState.icon: DrawableResource

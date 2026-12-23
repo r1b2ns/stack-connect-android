@@ -22,7 +22,6 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import kotlinx.coroutines.job
 import one.zerosixteen.stackconnect.core.appstoreui.ago
 import one.zerosixteen.stackconnect.core.catalog.asElapsed
 import one.zerosixteen.stackconnect.core.catalog.isAboutTheRun
@@ -36,7 +35,6 @@ import one.zerosixteen.stackconnect.core.deliveries.Delivery
 import one.zerosixteen.stackconnect.core.designsystem.component.PlatformGlyph
 import one.zerosixteen.stackconnect.core.designsystem.component.RowAction
 import one.zerosixteen.stackconnect.core.designsystem.component.RowPosition
-import one.zerosixteen.stackconnect.core.designsystem.component.RunState
 import one.zerosixteen.stackconnect.core.designsystem.component.StackAction
 import one.zerosixteen.stackconnect.core.designsystem.component.StackLiveRun
 import one.zerosixteen.stackconnect.core.designsystem.component.StackMenu
@@ -63,10 +61,8 @@ import one.zerosixteen.stackconnect.core.designsystem.theme.StatusTone
 import one.zerosixteen.stackconnect.core.designsystem.theme.colors
 import one.zerosixteen.stackconnect.core.designsystem.theme.isLargeText
 import one.zerosixteen.stackconnect.core.designsystem.theme.tabularNumbers
-import one.zerosixteen.stackconnect.core.model.CodePipelineJobDisplayState
 import one.zerosixteen.stackconnect.core.model.CodePipelineStatus
 import one.zerosixteen.stackconnect.core.model.isLive
-import one.zerosixteen.stackconnect.core.model.pipelineStatus
 import one.zerosixteen.stackconnect.core.model.providerType
 import one.zerosixteen.stackconnect.core.now.NowCard
 import one.zerosixteen.stackconnect.core.now.NowCardContent
@@ -82,10 +78,7 @@ import one.zerosixteen.stackconnect.core.resources.asString
 import one.zerosixteen.stackconnect.core.resources.now_card_dismiss
 import one.zerosixteen.stackconnect.core.resources.now_edit_enter
 import one.zerosixteen.stackconnect.core.resources.today_review_stars
-import one.zerosixteen.stackconnect.core.resources.today_run_job_progress
 import one.zerosixteen.stackconnect.core.resources.today_run_line_elapsed
-import one.zerosixteen.stackconnect.core.resources.today_run_state_awaiting_approval
-import one.zerosixteen.stackconnect.core.resources.today_run_trigger_on_branch
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
@@ -206,63 +199,21 @@ internal fun ProgressLine(progress: ProgressLook) = Column(verticalArrangement =
 @Composable
 private fun RunRow(content: NowCardContent.PipelineRun, frame: RowFrame) {
     val run = content.run
-    val state = if (content.isWaitingForApproval) RunState.WAITING else run.pipelineStatus.runState
-    val segments = content.progress?.segments.orEmpty()
-    val current = segments.firstOrNull { it.state == CodePipelineJobDisplayState.RUNNING }
+    val look = content.runLook()
     val elapsed = run.startedAt?.let { (LocalSeconds.current.value - it).asElapsed() }
-    val trigger = listOfNotNull(run.author, run.branch)
     FramedRow(frame, Lead.Service(content.repository.host.providerType)) {
         StackLiveRun(
             title = run.title(content.repository),
-            state = state,
-            stateText = (
-                if (state ==
-                    RunState.WAITING
-                ) {
-                    UiText.of(Res.string.today_run_state_awaiting_approval)
-                } else {
-                    run.pipelineStatus.text
-                }
-            ).asString(),
-            stages = segments.map { Stage(it.name.orEmpty(), it.state.runState) },
-            progressLabel = stringResource(
-                Res.string.today_run_job_progress,
-                current?.name.orEmpty(),
-                segments.indexOf(current).coerceAtLeast(0) + 1,
-                segments.size,
-            ),
-            current = current?.let { listOfNotNull(it.name, it.job).joinToString(" · ") },
-            elapsed = elapsed?.let { if (current == null) stringResource(Res.string.today_run_line_elapsed, it) else it },
-            origin = listOfNotNull(
-                if (trigger.size == 2) {
-                    stringResource(Res.string.today_run_trigger_on_branch, trigger[0], trigger[1])
-                } else {
-                    trigger.singleOrNull()
-                },
-                content.repository.name,
-            ).joinToString(" · "),
+            state = look.state,
+            stateText = look.stateText.asString(),
+            stages = look.stages,
+            progressLabel = look.progress?.asString().orEmpty(),
+            current = look.current,
+            elapsed = elapsed?.let { if (look.current == null) stringResource(Res.string.today_run_line_elapsed, it) else it },
+            origin = listOfNotNull(look.trigger?.asString(), content.repository.name).joinToString(" · "),
         )
     }
 }
-
-private val NowCardContent.PipelineRun.isWaitingForApproval: Boolean
-    get() = progress?.segments.orEmpty().let { segments ->
-        segments.none { it.state == CodePipelineJobDisplayState.RUNNING } &&
-            segments.any { it.state == CodePipelineJobDisplayState.WAITING || it.state == CodePipelineJobDisplayState.MANUAL }
-    }
-
-internal val CodePipelineJobDisplayState.runState: RunState
-    get() = when (this) {
-        CodePipelineJobDisplayState.SUCCEEDED -> RunState.PASSED
-        CodePipelineJobDisplayState.FAILED -> RunState.FAILED
-        CodePipelineJobDisplayState.RUNNING -> RunState.RUNNING
-        CodePipelineJobDisplayState.QUEUED -> RunState.QUEUED
-        CodePipelineJobDisplayState.WAITING -> RunState.WAITING
-        CodePipelineJobDisplayState.MANUAL -> RunState.MANUAL
-        CodePipelineJobDisplayState.NOT_RUN -> RunState.NOT_RUN
-        CodePipelineJobDisplayState.CANCELLED -> RunState.CANCELED
-        CodePipelineJobDisplayState.SKIPPED, CodePipelineJobDisplayState.NEUTRAL -> RunState.SKIPPED
-    }
 
 /** From the push to the store. */
 @Composable

@@ -165,7 +165,21 @@ data class CodePipelineRunProgress(
     /** Segments are stages (`true`) or jobs (`false`). */
     val isStages: Boolean = false,
     val fetchedAt: Instant,
-)
+) {
+    /** Where the run is: what runs, else what failed, else what waits for an approval, else what starts next. */
+    val current: CodePipelineRunSegment?
+        get() = listOf(
+            setOf(CodePipelineJobDisplayState.RUNNING),
+            setOf(CodePipelineJobDisplayState.FAILED),
+            setOf(CodePipelineJobDisplayState.MANUAL),
+            setOf(CodePipelineJobDisplayState.QUEUED, CodePipelineJobDisplayState.WAITING),
+        ).firstNotNullOfOrNull { wanted -> segments.firstOrNull { it.state in wanted } }
+
+    val isRunning: Boolean get() = segments.any { it.state == CodePipelineJobDisplayState.RUNNING }
+
+    /** Nothing runs and someone has to approve what comes next. */
+    val awaitsApproval: Boolean get() = !isRunning && segments.any { it.state == CodePipelineJobDisplayState.MANUAL }
+}
 
 /** How a pull / merge request left the open list. */
 @Serializable(with = CodePullRequestClosure.Serializer::class)
