@@ -19,6 +19,8 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsButton
+import one.zerosixteen.stackconnect.core.appstoreui.ScreenScope
+import one.zerosixteen.stackconnect.core.appstoreui.glyph
 import one.zerosixteen.stackconnect.core.catalog.Platforms
 import one.zerosixteen.stackconnect.core.designsystem.analytics.TrackedScreen
 import one.zerosixteen.stackconnect.core.designsystem.component.RowPosition
@@ -45,8 +47,6 @@ import one.zerosixteen.stackconnect.core.resources.platforms
 import one.zerosixteen.stackconnect.core.resources.required
 import one.zerosixteen.stackconnect.core.resources.something_went_wrong_try_again
 import one.zerosixteen.stackconnect.core.resources.version
-import one.zerosixteen.stackconnect.feature.appstore.common.ScreenScope
-import one.zerosixteen.stackconnect.feature.appstore.common.glyph
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf

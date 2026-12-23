@@ -20,6 +20,8 @@ import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsAction
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsButton
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsParameterKey
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsScreen
+import one.zerosixteen.stackconnect.core.appstoreui.FeatureViewModel
+import one.zerosixteen.stackconnect.core.appstoreui.toProblem
 import one.zerosixteen.stackconnect.core.common.Outcome
 import one.zerosixteen.stackconnect.core.common.errorOrNull
 import one.zerosixteen.stackconnect.core.common.getOrNull
@@ -37,8 +39,6 @@ import one.zerosixteen.stackconnect.core.resources.declaration_created
 import one.zerosixteen.stackconnect.core.resources.declaration_deleted
 import one.zerosixteen.stackconnect.core.resources.declaration_published
 import one.zerosixteen.stackconnect.core.resources.failed_to_delete
-import one.zerosixteen.stackconnect.feature.appstore.common.FeatureViewModel
-import one.zerosixteen.stackconnect.feature.appstore.common.toProblem
 import org.jetbrains.compose.resources.StringResource
 
 @Immutable

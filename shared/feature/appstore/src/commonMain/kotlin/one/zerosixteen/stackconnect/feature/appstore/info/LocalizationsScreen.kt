@@ -21,6 +21,12 @@ import androidx.compose.ui.unit.dp
 import androidx.datastore.preferences.core.edit
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsScreen
+import one.zerosixteen.stackconnect.core.appstoreui.ChoiceError
+import one.zerosixteen.stackconnect.core.appstoreui.DraftField
+import one.zerosixteen.stackconnect.core.appstoreui.FeatureScreen
+import one.zerosixteen.stackconnect.core.appstoreui.MISSING
+import one.zerosixteen.stackconnect.core.appstoreui.OptionRow
+import one.zerosixteen.stackconnect.core.appstoreui.languageName
 import one.zerosixteen.stackconnect.core.designsystem.analytics.TrackSearch
 import one.zerosixteen.stackconnect.core.designsystem.analytics.TrackedScreen
 import one.zerosixteen.stackconnect.core.designsystem.component.RowPosition
@@ -80,12 +86,6 @@ import one.zerosixteen.stackconnect.core.resources.select_1339
 import one.zerosixteen.stackconnect.core.resources.subtitle_optional
 import one.zerosixteen.stackconnect.core.resources.syncing
 import one.zerosixteen.stackconnect.core.resources.the_app_name_and_subtitle_visible_on_the
-import one.zerosixteen.stackconnect.feature.appstore.common.ChoiceError
-import one.zerosixteen.stackconnect.feature.appstore.common.DraftField
-import one.zerosixteen.stackconnect.feature.appstore.common.FeatureScreen
-import one.zerosixteen.stackconnect.feature.appstore.common.MISSING
-import one.zerosixteen.stackconnect.feature.appstore.common.OptionRow
-import one.zerosixteen.stackconnect.feature.appstore.common.languageName
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf

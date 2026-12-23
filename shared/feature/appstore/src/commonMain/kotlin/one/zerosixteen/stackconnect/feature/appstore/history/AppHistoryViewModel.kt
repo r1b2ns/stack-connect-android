@@ -14,6 +14,7 @@ import kotlinx.coroutines.launch
 import one.zerosixteen.stackconnect.core.analytics.AnalyticsTracker
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsAction
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsScreen
+import one.zerosixteen.stackconnect.core.appstoreui.FeatureViewModel
 import one.zerosixteen.stackconnect.core.common.Outcome
 import one.zerosixteen.stackconnect.core.common.errorOrNull
 import one.zerosixteen.stackconnect.core.common.getOrNull
@@ -23,7 +24,6 @@ import one.zerosixteen.stackconnect.core.providers.errors.AppStoreErrors
 import one.zerosixteen.stackconnect.core.resources.UiText
 import one.zerosixteen.stackconnect.core.sync.appstore.AppStoreSubmissionRepository
 import one.zerosixteen.stackconnect.core.sync.data.AppStoreAppRepository
-import one.zerosixteen.stackconnect.feature.appstore.common.FeatureViewModel
 
 @Immutable
 data class AppHistoryState(

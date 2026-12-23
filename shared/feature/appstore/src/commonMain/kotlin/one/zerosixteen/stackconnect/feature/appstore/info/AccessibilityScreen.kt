@@ -26,6 +26,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsButton
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsScreen
+import one.zerosixteen.stackconnect.core.appstoreui.FeatureScreen
 import one.zerosixteen.stackconnect.core.designsystem.analytics.TrackedScreen
 import one.zerosixteen.stackconnect.core.designsystem.component.ButtonEmphasis
 import one.zerosixteen.stackconnect.core.designsystem.component.ButtonSize
@@ -91,7 +92,6 @@ import one.zerosixteen.stackconnect.core.resources.save_publish
 import one.zerosixteen.stackconnect.core.resources.select_device_family
 import one.zerosixteen.stackconnect.core.resources.syncing
 import one.zerosixteen.stackconnect.core.sync.data.add
-import one.zerosixteen.stackconnect.feature.appstore.common.FeatureScreen
 import one.zerosixteen.stackconnect.feature.appstore.submit.shortTitle
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel

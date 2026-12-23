@@ -25,6 +25,7 @@ import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import one.zerosixteen.stackconnect.core.appstoreui.glyph
 import one.zerosixteen.stackconnect.core.catalog.Platforms
 import one.zerosixteen.stackconnect.core.catalog.tone
 import one.zerosixteen.stackconnect.core.designsystem.component.ButtonEmphasis
@@ -89,7 +90,6 @@ import one.zerosixteen.stackconnect.core.resources.testflight
 import one.zerosixteen.stackconnect.core.resources.the_item_wasnt_found_it_may_have_been
 import one.zerosixteen.stackconnect.core.resources.unresolved_issues
 import one.zerosixteen.stackconnect.feature.appstore.common.StateLine
-import one.zerosixteen.stackconnect.feature.appstore.common.glyph
 import one.zerosixteen.stackconnect.feature.appstore.submit.VersionAction
 import one.zerosixteen.stackconnect.feature.appstore.submit.icon
 import one.zerosixteen.stackconnect.feature.appstore.submit.shortTitle

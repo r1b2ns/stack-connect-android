@@ -6,6 +6,8 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.produceState
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsButton
+import one.zerosixteen.stackconnect.core.appstoreui.FeatureScreen
+import one.zerosixteen.stackconnect.core.appstoreui.ScreenScope
 import one.zerosixteen.stackconnect.core.designsystem.adaptive.StackListDetail
 import one.zerosixteen.stackconnect.core.designsystem.adaptive.WidthClass
 import one.zerosixteen.stackconnect.core.designsystem.adaptive.currentWidthClass
@@ -23,8 +25,6 @@ import one.zerosixteen.stackconnect.core.navigation.Navigator
 import one.zerosixteen.stackconnect.core.navigation.Route
 import one.zerosixteen.stackconnect.core.sync.data.AccountRepository
 import one.zerosixteen.stackconnect.feature.appstore.app.AppDetail
-import one.zerosixteen.stackconnect.feature.appstore.common.FeatureScreen
-import one.zerosixteen.stackconnect.feature.appstore.common.ScreenScope
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf

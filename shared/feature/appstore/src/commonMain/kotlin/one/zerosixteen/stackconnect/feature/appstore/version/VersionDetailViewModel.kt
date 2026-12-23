@@ -23,6 +23,7 @@ import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsAction
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsButton
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsParameterKey
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsScreen
+import one.zerosixteen.stackconnect.core.appstoreui.Problem
 import one.zerosixteen.stackconnect.core.catalog.ReleaseType
 import one.zerosixteen.stackconnect.core.catalog.label
 import one.zerosixteen.stackconnect.core.catalog.tone
@@ -55,7 +56,6 @@ import one.zerosixteen.stackconnect.core.resources.you_dont_have_permission_to_e
 import one.zerosixteen.stackconnect.core.resources.you_dont_have_permission_to_edit_phased
 import one.zerosixteen.stackconnect.core.sync.data.AppStoreAppRepository
 import one.zerosixteen.stackconnect.core.sync.data.AppStoreMetadataRepository
-import one.zerosixteen.stackconnect.feature.appstore.common.Problem
 import one.zerosixteen.stackconnect.feature.appstore.common.StateLine
 import one.zerosixteen.stackconnect.feature.appstore.submit.VersionAction
 import one.zerosixteen.stackconnect.feature.appstore.submit.VersionActionDependencies

@@ -8,6 +8,7 @@ import androidx.compose.ui.semantics.error
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsAction
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsButton
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsScreen
+import one.zerosixteen.stackconnect.core.appstoreui.DraftField
 import one.zerosixteen.stackconnect.core.model.AppStoreLocalizationModel
 import one.zerosixteen.stackconnect.core.model.AppStoreVersionModel
 import one.zerosixteen.stackconnect.core.resources.Res
@@ -17,7 +18,6 @@ import one.zerosixteen.stackconnect.core.resources.preview_and_screenshots
 import one.zerosixteen.stackconnect.core.resources.promotional_text
 import one.zerosixteen.stackconnect.core.resources.required
 import one.zerosixteen.stackconnect.core.resources.whats_new
-import one.zerosixteen.stackconnect.feature.appstore.common.DraftField
 import org.jetbrains.compose.resources.StringResource
 
 /** The long texts of a version, each with its own editor. */

@@ -20,6 +20,11 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.error
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsButton
+import one.zerosixteen.stackconnect.core.appstoreui.FeatureScreen
+import one.zerosixteen.stackconnect.core.appstoreui.MISSING
+import one.zerosixteen.stackconnect.core.appstoreui.StatusLabelView
+import one.zerosixteen.stackconnect.core.appstoreui.asDateTime
+import one.zerosixteen.stackconnect.core.appstoreui.rememberCopy
 import one.zerosixteen.stackconnect.core.catalog.Platforms
 import one.zerosixteen.stackconnect.core.catalog.ReviewSubmissionStates
 import one.zerosixteen.stackconnect.core.designsystem.component.ButtonEmphasis
@@ -76,11 +81,6 @@ import one.zerosixteen.stackconnect.core.resources.yes
 import one.zerosixteen.stackconnect.core.security.ProtectedWindow
 import one.zerosixteen.stackconnect.core.security.SecretClipboard
 import one.zerosixteen.stackconnect.feature.appstore.common.AppStoreLinks
-import one.zerosixteen.stackconnect.feature.appstore.common.FeatureScreen
-import one.zerosixteen.stackconnect.feature.appstore.common.MISSING
-import one.zerosixteen.stackconnect.feature.appstore.common.StatusLabelView
-import one.zerosixteen.stackconnect.feature.appstore.common.asDateTime
-import one.zerosixteen.stackconnect.feature.appstore.common.rememberCopy
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel

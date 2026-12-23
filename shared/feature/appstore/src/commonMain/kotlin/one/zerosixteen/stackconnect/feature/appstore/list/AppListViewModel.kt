@@ -15,6 +15,7 @@ import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsButton
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsParameterKey
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsScreen
 import one.zerosixteen.stackconnect.core.analytics.generated.SyncTrigger
+import one.zerosixteen.stackconnect.core.appstoreui.FeatureViewModel
 import one.zerosixteen.stackconnect.core.catalog.label
 import one.zerosixteen.stackconnect.core.common.AppError
 import one.zerosixteen.stackconnect.core.common.Outcome
@@ -40,7 +41,6 @@ import one.zerosixteen.stackconnect.core.sync.SyncService
 import one.zerosixteen.stackconnect.core.sync.data.AccountRepository
 import one.zerosixteen.stackconnect.core.sync.data.AppStoreAppRepository
 import one.zerosixteen.stackconnect.feature.appstore.common.AccountHealth
-import one.zerosixteen.stackconnect.feature.appstore.common.FeatureViewModel
 import one.zerosixteen.stackconnect.feature.appstore.common.StateLine
 import one.zerosixteen.stackconnect.feature.appstore.common.stateLines
 import kotlin.time.Clock

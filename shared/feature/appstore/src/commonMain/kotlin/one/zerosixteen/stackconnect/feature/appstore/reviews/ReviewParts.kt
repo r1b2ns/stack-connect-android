@@ -15,6 +15,8 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import one.zerosixteen.stackconnect.core.appstoreui.StatusLabelView
+import one.zerosixteen.stackconnect.core.appstoreui.asDate
 import one.zerosixteen.stackconnect.core.catalog.StatusLabel
 import one.zerosixteen.stackconnect.core.catalog.body
 import one.zerosixteen.stackconnect.core.designsystem.component.RowAction
@@ -35,8 +37,6 @@ import one.zerosixteen.stackconnect.core.resources.delete
 import one.zerosixteen.stackconnect.core.resources.delete_reply
 import one.zerosixteen.stackconnect.core.resources.replied
 import one.zerosixteen.stackconnect.core.resources.widget_out_of_5_stars
-import one.zerosixteen.stackconnect.feature.appstore.common.StatusLabelView
-import one.zerosixteen.stackconnect.feature.appstore.common.asDate
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Instant
 

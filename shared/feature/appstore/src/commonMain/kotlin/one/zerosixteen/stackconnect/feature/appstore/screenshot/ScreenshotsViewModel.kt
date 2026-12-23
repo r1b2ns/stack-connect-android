@@ -17,6 +17,11 @@ import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsAction
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsButton
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsParameterKey
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsScreen
+import one.zerosixteen.stackconnect.core.appstoreui.FeatureViewModel
+import one.zerosixteen.stackconnect.core.appstoreui.RemoteFiles
+import one.zerosixteen.stackconnect.core.appstoreui.StoreAccess
+import one.zerosixteen.stackconnect.core.appstoreui.inches
+import one.zerosixteen.stackconnect.core.appstoreui.toProblem
 import one.zerosixteen.stackconnect.core.catalog.ScreenshotDisplays
 import one.zerosixteen.stackconnect.core.common.Outcome
 import one.zerosixteen.stackconnect.core.common.errorOrNull
@@ -40,11 +45,6 @@ import one.zerosixteen.stackconnect.core.resources.resolve
 import one.zerosixteen.stackconnect.core.sync.data.AppStoreAppRepository
 import one.zerosixteen.stackconnect.core.sync.data.AppStoreMetadataRepository
 import one.zerosixteen.stackconnect.feature.appstore.ScreenshotsRoute
-import one.zerosixteen.stackconnect.feature.appstore.common.FeatureViewModel
-import one.zerosixteen.stackconnect.feature.appstore.common.RemoteFiles
-import one.zerosixteen.stackconnect.feature.appstore.common.StoreAccess
-import one.zerosixteen.stackconnect.feature.appstore.common.inches
-import one.zerosixteen.stackconnect.feature.appstore.common.toProblem
 import java.io.File
 
 @Immutable

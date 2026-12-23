@@ -19,6 +19,9 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.datastore.preferences.core.edit
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsButton
+import one.zerosixteen.stackconnect.core.appstoreui.DraftField
+import one.zerosixteen.stackconnect.core.appstoreui.ScreenScope
+import one.zerosixteen.stackconnect.core.appstoreui.rememberCopy
 import one.zerosixteen.stackconnect.core.designsystem.analytics.TrackedScreen
 import one.zerosixteen.stackconnect.core.designsystem.component.RowPosition
 import one.zerosixteen.stackconnect.core.designsystem.component.StackCopyButton
@@ -51,9 +54,6 @@ import one.zerosixteen.stackconnect.core.resources.notes
 import one.zerosixteen.stackconnect.core.resources.phone
 import one.zerosixteen.stackconnect.core.resources.save
 import one.zerosixteen.stackconnect.core.security.ProtectedWindow
-import one.zerosixteen.stackconnect.feature.appstore.common.DraftField
-import one.zerosixteen.stackconnect.feature.appstore.common.ScreenScope
-import one.zerosixteen.stackconnect.feature.appstore.common.rememberCopy
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel

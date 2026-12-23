@@ -8,6 +8,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsScreen
+import one.zerosixteen.stackconnect.core.appstoreui.MISSING
+import one.zerosixteen.stackconnect.core.appstoreui.WaitDialog
 import one.zerosixteen.stackconnect.core.catalog.label
 import one.zerosixteen.stackconnect.core.catalog.shortTitle
 import one.zerosixteen.stackconnect.core.designsystem.analytics.TrackedScreen
@@ -68,8 +70,6 @@ import one.zerosixteen.stackconnect.core.resources.this_version_cant_be_submitte
 import one.zerosixteen.stackconnect.core.resources.version
 import one.zerosixteen.stackconnect.core.resources.whats_new
 import one.zerosixteen.stackconnect.core.resources.youve_reached_apples_limit_of_review
-import one.zerosixteen.stackconnect.feature.appstore.common.MISSING
-import one.zerosixteen.stackconnect.feature.appstore.common.WaitDialog
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 

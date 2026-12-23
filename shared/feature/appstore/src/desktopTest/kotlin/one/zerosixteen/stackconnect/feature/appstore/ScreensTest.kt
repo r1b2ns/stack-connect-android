@@ -25,6 +25,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
+import one.zerosixteen.stackconnect.core.appstoreui.OptionSheet
 import one.zerosixteen.stackconnect.core.designsystem.theme.StackTheme
 import one.zerosixteen.stackconnect.core.fakedata.FakeDataMode
 import one.zerosixteen.stackconnect.core.model.AppPlatform
@@ -32,7 +33,6 @@ import one.zerosixteen.stackconnect.core.navigation.LinkTarget
 import one.zerosixteen.stackconnect.core.navigation.Navigator
 import one.zerosixteen.stackconnect.core.navigation.Route
 import one.zerosixteen.stackconnect.feature.appstore.app.AppDetail
-import one.zerosixteen.stackconnect.feature.appstore.common.OptionSheet
 import one.zerosixteen.stackconnect.feature.appstore.history.AppHistory
 import one.zerosixteen.stackconnect.feature.appstore.info.AppAccessibility
 import one.zerosixteen.stackconnect.feature.appstore.info.AppInformation

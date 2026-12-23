@@ -5,10 +5,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.Modifier
+import one.zerosixteen.stackconnect.core.appstoreui.glyph
 import one.zerosixteen.stackconnect.core.catalog.label
 import one.zerosixteen.stackconnect.core.catalog.runningText
 import one.zerosixteen.stackconnect.core.catalog.tone
-import one.zerosixteen.stackconnect.core.designsystem.component.PlatformGlyph
 import one.zerosixteen.stackconnect.core.designsystem.component.StackPlatformIcon
 import one.zerosixteen.stackconnect.core.designsystem.component.StackStatusLine
 import one.zerosixteen.stackconnect.core.designsystem.theme.Spacing
@@ -45,14 +45,6 @@ internal fun stateLine(state: AppStoreState?, version: String?, platform: AppPla
 }
 
 private val linesOrder = listOf(AppPlatform.IOS, AppPlatform.TV_OS, AppPlatform.MAC_OS, AppPlatform.VISION_OS)
-
-internal val AppPlatform.glyph: PlatformGlyph
-    get() = when (this) {
-        AppPlatform.MAC_OS -> PlatformGlyph.MAC
-        AppPlatform.TV_OS -> PlatformGlyph.TV
-        AppPlatform.VISION_OS -> PlatformGlyph.VISION
-        AppPlatform.IOS, AppPlatform.UNKNOWN -> PlatformGlyph.APPLE
-    }
 
 @Composable
 internal fun StateLines(lines: List<StateLine>, modifier: Modifier = Modifier) =

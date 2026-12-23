@@ -28,6 +28,7 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsButton
+import one.zerosixteen.stackconnect.core.appstoreui.inches
 import one.zerosixteen.stackconnect.core.catalog.ScreenshotDisplays
 import one.zerosixteen.stackconnect.core.designsystem.component.StackAction
 import one.zerosixteen.stackconnect.core.designsystem.component.StackBackHandler
@@ -56,7 +57,6 @@ import one.zerosixteen.stackconnect.core.resources.delete_selected_screenshots
 import one.zerosixteen.stackconnect.core.resources.screenshots_0673
 import one.zerosixteen.stackconnect.core.resources.select
 import one.zerosixteen.stackconnect.core.resources.this_permanently_removes_the_selected
-import one.zerosixteen.stackconnect.feature.appstore.common.inches
 import org.jetbrains.compose.resources.stringResource
 
 @Composable

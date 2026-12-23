@@ -2,13 +2,13 @@ package one.zerosixteen.stackconnect.feature.appstore.screenshot
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import one.zerosixteen.stackconnect.core.appstoreui.RemoteFiles
+import one.zerosixteen.stackconnect.core.appstoreui.shareFolder
 import one.zerosixteen.stackconnect.core.common.AppError
 import one.zerosixteen.stackconnect.core.common.Outcome
 import one.zerosixteen.stackconnect.core.common.getOrThrow
 import one.zerosixteen.stackconnect.core.common.outcomeOf
 import one.zerosixteen.stackconnect.core.model.ScreenshotSetModel
-import one.zerosixteen.stackconnect.feature.appstore.common.RemoteFiles
-import one.zerosixteen.stackconnect.feature.appstore.common.shareFolder
 import java.io.File
 import java.io.IOException
 import java.util.zip.ZipEntry

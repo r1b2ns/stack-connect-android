@@ -27,6 +27,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import one.zerosixteen.stackconnect.core.appstoreui.FeatureScreen
+import one.zerosixteen.stackconnect.core.appstoreui.asDateTime
+import one.zerosixteen.stackconnect.core.appstoreui.glyph
 import one.zerosixteen.stackconnect.core.catalog.Platforms
 import one.zerosixteen.stackconnect.core.catalog.activity
 import one.zerosixteen.stackconnect.core.catalog.tone
@@ -66,9 +69,6 @@ import one.zerosixteen.stackconnect.core.resources.refresh
 import one.zerosixteen.stackconnect.core.resources.search_history
 import one.zerosixteen.stackconnect.core.resources.syncing
 import one.zerosixteen.stackconnect.core.resources.v
-import one.zerosixteen.stackconnect.feature.appstore.common.FeatureScreen
-import one.zerosixteen.stackconnect.feature.appstore.common.asDateTime
-import one.zerosixteen.stackconnect.feature.appstore.common.glyph
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf

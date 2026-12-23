@@ -21,6 +21,8 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import one.zerosixteen.stackconnect.core.appstoreui.StatusLabelView
+import one.zerosixteen.stackconnect.core.appstoreui.asDate
 import one.zerosixteen.stackconnect.core.catalog.label
 import one.zerosixteen.stackconnect.core.designsystem.component.ButtonEmphasis
 import one.zerosixteen.stackconnect.core.designsystem.component.StackBottomSheet
@@ -49,8 +51,6 @@ import one.zerosixteen.stackconnect.core.resources.release_update_over_7_day_per
 import one.zerosixteen.stackconnect.core.resources.release_update_to_all_users_immediately
 import one.zerosixteen.stackconnect.core.resources.resume_phased_release
 import one.zerosixteen.stackconnect.core.resources.started
-import one.zerosixteen.stackconnect.feature.appstore.common.StatusLabelView
-import one.zerosixteen.stackconnect.feature.appstore.common.asDate
 import org.jetbrains.compose.resources.stringResource
 
 /** How far an update is, first thing in a version that is going out. */

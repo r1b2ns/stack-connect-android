@@ -16,6 +16,9 @@ import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsAction
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsButton
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsParameterKey
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsScreen
+import one.zerosixteen.stackconnect.core.appstoreui.FeatureViewModel
+import one.zerosixteen.stackconnect.core.appstoreui.StoreAccess
+import one.zerosixteen.stackconnect.core.appstoreui.languageName
 import one.zerosixteen.stackconnect.core.common.Outcome
 import one.zerosixteen.stackconnect.core.common.errorOrNull
 import one.zerosixteen.stackconnect.core.common.onFailure
@@ -32,9 +35,6 @@ import one.zerosixteen.stackconnect.core.resources.age_rating_updated
 import one.zerosixteen.stackconnect.core.resources.category_updated
 import one.zerosixteen.stackconnect.core.resources.content_rights_updated
 import one.zerosixteen.stackconnect.core.sync.data.AppStoreMetadataRepository
-import one.zerosixteen.stackconnect.feature.appstore.common.FeatureViewModel
-import one.zerosixteen.stackconnect.feature.appstore.common.StoreAccess
-import one.zerosixteen.stackconnect.feature.appstore.common.languageName
 
 @Immutable
 data class InformationState(

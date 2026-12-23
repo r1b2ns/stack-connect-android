@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <!-- What the user shares, such as the zip of the screenshots, for the app the user shares it with. -->
+        <provider
+            android:name="one.zerosixteen.stackconnect.core.appstoreui.AppStoreFilesProvider"
+            android:authorities="${applicationId}.appstore.exports"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/appstore_exports" />
+        </provider>
+    </application>
+</manifest>

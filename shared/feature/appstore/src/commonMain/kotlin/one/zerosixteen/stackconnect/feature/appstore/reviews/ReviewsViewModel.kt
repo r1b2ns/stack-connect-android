@@ -13,6 +13,8 @@ import one.zerosixteen.stackconnect.core.analytics.AnalyticsTracker
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsAction
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsButton
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsScreen
+import one.zerosixteen.stackconnect.core.appstoreui.FeatureViewModel
+import one.zerosixteen.stackconnect.core.appstoreui.toProblem
 import one.zerosixteen.stackconnect.core.common.AppError
 import one.zerosixteen.stackconnect.core.common.Outcome
 import one.zerosixteen.stackconnect.core.common.getOrNull
@@ -43,8 +45,6 @@ import one.zerosixteen.stackconnect.core.sync.data.AccountRepository
 import one.zerosixteen.stackconnect.core.sync.data.AppStoreAppRepository
 import one.zerosixteen.stackconnect.core.sync.data.CustomerReviewRepository
 import one.zerosixteen.stackconnect.core.sync.data.PlayAppRepository
-import one.zerosixteen.stackconnect.feature.appstore.common.FeatureViewModel
-import one.zerosixteen.stackconnect.feature.appstore.common.toProblem
 
 /** An app of either store. [ref] is its App Store id or its package. */
 @Immutable

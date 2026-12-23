@@ -21,6 +21,10 @@ import androidx.compose.ui.semantics.onClick
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsButton
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsScreen
+import one.zerosixteen.stackconnect.core.appstoreui.FeatureScreen
+import one.zerosixteen.stackconnect.core.appstoreui.MISSING
+import one.zerosixteen.stackconnect.core.appstoreui.languageName
+import one.zerosixteen.stackconnect.core.appstoreui.rememberCopy
 import one.zerosixteen.stackconnect.core.catalog.AgeRatings
 import one.zerosixteen.stackconnect.core.catalog.AppStoreCategories
 import one.zerosixteen.stackconnect.core.catalog.contentRightsLabel
@@ -76,10 +80,6 @@ import one.zerosixteen.stackconnect.core.resources.this_app_uses_third_party_con
 import one.zerosixteen.stackconnect.core.resources.view_on_app_store
 import one.zerosixteen.stackconnect.feature.appstore.LocalizationsRoute
 import one.zerosixteen.stackconnect.feature.appstore.common.AppStoreLinks
-import one.zerosixteen.stackconnect.feature.appstore.common.FeatureScreen
-import one.zerosixteen.stackconnect.feature.appstore.common.MISSING
-import one.zerosixteen.stackconnect.feature.appstore.common.languageName
-import one.zerosixteen.stackconnect.feature.appstore.common.rememberCopy
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf

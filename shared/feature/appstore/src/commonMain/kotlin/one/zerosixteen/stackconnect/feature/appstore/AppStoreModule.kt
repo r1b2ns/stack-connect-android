@@ -1,17 +1,14 @@
 package one.zerosixteen.stackconnect.feature.appstore
 
+import one.zerosixteen.stackconnect.core.appstoreui.appStoreUiModule
 import one.zerosixteen.stackconnect.core.model.AppPlatform
 import one.zerosixteen.stackconnect.core.model.AppStoreVersionModel
 import one.zerosixteen.stackconnect.core.model.ProviderType
 import one.zerosixteen.stackconnect.core.navigation.FeatureEntry
 import one.zerosixteen.stackconnect.core.navigation.ReviewRoute
-import one.zerosixteen.stackconnect.core.network.HttpClientFactory
 import one.zerosixteen.stackconnect.feature.appstore.app.AppDetailViewModel
 import one.zerosixteen.stackconnect.feature.appstore.app.NewVersionViewModel
 import one.zerosixteen.stackconnect.feature.appstore.common.AccountHealth
-import one.zerosixteen.stackconnect.feature.appstore.common.HttpRemoteFiles
-import one.zerosixteen.stackconnect.feature.appstore.common.RemoteFiles
-import one.zerosixteen.stackconnect.feature.appstore.common.StoreAccess
 import one.zerosixteen.stackconnect.feature.appstore.history.AppHistoryViewModel
 import one.zerosixteen.stackconnect.feature.appstore.info.AccessibilityViewModel
 import one.zerosixteen.stackconnect.feature.appstore.info.AgeRatingViewModel
@@ -36,7 +33,6 @@ import one.zerosixteen.stackconnect.feature.appstore.submissions.SubmissionsView
 import one.zerosixteen.stackconnect.feature.appstore.submit.ReviewChecklistLoader
 import one.zerosixteen.stackconnect.feature.appstore.submit.VersionActionDependencies
 import one.zerosixteen.stackconnect.feature.appstore.templates.ReplyTemplatesViewModel
-import one.zerosixteen.stackconnect.feature.appstore.version.AvailableBuildsViewModel
 import one.zerosixteen.stackconnect.feature.appstore.version.BuildPickerViewModel
 import one.zerosixteen.stackconnect.feature.appstore.version.ReviewContactViewModel
 import one.zerosixteen.stackconnect.feature.appstore.version.VersionDetailViewModel
@@ -48,11 +44,10 @@ import org.koin.dsl.module
 
 /** The apps of App Store Connect: their versions, their review, their store page and the reviews of both stores. */
 val appStoreModule: Module = module {
+    includes(appStoreUiModule)
     single { AppStoreEntry() } bind FeatureEntry::class
     single { AccountHealth(get(), get(), get()) }
-    single { StoreAccess(get(), get()) }
     single { ReviewChecklistLoader(get(), get()) }
-    single<RemoteFiles> { HttpRemoteFiles(get<HttpClientFactory>().create()) }
     single { InformationDependencies(get(), get()) }
     single { SubmissionResults() }
     single { ReviewApps(get(), get()) }
@@ -72,9 +67,6 @@ val appStoreModule: Module = module {
     }
     viewModel { (accountId: String, version: AppStoreVersionModel) ->
         BuildPickerViewModel(accountId, version, get(), get(), get(), get(), get())
-    }
-    viewModel { (accountId: String, appId: String, platform: AppPlatform) ->
-        AvailableBuildsViewModel(accountId, appId, platform, get(), get())
     }
     viewModel { (route: ScreenshotsRoute) -> ScreenshotsViewModel(route, get(), get(), get(), get(), get()) }
     viewModel { (accountId: String, appId: String) ->

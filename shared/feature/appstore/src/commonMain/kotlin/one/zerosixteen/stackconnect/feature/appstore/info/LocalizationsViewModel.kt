@@ -12,6 +12,8 @@ import one.zerosixteen.stackconnect.core.analytics.AnalyticsTracker
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsAction
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsButton
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsScreen
+import one.zerosixteen.stackconnect.core.appstoreui.DraftField
+import one.zerosixteen.stackconnect.core.appstoreui.languageName
 import one.zerosixteen.stackconnect.core.common.onFailure
 import one.zerosixteen.stackconnect.core.model.AppInfoLocalizationModel
 import one.zerosixteen.stackconnect.core.providers.errors.AppStoreErrors
@@ -21,8 +23,6 @@ import one.zerosixteen.stackconnect.core.resources.localization_added
 import one.zerosixteen.stackconnect.core.resources.localization_removed
 import one.zerosixteen.stackconnect.core.resources.localization_updated
 import one.zerosixteen.stackconnect.core.resources.required
-import one.zerosixteen.stackconnect.feature.appstore.common.DraftField
-import one.zerosixteen.stackconnect.feature.appstore.common.languageName
 
 /** The name and the subtitle of the app in one language, or in a new one. */
 @Stable

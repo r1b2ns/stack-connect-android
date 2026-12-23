@@ -15,6 +15,7 @@ import one.zerosixteen.stackconnect.core.analytics.analytics
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsAction
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsParameterKey
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsScreen
+import one.zerosixteen.stackconnect.core.appstoreui.FeatureViewModel
 import one.zerosixteen.stackconnect.core.common.AppError
 import one.zerosixteen.stackconnect.core.common.Outcome
 import one.zerosixteen.stackconnect.core.flags.FeatureFlag
@@ -27,7 +28,6 @@ import one.zerosixteen.stackconnect.core.sync.SyncService
 import one.zerosixteen.stackconnect.core.sync.data.AccountRepository
 import one.zerosixteen.stackconnect.core.sync.data.AccountReview
 import one.zerosixteen.stackconnect.core.sync.data.CustomerReviewRepository
-import one.zerosixteen.stackconnect.feature.appstore.common.FeatureViewModel
 
 enum class ReviewFilter(val value: String) { ALL("all"), APP_STORE("app_store"), GOOGLE_PLAY("google_play"), UNREPLIED("unreplied") }
 

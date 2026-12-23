@@ -27,6 +27,7 @@ import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import one.zerosixteen.stackconnect.core.appstoreui.inches
 import one.zerosixteen.stackconnect.core.catalog.ScreenshotDisplays
 import one.zerosixteen.stackconnect.core.designsystem.component.ButtonEmphasis
 import one.zerosixteen.stackconnect.core.designsystem.component.StackAction
@@ -76,7 +77,6 @@ import one.zerosixteen.stackconnect.core.resources.sizes_screenshots_screenshots
 import one.zerosixteen.stackconnect.core.resources.sizes_screenshots_sizes
 import one.zerosixteen.stackconnect.core.resources.syncing
 import one.zerosixteen.stackconnect.core.resources.this_permanently_removes_every
-import one.zerosixteen.stackconnect.feature.appstore.common.inches
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource

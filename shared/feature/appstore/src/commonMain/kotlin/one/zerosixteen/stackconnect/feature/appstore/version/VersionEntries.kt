@@ -5,13 +5,13 @@ import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsButton
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsScreen
+import one.zerosixteen.stackconnect.core.appstoreui.FeatureScreen
 import one.zerosixteen.stackconnect.core.designsystem.analytics.TrackedScreen
 import one.zerosixteen.stackconnect.core.designsystem.component.rememberStackSnackbarState
 import one.zerosixteen.stackconnect.core.model.AppStoreLocalizationModel
 import one.zerosixteen.stackconnect.core.navigation.Navigator
 import one.zerosixteen.stackconnect.core.navigation.SubmissionsRoute
 import one.zerosixteen.stackconnect.feature.appstore.ScreenshotsRoute
-import one.zerosixteen.stackconnect.feature.appstore.common.FeatureScreen
 import one.zerosixteen.stackconnect.feature.appstore.submit.VersionAction
 import one.zerosixteen.stackconnect.feature.appstore.submit.VersionPrompts
 import org.jetbrains.compose.resources.stringResource

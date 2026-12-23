@@ -27,6 +27,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsButton
+import one.zerosixteen.stackconnect.core.appstoreui.FeatureScreen
+import one.zerosixteen.stackconnect.core.appstoreui.ScreenScope
+import one.zerosixteen.stackconnect.core.appstoreui.formatted
 import one.zerosixteen.stackconnect.core.designsystem.adaptive.StackListDetail
 import one.zerosixteen.stackconnect.core.designsystem.adaptive.WidthClass
 import one.zerosixteen.stackconnect.core.designsystem.adaptive.currentWidthClass
@@ -79,9 +82,6 @@ import one.zerosixteen.stackconnect.core.resources.reviews_will_appear_after_the
 import one.zerosixteen.stackconnect.core.resources.search_reviews
 import one.zerosixteen.stackconnect.core.resources.see_more
 import one.zerosixteen.stackconnect.core.resources.syncing_reviews
-import one.zerosixteen.stackconnect.feature.appstore.common.FeatureScreen
-import one.zerosixteen.stackconnect.feature.appstore.common.ScreenScope
-import one.zerosixteen.stackconnect.feature.appstore.common.formatted
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 

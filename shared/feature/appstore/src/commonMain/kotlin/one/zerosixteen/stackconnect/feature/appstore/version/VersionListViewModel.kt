@@ -12,6 +12,8 @@ import kotlinx.coroutines.launch
 import one.zerosixteen.stackconnect.core.analytics.AnalyticsTracker
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsAction
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsScreen
+import one.zerosixteen.stackconnect.core.appstoreui.FeatureViewModel
+import one.zerosixteen.stackconnect.core.appstoreui.MISSING
 import one.zerosixteen.stackconnect.core.catalog.label
 import one.zerosixteen.stackconnect.core.catalog.tone
 import one.zerosixteen.stackconnect.core.common.Outcome
@@ -23,8 +25,6 @@ import one.zerosixteen.stackconnect.core.model.VersionNumbers
 import one.zerosixteen.stackconnect.core.providers.errors.AppStoreErrors
 import one.zerosixteen.stackconnect.core.resources.UiText
 import one.zerosixteen.stackconnect.core.sync.data.AppStoreAppRepository
-import one.zerosixteen.stackconnect.feature.appstore.common.FeatureViewModel
-import one.zerosixteen.stackconnect.feature.appstore.common.MISSING
 
 @Immutable
 data class VersionListRow(val id: String, val name: String, val state: UiText?, val tone: StatusTone)

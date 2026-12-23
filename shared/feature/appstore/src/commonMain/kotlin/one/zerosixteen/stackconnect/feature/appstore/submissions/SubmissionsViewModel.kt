@@ -16,6 +16,8 @@ import one.zerosixteen.stackconnect.core.analytics.AnalyticsTracker
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsAction
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsButton
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsScreen
+import one.zerosixteen.stackconnect.core.appstoreui.FeatureViewModel
+import one.zerosixteen.stackconnect.core.appstoreui.StoreAccess
 import one.zerosixteen.stackconnect.core.catalog.ReviewSubmissionStates
 import one.zerosixteen.stackconnect.core.catalog.StatusLabel
 import one.zerosixteen.stackconnect.core.catalog.isUnfinished
@@ -41,8 +43,6 @@ import one.zerosixteen.stackconnect.core.resources.submission_submitted
 import one.zerosixteen.stackconnect.core.sync.appstore.AppStoreSubmissionRepository
 import one.zerosixteen.stackconnect.core.sync.data.AppStoreMetadataRepository
 import one.zerosixteen.stackconnect.core.sync.data.add
-import one.zerosixteen.stackconnect.feature.appstore.common.FeatureViewModel
-import one.zerosixteen.stackconnect.feature.appstore.common.StoreAccess
 import one.zerosixteen.stackconnect.feature.appstore.common.toProblem
 
 enum class SubmissionAction { SUBMIT, DISCARD }

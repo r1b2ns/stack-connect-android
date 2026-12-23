@@ -20,6 +20,9 @@ import one.zerosixteen.stackconnect.core.analytics.AnalyticsTracker
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsAction
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsButton
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsScreen
+import one.zerosixteen.stackconnect.core.appstoreui.FeatureViewModel
+import one.zerosixteen.stackconnect.core.appstoreui.OptionRow
+import one.zerosixteen.stackconnect.core.appstoreui.ScreenScope
 import one.zerosixteen.stackconnect.core.catalog.AgeRatings
 import one.zerosixteen.stackconnect.core.common.AppError
 import one.zerosixteen.stackconnect.core.common.errorOrNull
@@ -66,9 +69,6 @@ import one.zerosixteen.stackconnect.core.resources.save
 import one.zerosixteen.stackconnect.core.resources.sexual_content_or_nudity
 import one.zerosixteen.stackconnect.core.resources.unrestricted_web_access
 import one.zerosixteen.stackconnect.core.resources.user_generated_content
-import one.zerosixteen.stackconnect.feature.appstore.common.FeatureViewModel
-import one.zerosixteen.stackconnect.feature.appstore.common.OptionRow
-import one.zerosixteen.stackconnect.feature.appstore.common.ScreenScope
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel

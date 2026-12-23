@@ -19,6 +19,8 @@ import one.zerosixteen.stackconnect.core.analytics.AnalyticsTracker
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsAction
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsButton
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsScreen
+import one.zerosixteen.stackconnect.core.appstoreui.DraftField
+import one.zerosixteen.stackconnect.core.appstoreui.FeatureViewModel
 import one.zerosixteen.stackconnect.core.catalog.body
 import one.zerosixteen.stackconnect.core.common.Outcome
 import one.zerosixteen.stackconnect.core.common.onFailure
@@ -36,8 +38,6 @@ import one.zerosixteen.stackconnect.core.resources.template_deleted
 import one.zerosixteen.stackconnect.core.resources.template_saved
 import one.zerosixteen.stackconnect.core.resources.template_updated
 import one.zerosixteen.stackconnect.core.sync.data.ReplyTemplateRepository
-import one.zerosixteen.stackconnect.feature.appstore.common.DraftField
-import one.zerosixteen.stackconnect.feature.appstore.common.FeatureViewModel
 
 @Immutable
 data class ReplyTemplatesState(val isLoading: Boolean = true, val templates: List<ReplyTemplateModel> = emptyList())

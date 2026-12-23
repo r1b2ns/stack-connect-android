@@ -21,6 +21,10 @@ import one.zerosixteen.stackconnect.core.analytics.AnalyticsTracker
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsAction
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsButton
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsScreen
+import one.zerosixteen.stackconnect.core.appstoreui.ChoiceError
+import one.zerosixteen.stackconnect.core.appstoreui.FeatureViewModel
+import one.zerosixteen.stackconnect.core.appstoreui.OptionRow
+import one.zerosixteen.stackconnect.core.appstoreui.ScreenScope
 import one.zerosixteen.stackconnect.core.catalog.AppStoreCategories
 import one.zerosixteen.stackconnect.core.common.Outcome
 import one.zerosixteen.stackconnect.core.common.errorOrNull
@@ -52,10 +56,6 @@ import one.zerosixteen.stackconnect.core.resources.primary_category
 import one.zerosixteen.stackconnect.core.resources.save
 import one.zerosixteen.stackconnect.core.resources.secondary_category
 import one.zerosixteen.stackconnect.core.resources.subcategory
-import one.zerosixteen.stackconnect.feature.appstore.common.ChoiceError
-import one.zerosixteen.stackconnect.feature.appstore.common.FeatureViewModel
-import one.zerosixteen.stackconnect.feature.appstore.common.OptionRow
-import one.zerosixteen.stackconnect.feature.appstore.common.ScreenScope
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf

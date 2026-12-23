@@ -13,6 +13,9 @@ import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsAction
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsButton
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsParameterKey
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsScreen
+import one.zerosixteen.stackconnect.core.appstoreui.FeatureViewModel
+import one.zerosixteen.stackconnect.core.appstoreui.StoreAccess
+import one.zerosixteen.stackconnect.core.appstoreui.toProblem
 import one.zerosixteen.stackconnect.core.common.Outcome
 import one.zerosixteen.stackconnect.core.common.getOrNull
 import one.zerosixteen.stackconnect.core.common.onFailure
@@ -39,8 +42,6 @@ import one.zerosixteen.stackconnect.core.resources.version_rejected
 import one.zerosixteen.stackconnect.core.resources.version_released
 import one.zerosixteen.stackconnect.core.sync.appstore.AppStoreVersionWriter
 import one.zerosixteen.stackconnect.core.sync.data.AppStoreAppRepository
-import one.zerosixteen.stackconnect.feature.appstore.common.FeatureViewModel
-import one.zerosixteen.stackconnect.feature.appstore.common.StoreAccess
 import one.zerosixteen.stackconnect.feature.appstore.common.toProblem
 import one.zerosixteen.stackconnect.feature.appstore.submissions.event
 import org.jetbrains.compose.resources.StringResource

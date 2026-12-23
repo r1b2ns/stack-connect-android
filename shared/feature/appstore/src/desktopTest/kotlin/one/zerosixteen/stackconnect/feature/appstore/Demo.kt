@@ -21,6 +21,7 @@ import one.zerosixteen.stackconnect.core.analytics.AnalyticsTracker
 import one.zerosixteen.stackconnect.core.analytics.analytics
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsAction
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsParameterKey
+import one.zerosixteen.stackconnect.core.appstoreui.RemoteFiles
 import one.zerosixteen.stackconnect.core.common.ApplicationScope
 import one.zerosixteen.stackconnect.core.common.Connectivity
 import one.zerosixteen.stackconnect.core.common.Outcome
@@ -62,7 +63,6 @@ import one.zerosixteen.stackconnect.core.sync.syncModule
 import one.zerosixteen.stackconnect.core.testing.FakeConnectivity
 import one.zerosixteen.stackconnect.core.testing.FakePreferenceStore
 import one.zerosixteen.stackconnect.core.testing.FakeSecretStore
-import one.zerosixteen.stackconnect.feature.appstore.common.RemoteFiles
 import org.koin.core.Koin
 import org.koin.dsl.koinApplication
 import org.koin.dsl.module

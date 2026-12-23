@@ -25,6 +25,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsButton
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsScreen
+import one.zerosixteen.stackconnect.core.appstoreui.FeatureScreen
+import one.zerosixteen.stackconnect.core.appstoreui.FilterField
 import one.zerosixteen.stackconnect.core.catalog.body
 import one.zerosixteen.stackconnect.core.designsystem.analytics.TrackSearch
 import one.zerosixteen.stackconnect.core.designsystem.analytics.TrackedScreen
@@ -70,8 +72,6 @@ import one.zerosixteen.stackconnect.core.resources.save_replies_you_use_often_an
 import one.zerosixteen.stackconnect.core.resources.search_templates
 import one.zerosixteen.stackconnect.core.resources.template_name
 import one.zerosixteen.stackconnect.core.resources.this_text_pre_fills_the_reply_composer
-import one.zerosixteen.stackconnect.feature.appstore.common.FeatureScreen
-import one.zerosixteen.stackconnect.feature.appstore.common.FilterField
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf

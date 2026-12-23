@@ -16,6 +16,8 @@ import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsAction
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsButton
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsParameterKey
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsScreen
+import one.zerosixteen.stackconnect.core.appstoreui.MISSING
+import one.zerosixteen.stackconnect.core.appstoreui.Problem
 import one.zerosixteen.stackconnect.core.catalog.Platforms
 import one.zerosixteen.stackconnect.core.catalog.ReviewSubmissionStates
 import one.zerosixteen.stackconnect.core.catalog.label
@@ -63,8 +65,6 @@ import one.zerosixteen.stackconnect.core.resources.you_dont_have_permission_to_v
 import one.zerosixteen.stackconnect.core.resources.you_dont_have_permission_to_view_1ee0
 import one.zerosixteen.stackconnect.core.resources.you_dont_have_permission_to_view_ratings
 import one.zerosixteen.stackconnect.core.sync.appstore.AppStoreSubmissionRepository
-import one.zerosixteen.stackconnect.feature.appstore.common.MISSING
-import one.zerosixteen.stackconnect.feature.appstore.common.Problem
 import one.zerosixteen.stackconnect.feature.appstore.common.StateLine
 import one.zerosixteen.stackconnect.feature.appstore.common.stateLine
 import one.zerosixteen.stackconnect.feature.appstore.list.toRow

@@ -38,6 +38,12 @@ import kotlinx.coroutines.flow.first
 import one.zerosixteen.stackconnect.core.analytics.AnalyticsEvent
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsButton
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsScreen
+import one.zerosixteen.stackconnect.core.appstoreui.FeatureScreen
+import one.zerosixteen.stackconnect.core.appstoreui.ScreenScope
+import one.zerosixteen.stackconnect.core.appstoreui.countryName
+import one.zerosixteen.stackconnect.core.appstoreui.formatted
+import one.zerosixteen.stackconnect.core.appstoreui.rememberTextSharer
+import one.zerosixteen.stackconnect.core.appstoreui.withOneDecimal
 import one.zerosixteen.stackconnect.core.catalog.body
 import one.zerosixteen.stackconnect.core.designsystem.adaptive.StackListDetail
 import one.zerosixteen.stackconnect.core.designsystem.adaptive.WidthClass
@@ -103,12 +109,6 @@ import one.zerosixteen.stackconnect.core.resources.show_all_ratings
 import one.zerosixteen.stackconnect.core.resources.sort_reviews
 import one.zerosixteen.stackconnect.core.resources.syncing_reviews
 import one.zerosixteen.stackconnect.core.resources.today_review_stars
-import one.zerosixteen.stackconnect.feature.appstore.common.FeatureScreen
-import one.zerosixteen.stackconnect.feature.appstore.common.ScreenScope
-import one.zerosixteen.stackconnect.feature.appstore.common.countryName
-import one.zerosixteen.stackconnect.feature.appstore.common.formatted
-import one.zerosixteen.stackconnect.feature.appstore.common.rememberTextSharer
-import one.zerosixteen.stackconnect.feature.appstore.common.withOneDecimal
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel

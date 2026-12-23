@@ -38,6 +38,10 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.datastore.preferences.core.edit
+import one.zerosixteen.stackconnect.core.appstoreui.DraftField
+import one.zerosixteen.stackconnect.core.appstoreui.glyph
+import one.zerosixteen.stackconnect.core.appstoreui.languageName
+import one.zerosixteen.stackconnect.core.appstoreui.rememberCopy
 import one.zerosixteen.stackconnect.core.catalog.label
 import one.zerosixteen.stackconnect.core.catalog.tone
 import one.zerosixteen.stackconnect.core.designsystem.component.ButtonEmphasis
@@ -102,11 +106,7 @@ import one.zerosixteen.stackconnect.core.resources.support_url
 import one.zerosixteen.stackconnect.core.resources.syncing
 import one.zerosixteen.stackconnect.core.resources.the_item_wasnt_found_it_may_have_been
 import one.zerosixteen.stackconnect.core.resources.version
-import one.zerosixteen.stackconnect.feature.appstore.common.DraftField
 import one.zerosixteen.stackconnect.feature.appstore.common.StateLine
-import one.zerosixteen.stackconnect.feature.appstore.common.glyph
-import one.zerosixteen.stackconnect.feature.appstore.common.languageName
-import one.zerosixteen.stackconnect.feature.appstore.common.rememberCopy
 import one.zerosixteen.stackconnect.feature.appstore.submit.VersionAction
 import one.zerosixteen.stackconnect.feature.appstore.submit.icon
 import one.zerosixteen.stackconnect.feature.appstore.submit.title

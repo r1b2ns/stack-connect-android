@@ -28,6 +28,12 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsButton
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsScreen
+import one.zerosixteen.stackconnect.core.appstoreui.FeatureScreen
+import one.zerosixteen.stackconnect.core.appstoreui.ScreenScope
+import one.zerosixteen.stackconnect.core.appstoreui.StatusLabelView
+import one.zerosixteen.stackconnect.core.appstoreui.asDateTime
+import one.zerosixteen.stackconnect.core.appstoreui.countryName
+import one.zerosixteen.stackconnect.core.appstoreui.rememberTextSharer
 import one.zerosixteen.stackconnect.core.catalog.StatusLabel
 import one.zerosixteen.stackconnect.core.catalog.body
 import one.zerosixteen.stackconnect.core.catalog.tone
@@ -85,12 +91,6 @@ import one.zerosixteen.stackconnect.core.resources.share
 import one.zerosixteen.stackconnect.core.resources.today_review_related_crash_spike
 import one.zerosixteen.stackconnect.core.resources.write_a_reply
 import one.zerosixteen.stackconnect.core.resources.your_reply
-import one.zerosixteen.stackconnect.feature.appstore.common.FeatureScreen
-import one.zerosixteen.stackconnect.feature.appstore.common.ScreenScope
-import one.zerosixteen.stackconnect.feature.appstore.common.StatusLabelView
-import one.zerosixteen.stackconnect.feature.appstore.common.asDateTime
-import one.zerosixteen.stackconnect.feature.appstore.common.countryName
-import one.zerosixteen.stackconnect.feature.appstore.common.rememberTextSharer
 import one.zerosixteen.stackconnect.feature.appstore.templates.ReplyTemplates
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel

@@ -1,6 +1,7 @@
 package one.zerosixteen.stackconnect.feature.appstore.history
 
 import androidx.compose.runtime.Immutable
+import one.zerosixteen.stackconnect.core.appstoreui.MISSING
 import one.zerosixteen.stackconnect.core.catalog.ReviewSubmissionStates
 import one.zerosixteen.stackconnect.core.catalog.StatusLabel
 import one.zerosixteen.stackconnect.core.catalog.activity
@@ -15,7 +16,6 @@ import one.zerosixteen.stackconnect.core.resources.Res
 import one.zerosixteen.stackconnect.core.resources.UiText
 import one.zerosixteen.stackconnect.core.resources.created
 import one.zerosixteen.stackconnect.core.resources.version_created
-import one.zerosixteen.stackconnect.feature.appstore.common.MISSING
 import kotlin.time.Instant
 
 /** One moment of a version. Without a date it is how the version is now. */
