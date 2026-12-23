@@ -72,6 +72,7 @@ dependencies {
     implementation(projects.shared.feature.now)
     implementation(projects.shared.feature.onboarding)
     implementation(projects.shared.feature.projects)
+    implementation(projects.shared.feature.push)
     implementation(projects.shared.feature.settings)
     implementation(projects.shared.feature.shell)
     debugImplementation(projects.shared.core.fakedata)
