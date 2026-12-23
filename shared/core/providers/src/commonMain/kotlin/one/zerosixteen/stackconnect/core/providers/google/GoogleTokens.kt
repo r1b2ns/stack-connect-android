@@ -49,3 +49,11 @@ internal class GoogleLoginTokens(val loginId: String, private val tokens: Google
         const val MARKER = "[stackconnect-google-sign-in]"
     }
 }
+
+/** Until the app can sign in with Google: every login answers that it has to sign in again. */
+internal object NoGoogleSignIn : GoogleAccessTokens {
+    override suspend fun accessToken(loginId: String): String =
+        throw AppError.Refused(AppError.Refused.Reason.GOOGLE_SESSION_EXPIRED)
+
+    override suspend fun invalidate(loginId: String) = Unit
+}

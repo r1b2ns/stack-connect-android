@@ -13,9 +13,11 @@ kotlin {
             implementation(projects.shared.core.analytics)
             implementation(projects.shared.core.database)
             implementation(projects.shared.core.flags)
-            implementation(projects.shared.core.networkaudit)
+            api(projects.shared.core.network)
+            api(projects.shared.core.networkaudit)
             api(projects.shared.core.preferences)
             api(projects.shared.core.secrets)
+            implementation(libs.koin.core)
             implementation(libs.kotlinx.serialization.json)
         }
         commonTest.dependencies {
