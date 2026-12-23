@@ -357,8 +357,8 @@ fun StackInputChip(text: String, onRemove: () -> Unit, modifier: Modifier = Modi
     InputChip(
         selected = false,
         onClick = onRemove,
-        label = { Text(text) },
-        modifier = modifier.semantics { contentDescription = "$text, $remove" },
+        label = { Text(text, Modifier.spokenAs(text, "$text, $remove")) },
+        modifier = modifier,
         trailingIcon = { StackIcon(StackIcons.Close, contentDescription = null, size = 18.dp) },
     )
 }

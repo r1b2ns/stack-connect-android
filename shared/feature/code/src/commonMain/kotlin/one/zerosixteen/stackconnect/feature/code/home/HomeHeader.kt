@@ -126,7 +126,7 @@ private fun Facts(extras: CodeRepositoryExtras, onOpenWebsite: (String) -> Unit)
     extras.website?.let { website ->
         val shown = website.substringAfter("://").removePrefix("www.").trimEnd('/')
         val description = stringResource(Res.string.code_home_website, shown)
-        StackExternalLink(shown, { onOpenWebsite(website) }, Modifier.semantics { contentDescription = description })
+        StackExternalLink(shown, { onOpenWebsite(website) }, description = description)
     }
 }
 

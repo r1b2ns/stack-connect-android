@@ -246,7 +246,7 @@ private fun AppHeader(app: ReviewApp, onOpen: () -> Unit) {
         .padding(horizontal = screenMargin(), vertical = Spacing.xs)
     val more = stringResource(Res.string.see_more)
     val button = @Composable {
-        StackButton(more, onOpen, Modifier.semantics { contentDescription = "$more, ${app.name}" }, ButtonEmphasis.TEXT)
+        StackButton(more, onOpen, emphasis = ButtonEmphasis.TEXT, description = "$more, ${app.name}")
     }
     // Beside the button, large text leaves three letters of the name.
     if (isLargeText) {

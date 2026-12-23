@@ -211,10 +211,10 @@ private fun PriceButton(offer: TipOffer, buying: Tip?, onBuy: (TipOffer) -> Unit
     StackButton(
         offer.product.price.text,
         { onBuy(offer) },
-        Modifier.semantics { contentDescription = label },
         emphasis = ButtonEmphasis.TONAL,
         enabled = buying == null,
         isBusy = buying == offer.tip,
+        description = label,
     )
 }
 

@@ -250,7 +250,8 @@ private fun PullButtons(state: PullDetailState, actions: PullDetailActions) = St
     StackButton(
         if (count == 0) review else "$review · $count",
         actions.onReview,
-        Modifier.weight(1f).semantics { if (count > 0) contentDescription = "$review, $pending" },
+        Modifier.weight(1f),
+        description = "$review, $pending".takeIf { count > 0 },
     )
     if (state.merge != null) return@StackActionBar
     StackButton(

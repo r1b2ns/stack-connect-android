@@ -32,6 +32,8 @@ import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasContentDescriptionExactly
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -50,6 +52,7 @@ import androidx.compose.ui.unit.width
 import one.zerosixteen.stackconnect.core.designsystem.chart.ChartSeries
 import one.zerosixteen.stackconnect.core.designsystem.chart.StackBarChart
 import one.zerosixteen.stackconnect.core.designsystem.component.BADGE_TAG
+import one.zerosixteen.stackconnect.core.designsystem.component.LocalItemName
 import one.zerosixteen.stackconnect.core.designsystem.component.LocalRowContainer
 import one.zerosixteen.stackconnect.core.designsystem.component.RowPosition
 import one.zerosixteen.stackconnect.core.designsystem.component.StackAction
@@ -61,6 +64,7 @@ import one.zerosixteen.stackconnect.core.designsystem.component.StackDropdownFie
 import one.zerosixteen.stackconnect.core.designsystem.component.StackFilterChips
 import one.zerosixteen.stackconnect.core.designsystem.component.StackFormDialog
 import one.zerosixteen.stackconnect.core.designsystem.component.StackIconButton
+import one.zerosixteen.stackconnect.core.designsystem.component.StackInputChip
 import one.zerosixteen.stackconnect.core.designsystem.component.StackIntroStage
 import one.zerosixteen.stackconnect.core.designsystem.component.StackListRow
 import one.zerosixteen.stackconnect.core.designsystem.component.StackRepositoryName
@@ -154,6 +158,24 @@ class ComponentAccessibilityTest {
         val icon = onNodeWithContentDescription("Notifications", substring = true, useUnmergedTree = true).getUnclippedBoundsInRoot()
         val count = onNodeWithTag(BADGE_TAG, useUnmergedTree = true).getUnclippedBoundsInRoot()
         assertTrue(count.top >= 0.dp && count.left < icon.right, "$count $icon")
+    }
+
+    /** TalkBack reads a description on the button and then the text in it. */
+    @Test
+    fun aButtonWithADescriptionIsReadOnce() = stackUiTest {
+        setContent {
+            StackTheme {
+                Column {
+                    StackButton("See more", {}, description = "See more, Trailhead")
+                    CompositionLocalProvider(LocalItemName provides "Ledger") { StackButton("Retry", {}) }
+                    StackInputChip("beta", onRemove = {})
+                }
+            }
+        }
+        listOf("See more" to "See more, Trailhead", "Retry" to "Retry, Ledger", "beta" to "beta, Remove").forEach { (shown, spoken) ->
+            onNode(hasText(shown), useUnmergedTree = true).assert(hasContentDescriptionExactly(spoken))
+            onNode(hasContentDescription(spoken) and hasClickAction()).assertExists()
+        }
     }
 
     @Test

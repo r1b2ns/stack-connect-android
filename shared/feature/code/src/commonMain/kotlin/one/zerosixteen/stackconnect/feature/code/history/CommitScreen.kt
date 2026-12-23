@@ -22,6 +22,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -191,14 +192,14 @@ private fun CommitHeader(state: CommitState, actions: CommitActions) = Column(
                 actions.onCopySha()
                 isCopied = true
             },
-            Modifier.semantics { contentDescription = copyLabel },
             emphasis = ButtonEmphasis.OUTLINED,
             size = ButtonSize.EXTRA_SMALL,
             icon = if (isCopied) StackIcons.Check else StackIcons.ContentCopy,
+            description = copyLabel,
         )
         state.branch?.let {
             val label = stringResource(Res.string.code_commit_branch, it)
-            StackTag(it, Modifier.semantics { contentDescription = label }, StackIcons.GitBranch)
+            StackTag(it, Modifier.clearAndSetSemantics { contentDescription = label }, StackIcons.GitBranch)
         }
         detail?.parentShas?.forEach { StackTag(stringResource(Res.string.code_commit_parent, it.shortSha), isMonospaced = true) }
     }

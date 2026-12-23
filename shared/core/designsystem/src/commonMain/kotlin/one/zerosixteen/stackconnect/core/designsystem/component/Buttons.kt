@@ -33,10 +33,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.semantics.text
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -64,6 +67,20 @@ enum class ButtonSize(internal val height: Dp) {
 }
 
 /**
+ * What TalkBack says instead of [shown]. It is on the text itself: a description on the button around it would be read
+ * together with the text.
+ */
+internal fun Modifier.spokenAs(shown: String, spoken: String?): Modifier = if (spoken == null || spoken == shown) {
+    this
+} else {
+    clearAndSetSemantics {
+        contentDescription = spoken
+        text = AnnotatedString(shown)
+    }
+}
+
+/**
+ * @param description says more than [text] when that is not enough without the screen around it.
  * @param isBusy the action runs: the label stays, the button is off and shows a progress indicator.
  * @param isDestructive for the button that confirms, not for the one that asks.
  */
@@ -78,17 +95,17 @@ fun StackButton(
     enabled: Boolean = true,
     isBusy: Boolean = false,
     isDestructive: Boolean = false,
+    description: String? = null,
 ) {
     val busyLabel = stringResource(Res.string.loading)
     val isOn = enabled && !isBusy
     val item = LocalItemName.current
     val sized = modifier
         .heightIn(min = size.height)
-        .then(if (item == null) Modifier else Modifier.semantics { contentDescription = describe(text, item) })
         .then(if (isBusy) Modifier.semantics { stateDescription = busyLabel } else Modifier)
     val padding = ButtonDefaults.contentPaddingFor(size.height, hasStartIcon = icon != null || isBusy)
     val shapes = ButtonDefaults.shapesFor(size.height)
-    val content: @Composable RowScope.() -> Unit = { ButtonLabel(text, icon, isBusy, size.height) }
+    val content: @Composable RowScope.() -> Unit = { ButtonLabel(text, description ?: describe(text, item), icon, isBusy, size.height) }
     val scheme = MaterialTheme.colorScheme
     when (emphasis) {
         ButtonEmphasis.FILLED -> Button(
@@ -138,7 +155,7 @@ fun StackButton(
 }
 
 @Composable
-private fun ButtonLabel(text: String, icon: DrawableResource?, isBusy: Boolean, height: Dp) {
+private fun ButtonLabel(text: String, spoken: String, icon: DrawableResource?, isBusy: Boolean, height: Dp) {
     val iconSize = ButtonDefaults.iconSizeFor(height)
     when {
         isBusy -> CircularProgressIndicator(
@@ -152,7 +169,7 @@ private fun ButtonLabel(text: String, icon: DrawableResource?, isBusy: Boolean, 
     }
     if (isBusy || icon != null) Spacer(Modifier.width(ButtonDefaults.iconSpacingFor(height)))
     // No weight: in a line that scrolls the button would get its smallest width, and the text would break.
-    Text(text, style = ButtonDefaults.textStyleFor(height), textAlign = TextAlign.Center)
+    Text(text, Modifier.spokenAs(text, spoken), style = ButtonDefaults.textStyleFor(height), textAlign = TextAlign.Center)
 }
 
 enum class IconButtonEmphasis { STANDARD, TONAL, FILLED }
@@ -212,9 +229,9 @@ fun StackMoreButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
 
 /** Opens a page outside the app. */
 @Composable
-fun StackExternalLink(text: String, onOpen: () -> Unit, modifier: Modifier = Modifier) {
+fun StackExternalLink(text: String, onOpen: () -> Unit, modifier: Modifier = Modifier, description: String? = null) {
     TextButton(onOpen, modifier) {
-        Text(text, Modifier.weight(1f, fill = false))
+        Text(text, Modifier.weight(1f, fill = false).spokenAs(text, description))
         Spacer(Modifier.width(ButtonDefaults.IconSpacing))
         StackIcon(StackIcons.OpenInNew, contentDescription = null, size = ButtonDefaults.IconSize)
     }

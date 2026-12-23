@@ -139,9 +139,9 @@ private fun HostHeader(state: RepositoryListState, sort: CodeRepositorySearchSor
             StackButton(
                 current,
                 { isOpen = true },
-                Modifier.semantics { contentDescription = "$label: $current" },
                 emphasis = ButtonEmphasis.TEXT,
                 icon = StackIcons.SwapVert,
+                description = "$label: $current",
             )
             StackMenu(
                 isOpen,

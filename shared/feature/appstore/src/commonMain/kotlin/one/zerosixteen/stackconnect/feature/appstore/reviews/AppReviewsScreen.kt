@@ -391,9 +391,9 @@ private fun SortButton(sorts: List<ReviewSort>, selected: ReviewSort, onSort: (R
         StackButton(
             value,
             { isOpen = true },
-            Modifier.semantics { contentDescription = "$label, $value" },
-            ButtonEmphasis.TEXT,
+            emphasis = ButtonEmphasis.TEXT,
             icon = StackIcons.SwapVert,
+            description = "$label, $value",
         )
         StackMenu(
             isOpen,

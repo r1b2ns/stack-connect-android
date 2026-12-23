@@ -279,9 +279,9 @@ private fun EntryButtons(entry: GalleryEntry, actions: GalleryActions, onWindow:
         StackButton(
             stringResource(Res.string.now_widgets_connect),
             { actions.onConnect(kind) },
-            Modifier.semantics { contentDescription = label },
             emphasis = ButtonEmphasis.TONAL,
             icon = StackIcons.Link,
+            description = label,
         )
     }
     if (entry.status == GalleryEntry.Status.CAN_ADD) {
@@ -289,9 +289,9 @@ private fun EntryButtons(entry: GalleryEntry, actions: GalleryActions, onWindow:
         StackButton(
             stringResource(Res.string.now_widgets_add),
             { if (kind.pinsTarget) onWindow(GalleryWindow.PickToAdd(kind)) else actions.onAdd(kind, null) },
-            Modifier.semantics { contentDescription = label },
             emphasis = ButtonEmphasis.TONAL,
             icon = StackIcons.Add,
+            description = label,
         )
     }
     if (entry.isOnNow) {
@@ -299,10 +299,10 @@ private fun EntryButtons(entry: GalleryEntry, actions: GalleryActions, onWindow:
         StackButton(
             stringResource(Res.string.now_widget_remove),
             { onWindow(entry.removal()) },
-            Modifier.semantics { contentDescription = label },
             emphasis = ButtonEmphasis.OUTLINED,
             icon = StackIcons.Remove,
             isDestructive = true,
+            description = label,
         )
     }
 }
