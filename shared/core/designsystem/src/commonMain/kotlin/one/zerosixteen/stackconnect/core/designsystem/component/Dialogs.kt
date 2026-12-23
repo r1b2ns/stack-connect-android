@@ -272,7 +272,8 @@ fun StackFormDialog(
                 .fillMaxSize()
                 .clip(MaterialTheme.shapes.extraLarge)
         }
-        Surface(frame, color = MaterialTheme.colorScheme.run { if (isCompact) surface else surfaceContainerHigh }) {
+        val background = MaterialTheme.colorScheme.run { if (isCompact) surface else surfaceContainerHigh }
+        Surface(frame, color = background) {
             Scaffold(
                 topBar = {
                     TopAppBar(
@@ -288,10 +289,11 @@ fun StackFormDialog(
                             if (confirmText != null) StackButton(confirmText, onConfirm, emphasis = ButtonEmphasis.TEXT, isBusy = isSaving)
                         },
                         windowInsets = if (isCompact) TopAppBarDefaults.windowInsets else noInsets,
-                        colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
+                        // Not transparent: the fields scroll behind it.
+                        colors = TopAppBarDefaults.topAppBarColors(containerColor = background),
                     )
                 },
-                bottomBar = bottomBar,
+                bottomBar = { Surface(color = background, content = bottomBar) },
                 snackbarHost = { SnackbarHost(snackbar.host) },
                 containerColor = Color.Transparent,
                 contentWindowInsets = if (isCompact) WindowInsets.safeDrawing else noInsets,

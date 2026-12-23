@@ -136,7 +136,8 @@ fun rememberStackSnackbarState(): StackSnackbarState = remember { StackSnackbarS
 fun StackFab(text: String, icon: DrawableResource, onClick: () -> Unit, modifier: Modifier = Modifier, isExtended: Boolean = true) {
     ExtendedFloatingActionButton(
         text = { Text(text) },
-        icon = { StackIcon(icon, contentDescription = if (isExtended) null else text) },
+        // Material hides the text from TalkBack, also while it shows: the icon has to say it.
+        icon = { StackIcon(icon, contentDescription = text) },
         onClick = onClick,
         modifier = modifier,
         expanded = isExtended,

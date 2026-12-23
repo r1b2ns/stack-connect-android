@@ -33,6 +33,7 @@ import one.zerosixteen.stackconnect.core.designsystem.chart.ChartSeries
 import one.zerosixteen.stackconnect.core.designsystem.chart.StackLineChart
 import one.zerosixteen.stackconnect.core.designsystem.component.StackButton
 import one.zerosixteen.stackconnect.core.designsystem.component.StackCodeField
+import one.zerosixteen.stackconnect.core.designsystem.component.StackFab
 import one.zerosixteen.stackconnect.core.designsystem.component.StackIconButton
 import one.zerosixteen.stackconnect.core.designsystem.component.StackNameDialog
 import one.zerosixteen.stackconnect.core.designsystem.component.StackSegmentedChoice
@@ -62,6 +63,16 @@ class ComponentBehaviorTest {
     fun aSmallButtonHasALargeTarget() = stackUiTest {
         setContent { StackTheme { StackIconButton(StackIcons.Close, "Close", {}) } }
         onNodeWithContentDescription("Close").assertHeightIsAtLeast(40.dp)
+    }
+
+    @Test
+    fun theCreationButtonIsReadAloudInBothSizes() = stackUiTest {
+        var isExtended by mutableStateOf(true)
+        setContent { StackTheme { StackFab("Add code", StackIcons.Add, {}, isExtended = isExtended) } }
+        onNodeWithContentDescription("Add code").assertExists()
+        isExtended = false
+        waitForIdle()
+        onNodeWithContentDescription("Add code").assertExists()
     }
 
     @Test
