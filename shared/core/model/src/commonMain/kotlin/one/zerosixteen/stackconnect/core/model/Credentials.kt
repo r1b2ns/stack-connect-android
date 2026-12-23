@@ -74,15 +74,16 @@ data class CodeHostCredentials(
 )
 
 /**
- * What survives a relaunch for one Google login: the refresh token, the granted scopes and the account
- * e-mail. Access tokens stay in memory (`GoogleAuthService`).
+ * What survives a relaunch for one Google login: the granted scopes and the account e-mail. Access tokens stay in
+ * memory (`GoogleLogins`).
  */
 @Serializable
 data class GoogleLoginGrant(
     /** Google's stable user ID (`sub`): the login's key on the device. */
     val loginId: String,
     val email: String? = null,
-    val refreshToken: String,
+    /** Empty on Android: Google Play services keeps the grant and gives no refresh token. */
+    val refreshToken: String = "",
     val grantedScopes: List<String> = emptyList(),
     /** Set while the consent screen is in Testing (7-day refresh tokens). */
     val refreshTokenExpiresAt: Instant? = null,

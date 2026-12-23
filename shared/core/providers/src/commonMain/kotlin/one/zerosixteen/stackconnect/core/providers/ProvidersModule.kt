@@ -29,8 +29,13 @@ import one.zerosixteen.stackconnect.core.providers.codehosts.StoredCodeHostConne
 import one.zerosixteen.stackconnect.core.providers.codehosts.core.CoreCodeHostRules
 import one.zerosixteen.stackconnect.core.providers.google.GoogleAccessTokens
 import one.zerosixteen.stackconnect.core.providers.google.GoogleAccountSignIn
-import one.zerosixteen.stackconnect.core.providers.google.GoogleSignInNotConfigured
-import one.zerosixteen.stackconnect.core.providers.google.NoGoogleSignIn
+import one.zerosixteen.stackconnect.core.providers.google.GoogleAuthorizer
+import one.zerosixteen.stackconnect.core.providers.google.GoogleAuthorizerNotConfigured
+import one.zerosixteen.stackconnect.core.providers.google.GoogleIdentities
+import one.zerosixteen.stackconnect.core.providers.google.GoogleLoginDependencies
+import one.zerosixteen.stackconnect.core.providers.google.GoogleLoginStatus
+import one.zerosixteen.stackconnect.core.providers.google.GoogleLogins
+import one.zerosixteen.stackconnect.core.providers.google.HttpGoogleIdentities
 import one.zerosixteen.stackconnect.core.providers.reviews.CustomerReviewsProvider
 import one.zerosixteen.stackconnect.core.resources.resolve
 import one.zerosixteen.stackconnect.core.rustcore.AppleSessionStore
@@ -67,8 +72,13 @@ val providersModule: Module = module {
     single { CoreAppleSignInFactory(coreAudit()) } bind AppleSignInFactory::class
     single { AppleSessionRenewal(get(), get(), get(), get()) }
     single { AppleAutoSignIn(get(), get(), get(), get(), get(), get(), get(ApplicationScope)) }
-    single<GoogleAccessTokens> { NoGoogleSignIn }
-    single<GoogleAccountSignIn> { GoogleSignInNotConfigured }
+    // The platform puts its own in place of this one.
+    single<GoogleAuthorizer> { GoogleAuthorizerNotConfigured }
+    single<GoogleIdentities> { HttpGoogleIdentities(get<HttpClientFactory>().create()) }
+    single { GoogleLoginStatus(get()) }
+    single { GoogleLogins(GoogleLoginDependencies(get(), get(), get(), get(), get(), get(), get(ApplicationScope))) }
+    single<GoogleAccessTokens> { get<GoogleLogins>() }
+    single<GoogleAccountSignIn> { get<GoogleLogins>() }
 
     single { CoreConnectionDependencies(get(), get(), get(), get(), get(), get<AppDispatchers>().io) }
     single<ConnectionFactory> { CoreConnectionFactory(get()) }

@@ -111,14 +111,14 @@ fun List<FirebaseProjectInfo>.visibleTo(account: AccountModel): List<FirebasePro
 internal class CoreFirebaseConnection(private val session: CoreSession<FirebaseProvider>, private val login: GoogleLoginTokens?) :
     FirebaseConnection {
     private suspend fun <C : AutoCloseable, T> read(area: FirebaseProvider.() -> C, call: suspend (C) -> T): Outcome<T> =
-        explained(session.read { provider -> provider.area().use { call(it) } })
+        signedIn { session.read { provider -> provider.area().use { call(it) } } }
 
     private suspend fun <C : AutoCloseable, T> write(area: FirebaseProvider.() -> C, call: suspend (C) -> T): Outcome<T> =
-        explained(session.write { provider -> provider.area().use { call(it) } })
+        signedIn { session.write { provider -> provider.area().use { call(it) } } }
 
-    private suspend fun <T> explained(outcome: Outcome<T>): Outcome<T> = login?.explain(outcome) ?: outcome
+    private suspend fun <T> signedIn(call: suspend () -> Outcome<T>): Outcome<T> = login?.signedIn(call) ?: call()
 
-    override suspend fun validate() = explained(session.write { it.validate() })
+    override suspend fun validate() = signedIn { session.write { it.validate() } }
 
     override suspend fun projects() = read(FirebaseProvider::projects) { projects ->
         projects.fetchProjects().sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.displayName })

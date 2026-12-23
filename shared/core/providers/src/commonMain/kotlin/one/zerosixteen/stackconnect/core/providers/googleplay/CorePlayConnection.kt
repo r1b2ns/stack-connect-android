@@ -21,17 +21,17 @@ import kotlin.time.Instant
 @Suppress("TooManyFunctions")
 internal class CorePlayConnection(private val session: CoreSession<Provider>, private val login: GoogleLoginTokens?) : PlayConnection {
     private suspend fun <C : AutoCloseable, T> call(capability: Provider.() -> C?, call: suspend (C) -> T): Outcome<T> =
-        explained(
+        signedIn {
             session.write { provider ->
                 (provider.capability() ?: throw AppError.Unsupported("This account does not offer it")).use { call(it) }
-            },
-        )
+            }
+        }
 
-    private suspend fun <T> explained(outcome: Outcome<T>): Outcome<T> = login?.explain(outcome) ?: outcome
+    private suspend fun <T> signedIn(call: suspend () -> Outcome<T>): Outcome<T> = login?.signedIn(call) ?: call()
 
-    override suspend fun validate() = explained(session.write { it.validate() })
+    override suspend fun validate() = signedIn { session.write { it.validate() } }
 
-    override suspend fun apps() = explained(session.write { provider -> provider.fetchApps().map { it.toPlayApp() } })
+    override suspend fun apps() = signedIn { session.write { provider -> provider.fetchApps().map { it.toPlayApp() } } }
 
     override suspend fun iconUrl(packageName: String) = call(Provider::appIcons) { icons ->
         // It goes straight to an image view: only a remote https address.

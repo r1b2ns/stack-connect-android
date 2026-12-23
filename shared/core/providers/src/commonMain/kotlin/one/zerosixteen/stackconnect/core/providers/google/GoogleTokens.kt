@@ -20,7 +20,7 @@ interface GoogleAccessTokens {
 
 /**
  * Gives the core the tokens of one Google login. The core can only carry a text back, so the real reason of a refusal is
- * kept here and [explain] puts it in place of the core's error.
+ * kept here and [signedIn] puts it in place of the core's error.
  */
 internal class GoogleLoginTokens(val loginId: String, private val tokens: GoogleAccessTokens) : AccessTokenProvider {
     @Volatile
@@ -35,25 +35,24 @@ internal class GoogleLoginTokens(val loginId: String, private val tokens: Google
         throw error.toTokenException(MARKER)
     }
 
-    suspend fun <T> explain(outcome: Outcome<T>): Outcome<T> {
-        val refusal = (outcome as? Outcome.Failure)?.error as? AppError.Unauthorized ?: return outcome
-        if (refusal.detail?.contains(MARKER) == true) {
-            return Outcome.Failure(lastFailure ?: AppError.Refused(AppError.Refused.Reason.GOOGLE_SESSION_EXPIRED))
-        }
-        // The service itself refused a token that looked valid.
+    /**
+     * Makes a call to the core with the token of the login. When the service refuses a token that looked valid the call is
+     * made once more with another one: a refused token means that nothing was done.
+     */
+    suspend fun <T> signedIn(call: suspend () -> Outcome<T>): Outcome<T> {
+        val first = explain(call())
+        if ((first as? Outcome.Failure)?.error !is AppError.Unauthorized) return first
         tokens.invalidate(loginId)
-        return outcome
+        return explain(call())
+    }
+
+    private fun <T> explain(outcome: Outcome<T>): Outcome<T> {
+        val refusal = (outcome as? Outcome.Failure)?.error as? AppError.Unauthorized
+        if (refusal?.detail?.contains(MARKER) != true) return outcome
+        return Outcome.Failure(lastFailure ?: AppError.Refused(AppError.Refused.Reason.GOOGLE_SESSION_EXPIRED))
     }
 
     private companion object {
         const val MARKER = "[stackconnect-google-sign-in]"
     }
-}
-
-/** Until the app can sign in with Google: every login answers that it has to sign in again. */
-internal object NoGoogleSignIn : GoogleAccessTokens {
-    override suspend fun accessToken(loginId: String): String =
-        throw AppError.Refused(AppError.Refused.Reason.GOOGLE_SESSION_EXPIRED)
-
-    override suspend fun invalidate(loginId: String) = Unit
 }

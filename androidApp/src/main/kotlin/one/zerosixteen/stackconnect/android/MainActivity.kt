@@ -16,6 +16,7 @@ import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import kotlinx.coroutines.runBlocking
 import one.zerosixteen.stackconnect.core.analytics.generated.DeepLinkSource
 import one.zerosixteen.stackconnect.core.files.DocumentFile
+import one.zerosixteen.stackconnect.core.providers.google.GoogleConsentPage
 import one.zerosixteen.stackconnect.core.resources.resolve
 import one.zerosixteen.stackconnect.core.security.AndroidOwnerAuthenticator
 import one.zerosixteen.stackconnect.core.security.AppLock
@@ -38,6 +39,7 @@ class MainActivity : ComponentActivity() {
         readLaunchOptions(intent, getKoin())
         get<AppStartup>().start()
         get<AndroidOwnerAuthenticator>().attach(this)
+        get<GoogleConsentPage>().attach(this)
         get<AppLock>().run {
             hideRecentsOf(this@MainActivity)
             // Follows the process, not this activity: a new one is not a new start.

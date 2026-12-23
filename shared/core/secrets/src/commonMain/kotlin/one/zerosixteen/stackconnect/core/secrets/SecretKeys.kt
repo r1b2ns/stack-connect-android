@@ -23,6 +23,9 @@ object SecretKeys {
 
     fun googleLogin(loginId: String): String = "$GOOGLE_LOGIN_PREFIX$loginId"
 
+    /** The Google login whose secret is stored as [key], `null` for any other secret. */
+    fun googleLoginId(key: String): String? = key.takeIf { it.startsWith(GOOGLE_LOGIN_PREFIX) }?.removePrefix(GOOGLE_LOGIN_PREFIX)
+
     fun authenticator(id: String): String = "$AUTHENTICATOR_PREFIX$id"
 
     /** "Delete All Accounts" keeps this device's identity on the relay. */

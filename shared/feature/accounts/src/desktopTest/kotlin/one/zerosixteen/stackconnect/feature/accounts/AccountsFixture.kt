@@ -60,6 +60,7 @@ import one.zerosixteen.stackconnect.core.providers.appstore.AppleAutoSignInHost
 import one.zerosixteen.stackconnect.core.providers.appstore.AppleSignInFactory
 import one.zerosixteen.stackconnect.core.providers.google.GoogleAccountSignIn
 import one.zerosixteen.stackconnect.core.providers.google.GoogleLogin
+import one.zerosixteen.stackconnect.core.providers.google.GoogleSensitiveAccess
 import one.zerosixteen.stackconnect.core.providers.google.GoogleSignInResult
 import one.zerosixteen.stackconnect.core.providers.providersModule
 import one.zerosixteen.stackconnect.core.resources.UiText
@@ -209,13 +210,24 @@ internal class ScriptedGoogle : GoogleAccountSignIn {
     override var isConfigured = false
     var result: GoogleSignInResult = GoogleSignInResult.Cancelled
     var expectedLogin: String? = null
+    var choosesAccount = false
+    val signedOut = mutableListOf<String>()
 
     override suspend fun signIn(provider: ProviderType, expectedLoginId: String?, choosesAccount: Boolean): GoogleSignInResult {
         expectedLogin = expectedLoginId
+        this.choosesAccount = choosesAccount
         return result
     }
 
     override suspend fun grantMissingAccess(login: GoogleLogin, provider: ProviderType) = result
+
+    override suspend fun hasAccess(loginId: String, access: GoogleSensitiveAccess) = true
+
+    override suspend fun requestAccess(loginId: String, access: GoogleSensitiveAccess) = result
+
+    override suspend fun signOut(loginId: String) {
+        signedOut += loginId
+    }
 }
 
 /** Keys that nobody uses, made for each run. */

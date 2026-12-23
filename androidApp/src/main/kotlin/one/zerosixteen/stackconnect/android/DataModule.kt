@@ -17,6 +17,10 @@ import one.zerosixteen.stackconnect.core.networkaudit.AuditStore
 import one.zerosixteen.stackconnect.core.networkaudit.FileAuditStore
 import one.zerosixteen.stackconnect.core.providers.appstore.AppleAutoSignIn
 import one.zerosixteen.stackconnect.core.providers.appstore.AppleAutoSignInHost
+import one.zerosixteen.stackconnect.core.providers.google.GoogleAuthorizer
+import one.zerosixteen.stackconnect.core.providers.google.GoogleConsentPage
+import one.zerosixteen.stackconnect.core.providers.google.PlayServicesAuthorizer
+import one.zerosixteen.stackconnect.core.security.AppLock
 import one.zerosixteen.stackconnect.core.security.OwnerAuthenticator
 import one.zerosixteen.stackconnect.core.sync.SyncRequest
 import one.zerosixteen.stackconnect.core.sync.SyncScheduler
@@ -27,6 +31,7 @@ import one.zerosixteen.stackconnect.core.sync.data.ProjectPhotoStore
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.module.Module
 import org.koin.core.scope.Scope
+import org.koin.dsl.bind
 import org.koin.dsl.module
 import java.io.File
 
@@ -45,6 +50,14 @@ val dataModule: Module = module {
         val isActive = get<AppForeground>().isActive.stateIn(get(ApplicationScope), SharingStarted.Eagerly, false)
         AppleAutoSignInHost(isActive, onRenewed = { get<SyncService>().syncAgain(SyncRequest()) })
     }
+    single {
+        val lock = get<AppLock>()
+        // Choosing a Google account is not leaving the app.
+        GoogleConsentPage(onOpen = lock::onSystemScreenOpened, onClose = lock::onSystemScreenClosed)
+    }
+    single {
+        PlayServicesAuthorizer(androidContext(), get<PrivateConfig>().googleOAuthClientId, get<AppDispatchers>().main, get())
+    } bind GoogleAuthorizer::class
     single<SyncScheduler> {
         val context = androidContext()
         WorkSyncScheduler { WorkManager.getInstance(context) }

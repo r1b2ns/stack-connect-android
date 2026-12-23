@@ -180,6 +180,16 @@ class AccountConnectionsTest {
     }
 
     @Test
+    fun aRefusedTokenOfAGoogleLoginIsReplacedOnce() = runTest {
+        val connector = connector(ServiceKind.GOOGLE_PLAY)
+        val play = factory(connector).play(GooglePlayCredentials("", googleLoginId = "login"))
+        connector.provider.failure = StackException.Auth("401")
+        google.onInvalidated = { connector.provider.failure = null }
+        assertIs<Outcome.Success<*>>(play.apps())
+        assertEquals(1, google.invalidated)
+    }
+
+    @Test
     fun aDamagedKeyFileIsUnusable() = runTest {
         val connection = factory(connector(ServiceKind.GOOGLE_PLAY)).play(GooglePlayCredentials("{}"))
         assertTrue(assertIs<AppError.Unauthorized>(connection.validate().errorOrNull()).isUnusable)
@@ -200,11 +210,13 @@ class AccountConnectionsTest {
     private class FakeGoogleTokens : GoogleAccessTokens {
         var failure: AppError? = null
         var invalidated = 0
+        var onInvalidated: () -> Unit = {}
 
         override suspend fun accessToken(loginId: String): String = failure?.let { throw it } ?: "token"
 
         override suspend fun invalidate(loginId: String) {
             invalidated++
+            onInvalidated()
         }
     }
 }
