@@ -1,5 +1,6 @@
 package one.zerosixteen.stackconnect.core.providers.appstore
 
+import kotlin.io.encoding.Base64
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -39,6 +40,23 @@ class DeviceImportTest {
             """.trimIndent()
         assertEquals(listOf(ImportedDevice(udid, "Test phone", "IOS")), parse(list, "team.deviceids"))
         assertEquals(1, parse(list, "any").size)
+    }
+
+    /** As `plutil -convert binary1` writes it. */
+    @Test
+    fun readsABinaryPropertyList() {
+        val list = Base64.decode(
+            "YnBsaXN0MDDRAQJcRGV2aWNlIFVESURzowMKDtMEBQYHCAlfEBBkZXZpY2VJZGVudGlmaWVyWmRldmljZU5hbWVeZGV2aWNlUGxhdGZvcm1fEB" +
+                "kwMDAwODExMC0wMDFBMkIzQzRENUU2RjcwagBDAGEAZgDpACAAcABoAG8AbgBlU2lvc9MEBQYLDA1VbWFjLTFZQnVpbGQgTWFjU21hY9IFDxAR" +
+                "UXhVTm8gaWQQAwgLGBwjNkFQbIGFjJKcoKWnrQAAAAAAAAEBAAAAAAAAABIAAAAAAAAAAAAAAAAAAACv",
+        )
+        val expected = listOf(ImportedDevice(udid, "Caf\u00e9 phone", "IOS"), ImportedDevice("mac-1", "Build Mac", "MAC_OS"))
+        assertEquals(expected, DeviceImport.parse(list, "team.deviceids"))
+        assertEquals(expected, DeviceImport.parse(list, "team"))
+        // A cut or changed file says so, and never hangs.
+        listOf(list.copyOf(60), list.copyOf(20), list.copyOf().also { it.fill(1, 8, 40) }).forEach { broken ->
+            assertFailsWith<DeviceImportException> { DeviceImport.parse(broken, "team.deviceids") }
+        }
     }
 
     @Test

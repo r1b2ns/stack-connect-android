@@ -34,10 +34,15 @@ object DeviceImport {
 
     /** Throws [DeviceImportException]. */
     fun parse(content: ByteArray, fileName: String): List<ImportedDevice> {
-        val text = decode(content)
         val name = fileName.lowercase()
-        val isList = name.endsWith(".deviceids") || name.endsWith(".plist") || text.startsWith("<?xml") || text.startsWith("bplist")
-        return (if (isList) fromPropertyList(text) else fromText(text)).ifEmpty {
+        val isBinary = BinaryPropertyList.isOne(content)
+        val text = if (isBinary) "" else decode(content)
+        val devices = when {
+            isBinary -> fromPropertyList(BinaryPropertyList.parse(content) ?: undecodable())
+            name.endsWith(".deviceids") || name.endsWith(".plist") || text.startsWith("<?xml") -> fromPropertyList(fromXml(text))
+            else -> fromText(text)
+        }
+        return devices.ifEmpty {
             throw DeviceImportException(UiText.of(Res.string.the_file_is_empty))
         }
     }
@@ -70,11 +75,13 @@ object DeviceImport {
             .map { ImportedDevice(it.first(), it.getOrElse(1) { "" }, platformOf(it.getOrNull(2))) }
     }
 
-    private fun fromPropertyList(text: String): List<ImportedDevice> {
-        val root = parseXml(text)?.children()?.firstOrNull { it.tagName == "dict" }?.entries()
-        val devices = listNames.firstNotNullOfOrNull { root?.get(it) }
+    private fun undecodable(): Nothing = throw DeviceImportException(UiText.of(Res.string.cannot_decode_the_file_contents))
+
+    /** @param root the dictionary of the file, whatever way it was written. */
+    private fun fromPropertyList(root: Any?): List<ImportedDevice> {
+        val devices = (root as? Map<*, *>)?.let { all -> listNames.firstNotNullOfOrNull { all[it] as? List<*> } }
             ?: throw DeviceImportException(UiText.of(Res.string.invalid_deviceids_structure_expected_a))
-        return devices.children().map { it.entries() }.mapNotNull { device ->
+        return devices.filterIsInstance<Map<*, *>>().mapNotNull { device ->
             val udid = device.text("deviceIdentifier", "DeviceID", "udid")?.ifEmpty { null } ?: return@mapNotNull null
             ImportedDevice(
                 udid = udid,
@@ -82,6 +89,24 @@ object DeviceImport {
                 platform = platformOf(device.text("devicePlatform", "DevicePlatform", "platform")),
             )
         }
+    }
+
+    private fun Map<*, *>.text(vararg names: String): String? = names.firstNotNullOfOrNull { get(it) as? String }?.trim()
+
+    private fun fromXml(text: String): Any? = parseXml(text)?.children()?.firstOrNull()?.value()
+
+    /** A `dict` is a flat list of a key and its value. */
+    private fun Element.value(): Any? = when (tagName) {
+        "string" -> textContent
+
+        "array" -> children().map { it.value() }
+
+        "dict" -> children()
+            .chunked(2)
+            .filter { it.size == 2 && it.first().tagName == "key" }
+            .associate { (key, value) -> key.textContent.trim() to value.value() }
+
+        else -> null
     }
 
     private fun parseXml(text: String): Element? = try {
@@ -93,22 +118,13 @@ object DeviceImport {
         builder.setErrorHandler(null)
         builder.parse(InputSource(StringReader(text))).documentElement
     } catch (_: SAXException) {
-        throw DeviceImportException(UiText.of(Res.string.cannot_decode_the_file_contents))
+        undecodable()
     }
 
     private fun Element.children(): List<Element> = (0..<childNodes.length)
         .map(childNodes::item)
         .filter { it.nodeType == Node.ELEMENT_NODE }
         .filterIsInstance<Element>()
-
-    /** A `dict` is a flat list of a key and its value. */
-    private fun Element.entries(): Map<String, Element> = children()
-        .chunked(2)
-        .filter { it.size == 2 && it.first().tagName == "key" }
-        .associate { (key, value) -> key.textContent.trim() to value }
-
-    private fun Map<String, Element>.text(vararg names: String): String? =
-        names.firstNotNullOfOrNull { name -> get(name)?.takeIf { it.tagName == "string" } }?.textContent?.trim()
 
     private fun platformOf(raw: String?): String? = raw?.lowercase()?.let { platform ->
         when {

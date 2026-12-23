@@ -254,8 +254,14 @@ enum class ProfileKind(val raw: String, val section: Section, val needsDevices: 
 
     fun accepts(certificate: CertificateModel): Boolean = certificate.certificateType in when {
         isDevelopment && section == Section.MAC_OS -> setOf("DEVELOPMENT", "MAC_APP_DEVELOPMENT")
+
         isDevelopment -> setOf("DEVELOPMENT", "IOS_DEVELOPMENT")
+
+        // Outside the store only a Developer ID works.
+        this == MAC_DIRECT || this == CATALYST_DIRECT -> setOf("DEVELOPER_ID_APPLICATION", "DEVELOPER_ID_APPLICATION_G2")
+
         section == Section.MAC_OS -> setOf("DISTRIBUTION", "MAC_APP_DISTRIBUTION", "MAC_INSTALLER_DISTRIBUTION")
+
         else -> setOf("DISTRIBUTION", "IOS_DISTRIBUTION")
     }
 
