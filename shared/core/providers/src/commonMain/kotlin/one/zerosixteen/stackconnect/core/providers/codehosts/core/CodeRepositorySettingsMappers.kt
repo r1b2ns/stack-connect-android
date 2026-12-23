@@ -143,6 +143,7 @@ fun CoreCodeHostSettings.toModel(): CodeHostSettings = when (this) {
 
 fun CodeHostSettings.toCore(): CoreCodeHostSettings = when (this) {
     is CodeHostSettings.GitHub -> CoreCodeHostSettings.GitHub(settings.toCore())
+    is CodeHostSettings.GitLab, is CodeHostSettings.AzureDevOps -> notInCore()
 }
 
 fun CoreGitHubSettings.toModel() = GitHubSettings(
@@ -225,6 +226,7 @@ fun CoreCodeBranchRules.toModel(): CodeBranchRules = when (this) {
 
 fun CodeBranchRules.toCore(): CoreCodeBranchRules = when (this) {
     is CodeBranchRules.GitHub -> CoreCodeBranchRules.GitHub(protection.toCore())
+    is CodeBranchRules.GitLab, is CodeBranchRules.AzureDevOps -> notInCore()
 }
 
 fun CodeSettingChange.toCore(): CoreCodeSettingChange = when (this) {
@@ -237,6 +239,7 @@ fun CodeSettingChange.toCore(): CoreCodeSettingChange = when (this) {
     is CodeSettingChange.Archived -> CoreCodeSettingChange.Archived(value)
     is CodeSettingChange.Flag -> CoreCodeSettingChange.Flag(flag.toCore(), isOn)
     is CodeSettingChange.GitHubMerge -> CoreCodeSettingChange.GitHubMerge(settings.toCore())
+    is CodeSettingChange.GitLabAccess, is CodeSettingChange.GitLabMerge, is CodeSettingChange.GitLabSquash -> notInCore()
 }
 
 fun CoreGitHubSquashTitle.toModel(): GitHubSquashTitle = when (this) {

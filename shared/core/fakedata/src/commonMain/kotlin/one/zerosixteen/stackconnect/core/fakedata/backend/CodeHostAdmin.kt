@@ -63,7 +63,7 @@ internal class FakeCodeFeed(private val store: FakeStore<CodeHostState>, private
     override fun close() = Unit
 }
 
-/** The core has only the settings of GitHub so far, so the demo has no others to show. */
+/** The settings of GitHub. Those of the other hosts are in [FakeOwnSettings]. */
 internal class FakeCodeSettings(private val store: FakeStore<CodeHostState>, private val access: FakeTokenAccess) :
     CodeHostRepositorySettings(NoHandle) {
     private val CodeRepositoryState.known: CodeRepositorySettings get() = settings ?: throw CodeHostException.Server(NOT_IMPLEMENTED)

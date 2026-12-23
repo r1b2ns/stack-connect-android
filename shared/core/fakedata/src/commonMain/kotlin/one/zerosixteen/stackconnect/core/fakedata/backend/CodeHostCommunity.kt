@@ -105,12 +105,13 @@ private const val HOURS_UNREAD = 24
 /** What the people around the account did. */
 internal fun feedOf(repositories: List<CodeRepositoryState>, clock: FakeClock): List<CodeFeedEvent> = repositories
     .flatMap { state ->
+        val sign = if (state.record.host == CodeHostKind.GIT_LAB) "!" else "#"
         val pulls = state.pullRequests.map { pull ->
             val isMerged = pull.detail.state == CodePullRequestState.MERGED
             val kind = if (isMerged) CodeFeedEventKind.PULL_REQUEST_MERGED else CodeFeedEventKind.PULL_REQUEST_OPENED
             val at = if (isMerged) pull.summary.closedAtMs else pull.summary.createdAtMs
             val target = CodeFeedTarget.PullRequest(pull.detail.number, null, opensReview = false)
-            event(state, "pull-${pull.detail.number}", kind, pull.detail.author, "#${pull.detail.number}", pull.detail.title, at, target)
+            event(state, "pull-${pull.detail.number}", kind, pull.detail.author, "$sign${pull.detail.number}", pull.detail.title, at, target)
         }
         val releases = state.releases.map {
             event(state, "release-${it.id}", CodeFeedEventKind.RELEASE_PUBLISHED, it.author, it.tagName, it.name, it.publishedAtMs, CodeFeedTarget.Release(it.tagName, it.id))

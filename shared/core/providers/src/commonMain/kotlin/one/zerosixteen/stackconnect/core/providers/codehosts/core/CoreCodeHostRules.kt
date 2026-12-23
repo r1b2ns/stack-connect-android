@@ -21,6 +21,7 @@ import kotlinx.coroutines.withContext
 import one.zerosixteen.stackconnect.core.model.CodeCommit
 import one.zerosixteen.stackconnect.core.model.CodeDiff
 import one.zerosixteen.stackconnect.core.model.CodeHostKind
+import one.zerosixteen.stackconnect.core.model.CodeHostSettings
 import one.zerosixteen.stackconnect.core.model.CodeHostUser
 import one.zerosixteen.stackconnect.core.model.CodeIssue
 import one.zerosixteen.stackconnect.core.model.CodeIssueFilter
@@ -38,6 +39,7 @@ import one.zerosixteen.stackconnect.core.model.CodeVersionSuggestions
 import one.zerosixteen.stackconnect.core.model.CodeWebhookAlert
 import one.zerosixteen.stackconnect.core.model.CodeWorkflowInput
 import one.zerosixteen.stackconnect.core.providers.codehosts.CodeHostRules
+import one.zerosixteen.stackconnect.core.providers.codehosts.applying
 import kotlin.time.Instant
 
 /** The rules of the Rust core. Native calls stay off the main thread. */
@@ -80,7 +82,11 @@ class CoreCodeHostRules(private val dispatcher: CoroutineDispatcher) : CodeHostR
     override suspend fun unifiedDiff(patch: String): CodeDiff = core { codeUnifiedDiff(patch).toModel() }
 
     override suspend fun settingsApplying(settings: CodeRepositorySettings, change: CodeSettingChange): CodeRepositorySettings =
-        core { codeSettingsApplying(settings.toCore(), change.toCore()).toModel() }
+        if (settings.hostSettings is CodeHostSettings.GitHub) {
+            core { codeSettingsApplying(settings.toCore(), change.toCore()).toModel() }
+        } else {
+            settings.applying(change)
+        }
 
     override suspend fun webhookEvents(host: CodeHostKind, alerts: List<CodeWebhookAlert>): List<String> =
         core { codeWebhookEvents(host.toCore(), alerts.map { it.toCore() }) }

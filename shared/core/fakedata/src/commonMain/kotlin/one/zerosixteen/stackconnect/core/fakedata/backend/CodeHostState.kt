@@ -103,6 +103,12 @@ internal class CodeRepositoryState(var record: CodeHostRepository) {
     val labels = mutableListOf<CodeLabel>()
     val releases = mutableListOf<CodeRelease>()
     var settings: CodeRepositorySettings? = null
+
+    /** Those of GitLab and Azure DevOps, which the core has no types for yet. */
+    var ownSettings: OwnSettings? = null
+
+    /** Archived, or disabled on Azure DevOps. */
+    val isArchived: Boolean get() = settings?.isArchived ?: ownSettings?.settings?.isArchived ?: false
     val rules = mutableMapOf<String, CodeBranchRules>()
     val webhooks = mutableListOf<CodeWebhook>()
 

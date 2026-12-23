@@ -72,7 +72,8 @@ internal class FakeCodeHostProvider(private val store: FakeStore<CodeHostState>,
 
     override fun feed(): CodeHostFeed = FakeCodeFeed(store, access)
 
-    override fun settings(): CodeHostRepositorySettings = FakeCodeSettings(store, access)
+    override fun settings(): CodeHostRepositorySettings =
+        if (host == CodeHostKind.GIT_HUB) FakeCodeSettings(store, access) else FakeOwnSettings(store, access)
 
     override fun webhooks(): CodeHostWebhooks = FakeCodeWebhooks(store, access)
 
@@ -117,7 +118,7 @@ internal const val CODE_PAGE = 30u
 
 internal class FakeCodeRepositories(private val store: FakeStore<CodeHostState>, private val access: FakeTokenAccess) :
     CodeHostRepositories(NoHandle) {
-    override suspend fun list(): List<CodeHostRepository> = store.reading(access) { repositories.filterNot { it.settings?.isArchived == true }.map { it.record } }
+    override suspend fun list(): List<CodeHostRepository> = store.reading(access) { repositories.filterNot { it.isArchived }.map { it.record } }
 
     override suspend fun find(fullPath: String): CodeHostRepository = store.reading(access) {
         repositories.firstOrNull { it.record.fullPath == fullPath }?.record

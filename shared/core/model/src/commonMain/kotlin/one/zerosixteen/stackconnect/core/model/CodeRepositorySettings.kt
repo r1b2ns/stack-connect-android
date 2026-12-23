@@ -109,6 +109,10 @@ data class CodeRepositorySettings(
 /** What only one host has. Append only. */
 sealed interface CodeHostSettings {
     data class GitHub(val settings: GitHubSettings) : CodeHostSettings
+
+    data class GitLab(val settings: GitLabSettings) : CodeHostSettings
+
+    data class AzureDevOps(val settings: AzureDevOpsSettings) : CodeHostSettings
 }
 
 data class GitHubSettings(
@@ -164,7 +168,19 @@ data class GitHubPushRestrictions(
 /** The rules of one branch, per host. Append only. */
 sealed interface CodeBranchRules {
     data class GitHub(val protection: GitHubBranchProtection) : CodeBranchRules
+
+    data class GitLab(val branch: GitLabProtectedBranch) : CodeBranchRules
+
+    data class AzureDevOps(val policies: AzureBranchPolicies) : CodeBranchRules
 }
+
+/** The branch the rules are for. */
+val CodeBranchRules.branchName: String
+    get() = when (this) {
+        is CodeBranchRules.GitHub -> protection.branch
+        is CodeBranchRules.GitLab -> branch.name
+        is CodeBranchRules.AzureDevOps -> policies.branch
+    }
 
 /** One change, saved by itself. Append only. */
 sealed interface CodeSettingChange {
@@ -188,6 +204,12 @@ sealed interface CodeSettingChange {
 
     /** The merge methods and their wording, as one save. */
     data class GitHubMerge(val settings: GitHubMergeSettings) : CodeSettingChange
+
+    data class GitLabAccess(val feature: GitLabFeature, val level: GitLabAccessLevel) : CodeSettingChange
+
+    data class GitLabMerge(val method: GitLabMergeMethod) : CodeSettingChange
+
+    data class GitLabSquash(val option: GitLabSquashOption) : CodeSettingChange
 }
 
 enum class GitHubSquashTitle { PULL_REQUEST_TITLE, COMMIT_OR_PULL_REQUEST_TITLE }
@@ -197,3 +219,117 @@ enum class GitHubSquashMessage { PULL_REQUEST_BODY, COMMIT_MESSAGES, BLANK }
 enum class GitHubMergeTitle { PULL_REQUEST_TITLE, MERGE_MESSAGE }
 
 enum class GitHubMergeMessage { PULL_REQUEST_BODY, PULL_REQUEST_TITLE, BLANK }
+
+data class GitLabSettings(
+    /** Who can use each feature, for those the server has. */
+    val features: List<GitLabFeatureAccess> = emptyList(),
+    val mergeMethod: GitLabMergeMethod,
+    val squashOption: GitLabSquashOption,
+    /** `null` when they could not be read: it takes the Maintainer role. */
+    val protectedBranches: List<GitLabProtectedBranch>? = null,
+    /** `null` when it could not be read. */
+    val approvalRules: Int? = null,
+    /** Approval rules are a paid feature this project does not have. */
+    val approvalsNeedPaidPlan: Boolean = false,
+)
+
+data class GitLabFeatureAccess(val feature: GitLabFeature, val level: GitLabAccessLevel)
+
+/** A feature of a project with an access of its own. */
+enum class GitLabFeature {
+    ISSUES,
+    MERGE_REQUESTS,
+    WIKI,
+
+    /** CI/CD. */
+    BUILDS,
+    CONTAINER_REGISTRY,
+    PACKAGE_REGISTRY,
+}
+
+enum class GitLabAccessLevel {
+    /** Everyone who can see the project. */
+    ENABLED,
+
+    /** Its members only. */
+    PRIVATE,
+    DISABLED,
+}
+
+enum class GitLabMergeMethod {
+    MERGE,
+
+    /** Rebased first, then a merge commit. */
+    REBASE_MERGE,
+    FAST_FORWARD,
+}
+
+enum class GitLabSquashOption {
+    NEVER,
+
+    /** Allowed, off by default. */
+    DEFAULT_OFF,
+
+    /** Encouraged: on by default. */
+    DEFAULT_ON,
+    ALWAYS,
+}
+
+/** The lowest role that may do something to a protected branch. */
+enum class GitLabBranchAccess {
+    NO_ONE,
+    DEVELOPERS,
+    MAINTAINERS,
+
+    /** The administrators of the server: show it, never offer it. */
+    ADMINS,
+}
+
+/** The people, groups and deploy keys allowed besides the role are not here; saving keeps them. */
+data class GitLabProtectedBranch(
+    /** A name or a pattern, where a star stands for any text. */
+    val name: String,
+    val pushAccess: GitLabBranchAccess = GitLabBranchAccess.MAINTAINERS,
+    val mergeAccess: GitLabBranchAccess = GitLabBranchAccess.MAINTAINERS,
+    val allowForcePush: Boolean = false,
+)
+
+data class AzureDevOpsSettings(
+    /** How many policies each branch has, for those that have one. */
+    val branchPolicyCounts: Map<String, Int> = emptyMap(),
+    /** In bytes; `null` without a limit. */
+    val maximumFileSize: Long? = null,
+)
+
+/** The policies of one branch. A policy that covers other branches too stays as it is for them. */
+data class AzureBranchPolicies(
+    val branch: String,
+    val requireMinimumReviewers: Boolean = false,
+    /** From 1 to 10. */
+    val minimumReviewers: Int = 2,
+    val creatorVoteCounts: Boolean = false,
+    val resetOnSourcePush: Boolean = false,
+    val requireLinkedWorkItems: Boolean = false,
+    val requireCommentResolution: Boolean = false,
+    /** The ways to merge that are left; `null` without a limit. Never empty. */
+    val mergeTypes: Set<AzureMergeType>? = null,
+    val builds: List<AzureBuildPolicy> = emptyList(),
+) {
+    /** The policies that are on. */
+    val count: Int
+        get() = builds.count { it.isEnabled } +
+            listOf(requireMinimumReviewers, requireLinkedWorkItems, requireCommentResolution, mergeTypes != null).count { it }
+}
+
+enum class AzureMergeType { NO_FAST_FORWARD, SQUASH, REBASE, REBASE_MERGE }
+
+/** A build that checks a pull request. Which pipeline runs is chosen in Azure DevOps. */
+data class AzureBuildPolicy(
+    val id: Long,
+    val name: String? = null,
+    val isEnabled: Boolean = false,
+    /** A pull request cannot complete without it. */
+    val isRequired: Boolean = false,
+    /** How long a result counts; 0 for ever, `null` when unknown. */
+    val validMinutes: Int? = null,
+)

@@ -119,7 +119,7 @@ internal class CodeRepositoryContent(
             CodeContributor(name, null, random.int(1..190).toUInt(), null, "$web/people/$name")
         }
         contributors.sortByDescending { it.contributions }
-        if (host == CodeHostKind.GIT_HUB) addSettings()
+        if (host == CodeHostKind.GIT_HUB) addSettings() else addOwnSettings()
         webhooks += CodeWebhook("hook-1", "https://ci.fakedata.example/hooks", listOf("push"), isActive = true)
     }
 

@@ -498,21 +498,33 @@ internal class CoreCodeHostFeed(private val session: CodeHostSession) : CodeHost
 
 internal class CoreCodeHostRepositorySettings(private val session: CodeHostSession) : CodeHostRepositorySettings {
     override suspend fun read(repository: CodeRepository): Outcome<CodeRepositorySettings> =
-        session.read(CodeHostProvider::settings) { api -> api.read(repository.toCore()).toModel() }
+        session.read(CodeHostProvider::settings) { api ->
+            if (api is OwnRepositorySettings) api.readSettings(repository) else api.read(repository.toCore()).toModel()
+        }
 
     override suspend fun apply(repository: CodeRepository, change: CodeSettingChange): Outcome<Unit> =
-        session.write(CodeHostWrite.SETTINGS, CodeHostProvider::settings) { api -> api.apply(repository.toCore(), change.toCore()) }
+        session.write(CodeHostWrite.SETTINGS, CodeHostProvider::settings) { api ->
+            if (api is OwnRepositorySettings) api.applyChange(repository, change) else api.apply(repository.toCore(), change.toCore())
+        }
 
     override suspend fun branchRules(repository: CodeRepository, branch: String): Outcome<CodeBranchRules?> =
-        session.read(CodeHostProvider::settings) { api -> api.branchRules(repository.toCore(), branch)?.toModel() }
+        session.read(CodeHostProvider::settings) { api ->
+            if (api is OwnRepositorySettings) api.rulesOf(repository, branch) else api.branchRules(repository.toCore(), branch)?.toModel()
+        }
 
     override suspend fun saveBranchRules(repository: CodeRepository, rules: CodeBranchRules): Outcome<CodeBranchRules> =
         session.write(CodeHostWrite.SETTINGS, CodeHostProvider::settings) { api ->
-            api.saveBranchRules(repository.toCore(), rules.toCore()).toModel()
+            if (api is OwnRepositorySettings) {
+                api.saveRules(repository, rules)
+            } else {
+                api.saveBranchRules(repository.toCore(), rules.toCore()).toModel()
+            }
         }
 
     override suspend fun removeBranchRules(repository: CodeRepository, branch: String): Outcome<Unit> =
-        session.write(CodeHostWrite.SETTINGS, CodeHostProvider::settings) { api -> api.removeBranchRules(repository.toCore(), branch) }
+        session.write(CodeHostWrite.SETTINGS, CodeHostProvider::settings) { api ->
+            if (api is OwnRepositorySettings) api.removeRules(repository, branch) else api.removeBranchRules(repository.toCore(), branch)
+        }
 }
 
 internal class CoreCodeHostWebhooks(private val session: CodeHostSession) : CodeHostWebhooks {
