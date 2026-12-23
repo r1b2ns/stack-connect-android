@@ -138,6 +138,7 @@ fun StackFileChangeBadge(change: FileChange, modifier: Modifier = Modifier) {
  * A tap on a line works with a finger; a line is lower than 48 dp, so TalkBack and the keyboard get the action by
  * name, and the screen must offer it in a menu too.
  *
+ * @param keptIds the unchanged rows that show with [onlyChanges] too: those with an annotation.
  * @param annotation what shows under a line, such as a comment: as wide as the screen, it does not scroll sideways.
  */
 @Composable
@@ -145,6 +146,7 @@ fun StackDiffLines(
     rows: DiffRows,
     modifier: Modifier = Modifier,
     onlyChanges: Boolean = false,
+    keptIds: Set<Int> = emptySet(),
     wrapsLines: Boolean = false,
     contentPadding: PaddingValues = PaddingValues(),
     listState: LazyListState = rememberLazyListState(),
@@ -158,7 +160,13 @@ fun StackDiffLines(
     val measurer = rememberTextMeasurer()
     val charWidth = with(LocalDensity.current) { (measurer.measure("0".repeat(SAMPLE), style).size.width / SAMPLE.toFloat()).toDp() }
     val gutter = charWidth * rows.numberDigits + Spacing.s
-    val shown = if (onlyChanges) rows.changes else rows.all
+    val shown = remember(rows, onlyChanges, keptIds) {
+        when {
+            !onlyChanges -> rows.all
+            keptIds.isEmpty() -> rows.changes
+            else -> rows.all.filter { it.kind != DiffRow.Kind.CONTEXT || it.id in keptIds }
+        }
+    }
     BoxWithConstraints(modifier) {
         val viewport = maxWidth
         val lineWidth = if (wrapsLines) viewport else maxOf(viewport, gutter * 2 + charWidth * (rows.widestColumns + 2) + Spacing.l)

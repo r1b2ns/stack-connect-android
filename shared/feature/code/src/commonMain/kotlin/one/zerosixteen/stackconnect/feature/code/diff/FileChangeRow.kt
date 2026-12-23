@@ -1,7 +1,10 @@
 package one.zerosixteen.stackconnect.feature.code.diff
 
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import one.zerosixteen.stackconnect.core.designsystem.code.FileChange
@@ -21,6 +24,9 @@ internal fun FileChangeItem(
     modifier: Modifier = Modifier,
     position: RowPosition? = null,
     isSelected: Boolean? = null,
+    /** More about the file, below its folder. */
+    facts: (@Composable () -> Unit)? = null,
+    menu: (@Composable () -> Unit)? = null,
 ) {
     val folder = file.path.substringBeforeLast('/', "")
     StackRow(
@@ -31,9 +37,21 @@ internal fun FileChangeItem(
         trailing = {
             val additions = file.additions
             val deletions = file.deletions
-            if (additions != null && deletions != null) StackLineCounts(additions, deletions)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (additions != null && deletions != null) StackLineCounts(additions, deletions)
+                menu?.invoke()
+            }
         },
-        supporting = if (folder.isEmpty()) null else ({ Text(folder, maxLines = 1, overflow = TextOverflow.StartEllipsis) }),
+        supporting = if (folder.isEmpty() && facts == null) {
+            null
+        } else {
+            {
+                Column {
+                    if (folder.isNotEmpty()) Text(folder, maxLines = 1, overflow = TextOverflow.StartEllipsis)
+                    facts?.invoke()
+                }
+            }
+        },
     ) { Text(file.path.substringAfterLast('/')) }
 }
 

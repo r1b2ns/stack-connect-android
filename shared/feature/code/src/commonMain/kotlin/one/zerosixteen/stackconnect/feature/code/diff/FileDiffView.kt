@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -30,6 +31,7 @@ import one.zerosixteen.stackconnect.core.designsystem.code.StackFileChangeBadge
 import one.zerosixteen.stackconnect.core.designsystem.code.StackLineCounts
 import one.zerosixteen.stackconnect.core.designsystem.component.StackAction
 import one.zerosixteen.stackconnect.core.designsystem.component.StackActionBar
+import one.zerosixteen.stackconnect.core.designsystem.component.StackButton
 import one.zerosixteen.stackconnect.core.designsystem.component.StackEmptyState
 import one.zerosixteen.stackconnect.core.designsystem.component.StackFilterChip
 import one.zerosixteen.stackconnect.core.designsystem.component.StackIconButton
@@ -59,8 +61,10 @@ import one.zerosixteen.stackconnect.core.resources.code_diff_previous_file
 import one.zerosixteen.stackconnect.core.resources.code_diff_renamed_from
 import one.zerosixteen.stackconnect.core.resources.code_diff_too_large
 import one.zerosixteen.stackconnect.core.resources.code_diff_wrap_lines
+import one.zerosixteen.stackconnect.core.resources.code_review_review_button
 import one.zerosixteen.stackconnect.core.resources.open_on_9e23
 import one.zerosixteen.stackconnect.feature.code.common.ProblemState
+import one.zerosixteen.stackconnect.feature.code.list.host
 import org.jetbrains.compose.resources.stringResource
 
 /** One file of several that changed together. */
@@ -93,9 +97,12 @@ class FileDiffActions(
 /** What the lines of a diff offer in a review. */
 @Immutable
 class DiffLineActions(
-    val selectLabel: String,
-    val onSelect: (DiffRow) -> Unit,
+    /** `null` when nothing can be added anymore. */
+    val selectLabel: String?,
+    val onSelect: ((DiffRow) -> Unit)?,
     val selectedId: Int? = null,
+    /** The lines with something under them: they show too when only the changes do. */
+    val annotatedIds: Set<Int> = emptySet(),
     /** Comments under a line. */
     val annotation: (@Composable (DiffRow) -> Unit)? = null,
 )
@@ -111,6 +118,9 @@ internal fun FileDiffScreen(
     snackbar: StackSnackbarState,
     lines: DiffLineActions? = null,
     menu: List<List<StackAction>> = emptyList(),
+    /** Comments that wait to be sent, with the way to send them. */
+    reviewCount: Int = 0,
+    onReview: () -> Unit = {},
     header: (@Composable () -> Unit)? = null,
 ) = StackScaffold(
     topBar = { scroll ->
@@ -128,7 +138,7 @@ internal fun FileDiffScreen(
         )
     },
     snackbar = snackbar,
-    bottomBar = { if (state.total > 1) FileSteps(state, actions.onStep) },
+    bottomBar = { if (state.total > 1 || reviewCount > 0) FileSteps(state, actions.onStep, reviewCount, onReview) },
 ) { padding ->
     val content = state.content
     val fileHeader = @Composable {
@@ -140,6 +150,7 @@ internal fun FileDiffScreen(
             content.rows,
             Modifier.fillMaxSize(),
             onlyChanges = state.showsOnlyChanges,
+            keptIds = lines?.annotatedIds.orEmpty(),
             wrapsLines = state.wrapsLines,
             contentPadding = padding,
             listState = listState,
@@ -158,11 +169,15 @@ internal fun FileDiffScreen(
 }
 
 @Composable
-private fun FileSteps(state: FileDiffState, onStep: (Int) -> Unit) = StackActionBar {
+private fun FileSteps(state: FileDiffState, onStep: (Int) -> Unit, reviewCount: Int, onReview: () -> Unit) = StackActionBar {
     val position = stringResource(Res.string.code_diff_position, state.index + 1, state.total)
     StackIconButton(StackIcons.ExpandLess, stringResource(Res.string.code_diff_previous_file), { onStep(-1) })
     Text(position, Modifier.semantics { liveRegion = LiveRegionMode.Polite }, style = MaterialTheme.typography.labelLarge)
     StackIconButton(StackIcons.ExpandMore, stringResource(Res.string.code_diff_next_file), { onStep(1) })
+    if (reviewCount > 0) {
+        Spacer(Modifier.weight(1f))
+        StackButton(stringResource(Res.string.code_review_review_button) + " · $reviewCount", onReview)
+    }
 }
 
 @Composable
@@ -215,7 +230,7 @@ private fun NoLines(state: FileDiffState, actions: FileDiffActions) {
         DiffContent.OnlyRenamed -> Res.string.code_diff_content_unchanged
         DiffContent.Unchanged, is DiffContent.Lines -> Res.string.code_diff_no_changes
     }
-    val url = state.webUrl?.takeIf { state.content == DiffContent.TooLarge }
+    val url = state.webUrl?.takeIf { state.content == DiffContent.TooLarge || state.content == DiffContent.Binary }
     StackEmptyState(
         stringResource(message),
         icon = StackIcons.Description,
