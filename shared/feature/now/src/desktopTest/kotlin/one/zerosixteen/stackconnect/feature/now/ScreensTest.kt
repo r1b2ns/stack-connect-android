@@ -19,6 +19,8 @@ import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.test.v2.runSkikoComposeUiTest
 import androidx.compose.ui.test.waitUntilAtLeastOneExists
 import androidx.compose.ui.test.waitUntilDoesNotExist
@@ -171,6 +173,22 @@ class ScreensTest {
             onNodeWithContentDescription("Add Realtime").performClick()
             waitFor("Mosaic Notes")
         }
+    }
+
+    @Test
+    fun aSwipedCardStaysAfterUndo() = screen(content = { WidgetList(ListSubject.Widget(NowWidgetKind.LIVE), navigator) }) {
+        waitFor("Release #808")
+        onNodeWithText("Release #808").performTouchInput { swipeLeft() }
+        waitFor("Undo")
+        waitUntilDoesNotExist(hasText("Release #808"), timeoutMillis = 20_000)
+        onNodeWithText("Undo").performClick()
+        waitUntilDoesNotExist(hasText("Undo"), timeoutMillis = 20_000)
+        waitFor("Release #808")
+        // The row comes back as it was before the swipe, or it would leave again.
+        mainClock.advanceTimeBy(3_000)
+        waitForIdle()
+        onNodeWithText("Undo").assertDoesNotExist()
+        onNodeWithText("Release #808").assertExists()
     }
 
     @Test
