@@ -51,6 +51,17 @@ class AccountImportOptions(
     val replacingAccountId: String? = null,
 )
 
+/** What is in a file that was opened with its password. Its credentials stay inside. */
+class OpenedAccountFile internal constructor(internal val content: ScexportFile, val provider: ProviderType) {
+    val name: String get() = content.name
+}
+
+sealed interface AccountFileOpening {
+    class Opened(val file: OpenedAccountFile) : AccountFileOpening
+
+    class Refused(val rejection: AccountImport.Rejected) : AccountFileOpening
+}
+
 /** Which services take new accounts in this build. */
 fun interface AccountAvailability {
     fun canAdd(provider: ProviderType): Boolean
@@ -64,16 +75,27 @@ class AccountImporter(
     private val availability: AccountAvailability,
     private val clock: Clock,
 ) {
-    suspend fun import(file: ByteArray, password: String, options: AccountImportOptions = AccountImportOptions()): AccountImport {
-        if (file.isEmpty()) return rejected(UiText.of(Res.string.failed_to_read_file))
+    suspend fun import(file: ByteArray, password: String, options: AccountImportOptions = AccountImportOptions()): AccountImport =
+        when (val opening = open(file, password, options)) {
+            is AccountFileOpening.Opened -> import(opening.file, options)
+            is AccountFileOpening.Refused -> opening.rejection
+        }
+
+    /** Reads the file and saves nothing: to show what is in it, and to ask for a name, before [import]. */
+    suspend fun open(file: ByteArray, password: String, options: AccountImportOptions = AccountImportOptions()): AccountFileOpening {
+        if (file.isEmpty()) return AccountFileOpening.Refused(rejected(UiText.of(Res.string.failed_to_read_file)))
         val content = try {
             container.openAccount(file, password)
         } catch (error: ExportFileException) {
-            return error.toRejection()
+            return AccountFileOpening.Refused(error.toRejection())
         }
         val provider = ProviderType.fromRaw(content.providerType)
-        return refusal(provider, options) ?: save(content, provider, options)
+        return refusal(provider, options)?.let(AccountFileOpening::Refused)
+            ?: AccountFileOpening.Opened(OpenedAccountFile(content, provider))
     }
+
+    suspend fun import(file: OpenedAccountFile, options: AccountImportOptions = AccountImportOptions()): AccountImport =
+        save(file.content, file.provider, options)
 
     private fun refusal(provider: ProviderType, options: AccountImportOptions): AccountImport.Rejected? {
         val expected = options.expectedProvider

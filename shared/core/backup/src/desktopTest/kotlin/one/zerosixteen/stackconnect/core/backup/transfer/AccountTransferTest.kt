@@ -102,6 +102,20 @@ class AccountTransferTest {
     }
 
     @Test
+    fun aFileCanBeLookedAtBeforeItIsSaved() = test {
+        val importer = accountImporter(container)
+        val opened = assertIs<AccountFileOpening.Opened>(importer.open(file(), "pw")).file
+        assertEquals("Contoso" to ProviderType.APPLE, opened.name to opened.provider)
+        assertTrue(accounts.all().isEmpty() && secrets.keys().isEmpty())
+        assertTrue("p8" !in opened.toString())
+
+        val imported = assertIs<AccountImport.Imported>(importer.import(opened, AccountImportOptions(customName = " Tailspin "))).account
+        assertEquals("Tailspin", accounts.find(imported.id)?.name)
+        val refusal = assertIs<AccountFileOpening.Refused>(importer.open(file(), "no")).rejection
+        assertEquals(AccountImport.Reason.WRONG_PASSWORD, refusal.reason)
+    }
+
+    @Test
     fun saysWhyAFileIsRefused() = test {
         val importer = accountImporter(container)
         assertEquals(AccountImport.Reason.WRONG_PASSWORD, importer.import(file(), "no").rejection())
