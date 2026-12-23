@@ -134,6 +134,25 @@ data object AllReviewsRoute : Route
 data class HiddenAppsRoute(val accountId: String) : Route
 
 /** The ratings and reviews of one app. @param appId as in [ReviewRoute]. */
+/** Every track of an app with its releases. */
+@Serializable
+data class GooglePlayTracksRoute(val accountId: String, val packageName: String) : Route
+
+/** One release of a track. A release has no id: its version codes tell which one it is. Make it with [of]. */
+@Serializable
+data class GooglePlayReleaseRoute(
+    val accountId: String,
+    val packageName: String,
+    val track: String,
+    /** Sorted, with commas between them. */
+    val versionCodes: String,
+) : Route {
+    companion object {
+        fun of(accountId: String, packageName: String, track: String, versionCodes: List<String>) =
+            GooglePlayReleaseRoute(accountId, packageName, track, versionCodes.sorted().joinToString(","))
+    }
+}
+
 @Serializable
 data class AppReviewsRoute(val accountId: String, val appId: String) : Route
 
