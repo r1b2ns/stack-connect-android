@@ -282,11 +282,14 @@ private fun Content(state: ReleaseState, edits: ReleaseEdits) = Column {
                 edits.onPriority,
                 supportingText = stringResource(Res.string.android_play_priority_hint).takeIf { edits.savedPriority != null },
             )
-            Text(
-                notesSummary(state.notes),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.bodyMedium,
-            )
+            // The chips and the counters say the rest.
+            if (state.notes.isEmpty()) {
+                Text(
+                    notesSummary(state.notes),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+            }
         }
     } else {
         StackListRow(

@@ -58,6 +58,7 @@ import one.zerosixteen.stackconnect.core.designsystem.icon.style
 import one.zerosixteen.stackconnect.core.designsystem.theme.PreviewTheme
 import one.zerosixteen.stackconnect.core.designsystem.theme.Spacing
 import one.zerosixteen.stackconnect.core.designsystem.theme.StackScreenPreview
+import one.zerosixteen.stackconnect.core.designsystem.theme.isLargeText
 import one.zerosixteen.stackconnect.core.designsystem.theme.monospace
 import one.zerosixteen.stackconnect.core.designsystem.theme.screenMargin
 import one.zerosixteen.stackconnect.core.model.GooglePlayReleaseAction
@@ -325,12 +326,21 @@ private fun LazyListScope.sections(state: AppState, app: AppRow, actions: AppAct
 }
 
 @Composable
-private fun Header(state: AppState, app: AppRow, onCopyPackage: () -> Unit) = Row(
+private fun Header(state: AppState, app: AppRow, onCopyPackage: () -> Unit) = Column(
     Modifier.padding(horizontal = screenMargin(), vertical = Spacing.s),
+    verticalArrangement = Arrangement.spacedBy(Spacing.m),
+) {
+    // Next to a large text there is no room for the icon.
+    if (isLargeText) StackAppIcon(app.iconUrl, size = HEADER_ICON)
+    HeaderTexts(state, app, onCopyPackage)
+}
+
+@Composable
+private fun HeaderTexts(state: AppState, app: AppRow, onCopyPackage: () -> Unit) = Row(
     horizontalArrangement = Arrangement.spacedBy(Spacing.l),
     verticalAlignment = Alignment.CenterVertically,
 ) {
-    StackAppIcon(app.iconUrl, size = HEADER_ICON)
+    if (!isLargeText) StackAppIcon(app.iconUrl, size = HEADER_ICON)
     Column(Modifier.weight(1f)) {
         Text(app.packageName, style = MaterialTheme.typography.bodyMedium.monospace())
         state.defaultLanguage?.let { language ->

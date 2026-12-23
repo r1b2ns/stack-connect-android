@@ -225,7 +225,7 @@ private fun AppLines(row: AppRow) = Column(verticalArrangement = Arrangement.spa
 @Composable
 private fun AppSearch(apps: List<AppRow>, onOpen: (String) -> Unit) {
     val query = rememberTextFieldState()
-    StackSearchBar(query, stringResource(Res.string.search_by_name_or_package), Modifier.padding(bottom = Spacing.s)) { close ->
+    StackSearchBar(query, stringResource(Res.string.search_by_name_or_package), Modifier.padding(vertical = Spacing.s)) { close ->
         val text = query.text.trim().toString()
         val found = StackSearch.filter(apps, text) { listOf(it.name, it.packageName) }
         TrackSearch(text, found.size)

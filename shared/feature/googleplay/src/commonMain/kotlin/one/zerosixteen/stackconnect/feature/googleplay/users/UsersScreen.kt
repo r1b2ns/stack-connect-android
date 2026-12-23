@@ -251,7 +251,8 @@ private fun UserItem(row: UserRow, position: RowPosition, actions: UsersActions,
         supporting = {
             Column(verticalArrangement = Arrangement.spacedBy(Spacing.xxs)) {
                 if (row.user.displayName != row.email) Text(row.email)
-                Text(row.access.map { it.asString() }.joinToString(" · "))
+                // "2 apps" alone is what the badge says.
+                if (row.access.singleOrNull() != row.badge?.text) Text(row.access.map { it.asString() }.joinToString(" · "))
                 row.badge?.let { StackStatusLabel(it.text.asString(), it.tone) }
                 if (row.canResend) {
                     StackButton(
@@ -270,7 +271,7 @@ private fun UserItem(row: UserRow, position: RowPosition, actions: UsersActions,
 @Composable
 private fun UserSearch(users: List<UserRow>, onOpen: (UserRow) -> Unit) {
     val query = rememberTextFieldState()
-    StackSearchBar(query, stringResource(Res.string.search_by_name_or_email), Modifier.padding(bottom = Spacing.s)) { close ->
+    StackSearchBar(query, stringResource(Res.string.search_by_name_or_email), Modifier.padding(vertical = Spacing.s)) { close ->
         val text = query.text.trim().toString()
         val found = StackSearch.filter(users, text) { listOf(it.user.displayName, it.email) }
         TrackSearch(text, found.size)
