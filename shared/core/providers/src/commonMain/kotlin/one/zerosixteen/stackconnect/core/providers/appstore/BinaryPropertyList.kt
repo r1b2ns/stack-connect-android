@@ -15,6 +15,17 @@ internal class BinaryPropertyList private constructor(private val content: ByteA
     private val root = number(content.size - 16, Long.SIZE_BYTES)
     private val table = number(content.size - 8, Long.SIZE_BYTES)
 
+    /** Several places can name the same object, texts above all. It is read once. */
+    private val known = HashMap<Int, Any?>()
+
+    /** What an honest file has fits in it. Without a limit a small one can stand for more than the memory holds. */
+    private var budget = content.size
+
+    private fun spend(amount: Int) {
+        require(amount in 0..budget)
+        budget -= amount
+    }
+
     private fun byte(at: Int): Int = content[at].toInt() and 0xFF
 
     private fun number(at: Int, size: Int): Int {
@@ -27,6 +38,11 @@ internal class BinaryPropertyList private constructor(private val content: ByteA
     /** @param depth an object can hold itself: a made-up file must not run forever. */
     private fun read(index: Int, depth: Int): Any? {
         require(index < count && depth < MAX_DEPTH)
+        if (index !in known) known[index] = readNew(index, depth)
+        return known[index]
+    }
+
+    private fun readNew(index: Int, depth: Int): Any? {
         val at = number(table + index * offsetSize, offsetSize)
         val marker = byte(at)
         val short = marker and 0x0F
@@ -36,18 +52,22 @@ internal class BinaryPropertyList private constructor(private val content: ByteA
         val length = if (isLong) number(at + 2, lengthSize) else short
         val start = at + if (isLong) 2 + lengthSize else 1
 
-        fun reference(position: Int) = read(number(start + position * referenceSize, referenceSize), depth + 1)
+        fun reference(position: Int): Any? {
+            spend(1)
+            return read(number(start + position * referenceSize, referenceSize), depth + 1)
+        }
         return when (marker shr 4) {
             ASCII -> text(start, length, Charsets.US_ASCII)
             UTF_16 -> text(start, length * 2, Charsets.UTF_16BE)
             LIST -> List(length) { reference(it) }
-            DICTIONARY -> (0..<length).associate { reference(it).toString() to reference(length + it) }
+            DICTIONARY -> (0..<length).associate { reference(it) as? String to reference(length + it) }
             else -> null
         }
     }
 
     private fun text(start: Int, size: Int, charset: java.nio.charset.Charset): String {
         require(start + size <= content.size)
+        spend(size)
         return charset.decode(ByteBuffer.wrap(content, start, size)).toString()
     }
 

@@ -1,5 +1,6 @@
 package one.zerosixteen.stackconnect.core.providers.appstore
 
+import java.nio.ByteBuffer
 import kotlin.io.encoding.Base64
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -57,6 +58,39 @@ class DeviceImportTest {
         listOf(list.copyOf(60), list.copyOf(20), list.copyOf().also { it.fill(1, 8, 40) }).forEach { broken ->
             assertFailsWith<DeviceImportException> { DeviceImport.parse(broken, "team.deviceids") }
         }
+    }
+
+    /** @param next which list the entries of each list are. */
+    private fun listsOfLists(count: Int, next: (Int) -> Int): ByteArray {
+        val size = 200
+        val objects = (0..<count).map { index ->
+            byteArrayOf(0xAF.toByte(), 0x10, size.toByte()) + ByteArray(size) { next(index).toByte() }
+        }
+        val start = "bplist00".encodeToByteArray()
+        val offsets = objects.runningFold(start.size) { at, content -> at + content.size }
+        val table = ByteBuffer.allocate(count * 2)
+        offsets.take(count).forEach { table.putShort(it.toShort()) }
+        val end = ByteBuffer.allocate(32)
+        end.put(6, 2)
+        end.put(7, 1)
+        end.putLong(8, count.toLong())
+        end.putLong(24, offsets.last().toLong())
+        return objects.fold(start) { all, content -> all + content } + table.array() + end.array()
+    }
+
+    /** Each of them is a few kilobytes that stand for more than any memory holds. */
+    @Test
+    fun aFileMadeToFillTheMemoryIsRefused() {
+        val doubling = (1..30).joinToString("") { "<!ENTITY e$it \"&e${it - 1};&e${it - 1};\">" }
+        val entities = "<?xml version=\"1.0\"?><!DOCTYPE plist [<!ENTITY e0 \"x\">$doubling]>" +
+            "<plist><array><string>&e30;</string></array></plist>"
+        val files = listOf(
+            listsOfLists(10) { (it + 1).coerceAtMost(9) },
+            listsOfLists(1) { 0 },
+            entities.encodeToByteArray(),
+            ("<plist>" + "<array>".repeat(100_000) + "</array>".repeat(100_000) + "</plist>").encodeToByteArray(),
+        )
+        files.forEach { file -> assertFailsWith<DeviceImportException> { DeviceImport.parse(file, "team.deviceids") } }
     }
 
     @Test

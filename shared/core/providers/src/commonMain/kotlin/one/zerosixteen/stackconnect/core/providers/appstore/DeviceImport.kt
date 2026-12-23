@@ -93,7 +93,12 @@ object DeviceImport {
 
     private fun Map<*, *>.text(vararg names: String): String? = names.firstNotNullOfOrNull { get(it) as? String }?.trim()
 
-    private fun fromXml(text: String): Any? = parseXml(text)?.children()?.firstOrNull()?.value()
+    private fun fromXml(text: String): Any? = try {
+        parseXml(text)?.children()?.firstOrNull()?.value()
+    } catch (_: StackOverflowError) {
+        // Lists in lists without end: no Mac writes that.
+        undecodable()
+    }
 
     /** A `dict` is a flat list of a key and its value. */
     private fun Element.value(): Any? = when (tagName) {
@@ -110,8 +115,10 @@ object DeviceImport {
     }
 
     private fun parseXml(text: String): Element? = try {
+        // Files of others. One entity made of others can be larger than the memory, and Apple has none.
+        if ("<!ENTITY" in text) undecodable()
         val factory = DocumentBuilderFactory.newInstance()
-        // Files of others: no entity is ever loaded.
+        // None is ever loaded either.
         factory.isExpandEntityReferences = false
         val builder = factory.newDocumentBuilder()
         builder.setEntityResolver { _, _ -> InputSource(StringReader("")) }

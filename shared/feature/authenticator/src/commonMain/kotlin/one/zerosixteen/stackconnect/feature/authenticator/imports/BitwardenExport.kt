@@ -80,7 +80,7 @@ internal object BitwardenExport {
     }
 
     private fun found(entries: List<ImportedCodes>): Result {
-        val all = entries.fold(ImportedCodes()) { sum, entry -> sum + entry }
+        val all = ImportedCodes(entries.flatMap { it.codes }, entries.flatMap { it.skipped })
         return if (all.isEmpty) Result.Problem.NO_CODES else Result.Found(all)
     }
 
