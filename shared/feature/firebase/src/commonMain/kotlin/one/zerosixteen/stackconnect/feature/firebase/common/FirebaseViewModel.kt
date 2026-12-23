@@ -59,6 +59,7 @@ abstract class FirebaseViewModel(
             if (failure != null && failure !is FirebaseFailure.SignIn && hasContent()) tellStale(failure, retry)
             // Free before the state says so: who waited for it may read again at once.
             loading.value = false
+            loads.value = LoadState(isSyncing = false, failure)
         }
     }
 
