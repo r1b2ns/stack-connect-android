@@ -2,15 +2,20 @@ package one.zerosixteen.stackconnect.feature.push
 
 import kotlinx.coroutines.flow.first
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsAction
+import one.zerosixteen.stackconnect.core.common.AppError
+import one.zerosixteen.stackconnect.core.common.Outcome
 import one.zerosixteen.stackconnect.core.common.getOrThrow
 import one.zerosixteen.stackconnect.core.fakedata.push.FakePushPlan
 import one.zerosixteen.stackconnect.core.model.CIPushScope
 import one.zerosixteen.stackconnect.core.model.ProviderType
 import one.zerosixteen.stackconnect.core.model.PushAlertCategory
 import one.zerosixteen.stackconnect.core.providers.AccountConnections
+import one.zerosixteen.stackconnect.core.providers.codehosts.CodeHostConnection
+import one.zerosixteen.stackconnect.core.providers.codehosts.CodeHostConnections
 import one.zerosixteen.stackconnect.core.push.hooks.AlertPreferences
 import one.zerosixteen.stackconnect.core.push.hooks.PlayAlertKind
 import one.zerosixteen.stackconnect.core.push.relay.RelayResponse
+import one.zerosixteen.stackconnect.core.sync.data.AppStoreAppRepository
 import one.zerosixteen.stackconnect.feature.push.appstore.AppStorePushViewModel
 import one.zerosixteen.stackconnect.feature.push.appstore.DeliveryState
 import one.zerosixteen.stackconnect.feature.push.appstore.revenueKey
@@ -21,6 +26,7 @@ import one.zerosixteen.stackconnect.feature.push.common.PushStatus
 import one.zerosixteen.stackconnect.feature.push.common.PushTarget
 import one.zerosixteen.stackconnect.feature.push.googleplay.PlayPushViewModel
 import one.zerosixteen.stackconnect.feature.push.googleplay.PlaySetup
+import org.koin.dsl.module
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -315,5 +321,49 @@ class ProvidersTest {
             val alerts = code(PushTarget.of(provider)).state.until { it != null }!!
             assertTrue(alerts.hasAccounts && alerts.rows.isNotEmpty(), provider.raw)
         }
+    }
+
+    @Test
+    fun anArchivedAppShowsWhereItWasAskedFor() = demoTest {
+        val apps = koin.get<AppStoreAppRepository>()
+        val _ = apps.setArchived(apps.observeApps().first().first { it.id == LEDGER }, isArchived = true)
+        val all = appStore().state.until { it != null && it.rows.isNotEmpty() }!!
+        assertTrue(all.rows.none { it.appId == LEDGER })
+        val one = appStore(PushTarget("apple", APP_STORE, LEDGER)).state.until { it?.rows?.size == 1 }!!
+        assertEquals(LEDGER, one.rows.single().appId)
+    }
+
+    @Test
+    fun aTokenThatStillLacksTheScopeIsExplainedAtEachTry() = demoTest {
+        val connections = koin.get<CodeHostConnections>()
+        var isRefused = true
+        val refusing = object : CodeHostConnections {
+            override suspend fun codeHost(accountId: String): Outcome<CodeHostConnection> =
+                if (isRefused) Outcome.Failure(AppError.Forbidden()) else connections.codeHost(accountId)
+        }
+        koin.loadModules(listOf(module { single<CodeHostConnections> { refusing } }))
+        val model = code(PushTarget("azureDevOps", AZURE, "azureDevOps:northwind/Mobile/Trailhead"))
+        model.settled()
+        val row = model.state
+            .until { it?.rows?.size == 1 }!!
+            .rows
+            .first()
+        model.onRepository(row, isOn = true)
+        model.tokenQuestion.until { it != null }
+        model.onDismissToken()
+        model.conditions.until { row.key in it.rows.problems && row.key !in it.rows.busy }
+        model.onRetry(row.key)
+        model.tokenQuestion.until { it != null }
+
+        // The new token is no better: the row says so, and the sheet waits for the next try.
+        model.conditions.until { row.key !in it.rows.busy }
+        model.onUpdateToken()
+        model.onReturn()
+        model.conditions.until { row.key in it.rows.problems && row.key !in it.rows.busy }
+        assertNull(model.tokenQuestion.value)
+
+        isRefused = false
+        model.onRetry(row.key)
+        model.state.until { it!!.receiving.isNotEmpty() }
     }
 }

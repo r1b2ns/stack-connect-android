@@ -62,7 +62,6 @@ class CodePushViewModel(target: PushTarget, private val parts: CodeParts, servic
     /** `null` until read. */
     val state: StateFlow<CodeAlerts?> = alerts.stateIn(viewModelScope, whileShown, null)
 
-    private val asked = mutableSetOf<String>()
     private val tokenRow = MutableStateFlow<CodeAlertRow?>(null)
     private val isWaitingForToken = MutableStateFlow(false)
 
@@ -76,6 +75,9 @@ class CodePushViewModel(target: PushTarget, private val parts: CodeParts, servic
     override suspend fun read() = Unit
 
     fun onRepository(row: CodeAlertRow, isOn: Boolean) = if (isOn) enable(row, row.scope) else disable(row)
+
+    /** What the wizard did not solve is said in the row, not by the same sheet again. */
+    private var isBackFromWizard = false
 
     fun onScope(row: CodeAlertRow, scope: CIPushScope) {
         scopes.update { it + (row.key to scope) }
@@ -91,10 +93,11 @@ class CodePushViewModel(target: PushTarget, private val parts: CodeParts, servic
             }
         }
 
-    /** The first time for an account the sheet explains what its token needs; after it the row does. */
+    /** The sheet explains what the token needs, and leads to a new one. */
     private fun azureToken(row: CodeAlertRow, failure: PushFailure): PushFailure? {
         if (target.host != CodeHostKind.AZURE_DEV_OPS || failure.kind != PushFailure.Kind.HOST_PERMISSION) return null
-        if (asked.add(row.accountId)) tokenRow.value = row
+        if (!isBackFromWizard) tokenRow.value = row
+        isBackFromWizard = false
         val text = UiText.of(Res.string.your_token_cant_manage_service_hooks_add)
         return PushFailure(failure.kind, text, failure.category, isRetryable = true, failure)
     }
@@ -133,6 +136,7 @@ class CodePushViewModel(target: PushTarget, private val parts: CodeParts, servic
         val row = tokenRow.value ?: return
         if (!isWaitingForToken.value) return
         onDismissToken()
+        isBackFromWizard = true
         enable(row, row.scope)
     }
 }
