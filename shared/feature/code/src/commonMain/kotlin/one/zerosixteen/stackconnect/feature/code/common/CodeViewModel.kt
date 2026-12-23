@@ -102,8 +102,19 @@ abstract class CodeViewModel(protected val tracker: AnalyticsTracker, val screen
         track(action, outcome, mapOf(AnalyticsParameterKey.ENABLED to isOn.analytics))
 
     /** What a refused change shows: the permission to ask for, or what the host said. */
-    protected fun showRefusal(error: AppError, host: CodeHostKind, write: CodeHostWrite, operation: Operation) {
-        if (error.lacksPermission) missing.value = MissingPermission(host, write) else show(error.toProblem(host, operation))
+    protected fun showRefusal(
+        error: AppError,
+        host: CodeHostKind,
+        write: CodeHostWrite,
+        operation: Operation,
+        title: StringResource? = null,
+    ) {
+        if (error.lacksPermission) {
+            missing.value = MissingPermission(host, write)
+        } else {
+            val problem = error.toProblem(host, operation)
+            show(if (title == null) problem else problem.copy(title = title))
+        }
     }
 
     /**
@@ -147,6 +158,7 @@ abstract class RepositoryViewModel(
      *
      * @param recover for what must not be made twice: the answer never came, so it reads whether the change was made. Without
      * an answer the user is told that it may have been.
+     * @param failureTitle of the dialog that says it failed, when it is not the usual one.
      * @param handles a refusal the screen answers in its own way: the user is not told again.
      */
     protected fun <T> write(
@@ -155,6 +167,7 @@ abstract class RepositoryViewModel(
         operation: Operation = Operation.READ,
         details: Map<String, AnalyticsValue> = emptyMap(),
         onFailure: (AppError) -> Unit = {},
+        failureTitle: StringResource? = null,
         recover: (suspend () -> Outcome<T>?)? = null,
         handles: (AppError) -> Boolean = { false },
         change: suspend CodeHostConnection.(CodeRepository) -> Outcome<T>,
@@ -176,7 +189,7 @@ abstract class RepositoryViewModel(
 
             is Outcome.Failure -> {
                 onFailure(outcome.error)
-                if (!handles(outcome.error)) showRefusal(outcome.error, host, write, operation)
+                if (!handles(outcome.error)) showRefusal(outcome.error, host, write, operation, failureTitle)
             }
         }
     }

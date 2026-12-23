@@ -30,6 +30,11 @@ import one.zerosixteen.stackconnect.feature.code.home.ForkViewModel
 import one.zerosixteen.stackconnect.feature.code.home.RepositoryHomeDependencies
 import one.zerosixteen.stackconnect.feature.code.home.RepositoryHomeViewModel
 import one.zerosixteen.stackconnect.feature.code.home.RepositoryProjectsViewModel
+import one.zerosixteen.stackconnect.feature.code.issues.IssueDependencies
+import one.zerosixteen.stackconnect.feature.code.issues.IssueStore
+import one.zerosixteen.stackconnect.feature.code.issues.IssueViewModel
+import one.zerosixteen.stackconnect.feature.code.issues.IssuesViewModel
+import one.zerosixteen.stackconnect.feature.code.issues.NewIssueViewModel
 import one.zerosixteen.stackconnect.feature.code.list.HiddenRepositoriesViewModel
 import one.zerosixteen.stackconnect.feature.code.list.NotImportedRepositoriesViewModel
 import one.zerosixteen.stackconnect.feature.code.list.RepositoryListDependencies
@@ -95,6 +100,12 @@ val codeModule: Module = module {
     viewModel { (target: RepositoryRef, number: Int) -> ReviewViewModel(target, number, get(), get(), get()) }
     single { MergeDependencies(get(), get(), get()) }
     viewModel { (target: RepositoryRef, number: Int) -> MergeViewModel(target, number, get(), get(), get()) }
+    single { IssueStore() }
+    viewModel { (target: RepositoryRef) -> IssuesViewModel(target, get(), get(), get(), get(), get()) }
+    viewModel { (target: RepositoryRef, number: Int) ->
+        IssueViewModel(target, number, get(), IssueDependencies(get(), get(), get()), get())
+    }
+    viewModel { (target: RepositoryRef) -> NewIssueViewModel(target, get(), get(), get(), get()) }
     single { FeedTargets(get()) }
     single { FeedDependencies(get(), get(), get(), get()) }
     viewModel { (accountId: String) -> FeedViewModel(accountId, get(), get()) }

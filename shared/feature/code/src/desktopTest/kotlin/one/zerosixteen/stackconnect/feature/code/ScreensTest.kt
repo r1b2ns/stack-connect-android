@@ -39,8 +39,10 @@ import one.zerosixteen.stackconnect.core.model.CodeRefKind
 import one.zerosixteen.stackconnect.core.navigation.LinkTarget
 import one.zerosixteen.stackconnect.core.navigation.Navigator
 import one.zerosixteen.stackconnect.core.navigation.Route
+import one.zerosixteen.stackconnect.core.providers.codehosts.issueFilters
 import one.zerosixteen.stackconnect.feature.code.common.CodeHosts
 import one.zerosixteen.stackconnect.feature.code.common.RepositoryRef
+import one.zerosixteen.stackconnect.feature.code.common.Viewers
 import one.zerosixteen.stackconnect.feature.code.feed.Feed
 import one.zerosixteen.stackconnect.feature.code.feed.Push
 import one.zerosixteen.stackconnect.feature.code.files.FileContents
@@ -50,6 +52,8 @@ import one.zerosixteen.stackconnect.feature.code.history.CommitPanes
 import one.zerosixteen.stackconnect.feature.code.history.CommitWithFiles
 import one.zerosixteen.stackconnect.feature.code.history.route
 import one.zerosixteen.stackconnect.feature.code.home.RepositoryHome
+import one.zerosixteen.stackconnect.feature.code.issues.Issue
+import one.zerosixteen.stackconnect.feature.code.issues.IssuePanes
 import one.zerosixteen.stackconnect.feature.code.list.HiddenRepositories
 import one.zerosixteen.stackconnect.feature.code.list.NotImportedRepositories
 import one.zerosixteen.stackconnect.feature.code.list.RepositoryListPanes
@@ -198,6 +202,27 @@ class ScreensTest {
     }
 
     @Test
+    fun theIssues() {
+        everywhere("Open · ") { IssuePanes(gitHub, navigator) }
+        everywhere("Issues") { IssuePanes(gitLab, navigator) }
+        everywhere("Work items") { IssuePanes(azure, navigator) }
+        for (target in listOf(gitHub, gitLab, azure)) {
+            everywhere("Assignee") { WithFirstIssue(target) { Issue(target, it, navigator, navigator::back) } }
+        }
+    }
+
+    @Test
+    fun anIssueIsWrittenInItsForm() = screen(content = { IssuePanes(gitHub, navigator) }) {
+        waitFor("Open · ")
+        onNodeWithText("New issue", useUnmergedTree = true).performClick()
+        waitFor("Repository")
+        onNodeWithText("Create").performClick()
+        waitFor("Write a title first.")
+        onNodeWithText("Bold").performClick()
+        waitFor("**")
+    }
+
+    @Test
     fun theFilesOfAPullRequestAndTheReview() {
         everywhere("viewed") { PullFilePanes(gitHub, 42, navigator) }
         everywhere("Verdict") { Review(gitHub, 42, navigator) { } }
@@ -256,6 +281,22 @@ class ScreensTest {
             value = hosts
                 .ask(target) { pullRequests.open(it) }
                 .getOrNull()
+                ?.first()
+                ?.number
+        }
+        number?.let { content(it) }
+    }
+
+    @Composable
+    private fun WithFirstIssue(target: RepositoryRef, content: @Composable (Int) -> Unit) {
+        val hosts = koinInject<CodeHosts>()
+        val viewers = koinInject<Viewers>()
+        val number by produceState<Int?>(null) {
+            val viewer = viewers.of(target.accountId)
+            value = hosts
+                .ask(target) { issues.list(it, target.host.issueFilters.first(), viewer) }
+                .getOrNull()
+                ?.items
                 ?.first()
                 ?.number
         }

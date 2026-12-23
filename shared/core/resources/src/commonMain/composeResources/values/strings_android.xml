@@ -30,7 +30,6 @@
     <string name="android_code_no_run">No run for this commit</string>
     <string name="android_code_review_needs_text">Write a summary or comment on a line first.</string>
     <string name="android_code_review_comment_empty">Write a comment first.</string>
-    <string name="android_code_review_discard_title">Discard this comment?</string>
     <string name="android_code_review_comment_deleted">Pending comment deleted</string>
     <plurals name="android_code_review_partly_sent">
         <item quantity="one">%1$d comment was sent before the review failed. What is left is still pending.</item>
@@ -39,6 +38,10 @@
     <string name="android_code_merge_processing_title">Merge in progress</string>
     <string name="android_code_merge_queued_title">In the merge queue</string>
     <string name="android_code_merge_reason_needed">Azure DevOps asks for a reason.</string>
+    <string name="android_code_issue_closed">%1$s closed</string>
+    <string name="android_code_issue_reopened">%1$s reopened</string>
+    <string name="android_code_issue_reopen">Reopen</string>
+    <string name="android_code_issue_title_empty">Write a title first.</string>
     <!-- End of code collaboration -->
 
     <!-- Projects -->

@@ -173,7 +173,7 @@ private fun RefsScreen(
 }
 
 /** The last row can be scrolled clear of the floating button. */
-private val BELOW_THE_BUTTON = 88.dp
+internal val BELOW_THE_BUTTON = 88.dp
 
 private val noActions = RefsActions({}, {}, {}, {}, {}, {})
 

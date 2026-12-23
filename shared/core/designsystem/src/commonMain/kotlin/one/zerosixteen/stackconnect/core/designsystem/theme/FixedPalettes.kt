@@ -112,6 +112,12 @@ object WorkItemColors {
     val epic = Color(0xFFFF7A00)
 }
 
+/** The color a code host gives a label: six hexadecimal digits. `null` for anything else. */
+fun labelColorOf(hex: String?): Color? = hex?.takeIf { it.length == HEX_DIGITS }?.toLongOrNull(radix = 16)?.let { Color(OPAQUE or it) }
+
+private const val HEX_DIGITS = 6
+private const val OPAQUE = 0xFF000000L
+
 /** The tiles of navigation rows and feature icons. Dark enough for a white icon (3:1). */
 object TileColors {
     val blue = Color(0xFF0A6CFF)

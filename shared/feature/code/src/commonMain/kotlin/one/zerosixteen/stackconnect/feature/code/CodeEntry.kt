@@ -6,6 +6,8 @@ import androidx.navigation.toRoute
 import one.zerosixteen.stackconnect.core.navigation.CodeFeedRoute
 import one.zerosixteen.stackconnect.core.navigation.CommitsRoute
 import one.zerosixteen.stackconnect.core.navigation.FeatureEntry
+import one.zerosixteen.stackconnect.core.navigation.IssueRoute
+import one.zerosixteen.stackconnect.core.navigation.IssuesRoute
 import one.zerosixteen.stackconnect.core.navigation.Navigator
 import one.zerosixteen.stackconnect.core.navigation.PullRequestRoute
 import one.zerosixteen.stackconnect.core.navigation.PullRequestsRoute
@@ -22,6 +24,8 @@ import one.zerosixteen.stackconnect.feature.code.history.CommitFile
 import one.zerosixteen.stackconnect.feature.code.history.CommitPanes
 import one.zerosixteen.stackconnect.feature.code.history.CommitWithFiles
 import one.zerosixteen.stackconnect.feature.code.home.RepositoryHome
+import one.zerosixteen.stackconnect.feature.code.issues.Issue
+import one.zerosixteen.stackconnect.feature.code.issues.IssuePanes
 import one.zerosixteen.stackconnect.feature.code.list.HiddenRepositories
 import one.zerosixteen.stackconnect.feature.code.list.NotImportedRepositories
 import one.zerosixteen.stackconnect.feature.code.list.RepositoryListPanes
@@ -71,6 +75,16 @@ internal class CodeEntry : FeatureEntry {
         files(navigator)
         about(navigator)
         pullRequests(navigator)
+        issues(navigator)
+    }
+
+    private fun NavGraphBuilder.issues(navigator: Navigator) {
+        composable<IssuesRoute> { entry ->
+            entry.toRoute<IssuesRoute>().let { IssuePanes(RepositoryRef(it.accountId, it.repositoryId), navigator) }
+        }
+        composable<IssueRoute> { entry ->
+            entry.toRoute<IssueRoute>().let { Issue(RepositoryRef(it.accountId, it.repositoryId), it.number, navigator, navigator::back) }
+        }
     }
 
     private fun NavGraphBuilder.pullRequests(navigator: Navigator) {

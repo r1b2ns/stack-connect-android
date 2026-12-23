@@ -20,7 +20,11 @@ import one.zerosixteen.stackconnect.core.resources.code_issues_preview
 import one.zerosixteen.stackconnect.core.resources.code_issues_write
 import org.jetbrains.compose.resources.stringResource
 
-/** A long text in Markdown, with a look at how it will read. */
+/**
+ * A long text in Markdown, with a look at how it will read.
+ *
+ * @param tools buttons that write marks for the user, above the field while it shows.
+ */
 @Composable
 fun StackMarkdownEditor(
     state: TextFieldState,
@@ -28,6 +32,7 @@ fun StackMarkdownEditor(
     modifier: Modifier = Modifier,
     resolver: MarkdownResolver = WebMarkdownResolver,
     enabled: Boolean = true,
+    tools: (@Composable () -> Unit)? = null,
 ) {
     var isPreview by rememberSaveable { mutableStateOf(false) }
     Column(modifier, verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
@@ -35,6 +40,7 @@ fun StackMarkdownEditor(
         val preview = stringResource(Res.string.code_issues_preview)
         StackSegmentedChoice(listOf(false, true), isPreview, { if (it) preview else write }, { isPreview = it })
         if (!isPreview) {
+            tools?.invoke()
             StackTextField(state, label, enabled = enabled, minLines = 6, maxLines = 16)
         } else if (state.text.isBlank()) {
             Text(
