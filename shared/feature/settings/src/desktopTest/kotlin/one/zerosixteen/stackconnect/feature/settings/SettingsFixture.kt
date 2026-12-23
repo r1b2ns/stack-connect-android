@@ -8,7 +8,6 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.plus
 import kotlinx.coroutines.test.TestScope
@@ -109,6 +108,7 @@ internal class SettingsFixture(test: TestScope) : AutoCloseable {
     val clipboard = RecordingClipboard()
     val analytics = RecordingAnalytics()
     val attention = MutableStateFlow(emptySet<String>())
+    val issues = MutableStateFlow(emptyMap<String, AccountIssue>())
 
     private val fakes = module {
         single { testDispatchers(dispatcher) }
@@ -137,7 +137,7 @@ internal class SettingsFixture(test: TestScope) : AutoCloseable {
         single<AccountAttention> {
             object : AccountAttention {
                 override val accountIds = attention
-                override val issues = flowOf(emptyMap<String, AccountIssue>())
+                override val issues = this@SettingsFixture.issues
             }
         }
         single<AuditStore> { FileAuditStore({ auditFolder }, dispatcher) }

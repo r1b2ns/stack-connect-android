@@ -3,14 +3,18 @@ package one.zerosixteen.stackconnect.feature.settings
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
+import one.zerosixteen.stackconnect.core.analytics.AnalyticsService
+import one.zerosixteen.stackconnect.core.analytics.NoOpAnalyticsSender
 import one.zerosixteen.stackconnect.core.common.DebugInspector
 import one.zerosixteen.stackconnect.core.flags.FeatureFlag
 import one.zerosixteen.stackconnect.core.model.ProviderType
 import one.zerosixteen.stackconnect.core.preferences.PreferenceKeys
 import one.zerosixteen.stackconnect.core.preferences.get
+import one.zerosixteen.stackconnect.core.providers.AccountIssue
 import one.zerosixteen.stackconnect.core.security.AppLock
 import one.zerosixteen.stackconnect.core.security.AppLockInterval
 import one.zerosixteen.stackconnect.core.security.OwnerCheck
@@ -18,6 +22,7 @@ import one.zerosixteen.stackconnect.core.sync.data.AccountRepository
 import one.zerosixteen.stackconnect.feature.settings.root.AccountsSummary
 import one.zerosixteen.stackconnect.feature.settings.root.SettingsDialog
 import one.zerosixteen.stackconnect.feature.settings.root.SettingsViewModel
+import org.koin.dsl.module
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -48,6 +53,28 @@ class SettingsViewModelTest {
         backgroundScope.launch { viewModel.state.collect {} }
         runCurrent()
         return viewModel
+    }
+
+    @Test
+    fun anAccountThatSignsInAgainByItselfCountsToo() = settingsTest { app ->
+        app.seed()
+        val account = app.koin
+            .get<AccountRepository>()
+            .all()
+            .first()
+        app.issues.value = mapOf(account.id to AccountIssue.RECONNECTING)
+        app.koin.loadModules(
+            listOf(module { single { AnalyticsService(NoOpAnalyticsSender, get(), backgroundScope, get(), flowOf(false)) } }),
+        )
+        val viewModel = app.koin.get<SettingsViewModel>()
+        with(app) { viewModel.watched() }
+        assertEquals(
+            1,
+            viewModel.state
+                .first { (it.accounts?.count ?: 0) > 0 }
+                .accounts
+                ?.attentionCount,
+        )
     }
 
     @Test

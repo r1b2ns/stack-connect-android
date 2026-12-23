@@ -1,5 +1,6 @@
 package one.zerosixteen.stackconnect.feature.settings
 
+import kotlinx.coroutines.flow.map
 import one.zerosixteen.stackconnect.core.analytics.AnalyticsService
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsScreen
 import one.zerosixteen.stackconnect.core.common.ApplicationScope
@@ -56,7 +57,8 @@ val settingsModule: Module = module {
         val runner = get<DeletionRunner>()
         SettingsViewModel(
             get<AccountRepository>().accounts,
-            get<AccountAttention>().accountIds,
+            // Also the ones that the app is signing in again right now, as everywhere a badge shows.
+            get<AccountAttention>().issues.map { it.keys },
             get(),
             get(),
             get(),
