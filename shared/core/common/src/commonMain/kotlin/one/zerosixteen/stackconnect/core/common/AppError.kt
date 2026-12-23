@@ -13,20 +13,37 @@ sealed class AppError(message: String?, cause: Throwable? = null) : Exception(me
     /** The call was made and never got an answer. */
     class Network(cause: Throwable? = null) : AppError("network", cause)
 
-    /** The credentials are wrong, expired or revoked. */
-    class Unauthorized(val detail: String? = null) : AppError(detail)
+    /**
+     * The credentials are wrong, expired or revoked, or the service does not let them in at all. With
+     * [isUnusable] the key file or the password itself cannot be used, so asking again will not help.
+     */
+    class Unauthorized(val detail: String? = null, val isUnusable: Boolean = false) : AppError(detail)
 
     /** The credentials are right but do not allow this. */
     class Forbidden(val detail: String? = null) : AppError(detail)
 
     class NotFound(val detail: String? = null) : AppError(detail)
 
-    class RateLimited(val retryAfter: Duration? = null) : AppError("rate limited")
+    class RateLimited(val retryAfter: Duration? = null, val detail: String? = null) : AppError("rate limited")
 
     class Server(val status: Int, val code: String? = null, val detail: String? = null) : AppError(detail)
 
-    /** Refused for a [reason] the app explains or acts on by itself. */
-    class Refused(val reason: Reason, val detail: String? = null) : AppError(detail) {
+    /** The service answered something this version of the app cannot read. */
+    class InvalidResponse(val detail: String? = null, cause: Throwable? = null) : AppError(detail, cause)
+
+    /** The service has no such operation. */
+    class Unsupported(val detail: String? = null) : AppError(detail)
+
+    /**
+     * Refused for a [reason] the app explains or acts on by itself. [link] is the page that solves it and
+     * [requiredScope] the Google permission that is missing, when the service names them.
+     */
+    class Refused(
+        val reason: Reason,
+        val detail: String? = null,
+        val link: String? = null,
+        val requiredScope: String? = null,
+    ) : AppError(detail) {
         enum class Reason {
             /** The Account Holder has an agreement to accept. */
             PENDING_AGREEMENTS,
@@ -42,6 +59,26 @@ sealed class AppError(message: String?, cause: Throwable? = null) : Exception(me
 
             /** The app already has as many webhooks as App Store Connect allows. */
             TOO_MANY_WEBHOOKS,
+
+            /** The Google Cloud project has this API turned off. */
+            API_DISABLED,
+
+            /** The Google sign-in has to grant one more permission. */
+            SCOPE_MISSING,
+
+            /** A policy of the Google organization forbids it. */
+            ORGANIZATION_POLICY,
+
+            /** Someone else changed it since it was read: load it again and repeat the change. */
+            CHANGED_ELSEWHERE,
+
+            /** The service no longer keeps this version. */
+            VERSION_EXPIRED,
+
+            DUPLICATE_NAME,
+
+            /** The Firebase project is not linked to Google Analytics. */
+            NO_ANALYTICS_PROPERTY,
         }
     }
 
