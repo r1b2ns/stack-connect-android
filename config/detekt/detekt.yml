@@ -6,7 +6,13 @@ complexity:
     ignoreAnnotated: ['Composable']
   TooManyFunctions:
     active: false
+  # A branch of a layout is not a branch of logic.
+  CyclomaticComplexMethod:
+    ignoreAnnotated: ['Composable']
+    ignoreSimpleWhenEntries: true
 style:
+  UnusedPrivateMember:
+    ignoreAnnotated: ['Preview', 'StackPreview', 'StackScreenPreview']
   MagicNumber:
     active: false
   MaxLineLength:
