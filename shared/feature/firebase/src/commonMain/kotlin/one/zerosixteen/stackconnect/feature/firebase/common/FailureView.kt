@@ -2,9 +2,13 @@ package one.zerosixteen.stackconnect.feature.firebase.common
 
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsButton
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsErrorCategory
@@ -61,6 +65,7 @@ internal class FailureActions(
     val onGrant: () -> Unit = {},
     val onBack: (() -> Unit)? = null,
     val onTap: (AnalyticsButton) -> Unit = {},
+    val grant: StateFlow<GrantState> = MutableStateFlow(GrantState()),
 )
 
 internal fun failureActions(
@@ -78,16 +83,13 @@ internal fun failureActions(
     onGrant = viewModel::grantAccess,
     onBack = onBack,
     onTap = viewModel::tap,
+    grant = viewModel.grant,
 )
 
 /** What a screen shows in place of its content. */
 @Composable
-internal fun FailureView(
-    failure: FirebaseFailure,
-    actions: FailureActions,
-    modifier: Modifier = Modifier,
-    grant: GrantState = GrantState(),
-) {
+internal fun FailureView(failure: FirebaseFailure, actions: FailureActions, modifier: Modifier = Modifier) {
+    val grant by actions.grant.collectAsStateWithLifecycle()
     TrackErrorShown(failure.text.asString(), AnalyticsErrorPresentation.FULL_SCREEN, failure.category)
     val back = actions.onBack?.let {
         {
@@ -238,8 +240,10 @@ private fun SignInPreview() = PreviewTheme {
 private fun GrantPreview() = PreviewTheme {
     FailureView(
         FirebaseFailure.Grant(FirebaseArea.ANALYTICS),
-        FailureActions(onBack = {}),
-        grant = GrantState(feedback = UiText.of(Res.string.google_didnt_grant_the_permission_its)),
+        FailureActions(
+            onBack = {},
+            grant = MutableStateFlow(GrantState(feedback = UiText.of(Res.string.google_didnt_grant_the_permission_its))),
+        ),
     )
 }
 
