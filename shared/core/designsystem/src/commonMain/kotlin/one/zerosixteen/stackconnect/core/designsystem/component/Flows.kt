@@ -1,3 +1,5 @@
+@file:OptIn(ExperimentalMaterial3Api::class)
+
 package one.zerosixteen.stackconnect.core.designsystem.component
 
 import androidx.compose.animation.core.animateDpAsState
@@ -24,9 +26,13 @@ import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
@@ -62,8 +68,10 @@ import one.zerosixteen.stackconnect.core.designsystem.theme.StackPreview
 import one.zerosixteen.stackconnect.core.designsystem.theme.screenMargin
 import one.zerosixteen.stackconnect.core.designsystem.theme.tabularNumbers
 import one.zerosixteen.stackconnect.core.resources.Res
+import one.zerosixteen.stackconnect.core.resources.continue_text
 import one.zerosixteen.stackconnect.core.resources.next
 import one.zerosixteen.stackconnect.core.resources.page_of
+import one.zerosixteen.stackconnect.core.resources.skip
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -166,6 +174,8 @@ fun StackPagedSteps(
     modifier: Modifier = Modifier,
     skipText: String? = null,
     onSkip: (() -> Unit)? = null,
+    nextText: String = stringResource(Res.string.next),
+    onNext: () -> Unit = {},
     page: @Composable (index: Int, isActive: Boolean) -> Unit,
 ) {
     val scope = rememberCoroutineScope()
@@ -173,11 +183,60 @@ fun StackPagedSteps(
     Column(modifier) {
         HorizontalPager(pager, Modifier.weight(1f, fill = false)) { index -> page(index, index == pager.settledPage) }
         StackFlowActions(
-            primaryText = if (isLast) finishText else stringResource(Res.string.next),
-            onPrimary = { if (isLast) onFinish() else scope.launch { pager.animateScrollToPage(pager.currentPage + 1) } },
+            primaryText = if (isLast) finishText else nextText,
+            onPrimary = {
+                if (isLast) {
+                    onFinish()
+                } else {
+                    onNext()
+                    scope.launch { pager.animateScrollToPage(pager.currentPage + 1) }
+                }
+            },
             secondaryText = skipText.takeUnless { isLast },
             onSecondary = onSkip,
             accessory = { StackPageDots(pager.currentPage, pager.pageCount) },
+        )
+    }
+}
+
+/** What a tab is about, on the first visit. Swiping it down is the same as [onSkip]. */
+@Composable
+fun StackIntroSheet(
+    pager: PagerState,
+    finishText: String,
+    onFinish: () -> Unit,
+    onSkip: () -> Unit,
+    onDismiss: () -> Unit,
+    modifier: Modifier = Modifier,
+    onNext: () -> Unit = {},
+    page: @Composable (index: Int, isActive: Boolean) -> Unit,
+) {
+    val sheet = rememberBottomSheetState(SheetValue.Hidden, setOf(SheetValue.Hidden, SheetValue.Expanded))
+    val scope = rememberCoroutineScope()
+
+    fun closeThen(action: () -> Unit) {
+        scope.launch { sheet.hide() }.invokeOnCompletion { action() }
+    }
+    ModalBottomSheet(onDismiss, modifier, sheet) {
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = screenMargin()),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                stringResource(Res.string.page_of, pager.currentPage + 1, pager.pageCount),
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            StackButton(stringResource(Res.string.skip), { closeThen(onSkip) }, emphasis = ButtonEmphasis.TEXT)
+        }
+        StackPagedSteps(
+            pager,
+            finishText,
+            onFinish = { closeThen(onFinish) },
+            nextText = stringResource(Res.string.continue_text),
+            onNext = onNext,
+            page = page,
         )
     }
 }

@@ -62,6 +62,7 @@ import one.zerosixteen.stackconnect.core.designsystem.theme.Sizes
 import one.zerosixteen.stackconnect.core.designsystem.theme.Spacing
 import one.zerosixteen.stackconnect.core.resources.Res
 import one.zerosixteen.stackconnect.core.resources.android_discard_changes_message
+import one.zerosixteen.stackconnect.core.resources.back
 import one.zerosixteen.stackconnect.core.resources.cancel
 import one.zerosixteen.stackconnect.core.resources.close
 import one.zerosixteen.stackconnect.core.resources.discard
@@ -163,6 +164,32 @@ fun StackNameDialog(
     )
 }
 
+/** A few fields and one action, such as renaming something with two names. The errors show on the fields. */
+@Composable
+fun StackFieldsDialog(
+    title: String,
+    confirmText: String,
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit,
+    modifier: Modifier = Modifier,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        confirmButton = { StackButton(confirmText, onConfirm, emphasis = ButtonEmphasis.TEXT) },
+        modifier = modifier,
+        dismissButton = { StackButton(stringResource(Res.string.cancel), onDismiss, emphasis = ButtonEmphasis.TEXT) },
+        title = { Text(title) },
+        text = {
+            Column(
+                Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(Spacing.betweenFields),
+                content = content,
+            )
+        },
+    )
+}
+
 /** What closing a screen with changes does. */
 @Composable
 fun StackDiscardDialog(onDiscard: () -> Unit, onKeepEditing: () -> Unit, modifier: Modifier = Modifier) {
@@ -206,17 +233,22 @@ fun rememberGuardedClose(hasChanges: Boolean, onClose: () -> Unit): () -> Unit {
 /**
  * A form or a flow with its own Save: the full screen on a narrow window, a dialog in the middle of a wide one.
  *
- * [confirmText] is never disabled: validate when it is tapped and show the errors on the fields.
+ * [confirmText] is never disabled: validate when it is tapped and show the errors on the fields. A step that ends with
+ * a button in [bottomBar] has none.
+ *
+ * @param isNested the step before it comes back when it closes: an arrow instead of a cross.
  */
 @Composable
 fun StackFormDialog(
     title: String,
     onClose: () -> Unit,
-    confirmText: String,
+    confirmText: String?,
     onConfirm: () -> Unit,
     hasChanges: Boolean,
     modifier: Modifier = Modifier,
     isSaving: Boolean = false,
+    isNested: Boolean = false,
+    bottomBar: @Composable () -> Unit = {},
     snackbar: StackSnackbarState = rememberStackSnackbarState(),
     content: @Composable (PaddingValues) -> Unit,
 ) {
@@ -245,12 +277,21 @@ fun StackFormDialog(
                 topBar = {
                     TopAppBar(
                         title = { Text(title, Modifier.semantics { heading() }) },
-                        navigationIcon = { StackIconButton(StackIcons.Close, stringResource(Res.string.close), requestClose.value) },
-                        actions = { StackButton(confirmText, onConfirm, emphasis = ButtonEmphasis.TEXT, isBusy = isSaving) },
+                        navigationIcon = {
+                            StackIconButton(
+                                if (isNested) StackIcons.ArrowBack else StackIcons.Close,
+                                stringResource(if (isNested) Res.string.back else Res.string.close),
+                                requestClose.value,
+                            )
+                        },
+                        actions = {
+                            if (confirmText != null) StackButton(confirmText, onConfirm, emphasis = ButtonEmphasis.TEXT, isBusy = isSaving)
+                        },
                         windowInsets = if (isCompact) TopAppBarDefaults.windowInsets else noInsets,
                         colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
                     )
                 },
+                bottomBar = bottomBar,
                 snackbarHost = { SnackbarHost(snackbar.host) },
                 containerColor = Color.Transparent,
                 contentWindowInsets = if (isCompact) WindowInsets.safeDrawing else noInsets,
@@ -258,6 +299,15 @@ fun StackFormDialog(
                 CompositionLocalProvider(LocalRowContainer provides Color.Transparent) { content(padding) }
             }
         }
+    }
+}
+
+/** Fills the window, above everything that was open before it: a camera, the lock of the app. Back calls [onBack]. */
+@Composable
+fun StackCover(onBack: () -> Unit, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    Dialog(onBack, fullScreenDialogProperties()) {
+        FullScreenDialogSystemBars()
+        Surface(modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface, content = content)
     }
 }
 

@@ -25,7 +25,7 @@ import one.zerosixteen.stackconnect.core.designsystem.theme.monospace
 import one.zerosixteen.stackconnect.core.designsystem.theme.tabularNumbers
 import one.zerosixteen.stackconnect.core.resources.Res
 import one.zerosixteen.stackconnect.core.resources.android_seconds_left
-import one.zerosixteen.stackconnect.core.resources.hide
+import one.zerosixteen.stackconnect.core.resources.code_hidden
 import org.jetbrains.compose.resources.stringResource
 
 /** The seconds a code is still good for. In the last ones it changes color; the number says the same. */
@@ -46,16 +46,27 @@ fun StackCountdownRing(progress: Float, secondsLeft: Int, isEnding: Boolean, mod
     }
 }
 
-/** A one-time code in groups of three. Hidden codes are dots: TalkBack does not get them either. */
+/**
+ * A one-time code in groups of three. Hidden codes are dots: TalkBack does not get them either.
+ *
+ * @param isProminent the one code of a screen, instead of a row of a list.
+ */
 @Composable
-fun StackOneTimeCode(code: String, modifier: Modifier = Modifier, isEnding: Boolean = false, isHidden: Boolean = false) {
+fun StackOneTimeCode(
+    code: String,
+    modifier: Modifier = Modifier,
+    isEnding: Boolean = false,
+    isHidden: Boolean = false,
+    isProminent: Boolean = false,
+) {
+    val typography = MaterialTheme.typography
     val grouped = groupedCode(if (isHidden) "•".repeat(code.length) else code)
     // Digit by digit, not "one hundred twenty-three thousand".
-    val spoken = if (isHidden) stringResource(Res.string.hide) else code.toList().joinToString(" ")
+    val spoken = if (isHidden) stringResource(Res.string.code_hidden) else code.toList().joinToString(" ")
     Text(
         grouped,
         modifier.clearAndSetSemantics { contentDescription = spoken },
-        style = MaterialTheme.typography.headlineSmallEmphasized.monospace(),
+        style = (if (isProminent) typography.displaySmallEmphasized else typography.headlineSmallEmphasized).monospace(),
         color = if (isEnding) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
     )
 }

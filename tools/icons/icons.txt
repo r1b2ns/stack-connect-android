@@ -41,6 +41,8 @@ directions_run
 dns
 do_not_disturb_on
 download
+download_for_offline
+drag_handle
 eco_filled
 edit
 error
@@ -50,8 +52,11 @@ expand_more
 extension_filled
 favorite_filled
 filter_list
+fingerprint
 fitness_center
 flag_filled
+flashlight_off_filled
+flashlight_on_filled
 flight
 folder_filled
 forum_filled
@@ -72,6 +77,7 @@ keep
 keep_filled
 keep_off
 key
+keyboard
 language
 layers
 layers_filled
@@ -95,6 +101,7 @@ monetization_on_filled
 more_vert
 movie_filled
 music_note
+no_photography
 notifications_filled
 notifications_off
 open_in_new
@@ -103,7 +110,9 @@ pending_filled
 person_alert
 person_filled
 pets
+photo_camera
 photo_camera_filled
+photo_library
 play_arrow_filled
 play_circle
 priority_high
@@ -143,6 +152,7 @@ sync
 sync_problem
 tablet
 terminal_filled
+touch_app
 trending_up
 trophy_filled
 tune
