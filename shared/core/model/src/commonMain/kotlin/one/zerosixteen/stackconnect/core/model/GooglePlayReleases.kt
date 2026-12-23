@@ -1,5 +1,7 @@
 package one.zerosixteen.stackconnect.core.model
 
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 
 // Rules over the Google Play releases, the same as on iOS. No texts: those come from core/providers.
@@ -351,3 +353,33 @@ val GooglePlayVersionCodeSighting.versionName: String?
 private val GooglePlayVersionCodeSighting.codeValue: Long get() = versionCode.toLongOrNull() ?: 0
 
 private const val MAX_SIGHTINGS_PER_TRACK = 20
+
+/**
+ * Whether to read the rollouts of an app now. The read opens an edit, which cancels one the same credentials have open
+ * elsewhere (a CI upload), so it is kept to apps with a rollout to follow, at most every 30 minutes.
+ */
+fun shouldReadRollouts(
+    snapshot: GooglePlayRolloutSnapshot?,
+    summaries: List<GooglePlayReleaseSummaryModel>,
+    now: Instant,
+): Boolean {
+    val published = summaries.publishedReleaseIds()
+    return when {
+        published.isEmpty() -> false
+        snapshot == null -> true
+        now - snapshot.checkedAt in Duration.ZERO..<minimumRolloutInterval -> false
+        else -> snapshot.hasStagedRollout || snapshot.publishedReleaseIds != published
+    }
+}
+
+private val minimumRolloutInterval = 30.minutes
+
+/**
+ * The apps whose reviews the next background sync reads, starting at [cursor], and the cursor of the one after. Google
+ * limits these reads per day, so a large account is read in turns.
+ */
+fun reviewRotation(packageNames: List<String>, cursor: Int, limit: Int): Pair<List<String>, Int> {
+    if (packageNames.size <= limit) return packageNames to 0
+    val start = cursor.mod(packageNames.size)
+    return List(limit) { packageNames[(start + it) % packageNames.size] } to (start + limit) % packageNames.size
+}
