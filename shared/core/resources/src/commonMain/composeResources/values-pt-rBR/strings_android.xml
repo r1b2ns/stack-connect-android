@@ -24,6 +24,22 @@
     <string name="android_name_does_not_match">O nome não confere.</string>
     <string name="android_azure_merge_semi_linear">Semilinear</string>
     <!-- End of the code repositories -->
+
+    <!-- Firebase -->
+    <string name="android_firebase_edit_order">Editar ordem</string>
+    <string name="android_firebase_web">Web</string>
+    <string name="android_firebase_ios_devices">iPhone, iPad, Apple Watch</string>
+    <string name="android_firebase_android_devices">Celulares e tablets Android</string>
+    <string name="android_firebase_web_application">Aplicativo web</string>
+    <string name="android_firebase_platform_failed">Não foi possível carregar os apps de %1$s</string>
+    <string name="android_firebase_showing_stored">Os que aparecem abaixo são da última vez que carregaram.</string>
+    <string name="android_firebase_app_unknown">A resposta do Google não chegou, então o app pode ter sido criado. Atualize a lista antes de criar de novo.</string>
+    <string name="android_firebase_bundle_id_missing">Informe o Bundle ID.</string>
+    <string name="android_firebase_package_missing">Informe o nome do pacote.</string>
+    <string name="android_firebase_app_gone">Este app não está mais no projeto</string>
+    <string name="android_firebase_uncertain">O Google não respondeu</string>
+    <string name="android_firebase_saving">Salvando…</string>
+    <!-- End of Firebase -->
     <string name="android_result_unknown">A alteração foi enviada, mas a resposta não chegou. Ela pode ter sido feita: atualize e confira antes de tentar de novo.</string>
     <string name="android_more_options">Mais opções</string>
     <string name="android_code_host_not_available">Ainda não é possível conectar contas do %1$s nesta versão do app.</string>

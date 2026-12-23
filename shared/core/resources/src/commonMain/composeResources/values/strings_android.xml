@@ -24,6 +24,22 @@
     <string name="android_name_does_not_match">The name doesn't match.</string>
     <string name="android_azure_merge_semi_linear">Semi-linear</string>
     <!-- End of the code repositories -->
+
+    <!-- Firebase -->
+    <string name="android_firebase_edit_order">Edit order</string>
+    <string name="android_firebase_web">Web</string>
+    <string name="android_firebase_ios_devices">iPhone, iPad, Apple Watch</string>
+    <string name="android_firebase_android_devices">Android phones and tablets</string>
+    <string name="android_firebase_web_application">Web application</string>
+    <string name="android_firebase_platform_failed">Couldn't load the %1$s apps</string>
+    <string name="android_firebase_showing_stored">The ones below are from the last time they loaded.</string>
+    <string name="android_firebase_app_unknown">Google's answer never came, so the app may have been created. Refresh the list before you create it again.</string>
+    <string name="android_firebase_bundle_id_missing">Enter the Bundle ID.</string>
+    <string name="android_firebase_package_missing">Enter the package name.</string>
+    <string name="android_firebase_app_gone">This app is no longer in the project</string>
+    <string name="android_firebase_uncertain">No answer from Google</string>
+    <string name="android_firebase_saving">Saving…</string>
+    <!-- End of Firebase -->
     <string name="android_result_unknown">The change was sent, but no answer came. It may have been made: refresh and check before you try again.</string>
     <string name="android_more_options">More options</string>
     <string name="android_code_host_not_available">%1$s accounts can't be connected in this version of the app yet.</string>
