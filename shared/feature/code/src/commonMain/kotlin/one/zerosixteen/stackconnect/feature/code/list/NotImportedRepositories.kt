@@ -62,6 +62,7 @@ import one.zerosixteen.stackconnect.core.resources.code_repositories_not_importe
 import one.zerosixteen.stackconnect.core.resources.code_repositories_not_imported_title
 import one.zerosixteen.stackconnect.core.resources.open_ed07
 import one.zerosixteen.stackconnect.core.resources.refresh
+import one.zerosixteen.stackconnect.core.secrets.SecretStore
 import one.zerosixteen.stackconnect.core.sync.data.AccountRepository
 import one.zerosixteen.stackconnect.core.sync.data.CodeRepositoryRepository
 import one.zerosixteen.stackconnect.core.sync.data.CodeRepositoryScope
@@ -75,6 +76,7 @@ import one.zerosixteen.stackconnect.feature.code.common.CodeViewModel
 import one.zerosixteen.stackconnect.feature.code.common.Part
 import one.zerosixteen.stackconnect.feature.code.common.PartContent
 import one.zerosixteen.stackconnect.feature.code.common.ProblemRow
+import one.zerosixteen.stackconnect.feature.code.common.changesOfToken
 import one.zerosixteen.stackconnect.feature.code.refs.with
 import org.jetbrains.compose.resources.stringResource
 
@@ -91,6 +93,7 @@ class NotImportedRepositoriesViewModel(
     private val accounts: AccountRepository,
     private val repositories: CodeRepositoryRepository,
     private val hosts: CodeHosts,
+    secrets: SecretStore,
     tracker: AnalyticsTracker,
 ) : CodeViewModel(tracker, AnalyticsScreen.NOT_IMPORTED_CODE_REPOSITORIES, accountId) {
     private val reachable = MutableStateFlow(Part<List<CodeRepository>>())
@@ -112,6 +115,7 @@ class NotImportedRepositoriesViewModel(
 
     init {
         load()
+        viewModelScope.launch { secrets.changesOfToken(accountId).collect { load() } }
     }
 
     fun load() {

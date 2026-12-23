@@ -77,6 +77,7 @@ internal fun ForkScreen(
     onCreate: () -> Unit,
     onEdit: () -> Unit,
     onReload: () -> Unit,
+    onUpdateToken: () -> Unit,
     onOpenFork: (String) -> Unit,
     onClose: () -> Unit,
 ) = StackFormDialog(
@@ -89,7 +90,7 @@ internal fun ForkScreen(
 ) { padding ->
     when (val phase = state.phase) {
         ForkPhase.Editing -> {
-            ForkForm(state, name, onSelect, onSetDefaultBranchOnly, onReload, padding)
+            ForkForm(state, name, onSelect, onSetDefaultBranchOnly, onReload, onUpdateToken, padding)
         }
 
         ForkPhase.Creating -> {
@@ -130,11 +131,12 @@ private fun ForkForm(
     onSelect: (CodeForkDestination) -> Unit,
     onSetDefaultBranchOnly: (Boolean) -> Unit,
     onReload: () -> Unit,
+    onUpdateToken: () -> Unit,
     padding: PaddingValues,
 ) {
     val destinations = state.destinations.value
     if (destinations == null) {
-        PartContent(state.destinations, onReload, {}, padding) { }
+        PartContent(state.destinations, onReload, onUpdateToken, padding) { }
         return
     }
     if (destinations.isEmpty()) {
@@ -225,6 +227,7 @@ private fun ForkPreview() = PreviewTheme {
     ForkScreen(
         ForkState(CodeHostKind.GITHUB, "trailhead-ios", Part(listOf(own, guild), isLoading = false), guild),
         rememberTextFieldState("trailhead-ios"),
+        {},
         {},
         {},
         {},

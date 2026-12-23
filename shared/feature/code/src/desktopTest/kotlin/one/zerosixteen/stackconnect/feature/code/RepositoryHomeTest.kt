@@ -101,6 +101,20 @@ class RepositoryHomeTest {
         home.state.until { it.counts.issues == "3" }
     }
 
+    /** The user comes back from the form of the token. */
+    @Test
+    fun anotherTokenShowsWhatTheFirstCouldNotRead() = demoTest {
+        val target = repository(GITHUB, "northwind-labs/trailhead-ios")
+        useToken(GITHUB, "fake-invalid")
+        val home = home(target)
+        home.shown()
+        home.state.until { it.run.problem != null && it.commits.problem != null }
+        assertNull(home.state.value.extras)
+        useToken(GITHUB, "fake-token")
+        home.shown()
+        home.state.until { it.run.value?.run != null && it.extras != null && it.readme != null }
+    }
+
     @Test
     fun aStarShowsAtOnceAndGoesBackWithATokenThatOnlyReads() = demoTest {
         val home = home(repository(GITHUB, "northwind-labs/design-tokens"))

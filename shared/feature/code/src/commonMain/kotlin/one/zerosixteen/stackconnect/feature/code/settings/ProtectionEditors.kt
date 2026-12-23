@@ -79,7 +79,7 @@ internal fun ProtectionEditor(editor: SettingsEditor.Protection, state: Settings
             StackFormColumn(padding) { PlanCard() }
             return@EditorFrame
         }
-        PartContent(editor.rules, actions.onRetry, {}, padding) { rules ->
+        PartContent(editor.rules, actions.onRetry, actions.onUpdateToken, padding) { rules ->
             val edit = { changed: CodeBranchRules ->
                 actions.onEdit(editor.copy(rules = editor.rules.copy(value = changed), nameIssue = null))
             }

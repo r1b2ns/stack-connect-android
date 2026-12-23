@@ -10,7 +10,9 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import one.zerosixteen.stackconnect.core.common.Outcome
 import one.zerosixteen.stackconnect.core.common.onSuccess
@@ -21,9 +23,14 @@ import one.zerosixteen.stackconnect.core.model.id
 import one.zerosixteen.stackconnect.core.providers.codehosts.CodeHostConnection
 import one.zerosixteen.stackconnect.core.providers.codehosts.CodeHostConnections
 import one.zerosixteen.stackconnect.core.providers.codehosts.codeRepositoryIdsMatch
+import one.zerosixteen.stackconnect.core.secrets.SecretKeys
+import one.zerosixteen.stackconnect.core.secrets.SecretStore
 import one.zerosixteen.stackconnect.core.sync.data.CodeRepositoryItem
 import one.zerosixteen.stackconnect.core.sync.data.CodeRepositoryRepository
 import one.zerosixteen.stackconnect.feature.code.feed.mark
+
+/** Each time the account got another token. */
+internal fun SecretStore.changesOfToken(accountId: String): Flow<Unit> = versions(SecretKeys.credentials(accountId)).drop(1).map { }
 
 /** A repository of an account, as the routes name it. [id] is "github:owner/name". */
 @Immutable

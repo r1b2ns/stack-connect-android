@@ -62,6 +62,7 @@ import one.zerosixteen.stackconnect.core.resources.pin_item_state_pinned
 import one.zerosixteen.stackconnect.core.resources.pin_item_state_unpinned
 import one.zerosixteen.stackconnect.core.resources.repository_hidden
 import one.zerosixteen.stackconnect.core.secrets.SecretRead
+import one.zerosixteen.stackconnect.core.secrets.SecretStore
 import one.zerosixteen.stackconnect.core.sync.data.AccountRepository
 import one.zerosixteen.stackconnect.core.sync.data.CodeRepositoryItem
 import one.zerosixteen.stackconnect.core.sync.data.CodeRepositoryRepository
@@ -73,6 +74,7 @@ import one.zerosixteen.stackconnect.feature.code.common.CodeViewModel
 import one.zerosixteen.stackconnect.feature.code.common.Part
 import one.zerosixteen.stackconnect.feature.code.common.Problem
 import one.zerosixteen.stackconnect.feature.code.common.RepositoryRef
+import one.zerosixteen.stackconnect.feature.code.common.changesOfToken
 import one.zerosixteen.stackconnect.feature.code.common.toProblem
 import one.zerosixteen.stackconnect.feature.code.feed.InboxCounts
 import one.zerosixteen.stackconnect.feature.code.history.summary
@@ -151,6 +153,7 @@ class RepositoryListDependencies(
     val inbox: InboxCounts,
     val flags: FeatureFlags,
     val clock: Clock,
+    val secrets: SecretStore,
 )
 
 class RepositoryListViewModel(accountId: String, private val dependencies: RepositoryListDependencies, tracker: AnalyticsTracker) :
@@ -195,6 +198,8 @@ class RepositoryListViewModel(accountId: String, private val dependencies: Repos
 
     init {
         viewModelScope.launch { load(isForced = false) }
+        // A new token: what the old one could not read is asked for again.
+        viewModelScope.launch { dependencies.secrets.changesOfToken(accountId).collect { load(isForced = false) } }
         viewModelScope.launch {
             hosts.discoveryChanges.filter { it == accountId }.collect { loadOthers(state.value.host) }
         }

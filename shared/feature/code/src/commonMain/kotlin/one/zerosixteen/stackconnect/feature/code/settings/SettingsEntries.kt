@@ -69,6 +69,7 @@ internal fun RepositorySettings(target: RepositoryRef, navigator: Navigator) {
                         onSave = viewModel::saveEditor,
                         onRemoveProtection = viewModel::removeProtection,
                         onRetry = viewModel::retryEditor,
+                        onUpdateToken = updateToken,
                         onClose = viewModel::closeEditor,
                     ),
                 )

@@ -143,5 +143,8 @@ class RepositoryListTest {
         list.refresh()
         val state = list.state.until { it.problem != null }
         assertTrue(state.problem?.needsToken == true && state.rows.isNotEmpty())
+        // A new one is used at once, without a pull.
+        useToken(GITLAB, "fake-token")
+        list.state.until { it.problem == null && !it.isSyncing }
     }
 }

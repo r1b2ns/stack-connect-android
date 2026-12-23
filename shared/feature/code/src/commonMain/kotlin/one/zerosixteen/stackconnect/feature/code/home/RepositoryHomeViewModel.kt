@@ -172,6 +172,9 @@ class RepositoryHomeViewModel(target: RepositoryRef, private val dependencies: R
         viewModelScope.launch {
             val repository = hosts.repository(target).getOrNull() ?: return@launch
             launch { loadReference(clears = false).join() }
+            // Not read yet: the token may be another one now.
+            if (loads.value.extras == null) launch { loadAbout(repository) }
+            if (loads.value.readme == null) launch { loadReadme() }
             loadCounts(repository)
         }
     }

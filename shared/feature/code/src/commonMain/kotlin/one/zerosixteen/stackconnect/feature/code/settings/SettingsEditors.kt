@@ -116,6 +116,7 @@ internal class EditorActions(
     val onSave: (String) -> Unit = {},
     val onRemoveProtection: () -> Unit = {},
     val onRetry: () -> Unit = {},
+    val onUpdateToken: () -> Unit = {},
     val onClose: () -> Unit = {},
 )
 
@@ -255,7 +256,7 @@ private fun TopicsEditor(editor: SettingsEditor.Topics, state: SettingsState, ac
 @Composable
 private fun DefaultBranchEditor(editor: SettingsEditor.DefaultBranch, state: SettingsState, actions: EditorActions) =
     EditorFrame(stringResource(Res.string.code_repo_settings_default_branch), editor, state, actions) { padding ->
-        PartContent(state.branches, actions.onRetry, {}, padding) { branches ->
+        PartContent(state.branches, actions.onRetry, actions.onUpdateToken, padding) { branches ->
             Column(Modifier.padding(padding)) {
                 StackSectionFooter(stringResource(Res.string.code_repo_settings_default_branch_footer))
                 BranchChoices(

@@ -79,10 +79,10 @@ val codeModule: Module = module {
     viewModel { (target: RepositoryRef) -> ForkViewModel(get(), get(), target) }
     viewModel { (target: RepositoryRef) -> RepositoryProjectsViewModel(target, get(), get(), get()) }
     viewModel { (accountId: String) ->
-        RepositoryListViewModel(accountId, RepositoryListDependencies(get(), get(), get(), get(), get(), get()), get())
+        RepositoryListViewModel(accountId, RepositoryListDependencies(get(), get(), get(), get(), get(), get(), get()), get())
     }
     viewModel { (accountId: String) -> HiddenRepositoriesViewModel(accountId, get(), get()) }
-    viewModel { (accountId: String) -> NotImportedRepositoriesViewModel(accountId, get(), get(), get(), get()) }
+    viewModel { (accountId: String) -> NotImportedRepositoriesViewModel(accountId, get(), get(), get(), get(), get()) }
     single { HistoryStore(get()) }
     single { CommitCheckReader(get(), get()) }
     viewModel { (target: RepositoryRef, reference: CodeRef) -> CommitsViewModel(target, reference, get(), get(), get()) }

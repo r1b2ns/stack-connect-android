@@ -132,6 +132,10 @@ private fun Fork(target: RepositoryRef, navigator: Navigator, onClose: () -> Uni
             viewModel::create,
             viewModel::edit,
             viewModel::load,
+            onUpdateToken = {
+                onClose()
+                navigator.updateToken(target.accountId)
+            },
             onOpenFork = {
                 viewModel.tap(AnalyticsButton.OPEN_FORK)
                 onClose()
