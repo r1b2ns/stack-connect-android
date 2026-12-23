@@ -56,6 +56,8 @@ dependencies {
     implementation(projects.shared.core.secrets)
     implementation(projects.shared.feature.shell)
     debugImplementation(projects.shared.core.fakedata)
+    debugImplementation(projects.shared.core.designsystem)
+    debugImplementation(projects.shared.feature.gallery)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.core.splashscreen)

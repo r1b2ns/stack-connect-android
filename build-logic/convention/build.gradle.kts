@@ -12,4 +12,5 @@ dependencies {
     implementation(libs.gradlePlugin.compose)
     implementation(libs.gradlePlugin.google.services)
     implementation(libs.gradlePlugin.crashlytics)
+    implementation(libs.gradlePlugin.roborazzi)
 }
