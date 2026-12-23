@@ -40,7 +40,7 @@ import one.zerosixteen.stackconnect.core.resources.disconnected
 import one.zerosixteen.stackconnect.core.resources.edit
 import one.zerosixteen.stackconnect.core.resources.finance
 import one.zerosixteen.stackconnect.core.resources.google_account
-import one.zerosixteen.stackconnect.core.resources.imported_5f54
+import one.zerosixteen.stackconnect.core.resources.imported
 import one.zerosixteen.stackconnect.core.resources.manage_app_listing_metadata_and_pricing
 import one.zerosixteen.stackconnect.core.resources.manage_app_versions_builds_and_releases
 import one.zerosixteen.stackconnect.core.resources.manage_beta_groups_testers_and_builds
@@ -101,7 +101,7 @@ internal val AccountRole.title: UiText
 internal val ProviderType.hasRole: Boolean get() = this == ProviderType.APPLE || this == ProviderType.FIREBASE
 
 internal val AccountOrigin.title: UiText
-    get() = UiText.of(if (this == AccountOrigin.IMPORTED) Res.string.imported_5f54 else Res.string.created)
+    get() = UiText.of(if (this == AccountOrigin.IMPORTED) Res.string.imported else Res.string.created)
 
 internal fun AccountRuleResource.title(): UiText = UiText.of(
     when (this) {

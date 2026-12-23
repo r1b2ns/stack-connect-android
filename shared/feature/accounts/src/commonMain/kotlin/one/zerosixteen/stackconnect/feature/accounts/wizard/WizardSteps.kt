@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.text.KeyboardOptions
@@ -105,8 +106,10 @@ import one.zerosixteen.stackconnect.core.resources.individual_api_key
 import one.zerosixteen.stackconnect.core.resources.individual_api_key_9cdc
 import one.zerosixteen.stackconnect.core.resources.it_syncs_again_now
 import one.zerosixteen.stackconnect.core.resources.its_already_in_the_group_of_your
+import one.zerosixteen.stackconnect.core.resources.its_ready_to_use_tap_ok_to_continue_the
 import one.zerosixteen.stackconnect.core.resources.keys_keep_working_in_the_background_and
 import one.zerosixteen.stackconnect.core.resources.needed_only_to_manage_users_its_the
+import one.zerosixteen.stackconnect.core.resources.ok
 import one.zerosixteen.stackconnect.core.resources.one_account_is_added_for_this_google
 import one.zerosixteen.stackconnect.core.resources.optional
 import one.zerosixteen.stackconnect.core.resources.other_ways
@@ -128,6 +131,7 @@ import one.zerosixteen.stackconnect.core.resources.sign_in_with_your_app_store_c
 import one.zerosixteen.stackconnect.core.resources.team_api_key
 import one.zerosixteen.stackconnect.core.resources.team_api_key_14e1
 import one.zerosixteen.stackconnect.core.resources.theyre_already_in_the_group_of_your
+import one.zerosixteen.stackconnect.core.resources.theyre_ready_to_use_tap_ok_to_continue
 import one.zerosixteen.stackconnect.core.resources.this_token_doesnt_reach_any_repository_3b17
 import one.zerosixteen.stackconnect.core.resources.use_a_service_account_key
 import one.zerosixteen.stackconnect.core.resources.view_in_list
@@ -281,7 +285,10 @@ private val WizardMethod.cardMessage: StringResource
 
 @Composable
 internal fun ItemsStep(state: WizardState, onToggle: (WizardItem) -> Unit, onToggleAll: () -> Unit, padding: PaddingValues) {
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = padding) {
+    val list = rememberLazyListState()
+    // The problem is below the last item.
+    LaunchedEffect(state.problem) { if (state.problem != null) list.animateScrollToItem(list.layoutInfo.totalItemsCount - 1) }
+    LazyColumn(Modifier.fillMaxSize(), list, contentPadding = padding) {
         item(key = "header") { Centered { StepHeader(state, Modifier.padding(horizontal = screenMargin())) } }
         item(key = "title") {
             Centered {
@@ -398,6 +405,7 @@ internal fun DoneStep(done: WizardDone, onClose: () -> Unit, onAddAnother: () ->
         ?.asString()
         .orEmpty()
     val isOne = done.names.size == 1
+    val addsMore = !done.isReconnect && !done.isOnboarding
     Column(Modifier.padding(padding).fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
         Column(
             Modifier
@@ -438,6 +446,8 @@ internal fun DoneStep(done: WizardDone, onClose: () -> Unit, onAddAnother: () ->
             Text(
                 when {
                     done.isReconnect -> stringResource(Res.string.it_syncs_again_now)
+                    done.isOnboarding && isOne -> stringResource(Res.string.its_ready_to_use_tap_ok_to_continue_the)
+                    done.isOnboarding -> stringResource(Res.string.theyre_ready_to_use_tap_ok_to_continue)
                     isOne -> stringResource(Res.string.its_already_in_the_group_of_your, group)
                     else -> stringResource(Res.string.theyre_already_in_the_group_of_your, group)
                 },
@@ -446,10 +456,16 @@ internal fun DoneStep(done: WizardDone, onClose: () -> Unit, onAddAnother: () ->
             )
         }
         StackFlowActions(
-            stringResource(if (done.isReconnect) Res.string.done else Res.string.view_in_list),
+            stringResource(
+                when {
+                    done.isReconnect -> Res.string.done
+                    done.isOnboarding -> Res.string.ok
+                    else -> Res.string.view_in_list
+                },
+            ),
             onClose,
-            secondaryText = stringResource(Res.string.add_another_account).takeIf { !done.isReconnect },
-            onSecondary = onAddAnother.takeIf { !done.isReconnect },
+            secondaryText = stringResource(Res.string.add_another_account).takeIf { addsMore },
+            onSecondary = onAddAnother.takeIf { addsMore },
         )
     }
 }

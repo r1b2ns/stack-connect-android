@@ -38,6 +38,7 @@ import one.zerosixteen.stackconnect.core.model.ProviderType
 import one.zerosixteen.stackconnect.core.model.id
 import one.zerosixteen.stackconnect.core.navigation.AccountFileInbox
 import one.zerosixteen.stackconnect.core.navigation.ConnectAccountRoute
+import one.zerosixteen.stackconnect.core.navigation.ConnectSource
 import one.zerosixteen.stackconnect.core.navigation.ConnectStart
 import one.zerosixteen.stackconnect.core.preferences.PreferenceKeys
 import one.zerosixteen.stackconnect.core.preferences.PreferenceStore
@@ -58,7 +59,13 @@ import one.zerosixteen.stackconnect.feature.accounts.list.AccountGroup
 import one.zerosixteen.stackconnect.feature.accounts.platform.ChosenFile
 
 @Immutable
-internal data class WizardDone(val names: List<String>, val group: AccountGroup?, val isReconnect: Boolean)
+internal data class WizardDone(
+    val names: List<String>,
+    val group: AccountGroup?,
+    val isReconnect: Boolean = false,
+    /** The setup of the app goes on after it. */
+    val isOnboarding: Boolean = false,
+)
 
 @Immutable
 internal data class WizardState(
@@ -462,7 +469,11 @@ internal class WizardViewModel(
         report.onSaved(now, names.size)
         forgetEverything()
         dependencies.sync()
-        change { it.copy(done = WizardDone(names, provider?.let(AccountGroup::of), now.isReconnect)) }
+        change {
+            it.copy(
+                done = WizardDone(names, provider?.let(AccountGroup::of), now.isReconnect, route.source == ConnectSource.ONBOARDING),
+            )
+        }
         saved[KIND] = null
         saved[METHOD] = null
         change { it.copy(step = WizardStep.DONE, problem = null) }

@@ -9,12 +9,15 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -404,8 +407,16 @@ internal fun StepForm(state: WizardState, padding: PaddingValues, content: @Comp
 @Composable
 private fun ProblemCard(problem: WizardProblem) {
     val system = rememberSystemActions()
+    // It is after the instructions, which are often longer than the screen.
+    val position = remember { BringIntoViewRequester() }
+    LaunchedEffect(problem) {
+        // The form is only as long as the card makes it after the next frame.
+        withFrameNanos { }
+        position.bringIntoView()
+    }
     StackMessageCard(
         problem.text.asString(),
+        Modifier.bringIntoViewRequester(position),
         tone = StatusTone.ERROR,
         actions = problem.link?.let { link ->
             { StackExternalLink(stringResource(Res.string.android_open_the_page), { system.openLink(link) }) }

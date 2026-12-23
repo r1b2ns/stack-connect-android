@@ -1,32 +1,48 @@
 package one.zerosixteen.stackconnect.feature.accounts
 
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.v2.runSkikoComposeUiTest
+import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
+import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsErrorCategory
 import one.zerosixteen.stackconnect.core.designsystem.theme.StackTheme
 import one.zerosixteen.stackconnect.core.fakedata.FakeAppleSignIn
 import one.zerosixteen.stackconnect.core.flags.FeatureFlag
 import one.zerosixteen.stackconnect.core.model.ProviderType
 import one.zerosixteen.stackconnect.core.navigation.ConnectAccountRoute
 import one.zerosixteen.stackconnect.core.navigation.ConnectSource
+import one.zerosixteen.stackconnect.core.resources.Res
+import one.zerosixteen.stackconnect.core.resources.UiText
+import one.zerosixteen.stackconnect.core.resources.failed_to_read_file
 import one.zerosixteen.stackconnect.feature.accounts.guide.ConnectionGuideContent
 import one.zerosixteen.stackconnect.feature.accounts.guide.GuideSubject
 import one.zerosixteen.stackconnect.feature.accounts.guide.guidePages
+import one.zerosixteen.stackconnect.feature.accounts.list.AccountGroup
 import one.zerosixteen.stackconnect.feature.accounts.wizard.AppleIdConnector
+import one.zerosixteen.stackconnect.feature.accounts.wizard.DoneStep
 import one.zerosixteen.stackconnect.feature.accounts.wizard.PasswordUsage
+import one.zerosixteen.stackconnect.feature.accounts.wizard.StepForm
+import one.zerosixteen.stackconnect.feature.accounts.wizard.WizardDone
 import one.zerosixteen.stackconnect.feature.accounts.wizard.WizardField
 import one.zerosixteen.stackconnect.feature.accounts.wizard.WizardKind
 import one.zerosixteen.stackconnect.feature.accounts.wizard.WizardMethod
+import one.zerosixteen.stackconnect.feature.accounts.wizard.WizardProblem
 import one.zerosixteen.stackconnect.feature.accounts.wizard.WizardScreen
+import one.zerosixteen.stackconnect.feature.accounts.wizard.WizardState
 import one.zerosixteen.stackconnect.feature.accounts.wizard.WizardStep
 import java.util.Locale
 import kotlin.test.BeforeTest
@@ -101,6 +117,26 @@ internal class WizardScreensTest {
             )
             onNodeWithContentDescription("Verification code").assertIsFocused()
         }
+    }
+
+    @Test
+    fun inTheOnboardingTheEndContinuesTheSetup() = runSkikoComposeUiTest(size = Size(420f, 900f)) {
+        val done = WizardDone(listOf("Tide Tables"), AccountGroup.CODE, isOnboarding = true)
+        setContent { StackTheme { DoneStep(done, onClose = {}, onAddAnother = {}, PaddingValues()) } }
+        waitForIdle()
+        onNodeWithText("It's ready to use. Tap OK to continue the setup.").assertIsDisplayed()
+        onNodeWithText("OK").assertIsDisplayed()
+        onNodeWithText("Add another account").assertDoesNotExist()
+    }
+
+    @Test
+    fun aProblemBelowLongInstructionsIsShown() = runSkikoComposeUiTest(size = Size(420f, 900f)) {
+        val problem = WizardProblem(UiText.of(Res.string.failed_to_read_file), AnalyticsErrorCategory.UNKNOWN)
+        setContent {
+            StackTheme { StepForm(WizardState(problem = problem), PaddingValues()) { Spacer(Modifier.height(3_000.dp)) } }
+        }
+        waitForIdle()
+        onNodeWithText("Failed to read file.").assertIsDisplayed()
     }
 
     @Test
