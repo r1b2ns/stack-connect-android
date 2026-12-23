@@ -16,6 +16,8 @@ import one.zerosixteen.stackconnect.core.secrets.SecretStore
 import one.zerosixteen.stackconnect.core.secrets.writeObject
 import kotlin.io.encoding.Base64
 
+internal const val FAKE_APPLE_ID = "jordan.avery@mail.example"
+
 /** Credentials that look right and open nothing. The fake providers never send them. */
 internal suspend fun writeFakeCredentials(secrets: SecretStore, accounts: List<AccountModel>) = accounts.forEach { account ->
     val key = SecretKeys.credentials(account.id)
@@ -59,7 +61,7 @@ internal suspend fun writeFakeCredentials(secrets: SecretStore, accounts: List<A
 
 private fun appleCredentials(account: AccountModel, slug: String): AppleCredentials {
     if (account.authMethod == AccountAuthMethod.APPLE_ID_SIGN_IN) {
-        val session = AppleWebSessionReference("jordan.avery@mail.example", teamId = 1, teamName = account.name)
+        val session = AppleWebSessionReference(FAKE_APPLE_ID, teamId = 1, teamName = account.name)
         return AppleCredentials(issuerId = "", privateKeyId = "", privateKey = "", webSession = session)
     }
     val (issuer, keyId) = when (account.id) {

@@ -7,13 +7,14 @@ import one.zerosixteen.stackconnect.core.model.RevenueEventProvider
  * The whole demo, account by account. The seeder writes it to the database; the fake providers of each feature
  * answer from it, so what a refresh brings agrees with what was seeded.
  */
-class FakeCatalog(private val mode: FakeDataMode, private val clock: FakeClock) {
+class FakeCatalog(private val mode: FakeDataMode, internal val clock: FakeClock) {
     private val northwind = AscCatalog(
         northwindTeam(includesWhiteLabel = CodeHostKind.AZURE_DEV_OPS in mode.codeHosts),
         FakeAccountIds.APP_STORE,
         clock,
     )
     private val personal = AscCatalog(ascPersonal, FakeAccountIds.PERSONAL_APP_STORE, clock)
+    internal val teams = mapOf(NORTHWIND_ISSUER_ID to northwind, PERSONAL_ISSUER_ID to personal)
     internal val play = PlayCatalog(FakeAccountIds.GOOGLE_PLAY, clock)
     internal val codeHosts = mode.codeHosts.associateWith { CodeHostCatalog(it, FakeAccountIds.codeHost(it), clock) }
 

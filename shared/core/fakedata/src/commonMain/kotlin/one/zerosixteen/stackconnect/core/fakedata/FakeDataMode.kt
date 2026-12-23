@@ -21,6 +21,10 @@ data class FakeDataMode(
     val extraAccounts: Int = 0,
     /** A second project with a symbol for icon. */
     val seedsProjectIcons: Boolean = false,
+    /** Every list of releases of Google Play answers that the quota is used up. */
+    val simulatesPlayQuota: Boolean = false,
+    /** Google refuses the link of the Firebase projects to Analytics. */
+    val deniesFirebaseAnalytics: Boolean = false,
 ) {
     companion object {
         val allCodeHosts = setOf(CodeHostKind.GITHUB, CodeHostKind.GITLAB, CodeHostKind.AZURE_DEV_OPS)
@@ -37,6 +41,8 @@ data class FakeDataMode(
             "StackFakeCodeHosts",
             "StackFakeExtraAccounts",
             "StackFakeProjectIcons",
+            "StackFakePlayQuota",
+            "StackFakeFirebaseAnalyticsDenied",
         )
 
         fun parse(values: Map<String, String>): FakeDataMode {
@@ -51,6 +57,8 @@ data class FakeDataMode(
                 codeHosts = values["StackFakeCodeHosts"]?.let(::codeHosts) ?: allCodeHosts,
                 extraAccounts = values["StackFakeExtraAccounts"]?.trim()?.toIntOrNull()?.coerceAtLeast(0) ?: 0,
                 seedsProjectIcons = flag("StackFakeProjectIcons"),
+                simulatesPlayQuota = flag("StackFakePlayQuota"),
+                deniesFirebaseAnalytics = flag("StackFakeFirebaseAnalyticsDenied"),
             )
         }
 
