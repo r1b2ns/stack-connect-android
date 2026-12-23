@@ -42,6 +42,7 @@ import one.zerosixteen.stackconnect.core.resources.code_branches_ahead_behind
 import one.zerosixteen.stackconnect.core.resources.code_branches_default
 import one.zerosixteen.stackconnect.core.resources.code_branches_protected
 import one.zerosixteen.stackconnect.core.resources.code_branches_view_commits
+import one.zerosixteen.stackconnect.core.resources.code_new_release_open
 import one.zerosixteen.stackconnect.core.resources.code_tags_release
 import one.zerosixteen.stackconnect.core.resources.selected_57fd
 import one.zerosixteen.stackconnect.feature.code.browsing.CiIcon
@@ -115,6 +116,7 @@ internal fun RefItem(
     onSelect: () -> Unit,
     modifier: Modifier = Modifier,
     position: RowPosition? = null,
+    onOpenRelease: (() -> Unit)? = null,
     onOpenCommits: (() -> Unit)? = null,
 ) = StackRow(
     modifier,
@@ -134,7 +136,15 @@ internal fun RefItem(
             }
             if (onOpenCommits != null) {
                 val label = stringResource(Res.string.code_branches_view_commits)
-                StackOverflowMenu(listOf(listOf(StackAction(label, StackIcons.Commit, onClick = onOpenCommits))))
+                val release = stringResource(Res.string.code_new_release_open)
+                StackOverflowMenu(
+                    listOf(
+                        listOfNotNull(
+                            StackAction(label, StackIcons.Commit, onClick = onOpenCommits),
+                            onOpenRelease?.let { StackAction(release, StackIcons.Package2, onClick = it) },
+                        ),
+                    ),
+                )
             }
         }
     },

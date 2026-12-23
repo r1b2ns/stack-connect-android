@@ -9,8 +9,11 @@ import one.zerosixteen.stackconnect.core.navigation.FeatureEntry
 import one.zerosixteen.stackconnect.core.navigation.IssueRoute
 import one.zerosixteen.stackconnect.core.navigation.IssuesRoute
 import one.zerosixteen.stackconnect.core.navigation.Navigator
+import one.zerosixteen.stackconnect.core.navigation.NewReleaseRoute
 import one.zerosixteen.stackconnect.core.navigation.PullRequestRoute
 import one.zerosixteen.stackconnect.core.navigation.PullRequestsRoute
+import one.zerosixteen.stackconnect.core.navigation.ReleaseRoute
+import one.zerosixteen.stackconnect.core.navigation.ReleasesRoute
 import one.zerosixteen.stackconnect.core.navigation.RepositoriesRoute
 import one.zerosixteen.stackconnect.core.navigation.RepositoryRoute
 import one.zerosixteen.stackconnect.feature.code.browsing.reference
@@ -34,6 +37,9 @@ import one.zerosixteen.stackconnect.feature.code.pulls.Pull
 import one.zerosixteen.stackconnect.feature.code.pulls.PullPanes
 import one.zerosixteen.stackconnect.feature.code.refs.Branches
 import one.zerosixteen.stackconnect.feature.code.refs.Tags
+import one.zerosixteen.stackconnect.feature.code.releases.NewRelease
+import one.zerosixteen.stackconnect.feature.code.releases.Release
+import one.zerosixteen.stackconnect.feature.code.releases.ReleasePanes
 import one.zerosixteen.stackconnect.feature.code.review.PullFile
 import one.zerosixteen.stackconnect.feature.code.review.PullFilePanes
 import one.zerosixteen.stackconnect.feature.code.settings.RepositorySettings
@@ -71,11 +77,28 @@ internal class CodeEntry : FeatureEntry {
         composable<BranchesRoute> { entry ->
             entry.toRoute<BranchesRoute>().let { Branches(RepositoryRef(it.accountId, it.repositoryId), navigator) }
         }
-        composable<TagsRoute> { entry -> entry.toRoute<TagsRoute>().let { Tags(RepositoryRef(it.accountId, it.repositoryId), navigator) } }
+        composable<TagsRoute> { entry ->
+            entry.toRoute<TagsRoute>().let { Tags(RepositoryRef(it.accountId, it.repositoryId), navigator, it.createsTag) }
+        }
         files(navigator)
         about(navigator)
         pullRequests(navigator)
         issues(navigator)
+        releases(navigator)
+    }
+
+    private fun NavGraphBuilder.releases(navigator: Navigator) {
+        composable<ReleasesRoute> { entry ->
+            entry.toRoute<ReleasesRoute>().let { ReleasePanes(RepositoryRef(it.accountId, it.repositoryId), navigator) }
+        }
+        composable<ReleaseRoute> { entry ->
+            entry.toRoute<ReleaseRoute>().let {
+                Release(RepositoryRef(it.accountId, it.repositoryId), it.tag, it.releaseId, navigator, navigator::back)
+            }
+        }
+        composable<NewReleaseRoute> { entry ->
+            entry.toRoute<NewReleaseRoute>().let { NewRelease(RepositoryRef(it.accountId, it.repositoryId), it.tag, navigator) }
+        }
     }
 
     private fun NavGraphBuilder.issues(navigator: Navigator) {

@@ -49,6 +49,10 @@ import one.zerosixteen.stackconnect.feature.code.pulls.PullRequestStore
 import one.zerosixteen.stackconnect.feature.code.refs.BranchesViewModel
 import one.zerosixteen.stackconnect.feature.code.refs.NewTagViewModel
 import one.zerosixteen.stackconnect.feature.code.refs.TagsViewModel
+import one.zerosixteen.stackconnect.feature.code.releases.NewReleaseViewModel
+import one.zerosixteen.stackconnect.feature.code.releases.ReleaseStore
+import one.zerosixteen.stackconnect.feature.code.releases.ReleaseViewModel
+import one.zerosixteen.stackconnect.feature.code.releases.ReleasesViewModel
 import one.zerosixteen.stackconnect.feature.code.review.ComposerViewModel
 import one.zerosixteen.stackconnect.feature.code.review.PullFileViewModel
 import one.zerosixteen.stackconnect.feature.code.review.PullFilesViewModel
@@ -106,6 +110,13 @@ val codeModule: Module = module {
         IssueViewModel(target, number, get(), IssueDependencies(get(), get(), get()), get())
     }
     viewModel { (target: RepositoryRef) -> NewIssueViewModel(target, get(), get(), get(), get()) }
+    single { ReleaseStore() }
+    viewModel { (target: RepositoryRef) -> ReleasesViewModel(target, get(), get(), get()) }
+    // Koin does not pass a `null` on: an empty text stands for what a link does not say.
+    viewModel { (target: RepositoryRef, tag: String, id: String) ->
+        ReleaseViewModel(target, tag.ifEmpty { null }, id.ifEmpty { null }, get(), get(), get())
+    }
+    viewModel { (target: RepositoryRef, tag: String) -> NewReleaseViewModel(target, tag.ifEmpty { null }, get(), get(), get(), get()) }
     single { FeedTargets(get()) }
     single { FeedDependencies(get(), get(), get(), get()) }
     viewModel { (accountId: String) -> FeedViewModel(accountId, get(), get()) }

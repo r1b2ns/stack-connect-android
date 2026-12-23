@@ -37,7 +37,7 @@ internal data class PushRoute(
 internal data class BranchesRoute(val accountId: String, val repositoryId: String) : Route
 
 @Serializable
-internal data class TagsRoute(val accountId: String, val repositoryId: String) : Route
+internal data class TagsRoute(val accountId: String, val repositoryId: String, val createsTag: Boolean = false) : Route
 
 /** A folder at a branch or a tag. @param path empty for the root. */
 @Serializable

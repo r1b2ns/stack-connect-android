@@ -65,6 +65,7 @@ internal class RefsActions(
     val onRefresh: () -> Unit,
     val onRetry: () -> Unit,
     val onUpdateToken: () -> Unit,
+    val onOpenRelease: (RefRow) -> Unit = {},
 )
 
 @Composable
@@ -165,6 +166,7 @@ private fun RefsScreen(
                         row.reference == state.selected,
                         { actions.onSelect(row) },
                         position = position,
+                        onOpenRelease = if (row.hasRelease) ({ actions.onOpenRelease(row) }) else null,
                     ) { actions.onOpenCommits(row) }
                 }
             }

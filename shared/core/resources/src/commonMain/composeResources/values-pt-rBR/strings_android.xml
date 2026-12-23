@@ -42,6 +42,10 @@
     <string name="android_code_issue_reopened">%1$s reaberto</string>
     <string name="android_code_issue_reopen">Reabrir</string>
     <string name="android_code_issue_title_empty">Escreva um título primeiro.</string>
+    <string name="android_code_release_gone">Esta release não está mais no %1$s.</string>
+    <string name="android_code_release_notes_replaced">Notas substituídas</string>
+    <string name="android_code_release_choose_tag">Escolha uma tag</string>
+    <string name="android_code_release_time">Horário</string>
     <!-- End of code collaboration -->
 
     <!-- Projects -->

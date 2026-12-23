@@ -25,6 +25,7 @@ import one.zerosixteen.stackconnect.core.designsystem.component.StackEmptyState
 import one.zerosixteen.stackconnect.core.designsystem.component.StackFormDialog
 import one.zerosixteen.stackconnect.core.designsystem.component.StackListRow
 import one.zerosixteen.stackconnect.core.designsystem.component.StackNoResults
+import one.zerosixteen.stackconnect.core.designsystem.component.StackRadioRow
 import one.zerosixteen.stackconnect.core.designsystem.component.StackTextField
 import one.zerosixteen.stackconnect.core.designsystem.component.stackGroup
 import one.zerosixteen.stackconnect.core.designsystem.icon.StackIcon
@@ -35,9 +36,12 @@ import one.zerosixteen.stackconnect.core.model.CodeRef
 import one.zerosixteen.stackconnect.core.model.matches
 import one.zerosixteen.stackconnect.core.resources.Res
 import one.zerosixteen.stackconnect.core.resources.android_choose_branch
+import one.zerosixteen.stackconnect.core.resources.android_code_release_choose_tag
 import one.zerosixteen.stackconnect.core.resources.code_branches_empty
 import one.zerosixteen.stackconnect.core.resources.code_branches_search
 import one.zerosixteen.stackconnect.core.resources.code_new_tag_from_branch
+import one.zerosixteen.stackconnect.core.resources.code_tags_empty
+import one.zerosixteen.stackconnect.core.resources.code_tags_search
 import one.zerosixteen.stackconnect.core.resources.loading
 import one.zerosixteen.stackconnect.feature.code.browsing.reference
 import one.zerosixteen.stackconnect.feature.code.common.Part
@@ -73,7 +77,12 @@ internal fun BranchField(
     }
 }
 
-/** Every branch, to pick one. [isNested]: it opens over another dialog. */
+/**
+ * Every branch, or every tag, to pick one.
+ *
+ * @param isNested it opens over another dialog.
+ * @param noneText for a choice that can be left out.
+ */
 @Composable
 internal fun BranchPickerDialog(
     rows: List<RefRow>,
@@ -81,18 +90,34 @@ internal fun BranchPickerDialog(
     onSelect: (RefRow) -> Unit,
     onDismiss: () -> Unit,
     isNested: Boolean = true,
+    isOfTags: Boolean = false,
+    noneText: String? = null,
+    onNone: () -> Unit = {},
 ) = StackFormDialog(
-    stringResource(Res.string.android_choose_branch),
+    stringResource(if (isOfTags) Res.string.android_code_release_choose_tag else Res.string.android_choose_branch),
     onClose = onDismiss,
     confirmText = null,
     onConfirm = {},
     hasChanges = false,
     isNested = isNested,
-) { padding -> BranchChoices(rows, selected, onSelect, padding) }
+) { padding ->
+    BranchChoices(rows, selected, onSelect, padding, isOfTags) {
+        if (noneText != null) {
+            StackRadioRow(noneText, selected == null, onNone, Modifier.padding(bottom = Spacing.m), position = RowPosition(0, 1))
+        }
+    }
+}
 
 /** A search over radio-like rows. The branches can be thousands: the list is lazy. */
 @Composable
-internal fun BranchChoices(rows: List<RefRow>, selected: CodeRef?, onSelect: (RefRow) -> Unit, padding: PaddingValues) {
+internal fun BranchChoices(
+    rows: List<RefRow>,
+    selected: CodeRef?,
+    onSelect: (RefRow) -> Unit,
+    padding: PaddingValues,
+    isOfTags: Boolean = false,
+    first: @Composable () -> Unit = {},
+) {
     val query = rememberTextFieldState()
     val text = query.text.trim().toString()
     val found = if (text.isEmpty()) rows else rows.filter { it.matches(text) }
@@ -100,16 +125,21 @@ internal fun BranchChoices(rows: List<RefRow>, selected: CodeRef?, onSelect: (Re
     Column(Modifier.fillMaxSize().padding(padding).imePadding()) {
         StackTextField(
             query,
-            stringResource(Res.string.code_branches_search),
+            stringResource(if (isOfTags) Res.string.code_tags_search else Res.string.code_branches_search),
             Modifier.fillMaxWidth().padding(horizontal = screenMargin(), vertical = Spacing.s),
             maxLines = 1,
             leading = { StackIcon(StackIcons.Search, contentDescription = null) },
             keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, imeAction = ImeAction.Search),
         )
         if (found.isEmpty()) {
-            if (text.isEmpty()) StackEmptyState(stringResource(Res.string.code_branches_empty)) else StackNoResults(text)
+            if (text.isEmpty()) {
+                StackEmptyState(stringResource(if (isOfTags) Res.string.code_tags_empty else Res.string.code_branches_empty))
+            } else {
+                StackNoResults(text)
+            }
         }
         LazyColumn(Modifier.fillMaxWidth(), contentPadding = PaddingValues(bottom = Spacing.xl)) {
+            if (text.isEmpty()) item(key = "first of all") { first() }
             stackGroup(found, key = RefRow::name) { row, position ->
                 RefItem(row, row.reference == selected, { onSelect(row) }, position = position)
             }

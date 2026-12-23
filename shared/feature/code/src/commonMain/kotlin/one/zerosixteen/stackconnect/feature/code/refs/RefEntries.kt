@@ -12,6 +12,7 @@ import one.zerosixteen.stackconnect.core.designsystem.component.rememberStackSna
 import one.zerosixteen.stackconnect.core.navigation.CommitsRoute
 import one.zerosixteen.stackconnect.core.navigation.Navigator
 import one.zerosixteen.stackconnect.core.navigation.NewReleaseRoute
+import one.zerosixteen.stackconnect.core.navigation.ReleaseRoute
 import one.zerosixteen.stackconnect.core.providers.codehosts.CodeHostCapability
 import one.zerosixteen.stackconnect.core.providers.codehosts.capabilities
 import one.zerosixteen.stackconnect.feature.code.browsing.reference
@@ -34,11 +35,11 @@ internal fun Branches(target: RepositoryRef, navigator: Navigator) {
 }
 
 @Composable
-internal fun Tags(target: RepositoryRef, navigator: Navigator) {
+internal fun Tags(target: RepositoryRef, navigator: Navigator, createsTag: Boolean = false) {
     val viewModel = koinViewModel<TagsViewModel> { parametersOf(target) }
     val state by viewModel.state.collectAsStateWithLifecycle()
     val snackbar = rememberStackSnackbarState()
-    var isCreating by rememberSaveable { mutableStateOf(false) }
+    var isCreating by rememberSaveable { mutableStateOf(createsTag) }
     val hasReleases = CodeHostCapability.RELEASES in target.host.capabilities
 
     // A release made on its own screen may bring a tag.
@@ -89,6 +90,10 @@ private fun refsActions(viewModel: RefsViewModel, target: RepositoryRef, navigat
     onRefresh = viewModel::refresh,
     onRetry = viewModel::retry,
     onUpdateToken = { navigator.updateToken(target.accountId) },
+    onOpenRelease = {
+        viewModel.tap(AnalyticsButton.CODE_RELEASE)
+        navigator.open(ReleaseRoute(target.accountId, target.id, it.name))
+    },
 )
 
 @Composable

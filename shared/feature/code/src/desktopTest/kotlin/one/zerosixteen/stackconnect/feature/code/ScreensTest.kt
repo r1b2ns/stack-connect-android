@@ -63,6 +63,9 @@ import one.zerosixteen.stackconnect.feature.code.pulls.Pull
 import one.zerosixteen.stackconnect.feature.code.pulls.PullPanes
 import one.zerosixteen.stackconnect.feature.code.refs.Branches
 import one.zerosixteen.stackconnect.feature.code.refs.Tags
+import one.zerosixteen.stackconnect.feature.code.releases.NewRelease
+import one.zerosixteen.stackconnect.feature.code.releases.Release
+import one.zerosixteen.stackconnect.feature.code.releases.ReleasePanes
 import one.zerosixteen.stackconnect.feature.code.review.PullFilePanes
 import one.zerosixteen.stackconnect.feature.code.review.Review
 import one.zerosixteen.stackconnect.feature.code.settings.RepositorySettings
@@ -223,6 +226,37 @@ class ScreensTest {
     }
 
     @Test
+    fun theReleases() {
+        for (target in listOf(gitHub, gitLab)) {
+            everywhere("Latest") { ReleasePanes(target, navigator) }
+            everywhere("Files · ") { WithFirstRelease(target) { Release(target, it, null, navigator, navigator::back) } }
+            everywhere("New tag") { NewRelease(target, null, navigator) }
+        }
+        everywhere("Azure Repos has no releases") { NewRelease(azure, null, navigator) }
+    }
+
+    @Test
+    fun aReleaseIsPublishedStepByStep() = screen(content = { NewRelease(gitLab, null, navigator) }) {
+        waitFor("Patch")
+        waitFor("main ·")
+        onNodeWithText("Continue").performClick()
+        waitFor("Compare with")
+        onNodeWithText("Continue").performClick()
+        waitFor("Schedule")
+        onNodeWithText("Add link").performClick()
+        waitFor("URL")
+        onNodeWithText("Add").performClick()
+        waitFor("Enter an https address.")
+        onAllNodes(hasSetTextAction())[1].performTextInput("files.example/app.apk")
+        onNodeWithText("Add").performClick()
+        waitFor("app.apk")
+        onNodeWithText("Review").performClick()
+        waitFor("(new)")
+        onNodeWithText("Publish release").performClick()
+        waitFor("published")
+    }
+
+    @Test
     fun theFilesOfAPullRequestAndTheReview() {
         everywhere("viewed") { PullFilePanes(gitHub, 42, navigator) }
         everywhere("Verdict") { Review(gitHub, 42, navigator) { } }
@@ -301,6 +335,20 @@ class ScreensTest {
                 ?.number
         }
         number?.let { content(it) }
+    }
+
+    @Composable
+    private fun WithFirstRelease(target: RepositoryRef, content: @Composable (String) -> Unit) {
+        val hosts = koinInject<CodeHosts>()
+        val tag by produceState<String?>(null) {
+            value = hosts
+                .ask(target) { releases.list(it) }
+                .getOrNull()
+                ?.items
+                ?.first()
+                ?.tagName
+        }
+        tag?.let { content(it) }
     }
 
     private companion object {

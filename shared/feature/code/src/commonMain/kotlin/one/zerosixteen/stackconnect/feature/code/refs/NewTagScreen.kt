@@ -136,8 +136,10 @@ internal fun NewTagScreen(
     StackFormColumn(padding) {
         if (state.isReadOnly) ReadOnly(state.host, actions.onUpdateToken)
         state.loadProblem?.let { ProblemRow(it, onRetry = actions.onReload) }
-        Name(state, name, isEnabled, actions.onSuggest)
-        if (state.isBlocked) Blocked(state.host)
+        // An empty name is told once the user asks for the tag; a wrong one while it is typed.
+        val issue = state.nameIssue.takeIf { state.showsProblems || it != CodeTagNameIssue.EMPTY }
+        TagNameField(name, state.suggestions, issue, isEnabled, actions.onSuggest)
+        if (state.isBlocked) TagBlocked(state.host)
         From(state, isEnabled, actions)
         Type(state, message, isEnabled, actions.onSetAnnotated)
     }
@@ -154,15 +156,20 @@ private fun ReadOnly(host: CodeHostKind, onUpdateToken: () -> Unit) {
     )
 }
 
+/** @param issue `null` while there is nothing to tell. */
 @Composable
-private fun Name(state: NewTagState, name: TextFieldState, isEnabled: Boolean, onSuggest: (CodeVersionSuggestion) -> Unit) = Column {
-    // An empty name is told once the user asks for the tag; a wrong one while it is typed.
-    val issue = state.nameIssue.takeIf { state.showsProblems || it != CodeTagNameIssue.EMPTY }
+internal fun TagNameField(
+    name: TextFieldState,
+    suggestions: CodeVersionSuggestions,
+    issue: CodeTagNameIssue?,
+    isEnabled: Boolean,
+    onSuggest: (CodeVersionSuggestion) -> Unit,
+) = Column {
     StackTextField(
         name,
         stringResource(Res.string.code_new_tag_name_accessibility),
         placeholder = "v1.0.0",
-        supportingText = state.suggestions.latest?.let { stringResource(Res.string.code_new_tag_suggestion_footer, it) },
+        supportingText = suggestions.latest?.let { stringResource(Res.string.code_new_tag_suggestion_footer, it) },
         errorText = when (issue) {
             CodeTagNameIssue.EMPTY -> stringResource(Res.string.code_new_tag_name_empty)
             CodeTagNameIssue.INVALID -> stringResource(Res.string.code_new_tag_name_invalid)
@@ -175,7 +182,7 @@ private fun Name(state: NewTagState, name: TextFieldState, isEnabled: Boolean, o
         keyboardOptions = KeyboardOptions(KeyboardCapitalization.None, autoCorrectEnabled = false, imeAction = ImeAction.Next),
     )
     FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
-        state.suggestions.suggestions.forEach { suggestion ->
+        suggestions.suggestions.forEach { suggestion ->
             StackButton(
                 stringResource(suggestion.bump.title, suggestion.name),
                 { onSuggest(suggestion) },
@@ -195,7 +202,7 @@ private val CodeVersionBump.title: StringResource
     }
 
 @Composable
-private fun Blocked(host: CodeHostKind) {
+internal fun TagBlocked(host: CodeHostKind) {
     val (title, text) = when (host) {
         CodeHostKind.GITLAB -> Res.string.code_new_tag_blocked_title_gitlab to Res.string.code_new_tag_blocked_gitlab
         CodeHostKind.AZURE_DEV_OPS -> Res.string.code_new_tag_blocked_title_azure to Res.string.code_new_tag_blocked_azure
