@@ -89,7 +89,8 @@ internal fun JobRow(
     ) {
         Text(
             job.job.name,
-            maxLines = 2,
+            // Opening the job shows the whole name too.
+            maxLines = if (isOpen) Int.MAX_VALUE else 2,
             overflow = TextOverflow.Ellipsis,
             color = if (hasRun) LocalContentColor.current else MaterialTheme.colorScheme.onSurfaceVariant,
         )

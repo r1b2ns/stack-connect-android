@@ -211,7 +211,7 @@ private fun Header(run: CodePipelineRun, state: RunState) = Column(
         state.jobs.value?.let { Text(it.summary(), style = MaterialTheme.typography.bodySmall, color = variant) }
     }
     run.title?.takeIf { it != run.name }?.let {
-        Text(it, style = MaterialTheme.typography.bodyMedium, maxLines = 3, overflow = TextOverflow.Ellipsis)
+        Text(it, style = MaterialTheme.typography.bodyMedium)
     }
 }
 
