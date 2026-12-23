@@ -79,6 +79,7 @@ import one.zerosixteen.stackconnect.core.resources.date
 import one.zerosixteen.stackconnect.core.resources.environment
 import one.zerosixteen.stackconnect.core.resources.estimate_list_prices_of_the_sales_below
 import one.zerosixteen.stackconnect.core.resources.from_the_revenue_alerts_this_iphone
+import one.zerosixteen.stackconnect.core.resources.from_the_revenue_alerts_this_iphone_efa4
 import one.zerosixteen.stackconnect.core.resources.google_play
 import one.zerosixteen.stackconnect.core.resources.last_7_days
 import one.zerosixteen.stackconnect.core.resources.needs_an_api_key
@@ -166,7 +167,7 @@ internal fun RevenueScreen(
             }
         }
     }
-    state.event?.let { EventSheet(it, state.appName, actions.onCloseEvent) }
+    state.event?.let { EventSheet(it, actions.onCloseEvent) }
 }
 
 private fun LazyListScope.numbers(state: RevenueUiState, now: () -> Instant, actions: RevenueActions) {
@@ -205,7 +206,7 @@ private fun LazyListScope.numbers(state: RevenueUiState, now: () -> Instant, act
     items(rows.size, key = { rows[it].id }, contentType = { "event" }) { index ->
         Content { EventRow(rows[index], state.appName, now, RowPosition(index, rows.size)) { actions.onEvent(rows[index]) } }
     }
-    item(key = "footer") { Content { StackSectionFooter(stringResource(Res.string.from_the_revenue_alerts_this_iphone)) } }
+    item(key = "footer") { Content { StackSectionFooter(stringResource(state.provider.footer)) } }
 }
 
 /** Not wider than a text can be read. */
@@ -319,6 +320,13 @@ private val RevenueEventKind.tone: StatusTone
         RevenueEventKind.UNKNOWN -> StatusTone.NEUTRAL
     }
 
+/** Google's alerts carry no price and no country. */
+private val RevenueEventProvider.footer: StringResource
+    get() = when (this) {
+        RevenueEventProvider.APP_STORE -> Res.string.from_the_revenue_alerts_this_iphone
+        RevenueEventProvider.GOOGLE_PLAY, RevenueEventProvider.UNKNOWN -> Res.string.from_the_revenue_alerts_this_iphone_efa4
+    }
+
 private val RevenueEventKind.plural: StringResource
     get() = when (this) {
         RevenueEventKind.NEW_SUBSCRIPTION -> Res.string.new_subscriptions
@@ -386,10 +394,10 @@ private fun RevenueEvent.subtitle(appName: String): String {
 
 /** What is known of one sale. A tap copies a value: the ids go to a support page or a console. */
 @Composable
-private fun EventSheet(event: RevenueEvent, appName: String, onClose: () -> Unit) {
+private fun EventSheet(event: RevenueEvent, onClose: () -> Unit) {
     val copy = rememberCopy()
     StackBottomSheet(onClose, title = stringResource(event.kind.title)) {
-        val values = eventValues(event, appName)
+        val values = eventValues(event)
         values.forEachIndexed { index, (label, value) ->
             StackCopyableRow(label, value, { copy(value) }, position = RowPosition(index, values.size))
         }
@@ -397,10 +405,10 @@ private fun EventSheet(event: RevenueEvent, appName: String, onClose: () -> Unit
 }
 
 @Composable
-private fun eventValues(event: RevenueEvent, appName: String): List<Pair<String, String>> {
+private fun eventValues(event: RevenueEvent): List<Pair<String, String>> {
     val isAppStore = event.provider == RevenueEventProvider.APP_STORE
     return listOf(
-        Res.string.product to (event.productId ?: appName),
+        Res.string.product to event.productId,
         Res.string.price to event.price?.takeIf { isAppStore }?.let { Money(it, event.currency ?: return@let null).formatted() },
         Res.string.country to event.storefront?.takeIf { isAppStore }?.let(::countryName),
         Res.string.date to event.date.asDateTime(),

@@ -66,7 +66,7 @@ internal class ItemPickerViewModel(
         failures,
         sync.state.map { it.accountsInProgress }.distinctUntilChanged(),
     ) { items, picked, failures, syncing ->
-        ItemPickerState(isLoading = false, sections(items, failures, syncing), picked, hasChanges = picked != initial)
+        ItemPickerState(isLoading = false, sections(items, failures, syncing), picked, hasChanges = picked.toSet() != initial.toSet())
     }.stateIn(viewModelScope, whileShown, ItemPickerState())
 
     init {

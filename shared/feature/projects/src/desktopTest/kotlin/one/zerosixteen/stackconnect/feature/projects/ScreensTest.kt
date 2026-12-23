@@ -2,20 +2,24 @@ package one.zerosixteen.stackconnect.feature.projects
 
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SkikoComposeUiTest
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.v2.runSkikoComposeUiTest
 import one.zerosixteen.stackconnect.core.designsystem.component.rememberStackSnackbarState
 import one.zerosixteen.stackconnect.core.designsystem.theme.StackTheme
+import one.zerosixteen.stackconnect.core.model.RevenueEventProvider
 import one.zerosixteen.stackconnect.core.model.StackProject
 import one.zerosixteen.stackconnect.core.model.StackProjectIcon
 import one.zerosixteen.stackconnect.core.sync.data.ProjectContents
@@ -39,6 +43,13 @@ import one.zerosixteen.stackconnect.feature.projects.list.ProjectListState
 import one.zerosixteen.stackconnect.feature.projects.list.ProjectListWindow
 import one.zerosixteen.stackconnect.feature.projects.list.previewProjects
 import one.zerosixteen.stackconnect.feature.projects.list.previewSections
+import one.zerosixteen.stackconnect.feature.projects.picker.ItemPickerActions
+import one.zerosixteen.stackconnect.feature.projects.picker.ItemPickerDialog
+import one.zerosixteen.stackconnect.feature.projects.picker.ItemPickerState
+import one.zerosixteen.stackconnect.feature.projects.picker.PickerSection
+import one.zerosixteen.stackconnect.feature.projects.revenue.RevenueActions
+import one.zerosixteen.stackconnect.feature.projects.revenue.RevenueScreen
+import one.zerosixteen.stackconnect.feature.projects.revenue.RevenueUiState
 import java.util.Locale
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -135,6 +146,28 @@ class ScreensTest {
             onNodeWithContentDescription("Stack").assertIsSelected()
             onNodeWithContentDescription("Bolt").performClick()
             assertEquals(listOf(StackProjectIcon.Symbol("bolt.fill").toString()), calls)
+        }
+    }
+
+    @Test
+    fun theNameOfAnAccountFindsAllItHas() {
+        val rows = previewCandidates.take(1)
+        val account = rows.single().account
+        val state = ItemPickerState(isLoading = false, listOf(PickerSection(account, rows, PickerSection.Status.Loaded)))
+        uiTest({ ItemPickerDialog(state, ItemPickerActions()) }) {
+            onNode(hasSetTextAction()).performTextInput(account.name.lowercase())
+            onNodeWithText(rows.single().title).assertIsDisplayed()
+            onNode(hasSetTextAction()).performTextInput(" nothing")
+            onNodeWithText(rows.single().title).assertDoesNotExist()
+        }
+    }
+
+    @Test
+    fun theSalesOfGooglePlaySayThatPricesAreMissing() {
+        val state = RevenueUiState(isLoading = false, provider = RevenueEventProvider.GOOGLE_PLAY)
+        runSkikoComposeUiTest(size = Size(412f, 2400f)) {
+            setContent { StackTheme { RevenueScreen(state, { Instant.DISTANT_PAST }, RevenueActions(), rememberStackSnackbarState()) } }
+            onNodeWithText("Prices and countries come in a later version.", substring = true).assertIsDisplayed()
         }
     }
 }

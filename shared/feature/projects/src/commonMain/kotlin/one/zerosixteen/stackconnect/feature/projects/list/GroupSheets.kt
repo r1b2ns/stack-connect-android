@@ -100,6 +100,7 @@ internal fun MoveIntoGroupDialog(
 ) {
     var picked by rememberSaveable { mutableStateOf(emptyList<String>()) }
     val query = rememberTextFieldState()
+    val noGroup = stringResource(Res.string.projects_groups_no_group)
     StackFormDialog(
         title = stringResource(Res.string.projects_groups_move_into_title, group.name.orEmpty()),
         onClose = onClose,
@@ -107,7 +108,9 @@ internal fun MoveIntoGroupDialog(
         onConfirm = { if (picked.isEmpty()) onClose() else onMove(picked.toSet()) },
         hasChanges = picked.isNotEmpty(),
     ) { padding ->
-        val found = StackSearch.filter(projects.filter { it.groupId != group.id }, query.text.toString()) { listOf(it.name) }
+        val found = StackSearch.filter(projects.filter { it.groupId != group.id }, query.text.toString()) {
+            listOf(it.name, groupNames[it.groupId] ?: noGroup)
+        }
         LazyColumn(contentPadding = padding) {
             item(key = "search") {
                 FilterField(
@@ -122,7 +125,7 @@ internal fun MoveIntoGroupDialog(
                     row.name,
                     row.id in picked,
                     { isOn -> picked = if (isOn) picked + row.id else picked - row.id },
-                    subtitle = groupNames[row.groupId] ?: stringResource(Res.string.projects_groups_no_group),
+                    subtitle = groupNames[row.groupId] ?: noGroup,
                     leading = { ProjectLookTile(row.look) },
                     position = position,
                 )

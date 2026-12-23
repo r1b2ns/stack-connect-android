@@ -134,6 +134,9 @@ internal class ProjectListViewModel(private val dependencies: ProjectListDepende
     fun open(window: ProjectListWindow) {
         when (window) {
             is ProjectListWindow.Editor -> tap(AnalyticsButton.CREATE_PROJECT)
+            is ProjectListWindow.NewGroup -> tap(AnalyticsButton.CREATE)
+            is ProjectListWindow.RenameGroup -> tap(AnalyticsButton.EDIT)
+            is ProjectListWindow.DeleteGroup -> tap(AnalyticsButton.DELETE)
             is ProjectListWindow.MoveInto -> tap(AnalyticsButton.MOVE_EXISTING_PROJECTS)
             is ProjectListWindow.DeleteProject, is ProjectListWindow.MoveProject -> closeTip()
             else -> Unit

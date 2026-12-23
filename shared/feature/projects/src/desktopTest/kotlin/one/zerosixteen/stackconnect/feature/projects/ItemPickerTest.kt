@@ -43,6 +43,12 @@ class ItemPickerTest {
         assertEquals(listOf(linked, other), picker.state.until { it.hasChanges }.picked)
         picker.toggle(other)
         picker.state.until { !it.hasChanges }
+        // The same items in another order are no change.
+        val both = picker(listOf(linked, other))
+        both.toggle(linked)
+        both.state.until { it.hasChanges }
+        both.toggle(linked)
+        assertEquals(listOf(other, linked), both.state.until { !it.hasChanges }.picked)
     }
 
     @Test

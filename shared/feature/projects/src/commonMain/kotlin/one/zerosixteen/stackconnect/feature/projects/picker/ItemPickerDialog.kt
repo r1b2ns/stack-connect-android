@@ -134,7 +134,7 @@ internal fun ItemPickerDialog(state: ItemPickerState, actions: ItemPickerActions
                 val text = query.text.toString()
                 val isSearching = StackSearch.isActive(text)
                 val found = state.sections.map { section ->
-                    section.copy(rows = StackSearch.filter(section.rows, text) { listOf(it.title, it.detail) })
+                    section.found(text)
                 }
                 if (isSearching) TrackSearch(text, found.sumOf { it.rows.size })
                 LazyColumn(contentPadding = padding) {
@@ -152,6 +152,12 @@ internal fun ItemPickerDialog(state: ItemPickerState, actions: ItemPickerActions
             }
         }
     }
+}
+
+/** The name of an account or of its service finds all it has. */
+private fun PickerSection.found(query: String): PickerSection {
+    if (StackSearch.matches(query, account.name, account.providerType.style.name)) return this
+    return copy(rows = StackSearch.filter(rows, query) { listOf(it.title, it.detail) })
 }
 
 @Composable

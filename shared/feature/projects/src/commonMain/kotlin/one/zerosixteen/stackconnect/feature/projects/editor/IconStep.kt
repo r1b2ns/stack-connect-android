@@ -96,10 +96,10 @@ import one.zerosixteen.stackconnect.feature.projects.platform.rememberPhotoSourc
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
-internal enum class IconTab(val title: StringResource) {
-    SYMBOL(Res.string.projects_icon_tab_symbol),
-    PHOTO(Res.string.projects_icon_tab_photo),
-    APPS(Res.string.projects_icon_tab_apps),
+internal enum class IconTab(val title: StringResource, val analyticsValue: String) {
+    SYMBOL(Res.string.projects_icon_tab_symbol, "symbol"),
+    PHOTO(Res.string.projects_icon_tab_photo, "photo"),
+    APPS(Res.string.projects_icon_tab_apps, "app"),
 }
 
 internal class IconActions(
@@ -129,7 +129,7 @@ internal fun IconStep(viewModel: EditorViewModel, state: EditorState, step: Edit
                 onColor = { color -> viewModel.setIcon { it.copy(color = color) } },
                 onIcon = { icon -> viewModel.setIcon { it.copy(icon = icon, photo = null) } },
                 onTab = {
-                    val tab = mapOf(AnalyticsParameterKey.TAB to it.name.lowercase().analytics)
+                    val tab = mapOf(AnalyticsParameterKey.TAB to it.analyticsValue.analytics)
                     tracker?.track(AnalyticsEvent.buttonTap(AnalyticsButton.PROJECT_ICON_TAB, screen, tab))
                 },
                 onChoosePhoto = {
