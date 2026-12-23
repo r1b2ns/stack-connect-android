@@ -9,17 +9,20 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.cancel
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 import one.zerosixteen.stackconnect.core.analytics.AnalyticsEvent
 import one.zerosixteen.stackconnect.core.analytics.AnalyticsTracker
@@ -80,10 +83,13 @@ import one.zerosixteen.stackconnect.core.sync.syncModule
 import one.zerosixteen.stackconnect.core.testing.FakeConnectivity
 import one.zerosixteen.stackconnect.core.testing.FakePreferenceStore
 import one.zerosixteen.stackconnect.core.testing.FakeSecretStore
+import one.zerosixteen.stackconnect.core.testing.OneThread
 import one.zerosixteen.stackconnect.feature.code.common.RepositoryRef
 import org.koin.core.Koin
 import org.koin.dsl.koinApplication
 import org.koin.dsl.module
+import kotlin.coroutines.CoroutineContext
+import kotlin.coroutines.EmptyCoroutineContext
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
@@ -178,7 +184,8 @@ class Demo(mode: FakeDataMode) {
         koin.get<SyncService>().sync().join()
     }
 
-    fun launch(block: suspend CoroutineScope.() -> Unit): Job = scope.launch(block = block)
+    fun launch(context: CoroutineContext = EmptyCoroutineContext, block: suspend CoroutineScope.() -> Unit): Job =
+        scope.launch(context, block = block)
 
     fun <T : ViewModel> keep(model: T): T = model.also { models.put(it.toString(), it) }
 
@@ -196,32 +203,37 @@ class Demo(mode: FakeDataMode) {
     }
 
     /** The database stays open: a query that is still running would take the process down with it. */
-    fun close() {
+    suspend fun close() {
         models.clear()
-        scope.cancel()
+        scope.coroutineContext.job.cancelAndJoin()
         koin.close()
     }
 }
 
 @OptIn(ExperimentalCoroutinesApi::class)
 fun demoTest(mode: FakeDataMode = FakeDataMode(isEnabled = true), test: suspend Demo.() -> Unit) {
-    Dispatchers.setMain(Dispatchers.Unconfined)
+    val main = OneThread()
+    Dispatchers.setMain(main)
     val demo = Demo(mode)
     // On a screen Compose does this for the text fields.
-    demo.launch {
+    demo.launch(main) {
         while (true) {
             Snapshot.sendApplyNotifications()
             delay(10.milliseconds)
         }
     }
     try {
-        runBlocking {
-            demo.seed(mode)
-            demo.test()
+        runBlocking(main) {
+            try {
+                demo.seed(mode)
+                demo.test()
+            } finally {
+                withContext(NonCancellable) { demo.close() }
+            }
         }
     } finally {
-        demo.close()
         Dispatchers.resetMain()
+        main.close()
     }
 }
 

@@ -1,6 +1,7 @@
 package one.zerosixteen.stackconnect.feature.code
 
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
+import kotlinx.coroutines.delay
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsAction
 import one.zerosixteen.stackconnect.core.common.Outcome
 import one.zerosixteen.stackconnect.core.common.getOrNull
@@ -31,6 +32,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.milliseconds
 
 class RunsTest {
     private val gitHubPath = "northwind-labs/trailhead-ios"
@@ -50,6 +52,8 @@ class RunsTest {
 
     private suspend fun RunsViewModel.runs(filter: RunFilter = RunFilter.ALL): List<CodePipelineRun> {
         setFilter(filter)
+        // The filter and the list are two flows: for a moment the new filter comes with the old list.
+        delay(50.milliseconds)
         return state
             .until { it.filter == filter && it.list.items != null }
             .list.items

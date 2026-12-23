@@ -122,7 +122,7 @@ class ScreensTest {
                 owner.viewModelStore.clear()
             }
         } finally {
-            demo.close()
+            runBlocking { demo.close() }
             Dispatchers.resetMain()
         }
     }

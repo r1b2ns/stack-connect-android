@@ -2,6 +2,7 @@ package one.zerosixteen.stackconnect.feature.code.runs
 
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -134,6 +135,7 @@ class RunViewModel(
     /** The first job to show was chosen: from then on it is the user who opens and closes them. */
     private var isJobChosen = jobId != null
     private var readAt: TimeMark? = null
+    private var gateReading: Job? = null
 
     init {
         viewModelScope.launch { load() }
@@ -224,13 +226,20 @@ class RunViewModel(
     }
 
     private fun readGate(job: CodePipelineJob) {
-        viewModelScope.launch {
+        gateReading?.cancel()
+        gateReading = viewModelScope.launch {
             val blocked = ask { deployments.blockedDeployment(it, job.runId, job.id) }
             if (blocked !is Outcome.Success) return@launch
             val status = blocked.value?.let { id -> ask { deployments.approvalStatus(it, id) }.getOrNull() }
             val gate = if (status?.awaitsApproval == true) JobGate.APPROVAL else JobGate.START
             current.update { it.copy(gates = it.gates + (job.id to gate)) }
         }
+    }
+
+    /** An answer that is still on its way would open it again. */
+    private fun closeGate(job: CodePipelineJob) {
+        gateReading?.cancel()
+        current.update { it.copy(gates = it.gates - job.id) }
     }
 
     /** Reads a live run again while this is running: the screen runs it only while it shows. */
@@ -399,7 +408,7 @@ class RunViewModel(
             CodeDeploymentApprovalOutcome.MANUAL_JOB_ONLY -> tell(Res.string.this_deployment_is_waiting_for_someone)
             CodeDeploymentApprovalOutcome.APPROVED_JOB_NOT_STARTED -> tell(Res.string.the_deployment_was_approved_but_its_job)
         }
-        current.update { it.copy(gates = it.gates - job.id) }
+        closeGate(job)
         reload { true }
     }
 
@@ -411,7 +420,7 @@ class RunViewModel(
         change = { deployments.playJob(it, job.id) },
     ) {
         tell(UiText.of(Res.string.android_code_job_started, job.name))
-        current.update { it.copy(gates = it.gates - job.id) }
+        closeGate(job)
         reload { true }
     }
 

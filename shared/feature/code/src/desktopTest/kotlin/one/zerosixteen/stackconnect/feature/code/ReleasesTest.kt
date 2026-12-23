@@ -1,7 +1,11 @@
 package one.zerosixteen.stackconnect.feature.code
 
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeout
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsAction
 import one.zerosixteen.stackconnect.core.common.Outcome
 import one.zerosixteen.stackconnect.core.model.CodeRelease
@@ -27,7 +31,9 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.days
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
 
 class ReleasesTest {
     private val gitHubPath = "northwind-labs/trailhead-ios"
@@ -92,7 +98,8 @@ class ReleasesTest {
         })
         val model = wizard(target, hosts = CodeHosts(connections, koin.get()))
         val name = model.ready().newName
-        assertEquals(name, model.title.text.toString(), "the title follows the tag")
+        // The title follows the tag, right after the state.
+        withContext(Dispatchers.Default) { withTimeout(5.seconds) { while (model.title.text.toString() != name) delay(10.milliseconds) } }
         model.goTo(ReleaseStep.REVIEW)
         model.next()
         model.next()

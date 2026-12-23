@@ -110,7 +110,7 @@ class SettingsTest {
         val other = options.first { it != current }
         settings.open(SettingsEditor.Visibility(current, options, other))
         settings.saveEditor("Trailhead-Android")
-        assertEquals(true, (settings.state.until { it.editor != null }.editor as? SettingsEditor.Visibility)?.isRefused)
+        settings.state.until { (it.editor as? SettingsEditor.Visibility)?.isRefused == true }
         assertEquals(0, tracker.count(AnalyticsAction.CHANGE_REPOSITORY_SETTING))
         repeat(2) { settings.saveEditor("trailhead-android") }
         settings.state.until { it.editor == null && it.visibility == other }

@@ -136,6 +136,8 @@ class NewTagViewModel(target: RepositoryRef, hosts: CodeHosts, private val rules
             message.setTextAndPlaceCursorAtEnd(suggestedMessage)
         }
         val issue = rules.tagNameIssue(name.trim(), existing)
+        // Somebody typed on while it was checked: what comes next says what is wrong.
+        if (this.name.text.toString() != name) return
         current.update { it.copy(nameIssue = issue, isBlocked = false) }
     }
 
