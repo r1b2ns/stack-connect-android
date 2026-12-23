@@ -46,7 +46,7 @@ object PreferenceKeys {
     val hasSeenWelcome = PreferenceKey.boolean("hasSeenWelcome")
     val lastSeenReleaseNotesVersion = PreferenceKey.string("lastSeenReleaseNotesVersion")
 
-    fun hasSeenOnboarding(feature: String) = PreferenceKey.boolean("$ONBOARDING_SEEN_PREFIX$feature")
+    fun hasSeenOnboarding(feature: String) = PreferenceKey.boolean("hasSeenOnboarding.$feature")
 
     val onboardingSession = PreferenceKey.string("onboarding.session")
 
@@ -108,18 +108,13 @@ object PreferenceKeys {
     val nowLastOpenedAt = PreferenceKey.long("today.readState.lastOpenedAt")
 
     private const val FEATURE_FLAG_PREFIX = "featureFlag."
-    private const val ONBOARDING_SEEN_PREFIX = "hasSeenOnboarding."
     private const val SUPPORT_SHEETS_PREFIX = "supportSheets."
 
+    /** The introductions are not among them: they show again, as on a new installation. */
     private val oneShotMarkers: Set<String> = setOf(
+        // The reset itself starts the onboarding over, once everything else is gone.
         hasSeenWelcome,
         lastSeenReleaseNotesVersion,
-        projectsIntroSeen,
-        projectsTipDone,
-        authenticatorIntroSeen,
-        submissionsIntroSeen,
-        connectionGuideShownAutomatically,
-        pushUpdatePromptShown,
         notificationPermissionAsked,
         analyticsFirstAppsLoadedSent,
         tipJarHasTipped,
@@ -134,5 +129,5 @@ object PreferenceKeys {
 
     /** What "Delete All Accounts" leaves in place. */
     fun survivesFactoryReset(name: String): Boolean = name in oneShotMarkers ||
-        listOf(FEATURE_FLAG_PREFIX, ONBOARDING_SEEN_PREFIX, SUPPORT_SHEETS_PREFIX).any(name::startsWith)
+        listOf(FEATURE_FLAG_PREFIX, SUPPORT_SHEETS_PREFIX).any(name::startsWith)
 }

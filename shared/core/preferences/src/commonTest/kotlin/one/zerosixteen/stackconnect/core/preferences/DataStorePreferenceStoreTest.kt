@@ -59,11 +59,25 @@ class DataStorePreferenceStoreTest {
         store.set(PreferenceKeys.supportSheetsShownCount, 3)
         store.set(PreferenceKeys.featureFlagOverride("codeFeed"), "off")
 
+        val introductions = PreferenceKeys.run {
+            listOf(
+                projectsIntroSeen,
+                projectsTipDone,
+                authenticatorIntroSeen,
+                submissionsIntroSeen,
+                connectionGuideShownAutomatically,
+                pushUpdatePromptShown,
+                hasSeenOnboarding("analytics"),
+            )
+        }
+        introductions.forEach { store.set(it, true) }
+
         store.clear(keep = PreferenceKeys::survivesFactoryReset)
 
         assertFalse(store.get(PreferenceKeys.appLockEnabled))
         assertFalse(store.get(PreferenceKeys.analyticsEnabled))
         assertTrue(store.get(PreferenceKeys.hasSeenWelcome))
+        introductions.forEach { assertFalse(store.get(it), it.name) }
         assertEquals(3, store.get(PreferenceKeys.supportSheetsShownCount))
         assertEquals("off", store.get(PreferenceKeys.featureFlagOverride("codeFeed")))
     }
