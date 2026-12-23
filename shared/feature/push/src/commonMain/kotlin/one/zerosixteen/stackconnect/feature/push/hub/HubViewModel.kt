@@ -61,7 +61,13 @@ class HubViewModel(isInFlow: Boolean, reader: HubReader, private val services: P
             areNotificationsAllowed = isAllowed,
             switches = switches,
         )
-    }.stateIn(viewModelScope, whileShown, HubState(isConfigured = services.access.isConfigured))
+    }.stateIn(viewModelScope, whileShown, firstState(isInFlow))
+
+    /** Has the section of the subscription from the start: one that comes later would be above what is on screen. */
+    private fun firstState(isInFlow: Boolean) = HubState(
+        subscription = if (isInFlow) null else SubscriptionState(services.access.current),
+        isConfigured = services.access.isConfigured,
+    )
 
     /** The permission and the subscription can change while the app is behind. */
     fun onResume() {

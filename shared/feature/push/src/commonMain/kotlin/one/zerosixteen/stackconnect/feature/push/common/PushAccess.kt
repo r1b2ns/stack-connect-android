@@ -44,6 +44,7 @@ class PushAccess(
     private val preferences: PreferenceStore,
 ) {
     val entitlement: Flow<PushEntitlement> = entitlements.state
+    val current: PushEntitlement get() = entitlements.state.value
 
     val status: Flow<PushStatus> = combine(entitlements.state, relay.isRegistered) { state, _ -> state.toStatus() }.distinctUntilChanged()
 

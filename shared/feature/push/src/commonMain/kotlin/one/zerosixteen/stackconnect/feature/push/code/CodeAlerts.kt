@@ -86,7 +86,8 @@ internal fun CodeSources.toAlerts(target: PushTarget): CodeAlerts {
         hasAccounts = own.isNotEmpty(),
         receiving = byAccount.values.flatten().filter { it.isOn },
         sections = byAccount.mapNotNull { (account, rows) ->
-            val off = rows.filter { !it.isOn }
+            // The header of the section names the account.
+            val off = rows.filter { !it.isOn }.map { it.copy(accountName = null) }
             val isEmpty = rows.isEmpty() && !isLimited
             CodeAccountSection(account.id, account.name, off, isEmpty).takeIf { off.isNotEmpty() || isEmpty }
         },

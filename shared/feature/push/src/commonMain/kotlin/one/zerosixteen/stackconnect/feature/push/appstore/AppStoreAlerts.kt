@@ -109,7 +109,8 @@ internal fun AppStoreSources.toAlerts(target: PushTarget): AppStoreAlerts {
         }
     val isLimited = target.itemId != null || items != null
     val sections = byAccount.mapNotNull { (account, rows) ->
-        val off = rows.filter { !it.isReceiving }
+        // The header of the section names the account.
+        val off = rows.filter { !it.isReceiving }.map { it.copy(accountName = null) }
         val isEmpty = rows.isEmpty() && !isLimited
         AppAccountSection(account.id, account.name, account.limit, off, isEmpty).takeIf { off.isNotEmpty() || isEmpty }
     }
