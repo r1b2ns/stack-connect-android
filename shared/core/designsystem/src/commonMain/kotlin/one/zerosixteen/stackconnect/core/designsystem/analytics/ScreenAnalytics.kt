@@ -3,11 +3,13 @@ package one.zerosixteen.stackconnect.core.designsystem.analytics
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
@@ -38,14 +40,19 @@ val LocalAnalyticsScreen = compositionLocalOf<AnalyticsScreen?> { null }
 @Composable
 fun TrackedScreen(screen: AnalyticsScreen, details: Map<String, AnalyticsValue> = emptyMap(), content: @Composable () -> Unit) {
     val tracker = LocalAnalyticsTracker.current
-    var isCounted by rememberSaveable(screen) { mutableStateOf(false) }
+    val changesConfiguration = rememberIsChangingConfiguration()
+    // Another screen or tab over this one ends the visit: only a new configuration keeps it.
+    val keptWhileTurning = Saver<MutableState<Boolean>, Boolean>(
+        save = { it.value && changesConfiguration() },
+        restore = { mutableStateOf(it) },
+    )
+    var isCounted by rememberSaveable(screen, saver = keptWhileTurning) { mutableStateOf(false) }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
         if (!isCounted) {
             isCounted = true
             tracker?.track(AnalyticsEvent.screenView(screen, details))
         }
     }
-    val changesConfiguration = rememberIsChangingConfiguration()
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) { if (!changesConfiguration()) isCounted = false }
     CompositionLocalProvider(LocalAnalyticsScreen provides screen, content = content)
 }

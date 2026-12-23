@@ -142,6 +142,7 @@ import one.zerosixteen.stackconnect.core.designsystem.resources.ic_shopping_cart
 import one.zerosixteen.stackconnect.core.designsystem.resources.ic_smartphone
 import one.zerosixteen.stackconnect.core.designsystem.resources.ic_sports_esports_filled
 import one.zerosixteen.stackconnect.core.designsystem.resources.ic_stacks
+import one.zerosixteen.stackconnect.core.designsystem.resources.ic_stacks_filled
 import one.zerosixteen.stackconnect.core.designsystem.resources.ic_star
 import one.zerosixteen.stackconnect.core.designsystem.resources.ic_star_filled
 import one.zerosixteen.stackconnect.core.designsystem.resources.ic_swap_vert
@@ -309,6 +310,7 @@ object StackIcons {
     val Smartphone: DrawableResource get() = Res.drawable.ic_smartphone
     val SportsEsportsFilled: DrawableResource get() = Res.drawable.ic_sports_esports_filled
     val Stacks: DrawableResource get() = Res.drawable.ic_stacks
+    val StacksFilled: DrawableResource get() = Res.drawable.ic_stacks_filled
     val Star: DrawableResource get() = Res.drawable.ic_star
     val StarFilled: DrawableResource get() = Res.drawable.ic_star_filled
     val SwapVert: DrawableResource get() = Res.drawable.ic_swap_vert
