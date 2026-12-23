@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 import one.zerosixteen.stackconnect.core.analytics.AnalyticsEvent
+import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsButton
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsErrorCategory
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsErrorPresentation
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsScreen
@@ -29,6 +30,7 @@ import one.zerosixteen.stackconnect.core.designsystem.component.StackSnackbarSta
 import one.zerosixteen.stackconnect.core.designsystem.component.rememberStackSnackbarState
 import one.zerosixteen.stackconnect.core.navigation.AuthenticatorSettingsRoute
 import one.zerosixteen.stackconnect.core.navigation.FeatureEntry
+import one.zerosixteen.stackconnect.core.navigation.LinkTarget
 import one.zerosixteen.stackconnect.core.navigation.Navigator
 import one.zerosixteen.stackconnect.core.navigation.Route
 import one.zerosixteen.stackconnect.core.navigation.TopLevelDestination
@@ -70,7 +72,9 @@ internal class AuthenticatorEntry : FeatureEntry {
 
     override fun NavGraphBuilder.screens(navigator: Navigator) {
         composable<AuthenticatorCodeRoute> { CodeDetail(it.toRoute<AuthenticatorCodeRoute>().codeId, navigator::back, navigator::back) }
-        composable<AuthenticatorSettingsRoute> { AuthenticatorSettings(navigator::back) }
+        composable<AuthenticatorSettingsRoute> {
+            AuthenticatorSettings(navigator::back) { navigator.open(LinkTarget(TopLevelDestination.SETTINGS)) }
+        }
     }
 }
 
@@ -169,12 +173,16 @@ private fun CodeDetail(id: String, onBack: (() -> Unit)?, onDeleted: () -> Unit)
 }
 
 @Composable
-private fun AuthenticatorSettings(onBack: () -> Unit) {
+private fun AuthenticatorSettings(onBack: () -> Unit, onSettings: () -> Unit) {
+    val tracker = LocalAnalyticsTracker.current
     val viewModel = koinViewModel<AuthenticatorSettingsViewModel>()
     val state by viewModel.state.collectAsStateWithLifecycle()
     ProtectedWindow()
     TrackedScreen(AnalyticsScreen.AUTHENTICATOR_SETTINGS) {
-        AuthenticatorSettingsScreen(state, onBack, viewModel::setHidesCodes, viewModel::setGroupsByLinkedAccount)
+        AuthenticatorSettingsScreen(state, onBack, viewModel::setHidesCodes, viewModel::setGroupsByLinkedAccount) {
+            tracker?.track(AnalyticsEvent.buttonTap(AnalyticsButton.SETTINGS, AnalyticsScreen.AUTHENTICATOR_SETTINGS))
+            onSettings()
+        }
     }
 }
 
