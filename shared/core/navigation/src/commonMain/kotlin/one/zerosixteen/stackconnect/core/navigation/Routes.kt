@@ -19,12 +19,60 @@ data class AccountsRoute(val reimportAccountId: String? = null) : Route
 
 /** The connection wizard. Without a provider it starts by asking for one. Navigation only stores plain values. */
 @Serializable
-data class ConnectAccountRoute(private val providerName: String? = null) : Route {
-    constructor(provider: ProviderType) : this(provider.raw)
-
+data class ConnectAccountRoute(
+    private val providerName: String? = null,
+    private val sourceName: String = ConnectSource.OTHER.value,
+    private val startName: String = ConnectStart.KIND.name,
+    /** The account to repair. */
+    val reconnectAccountId: String? = null,
+) : Route {
     val provider: ProviderType? get() = providerName?.let(ProviderType::fromRaw)
+    val source: ConnectSource get() = ConnectSource.entries.firstOrNull { it.value == sourceName } ?: ConnectSource.OTHER
+    val start: ConnectStart get() = ConnectStart.entries.firstOrNull { it.name == startName } ?: ConnectStart.KIND
+
+    companion object {
+        /** Starts by asking what to connect. */
+        fun choose(source: ConnectSource) = ConnectAccountRoute(sourceName = source.value)
+
+        fun provider(provider: ProviderType, source: ConnectSource) =
+            ConnectAccountRoute(provider.raw, source.value, ConnectStart.PROVIDER.name)
+
+        /** Only the API keys of App Store Connect: for what an Apple ID session cannot do. */
+        fun appStoreKey(source: ConnectSource) =
+            ConnectAccountRoute(ProviderType.APPLE.raw, source.value, ConnectStart.APP_STORE_KEY.name)
+
+        /** A `.scexport` file of another device. */
+        fun importFile(source: ConnectSource) = ConnectAccountRoute(sourceName = source.value, startName = ConnectStart.IMPORT.name)
+
+        /** Signs in again, takes a new token or imports a new file, whatever the account needs. It keeps its id and data. */
+        fun reconnect(accountId: String, source: ConnectSource) =
+            ConnectAccountRoute(sourceName = source.value, startName = ConnectStart.RECONNECT.name, reconnectAccountId = accountId)
+    }
 }
 
+enum class ConnectStart { KIND, PROVIDER, APP_STORE_KEY, IMPORT, RECONNECT }
+
+/** Where the user opened the wizard. [value] goes to analytics. */
+enum class ConnectSource(val value: String) {
+    ONBOARDING("onboarding"),
+    ACCOUNTS_LIST("accounts_list"),
+    SETTINGS("settings"),
+    HOME("home"),
+    NOW("now"),
+    APP_DETAIL("app_detail"),
+    CODE("code"),
+    PROJECTS("projects"),
+    PUSH_SETTINGS("push_settings"),
+    REVENUE("revenue"),
+    ACCOUNT_STATUS("account_status"),
+    OTHER("other"),
+}
+
+/** The status of an account and everything to manage it. */
+@Serializable
+data class AccountRoute(val accountId: String) : Route
+
+/** Name, role and permissions of an account. */
 @Serializable
 data class AccountSettingsRoute(val accountId: String) : Route
 
