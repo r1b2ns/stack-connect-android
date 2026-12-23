@@ -6,7 +6,9 @@ import one.zerosixteen.stackconnect.core.catalog.text
 import one.zerosixteen.stackconnect.core.catalog.triggerText
 import one.zerosixteen.stackconnect.core.designsystem.component.RunState
 import one.zerosixteen.stackconnect.core.designsystem.component.Stage
+import one.zerosixteen.stackconnect.core.model.CodeHostKind
 import one.zerosixteen.stackconnect.core.model.CodePipelineJobDisplayState
+import one.zerosixteen.stackconnect.core.model.CodePipelineRun
 import one.zerosixteen.stackconnect.core.model.CodePipelineRunProgress
 import one.zerosixteen.stackconnect.core.model.CodePipelineRunSegment
 import one.zerosixteen.stackconnect.core.model.CodePipelineStatus
@@ -46,13 +48,13 @@ internal fun NowCardContent.PipelineRun.runLook(): RunLook {
         stages = progress?.segments.orEmpty().map { Stage(it.title, it.state.runState) },
         progress = progress?.takeIf { it.segments.isNotEmpty() }?.position(),
         current = progress?.current?.words,
-        trigger = trigger(),
+        trigger = run.trigger(repository.host),
     )
 }
 
-private fun NowCardContent.PipelineRun.trigger(): UiText? {
-    val what = run.triggerText(repository.host)
-    val branch = run.branch
+internal fun CodePipelineRun.trigger(host: CodeHostKind): UiText? {
+    val what = triggerText(host)
+    val branch = this.branch
     return when {
         what == null -> branch?.let(UiText::Plain)
         branch == null -> what

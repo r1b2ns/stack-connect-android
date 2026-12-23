@@ -233,6 +233,7 @@ private fun ProjectFact.Reviews.look() = RowLook(
     UiText.of(Res.string.now_project_reviews),
     average?.let { UiText.of(Res.string.now_project_reviews_summary, it.withOneDecimal(), unreplied) }
         ?: UiText.of(Res.string.now_project_reviews_none),
+    value = average?.let { UiText.Plain("${it.withOneDecimal()} ★") },
 )
 
 private fun wholePercent(share: Double): String = NumberFormat.getPercentInstance().format(share)

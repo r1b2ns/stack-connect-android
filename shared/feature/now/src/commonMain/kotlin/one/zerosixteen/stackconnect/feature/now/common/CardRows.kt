@@ -160,18 +160,18 @@ private fun EventRow(look: EventLook, card: NowCard, frame: RowFrame, isNew: Boo
             look.detail?.let { Text(it.asString(), maxLines = 2, overflow = TextOverflow.Ellipsis) }
             look.progress?.let { ProgressLine(it) }
             look.hint?.let { StackStatusLine(it.asString(), StatusTone.WARNING, icon = StackIcons.Lightbulb) }
-            Origin(card, look.note)
+            Origin(card, look.place, look.note)
         }
     },
 ) { TitleLine(look.title.asString(), look.platform, isNew) }
 
 /** `App Store Connect · 5 minutes ago · 2 pushes` */
 @Composable
-private fun Origin(card: NowCard, note: UiText?) {
+private fun Origin(card: NowCard, place: String?, note: UiText?) {
     // Nobody knows since when an account is signed out, and Google Play tells no dates.
     val time = card.date.takeIf { it != Instant.DISTANT_PAST }?.ago(LocalNow.current)
     Text(
-        listOfNotNull(card.source.provider.style.name, time, note?.asString()).joinToString(" · "),
+        listOfNotNull(card.source.provider.style.name, place, time, note?.asString()).joinToString(" · "),
         style = MaterialTheme.typography.bodySmall,
     )
 }
@@ -241,6 +241,14 @@ private fun DeliveryRow(delivery: Delivery, frame: RowFrame, isNew: Boolean) {
                 Text(
                     delivery.stageLine(if (isOver) LocalNow.current else LocalSeconds.current.value).asString(),
                     style = MaterialTheme.typography.bodySmall.tabularNumbers(),
+                )
+                Text(
+                    listOfNotNull(
+                        delivery.run.trigger(delivery.repository.host)?.asString(),
+                        delivery.repository.name,
+                        delivery.endedAt?.ago(LocalNow.current),
+                    ).joinToString(" · "),
+                    style = MaterialTheme.typography.bodySmall,
                 )
             }
         },

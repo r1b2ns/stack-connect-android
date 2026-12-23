@@ -4,7 +4,12 @@ import kotlinx.coroutines.runBlocking
 import one.zerosixteen.stackconnect.core.designsystem.component.PlatformGlyph
 import one.zerosixteen.stackconnect.core.designsystem.component.RunState
 import one.zerosixteen.stackconnect.core.designsystem.theme.StatusTone
+import one.zerosixteen.stackconnect.core.model.CertificateModel
+import one.zerosixteen.stackconnect.core.model.CodeActivityEvent
+import one.zerosixteen.stackconnect.core.model.CodeActivityKind
+import one.zerosixteen.stackconnect.core.model.CodeComment
 import one.zerosixteen.stackconnect.core.model.CodeHostKind
+import one.zerosixteen.stackconnect.core.model.CodePipelineConclusion
 import one.zerosixteen.stackconnect.core.model.CodePipelineJobDisplayState
 import one.zerosixteen.stackconnect.core.model.CodePipelineRun
 import one.zerosixteen.stackconnect.core.model.CodePipelineRunProgress
@@ -144,5 +149,84 @@ class LooksTest {
     @Test
     fun aNumberIsNotAnEvent() {
         assertNull(look(NowCardContent.Metric(NowMetric(NowMetric.Kind.DOWNLOADS, 12.0))))
+    }
+
+    private val repository = CodeRepository(
+        CodeHostKind.GITHUB,
+        "1",
+        "contoso/trailhead",
+        "trailhead",
+        visibility = CodeRepositoryVisibility.PRIVATE,
+    )
+
+    private fun activity(kind: CodeActivityKind, count: Int = 1, commits: Int? = null, ref: String = "main", title: String? = null) = look(
+        NowCardContent.Activity(
+            CodeActivityEvent(
+                "1",
+                kind,
+                actor = "avery",
+                ref = ref,
+                title = title,
+                commitCount = commits,
+                date = Instant.fromEpochSeconds(0),
+            ),
+            repository,
+            count,
+        ),
+    )
+
+    @Test
+    fun severalPushesDoNotSayTheCommitsOfTheLastOne() {
+        assertEquals("avery pushed 3 commits to main", activity(CodeActivityKind.PUSH, commits = 3)?.status.read())
+        val folded = activity(CodeActivityKind.PUSH, count = 2, commits = 3)
+        assertEquals("avery pushed to main", folded?.status.read())
+        assertEquals("2 pushes", folded?.note.read())
+    }
+
+    @Test
+    fun aReleaseSaysItsTagAndItsTitle() {
+        val look = activity(CodeActivityKind.RELEASE, ref = "v2.1", title = "Autumn\nedition")
+        assertEquals("avery published v2.1", look?.status.read())
+        assertEquals("Autumn edition", look?.detail.read())
+    }
+
+    @Test
+    fun aFailedRunSaysWhoStartedIt() {
+        val run = CodePipelineRun(
+            "7",
+            name = "CI",
+            title = "Fix the map",
+            author = "avery",
+            branch = "main",
+            state = CodePipelineState.COMPLETED,
+            conclusion = CodePipelineConclusion.FAILED,
+            rawStatus = "",
+        )
+        assertEquals("Fix the map · avery", look(NowCardContent.PipelineRun(run, repository, "a"))?.detail.read())
+    }
+
+    @Test
+    fun commentsSayTheirRepository() {
+        val comment = CodeComment("1", 12, author = "avery", body = "Looks\ngood", createdAt = Instant.fromEpochSeconds(0))
+        val look = look(NowCardContent.Comments(repository, 12, "Fix the map", listOf(comment)))
+        assertEquals("trailhead", look?.place)
+        assertTrue("Looks good" in look?.detail.read().orEmpty())
+    }
+
+    @Test
+    fun aCertificateSaysHowManyProfilesEndWithItAndWhich() {
+        fun certificate(isExpired: Boolean, days: Int, vararg profiles: String) = look(
+            NowCardContent.CertificateExpiry(
+                CertificateModel("c", "Contoso", "Contoso", "DISTRIBUTION"),
+                Instant.fromEpochSeconds(0),
+                isExpired,
+                days,
+                profiles.toList(),
+            ),
+        )
+        val expired = certificate(isExpired = true, -3, "Trailhead", "Field Notes")
+        assertEquals("Expired 3 days ago · 2 profiles depend on it", expired?.status.read())
+        assertEquals("Trailhead, Field Notes", expired?.detail.read())
+        assertEquals("Expires in 20 days", certificate(isExpired = false, 20)?.status.read())
     }
 }

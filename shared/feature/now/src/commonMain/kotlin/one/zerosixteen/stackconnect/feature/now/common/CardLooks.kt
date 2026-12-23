@@ -102,6 +102,8 @@ internal data class EventLook(
     val hint: UiText? = null,
     /** At the end of the line that says where it comes from. */
     val note: UiText? = null,
+    /** Where it comes from, when the service is not enough. */
+    val place: String? = null,
 )
 
 /** The picture of a card or a row. */
@@ -228,7 +230,7 @@ private fun NowCardContent.PipelineRun.look(): EventLook {
             UiText.of(Res.string.today_pipeline_status, status.text, workflow, branch)
         },
         status.tone,
-        detail = run.title?.ifBlank { null }?.let(UiText::Plain),
+        detail = joinedAll(listOfNotNull(run.title, run.author).filter(String::isNotBlank).map(UiText::Plain)),
     )
 }
 
@@ -256,8 +258,9 @@ private fun NowCardContent.Comments.look(): EventLook {
         UiText.Plain(title?.let { "$number $it" } ?: "${repository.name} $number"),
         UiText.of(Res.string.today_comments_title, newest.author.orSomeone(), number),
         StatusTone.INFO,
-        detail = newest.body.ifBlank { null }?.let { UiText.of(Res.string.now_beta_feedback_comment, it) },
+        detail = newest.body.ifBlank { null }?.let { UiText.of(Res.string.now_beta_feedback_comment, it.onOneLine()) },
         note = comments.size.takeIf { it > 1 }?.let { UiText.of(Res.plurals.today_comments_new_count, it) },
+        place = repository.name,
     )
 }
 
@@ -269,7 +272,7 @@ private fun NowCardContent.Activity.look(): EventLook {
         CodeActivityKind.MERGE -> UiText.of(Res.string.today_activity_merge, actor, request) to StatusTone.MERGED
         CodeActivityKind.PULL_REQUEST_OPENED -> UiText.of(Res.string.today_activity_opened, actor, request) to StatusTone.SUCCESS
         CodeActivityKind.TAG -> UiText.of(Res.string.today_activity_tag, actor, event.ref ?: repository.name) to StatusTone.MERGED
-        CodeActivityKind.RELEASE -> UiText.of(Res.string.today_activity_release, actor, event.title ?: request) to StatusTone.MERGED
+        CodeActivityKind.RELEASE -> UiText.of(Res.string.today_activity_release, actor, event.ref ?: request) to StatusTone.MERGED
         CodeActivityKind.COMMENT -> UiText.of(Res.string.today_comments_title, actor, request) to StatusTone.INFO
         CodeActivityKind.UNKNOWN -> UiText.Plain(request) to StatusTone.NEUTRAL
     }
@@ -278,20 +281,26 @@ private fun NowCardContent.Activity.look(): EventLook {
         UiText.Plain(repository.name),
         text,
         tone,
-        detail = event.title?.takeIf { it.isNotBlank() && event.kind != CodeActivityKind.RELEASE }?.let(UiText::Plain),
+        detail = event.title
+            ?.onOneLine()
+            ?.ifEmpty { null }
+            ?.let(UiText::Plain),
         note = count.takeIf { it > 1 }?.let { UiText.of(Res.plurals.today_activity_pushes, it) },
     )
 }
 
+/** The commits of one push: several folded into a card do not have the same number. */
 private fun NowCardContent.Activity.pushText(actor: Any): UiText {
     val branch = event.ref ?: repository.name
     val commits = event.commitCount
-    return if (commits == null || commits < 2) {
+    return if (commits == null || commits < 2 || count > 1) {
         UiText.of(Res.string.today_activity_push, actor, branch)
     } else {
         UiText.of(Res.string.today_activity_push_commits, actor, commits, branch)
     }
 }
+
+private fun String.onOneLine(): String = lines().map(String::trim).filter(String::isNotEmpty).joinToString(" ")
 
 private fun String?.orSomeone(): Any = this?.ifBlank { null } ?: UiText.of(Res.string.today_activity_someone)
 
@@ -300,17 +309,21 @@ internal fun CodeHostKind.requestNumber(number: Int): String = if (this == CodeH
 
 private fun NowCardContent.CertificateExpiry.look(): EventLook {
     val tone = if (isUrgent) StatusTone.ERROR else StatusTone.WARNING
-    val detail = when {
-        isExpired -> UiText.of(Res.plurals.today_certificate_dependents, profileNames.size)
-        profileNames.isEmpty() -> CertificateTypes.name(certificate.certificateType)
-        else -> UiText.Plain(profileNames.take(MAX_PROFILES).joinToString(", "))
-    }
+    val expiry = expiryText(isExpired, daysLeft)
     return EventLook(
         Lead.Symbol(StackIcons.Key, tone),
         UiText.Plain(certificate.displayName.ifBlank { certificate.name }),
-        expiryText(isExpired, daysLeft),
+        if (profileNames.isEmpty()) {
+            expiry
+        } else {
+            joined(expiry, UiText.of(Res.plurals.today_certificate_dependents, profileNames.size))
+        },
         tone,
-        detail = detail,
+        detail = if (profileNames.isEmpty()) {
+            CertificateTypes.name(certificate.certificateType)
+        } else {
+            UiText.Plain(profileNames.take(MAX_PROFILES).joinToString(", "))
+        },
     )
 }
 
@@ -325,13 +338,11 @@ internal fun expiryText(isExpired: Boolean, daysLeft: Int): UiText = when {
 }
 
 private fun NowCardContent.CrashSpikeFound.look(): EventLook {
-    val baselineRate = 1 - spike.baselineCrashFreeRate
-    val times = if (baselineRate > 0) (1 - spike.crashFreeRate) / baselineRate else null
     val rates = listOf(percent(spike.crashFreeRate), percent(spike.baselineCrashFreeRate))
     return EventLook(
         Lead.Symbol(StackIcons.GppMaybeFilled, StatusTone.ERROR),
         UiText.Plain(projectName),
-        times?.let { UiText.of(Res.string.today_crash_spike_higher, timesText(it), spike.appVersion) }
+        spike.ratio?.let { UiText.of(Res.string.today_crash_spike_higher, timesText(it), spike.appVersion) }
             ?: UiText.of(Res.string.today_crash_spike_started, spike.appVersion),
         StatusTone.ERROR,
         NowPlatform.of(spike.platform)?.glyph,
@@ -341,7 +352,8 @@ private fun NowCardContent.CrashSpikeFound.look(): EventLook {
     )
 }
 
-private fun timesText(times: Double): String = if (times >= WHOLE_TIMES) times.roundToInt().formatted() else times.withOneDecimal()
+private fun timesText(times: Double): String =
+    if ((times * 10).roundToInt() >= WHOLE_TIMES * 10) times.roundToInt().formatted() else times.withOneDecimal()
 
 private const val WHOLE_TIMES = 3
 
@@ -355,7 +367,7 @@ private fun NowCardContent.SignInRequired.look(provider: ProviderType, namesAppl
         else -> Res.string.today_sign_in_expired
     }
     val title = UiText.of(Res.string.today_sign_in_title, accountName)
-    return EventLook(Lead.Service(provider), title, UiText.of(text), StatusTone.WARNING)
+    return EventLook(Lead.Service(provider), title, UiText.of(text), StatusTone.ERROR)
 }
 
 internal val NowPlatform.glyph: PlatformGlyph
