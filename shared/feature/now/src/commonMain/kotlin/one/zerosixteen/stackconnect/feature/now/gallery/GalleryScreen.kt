@@ -15,8 +15,6 @@ import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridItemSpan
 import androidx.compose.foundation.lazy.staggeredgrid.items
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Text
@@ -345,31 +343,29 @@ internal fun TargetPicker(
         )
         return@StackBottomSheet
     }
-    Column(Modifier.verticalScroll(rememberScrollState())) {
-        targets.forEachIndexed { index, target ->
-            val isUsed = target.widgetId != null && !isRemoving
-            StackListRow(
-                target.option.name,
-                subtitle = listOfNotNull(
-                    target.option.accountName,
-                    stringResource(Res.string.now_target_picker_on_now).takeIf { isUsed },
-                ).joinToString(" · ").ifEmpty { null },
-                leading = {
-                    if (target.option.target is NowWidgetTarget.FirebaseProject) {
-                        StackProviderTile(ProviderType.FIREBASE)
-                    } else {
-                        StackIcon(StackIcons.Folder, contentDescription = null)
-                    }
-                },
-                onClick = { onPick(target) },
-                enabled = !isUsed,
-                position = RowPosition(index, targets.size),
-            )
-        }
-        StackSectionFooter(
-            stringResource(if (isRemoving) Res.string.now_target_picker_remove_footer else Res.string.now_target_picker_footer),
+    targets.forEachIndexed { index, target ->
+        val isUsed = target.widgetId != null && !isRemoving
+        StackListRow(
+            target.option.name,
+            subtitle = listOfNotNull(
+                target.option.accountName,
+                stringResource(Res.string.now_target_picker_on_now).takeIf { isUsed },
+            ).joinToString(" · ").ifEmpty { null },
+            leading = {
+                if (target.option.target is NowWidgetTarget.FirebaseProject) {
+                    StackProviderTile(ProviderType.FIREBASE)
+                } else {
+                    StackIcon(StackIcons.Folder, contentDescription = null)
+                }
+            },
+            onClick = { onPick(target) },
+            enabled = !isUsed,
+            position = RowPosition(index, targets.size),
         )
     }
+    StackSectionFooter(
+        stringResource(if (isRemoving) Res.string.now_target_picker_remove_footer else Res.string.now_target_picker_footer),
+    )
 }
 
 @StackScreenPreview

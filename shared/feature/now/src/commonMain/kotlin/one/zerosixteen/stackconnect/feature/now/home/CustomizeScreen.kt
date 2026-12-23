@@ -1,14 +1,11 @@
 package one.zerosixteen.stackconnect.feature.now.home
 
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
@@ -234,20 +231,18 @@ private fun ProjectChooser(kind: HomeWidgetKind, state: CustomizeState, onPick: 
             )
             return@StackBottomSheet
         }
-        Column(Modifier.verticalScroll(rememberScrollState())) {
-            state.projects.groupBy { it.accountId }.values.forEach { projects ->
-                StackSectionHeader(projects.first().accountName)
-                projects.forEachIndexed { index, project ->
-                    val isUsed = state.follows(kind, project)
-                    StackListRow(
-                        project.name,
-                        subtitle = stringResource(Res.string.active).takeIf { isUsed },
-                        leading = { StackProviderTile(ProviderType.FIREBASE) },
-                        onClick = { onPick(project) },
-                        enabled = !isUsed,
-                        position = RowPosition(index, projects.size),
-                    )
-                }
+        state.projects.groupBy { it.accountId }.values.forEach { projects ->
+            StackSectionHeader(projects.first().accountName)
+            projects.forEachIndexed { index, project ->
+                val isUsed = state.follows(kind, project)
+                StackListRow(
+                    project.name,
+                    subtitle = stringResource(Res.string.active).takeIf { isUsed },
+                    leading = { StackProviderTile(ProviderType.FIREBASE) },
+                    onClick = { onPick(project) },
+                    enabled = !isUsed,
+                    position = RowPosition(index, projects.size),
+                )
             }
         }
     }

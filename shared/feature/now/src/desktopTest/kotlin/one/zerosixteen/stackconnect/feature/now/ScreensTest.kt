@@ -158,6 +158,22 @@ class ScreensTest {
         }
 
     @Test
+    fun theProjectOfAWidgetIsChosen() {
+        screen(content = { CustomizeWidgets(navigator) }) {
+            waitFor("Add Realtime users")
+            onNodeWithContentDescription("Add Realtime users").performClick()
+            waitFor("Mosaic Notes")
+            onNodeWithText("Mosaic Notes").performClick()
+            waitFor("Remove Realtime users · Mosaic Notes")
+        }
+        screen(size = TALL, content = { NowGallery("toolbar", navigator) }) {
+            waitFor("Add Realtime")
+            onNodeWithContentDescription("Add Realtime").performClick()
+            waitFor("Mosaic Notes")
+        }
+    }
+
+    @Test
     fun withoutAccountsOneIsAdded() = screen(
         mode = FakeDataMode(isEnabled = true, startsEmpty = true),
         content = { NowRoot(navigator) },
@@ -192,6 +208,7 @@ class ScreensTest {
 
     private companion object {
         val PHONE = Size(412f, 915f)
+        val TALL = Size(412f, 12_000f)
         val WIDE = Size(1280f, 800f)
     }
 }
