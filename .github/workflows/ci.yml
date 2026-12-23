@@ -55,7 +55,9 @@ jobs:
           rustup show active-toolchain
           command -v cargo-ndk || cargo install cargo-ndk --version 4.1.2 --locked
           ./build/publish-kotlin.sh
-          echo "ORG_GRADLE_PROJECT_stackconnect.coreMaven=$PWD/build/maven" >> "$GITHUB_ENV"
+          # Not an ORG_GRADLE_PROJECT_ variable: the sh of Ubuntu, which runs gradlew, drops names with a dot.
+          mkdir -p "${GRADLE_USER_HOME:-$HOME/.gradle}"
+          echo "stackconnect.coreMaven=$PWD/build/maven" >> "${GRADLE_USER_HOME:-$HOME/.gradle}/gradle.properties"
 
       - name: Generated files
         run: |
