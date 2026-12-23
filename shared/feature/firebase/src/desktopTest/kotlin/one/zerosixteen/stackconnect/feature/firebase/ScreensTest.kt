@@ -1,0 +1,171 @@
+package one.zerosixteen.stackconnect.feature.firebase
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.ComposeTimeoutException
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.SkikoComposeUiTest
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.v2.runSkikoComposeUiTest
+import androidx.compose.ui.test.waitUntilAtLeastOneExists
+import androidx.compose.ui.unit.Density
+import androidx.lifecycle.ViewModelStore
+import androidx.lifecycle.ViewModelStoreOwner
+import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.setMain
+import one.zerosixteen.stackconnect.core.designsystem.theme.StackTheme
+import one.zerosixteen.stackconnect.core.fakedata.FakeDataMode
+import one.zerosixteen.stackconnect.core.navigation.LinkTarget
+import one.zerosixteen.stackconnect.core.navigation.Navigator
+import one.zerosixteen.stackconnect.core.navigation.Route
+import one.zerosixteen.stackconnect.feature.firebase.apps.AppDetail
+import one.zerosixteen.stackconnect.feature.firebase.apps.AppListPanes
+import one.zerosixteen.stackconnect.feature.firebase.apps.NewApp
+import one.zerosixteen.stackconnect.feature.firebase.project.ProjectDetail
+import one.zerosixteen.stackconnect.feature.firebase.projects.ProjectListPanes
+import org.koin.compose.KoinIsolatedContext
+import java.util.Locale
+import kotlin.test.BeforeTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+
+/** Every screen draws what the demo has: on a phone, with the largest text and on a wide window. */
+@OptIn(ExperimentalTestApi::class, ExperimentalCoroutinesApi::class)
+class ScreensTest {
+    private class Opened : Navigator {
+        val routes = mutableListOf<Route>()
+        var backs = 0
+
+        override fun open(route: Route) {
+            routes += route
+        }
+
+        override fun back() {
+            backs++
+        }
+
+        override fun open(target: LinkTarget) = Unit
+    }
+
+    private val navigator = Opened()
+
+    @BeforeTest
+    fun speakEnglish() = Locale.setDefault(Locale.US)
+
+    private fun screen(
+        size: Size = PHONE,
+        fontScale: Float = 1f,
+        mode: FakeDataMode = FakeDataMode(isEnabled = true),
+        content: @Composable () -> Unit,
+        block: SkikoComposeUiTest.() -> Unit,
+    ) {
+        Dispatchers.setMain(Dispatchers.Unconfined)
+        val demo = Demo(mode)
+        runBlocking { demo.seed(mode) }
+        try {
+            runSkikoComposeUiTest(size, Density(1f, fontScale)) {
+                val owner = object : ViewModelStoreOwner {
+                    override val viewModelStore = ViewModelStore()
+                }
+                setContent {
+                    KoinIsolatedContext(demo.application) {
+                        CompositionLocalProvider(LocalViewModelStoreOwner provides owner) { StackTheme { content() } }
+                    }
+                }
+                block()
+                owner.viewModelStore.clear()
+            }
+        } finally {
+            demo.close()
+            Dispatchers.resetMain()
+        }
+    }
+
+    /** Says what was on screen when the text never comes: a timeout alone does not. */
+    private fun SkikoComposeUiTest.waitFor(text: String) = try {
+        waitUntilAtLeastOneExists(hasText(text, substring = true), timeoutMillis = 20_000)
+    } catch (timeout: ComposeTimeoutException) {
+        throw AssertionError("\"$text\" is not in ${texts()}", timeout)
+    }
+
+    private fun SkikoComposeUiTest.texts(): List<String> = onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.Text))
+        .fetchSemanticsNodes()
+        .flatMap { node -> node.config[SemanticsProperties.Text].map { it.text } }
+
+    private fun everywhere(shows: String, content: @Composable () -> Unit) {
+        screen(content = content) { waitFor(shows) }
+        screen(fontScale = 2f, content = content) { waitFor(shows) }
+        screen(WIDE, content = content) { waitFor(shows) }
+    }
+
+    @Test
+    fun theProjectsAndTheirApps() {
+        everywhere("mosaic-notes-91c0e") { ProjectListPanes(NORTHWIND, navigator) }
+        everywhere("Remote Config") { ProjectDetail(NORTHWIND, TRAILHEAD, navigator, navigator::back) }
+        everywhere("Trailhead iOS") { AppListPanes(NORTHWIND, TRAILHEAD, navigator) }
+        everywhere("google-services.json") { AppDetail(NORTHWIND, TRAILHEAD, ANDROID_APP, navigator, navigator::back) }
+        everywhere("iPhone, iPad") { NewApp(NORTHWIND, TRAILHEAD, navigator::back) }
+    }
+
+    @Test
+    fun aProjectOpensBesideTheListOnAWideWindow() = screen(WIDE, content = { ProjectListPanes(NORTHWIND, navigator) }) {
+        waitFor("Trailhead")
+        onNodeWithText("Trailhead").performClick()
+        waitFor("trailhead-prod-4f2a1.appspot.example")
+        waitFor("Apps")
+        onNodeWithText("Apps").performClick()
+        assertEquals(FirebaseAppsRoute(NORTHWIND, TRAILHEAD), navigator.routes.single())
+    }
+
+    @Test
+    fun theServicesMoveWithoutDragging() = screen(content = { ProjectDetail(NORTHWIND, TRAILHEAD, navigator, navigator::back) }) {
+        waitFor("Messaging")
+        onNodeWithContentDescription("More options").performClick()
+        onNodeWithText("Edit order").performClick()
+        onNodeWithContentDescription("Move Apps").performClick()
+        onNodeWithText("Move down").performClick()
+        waitForIdle()
+        val top = { text: String -> onNodeWithText(text).fetchSemanticsNode().positionInRoot.y }
+        assertTrue(top("Remote Config") < top("Apps"))
+    }
+
+    @Test
+    fun deletingAnAppIsAskedFirst() = screen(content = { AppDetail(NORTHWIND, TRAILHEAD, ANDROID_APP, navigator, navigator::back) }) {
+        waitFor("google-services.json")
+        onNodeWithText("Delete app").performScrollTo().performClick()
+        waitFor("This action cannot be undone")
+        assertEquals(0, navigator.backs)
+        onNodeWithText("Delete").performClick()
+        waitUntil(timeoutMillis = 20_000) { navigator.backs == 1 }
+    }
+
+    @Test
+    fun aNewAppGoesBackToItsFirstStep() = screen(content = { NewApp(NORTHWIND, TRAILHEAD, navigator::back) }) {
+        waitFor("Next")
+        onNodeWithText("Next").performClick()
+        onNodeWithText("Create").performClick()
+        waitFor("Enter the Bundle ID.")
+        onNodeWithContentDescription("Back").performClick()
+        waitFor("Android phones and tablets")
+        assertEquals(0, navigator.backs)
+    }
+
+    private companion object {
+        val PHONE = Size(420f, 900f)
+        val WIDE = Size(1280f, 900f)
+        const val ANDROID_APP = "1:483920175624:android:3e9d7c1b5a2f4e60"
+    }
+}
