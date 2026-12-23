@@ -281,6 +281,14 @@
         <item quantity="other">%1$s avaliações</item>
     </plurals>
     <!-- Settings and notices -->
+    <plurals name="android_audit_events">
+        <item quantity="one">%1$d evento</item>
+        <item quantity="other">%1$d eventos</item>
+    </plurals>
+    <plurals name="android_audit_events_filtered">
+        <item quantity="one">%1$d evento neste filtro</item>
+        <item quantity="other">%1$d eventos neste filtro</item>
+    </plurals>
     <string name="android_require_screen_lock">Exigir bloqueio de tela</string>
     <string name="android_set_screen_lock_title">Defina um bloqueio de tela primeiro</string>
     <string name="android_set_screen_lock_message">O StackConnect abre com o bloqueio do aparelho: PIN, padrão, senha, impressão digital ou rosto. Defina um nas configurações do aparelho e depois ative esta opção.</string>
@@ -296,14 +304,6 @@
     <string name="android_backup_leave_message">Salve ou compartilhe o arquivo para não perdê-lo. Se você sair agora, ele será descartado.</string>
     <string name="android_leave_without_saving">Sair sem salvar</string>
     <string name="android_open_google_play">Abrir o Google Play</string>
-    <plurals name="android_audit_events">
-        <item quantity="one">%1$d evento</item>
-        <item quantity="other">%1$d eventos</item>
-    </plurals>
-    <plurals name="android_audit_events_filtered">
-        <item quantity="one">%1$d evento neste filtro</item>
-        <item quantity="other">%1$d eventos neste filtro</item>
-    </plurals>
     <string name="android_backup_push_kept">As configurações de push do backup foram guardadas. Os alertas começam quando as notificações push forem configuradas neste celular.</string>
     <string name="android_milliseconds">%1$d ms</string>
     <string name="android_reveal_with_lock">Revelar com o bloqueio de tela</string>
@@ -388,29 +388,19 @@
     <string name="android_platform_catalyst">Mac Catalyst</string>
     <string name="android_discard_wizard_text">O que você escolheu aqui será perdido.</string>
     <string name="android_search_to_filter">Filtrar esta lista</string>
+    <string name="android_live_activities">Atividades ao vivo</string>
+    <string name="android_reports_pin_hint">Toque e segure um relatório e toque em Fixar para mantê-lo aqui.</string>
+    <string name="android_report_hidden">Relatório ocultado</string>
     <string name="android_daily_data">Dados diários</string>
+    <string name="android_weekly_data">Dados semanais</string>
+    <string name="android_monthly_data">Dados mensais</string>
+    <string name="android_report_saved_copy">Não foi possível carregar o relatório. Esta é a cópia salva em %1$s.</string>
+    <string name="android_report_chart_summary">%1$s de %2$s a %3$s, %4$s no total</string>
     <string name="android_files_not_deleted">Não foi possível excluir alguns arquivos</string>
     <string name="android_files_not_prepared">Não foi possível preparar os arquivos</string>
-    <string name="android_live_activities">Atividades ao vivo</string>
-    <string name="android_monthly_data">Dados mensais</string>
-    <string name="android_report_chart_summary">%1$s de %2$s a %3$s, %4$s no total</string>
-    <string name="android_report_hidden">Relatório ocultado</string>
-    <string name="android_report_saved_copy">Não foi possível carregar o relatório. Esta é a cópia salva em %1$s.</string>
     <string name="android_reports_enabled">Relatórios solicitados</string>
-    <string name="android_reports_pin_hint">Toque e segure um relatório e toque em Fixar para mantê-lo aqui.</string>
     <string name="android_size_kb">%1$s KB</string>
     <string name="android_size_mb">%1$s MB</string>
-    <string name="android_weekly_data">Dados semanais</string>
-    <!-- Now -->
-    <string name="android_now_edit_hint">Arraste a alça para reordenar ou toque nela para mover um passo</string>
-    <string name="android_now_reorder_label">Reordenar %1$s</string>
-    <string name="android_now_widgets_intro">Cada prévia usa os seus dados. Adicionar coloca um widget no Now e Remover o retira. Para reordená-los, escolha Editar widgets.</string>
-    <string name="android_now_description_pull_requests">Pull e merge requests abertos, os mais novos primeiro, com os que esperam a sua revisão marcados.</string>
-    <string name="android_now_run_strip">Últimas execuções: %1$d com sucesso, %2$d com falha</string>
-    <string name="android_now_minutes_chart">Usuários em cada um dos últimos 30 minutos, %1$s agora</string>
-    <string name="android_now_syncing">Sincronizando %1$d de %2$d</string>
-    <string name="android_now_crash">Falha</string>
-    <!-- End of Now -->
 
     <!-- Push -->
     <string name="android_push_device_not_verified">O StackConnect não conseguiu verificar este aparelho com o Google Play. Tente de novo em instantes. Se continuar falhando, reinicie o aparelho.</string>
@@ -433,4 +423,15 @@
         <item quantity="other">%1$s — %2$d novas avaliações</item>
     </plurals>
     <!-- End of push -->
+
+    <!-- Now -->
+    <string name="android_now_edit_hint">Arraste a alça para reordenar ou toque nela para mover um passo</string>
+    <string name="android_now_reorder_label">Reordenar %1$s</string>
+    <string name="android_now_widgets_intro">Cada prévia usa os seus dados. Adicionar coloca um widget no Now e Remover o retira. Para reordená-los, escolha Editar widgets.</string>
+    <string name="android_now_description_pull_requests">Pull e merge requests abertos, os mais novos primeiro, com os que esperam a sua revisão marcados.</string>
+    <string name="android_now_run_strip">Últimas execuções: %1$d com sucesso, %2$d com falha</string>
+    <string name="android_now_minutes_chart">Usuários em cada um dos últimos 30 minutos, %1$s agora</string>
+    <string name="android_now_syncing">Sincronizando %1$d de %2$d</string>
+    <string name="android_now_crash">Falha</string>
+    <!-- End of Now -->
 </resources>
