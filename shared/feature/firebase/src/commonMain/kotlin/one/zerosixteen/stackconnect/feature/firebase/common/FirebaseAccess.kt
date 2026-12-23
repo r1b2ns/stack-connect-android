@@ -34,6 +34,7 @@ import one.zerosixteen.stackconnect.core.resources.the_google_analytics_data_api
 import one.zerosixteen.stackconnect.core.resources.the_google_sign_in_for_expired_or_was_803f
 import one.zerosixteen.stackconnect.core.resources.this_account_doesnt_have_access_to
 import one.zerosixteen.stackconnect.core.resources.this_account_doesnt_have_access_to_cloud
+import one.zerosixteen.stackconnect.core.resources.this_account_doesnt_have_access_to_the
 import one.zerosixteen.stackconnect.core.resources.this_feature_is_temporarily_unavailable
 import one.zerosixteen.stackconnect.core.resources.your_google_sign_in_expired_or_was_16fd
 import one.zerosixteen.stackconnect.core.secrets.SecretKeys
@@ -167,6 +168,18 @@ class FirebaseAccess(
             link = ConsoleLink.iam(projectId),
             email = caller.email,
             request = AccessRequest(kind, projectId, caller.email),
+        )
+    }
+
+    /** The project lets the account in, the Google Analytics property linked to it does not. */
+    suspend fun missingProperty(accountId: String, error: AppError.Forbidden, projectId: String): FirebaseFailure {
+        val email = caller(accountId).email
+        return FirebaseFailure.Refused(
+            UiText.of(Res.string.this_account_doesnt_have_access_to_the),
+            error.errorCategory,
+            link = ConsoleLink.googleAnalytics,
+            email = email,
+            request = AccessRequest(AccessRequest.Kind.ANALYTICS_PROPERTY, projectId, email),
         )
     }
 

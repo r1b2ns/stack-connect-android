@@ -62,7 +62,7 @@ abstract class FirebaseViewModel(
         }
     }
 
-    protected suspend fun explain(error: AppError): FirebaseFailure = access.explain(accountId, error, area, projectId)
+    protected open suspend fun explain(error: AppError): FirebaseFailure = access.explain(accountId, error, area, projectId)
 
     /** Reads again what the screen shows, after an access was given. */
     protected open fun onAccessGranted() = Unit

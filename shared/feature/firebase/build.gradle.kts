@@ -10,6 +10,8 @@ kotlin {
             implementation(projects.shared.core.catalog)
             implementation(projects.shared.core.database)
             implementation(projects.shared.core.flags)
+            // The dashboard leaves its numbers there for the Now tab and the widgets.
+            implementation(projects.shared.core.now)
             implementation(projects.shared.core.preferences)
             implementation(projects.shared.core.providers)
             implementation(projects.shared.core.rustcore)
