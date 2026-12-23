@@ -1,6 +1,7 @@
 package one.zerosixteen.stackconnect.feature.shell
 
 import app.cash.turbine.test
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -9,6 +10,7 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import one.zerosixteen.stackconnect.core.analytics.AnalyticsEvent
+import one.zerosixteen.stackconnect.core.analytics.AnalyticsResult
 import one.zerosixteen.stackconnect.core.analytics.AnalyticsTracker
 import one.zerosixteen.stackconnect.core.analytics.UserPropertySetter
 import one.zerosixteen.stackconnect.core.analytics.analytics
@@ -34,13 +36,14 @@ class ShellViewModelTest {
     private val preferences = FakePreferenceStore()
     private val connectivity = FakeConnectivity()
     private val analytics = RecordingAnalytics()
+    private val syncs = List(2) { CompletableDeferred<Boolean>() }.toCollection(ArrayDeque())
 
     private fun viewModel(): ShellViewModel {
         val flags = object : FeatureFlags {
             override val changes = MutableStateFlow(FlagSnapshot(emptyMap()))
         }
         val links = LinkInbox(LinkResolver(FakeLinkLookup(), flags, FixedClock()), analytics, MutableStateFlow(false))
-        return ShellViewModel(preferences, connectivity, links, analytics, analytics)
+        return ShellViewModel(preferences, connectivity, links, analytics, analytics) { syncs.removeFirst().await() }
     }
 
     @BeforeTest
@@ -75,6 +78,20 @@ class ShellViewModelTest {
             event(AnalyticsAction.FIND, "source" to "menu_command"),
         )
         assertEquals(expected, analytics.events)
+    }
+
+    @Test
+    fun aRefreshRunsOnceAtATimeAndSaysHowItEnded() {
+        val viewModel = viewModel()
+        val (first, second) = syncs.toList()
+        repeat(3) { viewModel.onEvent(ShellEvent.RefreshAsked) }
+        first.complete(true)
+        viewModel.onEvent(ShellEvent.RefreshAsked)
+        second.complete(false)
+
+        fun event(result: AnalyticsResult) =
+            AnalyticsEvent.action(AnalyticsAction.REFRESH, result, null, mapOf("source" to "menu_command".analytics))
+        assertEquals(listOf(event(AnalyticsResult.SUCCESS), event(AnalyticsResult.FAILURE)), analytics.events)
     }
 
     @Test

@@ -2,11 +2,14 @@ package one.zerosixteen.stackconnect.feature.shell
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 import one.zerosixteen.stackconnect.core.analytics.AnalyticsEvent
+import one.zerosixteen.stackconnect.core.analytics.AnalyticsResult
 import one.zerosixteen.stackconnect.core.analytics.AnalyticsTracker
 import one.zerosixteen.stackconnect.core.analytics.UserPropertySetter
 import one.zerosixteen.stackconnect.core.analytics.analytics
@@ -31,15 +34,19 @@ sealed interface ShellEvent {
 
     data object FindUsed : ShellEvent
 
+    data object RefreshAsked : ShellEvent
+
     data class LayoutChanged(val isCompact: Boolean) : ShellEvent
 }
 
+/** @param syncAll syncs every account and says whether all of them worked. */
 class ShellViewModel(
     preferences: PreferenceStore,
     connectivity: Connectivity,
     private val links: LinkInbox,
     private val analytics: AnalyticsTracker,
     private val userProperties: UserPropertySetter,
+    private val syncAll: suspend () -> Boolean,
 ) : ViewModel() {
     val state: StateFlow<ShellUiState> = combine(
         preferences.observe(PreferenceKeys.usesDynamicColor),
@@ -48,13 +55,25 @@ class ShellViewModel(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(KEEP_MILLIS), ShellUiState())
 
     private var layout: AnalyticsUILayout? = null
+    private var refresh: Job? = null
 
     suspend fun nextLink(): LinkTarget = links.next()
 
     fun onEvent(event: ShellEvent) = when (event) {
         is ShellEvent.TabChanged -> track(AnalyticsAction.NAVIGATE, event.isCommand, event.tab)
         ShellEvent.FindUsed -> track(AnalyticsAction.FIND, isCommand = true)
+        ShellEvent.RefreshAsked -> refresh()
         is ShellEvent.LayoutChanged -> setLayout(if (event.isCompact) AnalyticsUILayout.COMPACT else AnalyticsUILayout.REGULAR)
+    }
+
+    /** A key that is held down asks many times. */
+    private fun refresh() {
+        if (refresh?.isActive == true) return
+        refresh = viewModelScope.launch {
+            val result = if (syncAll()) AnalyticsResult.SUCCESS else AnalyticsResult.FAILURE
+            val details = mapOf(AnalyticsParameterKey.SOURCE to AnalyticsNavigationOrigin.MENU_COMMAND.value.analytics)
+            analytics.track(AnalyticsEvent.action(AnalyticsAction.REFRESH, result, screen = null, details = details))
+        }
     }
 
     private fun setLayout(value: AnalyticsUILayout) {

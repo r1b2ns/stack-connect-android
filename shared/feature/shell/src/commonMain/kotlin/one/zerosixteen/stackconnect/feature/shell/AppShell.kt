@@ -126,6 +126,11 @@ internal fun AppShell(
                         shortcuts.find().also { if (it) onEvent(ShellEvent.FindUsed) }
                     }
 
+                    ShellCommand.Refresh -> {
+                        onEvent(ShellEvent.RefreshAsked)
+                        true
+                    }
+
                     is ShellCommand.Go -> {
                         select(command.tab, isCommand = true)
                         true
