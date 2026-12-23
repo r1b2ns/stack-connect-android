@@ -10,6 +10,7 @@ import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.longOrNull
 import one.zerosixteen.stackconnect.core.resources.Res
 import one.zerosixteen.stackconnect.core.resources.UiText
+import one.zerosixteen.stackconnect.core.resources.android_audit_handed
 import one.zerosixteen.stackconnect.core.resources.copied
 import one.zerosixteen.stackconnect.core.resources.export
 import one.zerosixteen.stackconnect.core.resources.face_id
@@ -19,6 +20,7 @@ import one.zerosixteen.stackconnect.core.resources.nothing_left_this_device
 import one.zerosixteen.stackconnect.core.resources.read
 import one.zerosixteen.stackconnect.core.resources.shared
 import one.zerosixteen.stackconnect.core.resources.with_token
+import org.jetbrains.compose.resources.StringResource
 import java.security.MessageDigest
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
@@ -85,6 +87,9 @@ data class AuditExport(
     val byteCount: Long,
 )
 
+/** What the app told a library of Google about its use, or about a problem. */
+data class AuditTelemetry(val library: String, val name: String, val values: Map<String, String>, val purpose: StringResource)
+
 /** Masks what the app sent and received and keeps it in the [store]. */
 class AuditRecorder(
     private val store: AuditStore,
@@ -124,6 +129,33 @@ class AuditRecorder(
         store.append(
             localEvent(AuditEventKind.EXPORT, "EXPORT", host, export.subject, UiText.of(status)).copy(bytesSent = export.byteCount),
         )
+    }
+
+    /** Google's libraries talk to their servers on their own, in part from another process: this is what they were told. */
+    fun recordTelemetry(record: AuditTelemetry) {
+        val body = JsonObject(record.values.mapValues { JsonPrimitive(it.value) }).toString()
+        scope.launch {
+            store.append(
+                localEvent(
+                    AuditEventKind.TELEMETRY,
+                    "LOG",
+                    UiText.Plain(record.library),
+                    record.name,
+                    UiText.of(Res.string.android_audit_handed),
+                ).copy(
+                    category = AuditCategory.TELEMETRY,
+                    purpose = texts(UiText.of(record.purpose)),
+                    bytesSent = body.encodeToByteArray().size.toLong(),
+                    requestBody = AuditBody(
+                        AuditBodyContent.TEXT,
+                        body,
+                        body.encodeToByteArray().size.toLong(),
+                        "application/json",
+                        format = AuditBodyFormat.JSON,
+                    ),
+                ),
+            )
+        }
     }
 
     /** At start and once a day. */

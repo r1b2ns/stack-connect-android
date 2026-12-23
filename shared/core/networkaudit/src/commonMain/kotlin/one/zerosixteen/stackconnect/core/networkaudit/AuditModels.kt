@@ -44,6 +44,10 @@ enum class AuditEventKind(val rawValue: String) {
 
     @SerialName("export")
     EXPORT("export"),
+
+    /** Given to a library that sends it by itself: what goes on the network, and when, is not known. */
+    @SerialName("telemetry")
+    TELEMETRY("telemetry"),
 }
 
 @Serializable
