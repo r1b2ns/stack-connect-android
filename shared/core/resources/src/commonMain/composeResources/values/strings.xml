@@ -4110,7 +4110,7 @@
     <string name="rate_at_which_users_opt_in_to_share">Rate at which users opt in to share their app analytics data.</string>
     <string name="ratings">ratings</string>
     <string name="ratings_and_reviews">Ratings and reviews</string>
-    <string name="ratings_reviews">Ratings &amp; reviews</string>
+    <string name="ratings_reviews">Ratings and reviews</string>
     <string name="ratings_summary">Ratings summary</string>
     <string name="re_import_file">Re-import file</string>
     <string name="reactivate">Reactivate</string>
