@@ -65,7 +65,10 @@ internal class TipCard(
         preferences.observe(PreferenceKeys.tipJarHasRetiredCard),
         jar.hasTipped,
         sync.map { it.lastRun?.run { mode == SyncMode.FULL && hasSucceeded } == true },
-    ) { launches, isRetired, hasTipped, hasSynced -> launches >= MIN_LAUNCHES && !isReviewLaunch(launches) && !isRetired && !hasTipped && hasSynced }
+    ) { launches, isRetired, hasTipped, hasSynced ->
+        launches >= MIN_LAUNCHES && !isReviewLaunch(launches) &&
+            !isRetired && !hasTipped && hasSynced
+    }
 
     private val isWelcome: Flow<Boolean> = combine(entitlement, flags.changes) { push, values ->
         push.isKnownToBeAbsent && !values.isEnabled(FeatureFlag.SUPPORT_SHEETS)

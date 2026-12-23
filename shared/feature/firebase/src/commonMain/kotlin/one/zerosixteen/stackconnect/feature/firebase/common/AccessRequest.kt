@@ -45,7 +45,10 @@ data class AccessRequest(val kind: Kind, val projectId: String, val email: Strin
 
     /** What the analytics learns when it is sent, and nothing of the project. */
     val details: Map<String, AnalyticsValue>
-        get() = mapOf(AnalyticsParameterKey.KIND to ProviderType.FIREBASE.raw.analytics, AnalyticsParameterKey.PERMISSION to kind.raw.analytics)
+        get() = mapOf(
+            AnalyticsParameterKey.KIND to ProviderType.FIREBASE.raw.analytics,
+            AnalyticsParameterKey.PERMISSION to kind.raw.analytics,
+        )
 }
 
 internal class SharedText(val text: String, val subject: String)
