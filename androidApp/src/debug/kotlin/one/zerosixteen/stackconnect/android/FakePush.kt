@@ -15,7 +15,6 @@ import one.zerosixteen.stackconnect.core.fakedata.push.FakePushService
 import one.zerosixteen.stackconnect.core.push.OfThisDevice
 import one.zerosixteen.stackconnect.core.push.PushTokens
 import one.zerosixteen.stackconnect.core.push.RelayAccess
-import one.zerosixteen.stackconnect.core.push.entitlement.PushStore
 import one.zerosixteen.stackconnect.core.push.hooks.PushHookStore
 import one.zerosixteen.stackconnect.core.push.messages.PushInbox
 import org.koin.core.component.KoinComponent
@@ -40,7 +39,6 @@ val fakePushModule: Module = module {
         if (isDemo) RelayAccess(get<FakePushService>().takeIf { it.isAvailable }, FAKE_PUSH_ADDRESS) else get(OfThisDevice)
     }
     single<PushTokens> { if (isDemo) get<FakePushService>() else get(OfThisDevice) }
-    single<PushStore> { if (isDemo) get<FakePushService>() else get(OfThisDevice) }
 }
 
 private val Scope.isDemo: Boolean get() = get<LaunchOptions>().fakeData.isEnabled
