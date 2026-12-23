@@ -6,11 +6,13 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.add
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Badge
@@ -47,6 +49,7 @@ import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTag
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -54,6 +57,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import one.zerosixteen.stackconnect.core.designsystem.icon.StackIcon
 import one.zerosixteen.stackconnect.core.designsystem.icon.generated.StackIcons
+import one.zerosixteen.stackconnect.core.designsystem.theme.Sizes
 import one.zerosixteen.stackconnect.core.designsystem.theme.Spacing
 import one.zerosixteen.stackconnect.core.designsystem.theme.isLargeText
 import one.zerosixteen.stackconnect.core.designsystem.theme.screenMargin
@@ -225,6 +229,8 @@ private fun badgeText(count: Int): String = if (count > MAX_BADGE) "$MAX_BADGE+"
 
 private const val MAX_BADGE = 99
 
+internal const val BADGE_TAG = "badge"
+
 @Composable
 private fun BarActions(actions: List<StackAction>, menu: List<List<StackAction>>) {
     actions.forEach { action ->
@@ -235,7 +241,13 @@ private fun BarActions(actions: List<StackAction>, menu: List<List<StackAction>>
             if (action.badgeCount == 0) {
                 button()
             } else {
-                BadgedBox(badge = { Badge(Modifier.clearAndSetSemantics { }) { Text(badgeText(action.badgeCount)) } }) { button() }
+                Box(contentAlignment = Alignment.Center) {
+                    button()
+                    // The badge belongs to the icon. On the target around it, it would leave the bar at large text.
+                    BadgedBox({ Badge(Modifier.clearAndSetSemantics { testTag = BADGE_TAG }) { Text(badgeText(action.badgeCount)) } }) {
+                        Spacer(Modifier.size(Sizes.icon))
+                    }
+                }
             }
         }
     }

@@ -49,6 +49,7 @@ import androidx.compose.ui.unit.height
 import androidx.compose.ui.unit.width
 import one.zerosixteen.stackconnect.core.designsystem.chart.ChartSeries
 import one.zerosixteen.stackconnect.core.designsystem.chart.StackBarChart
+import one.zerosixteen.stackconnect.core.designsystem.component.BADGE_TAG
 import one.zerosixteen.stackconnect.core.designsystem.component.LocalRowContainer
 import one.zerosixteen.stackconnect.core.designsystem.component.RowPosition
 import one.zerosixteen.stackconnect.core.designsystem.component.StackAction
@@ -136,6 +137,23 @@ class ComponentAccessibilityTest {
         }
         assertTrue(locks[0].left >= names[0].right)
         assertTrue(locks[1].top >= names[1].bottom)
+    }
+
+    @Test
+    fun theCountOnAnIconStaysInTheBarAtLargeText() = stackUiTest {
+        setContent {
+            CompositionLocalProvider(LocalDensity provides Density(1f, 2f)) {
+                StackTheme {
+                    StackTopAppBar(
+                        "Trailhead",
+                        actions = listOf(StackAction("Notifications", StackIcons.Add, badgeCount = 3) {}),
+                    )
+                }
+            }
+        }
+        val icon = onNodeWithContentDescription("Notifications", substring = true, useUnmergedTree = true).getUnclippedBoundsInRoot()
+        val count = onNodeWithTag(BADGE_TAG, useUnmergedTree = true).getUnclippedBoundsInRoot()
+        assertTrue(count.top >= 0.dp && count.left < icon.right, "$count $icon")
     }
 
     @Test
