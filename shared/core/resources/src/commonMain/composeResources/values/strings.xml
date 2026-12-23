@@ -3377,7 +3377,7 @@
     <string name="now_target_picker_empty_projects">Your projects show here once you create one.</string>
     <string name="now_target_picker_empty_title">No projects yet</string>
     <string name="now_target_picker_footer">The widget shows this project. Add the widget again to follow another one.</string>
-    <string name="now_target_picker_on_now">On now</string>
+    <string name="now_target_picker_on_now">On Now</string>
     <string name="now_target_picker_remove_footer">The widget that shows this project leaves Now.</string>
     <string name="now_target_picker_remove_title">Remove which widget?</string>
     <string name="now_target_picker_title">Choose a project</string>
