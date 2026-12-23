@@ -10,10 +10,13 @@ import androidx.compose.ui.test.ComposeTimeoutException
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SkikoComposeUiTest
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -291,6 +294,26 @@ class ScreensTest {
         onNodeWithText("version *").performTextInput("3.3.0")
         onNodeWithText("Run on main").performClick()
         waitFor("queued")
+    }
+
+    @Test
+    fun aWideWindowShowsTheJobBesideTheRun() = screen(
+        WIDE,
+        content = { WithFirstRun(gitHub) { Run(gitHub, it, null, navigator, navigator::back) } },
+    ) {
+        waitFor("Restart all")
+        // A selected row, not one that opens and closes.
+        onAllNodes(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "Collapsed")).assertCountEquals(0)
+        val jobs = onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.Selected))
+        jobs.onFirst().performClick().assertIsSelected()
+    }
+
+    @Test
+    fun theTagARunListIsAboutIsSpoken() = screen(content = {
+        RunPanes(gitHub, RunScope(CodeRef("v3.2.0", CodeRefKind.TAG)), onlyFailed = false, navigator)
+    }) {
+        waitFor("Runs")
+        onNodeWithContentDescription("Tag v3.2.0").assertExists()
     }
 
     @Test

@@ -4,11 +4,16 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -25,6 +30,8 @@ import kotlinx.coroutines.job
 import one.zerosixteen.stackconnect.core.catalog.asElapsed
 import one.zerosixteen.stackconnect.core.catalog.runState
 import one.zerosixteen.stackconnect.core.catalog.text
+import one.zerosixteen.stackconnect.core.designsystem.adaptive.WidthClass
+import one.zerosixteen.stackconnect.core.designsystem.adaptive.currentWidthClass
 import one.zerosixteen.stackconnect.core.designsystem.component.ButtonEmphasis
 import one.zerosixteen.stackconnect.core.designsystem.component.RowPosition
 import one.zerosixteen.stackconnect.core.designsystem.component.StackAction
@@ -32,6 +39,7 @@ import one.zerosixteen.stackconnect.core.designsystem.component.StackButton
 import one.zerosixteen.stackconnect.core.designsystem.component.StackListRow
 import one.zerosixteen.stackconnect.core.designsystem.component.StackLoading
 import one.zerosixteen.stackconnect.core.designsystem.component.StackMessageCard
+import one.zerosixteen.stackconnect.core.designsystem.component.StackNothingSelected
 import one.zerosixteen.stackconnect.core.designsystem.component.StackPlaceholderRow
 import one.zerosixteen.stackconnect.core.designsystem.component.StackPullToRefresh
 import one.zerosixteen.stackconnect.core.designsystem.component.StackRunLabel
@@ -111,6 +119,8 @@ internal class RunActions(
 
 @Composable
 internal fun RunScreen(state: RunState, isWriting: Boolean, actions: RunActions, snackbar: StackSnackbarState) {
+    // The open job at the side when there is room; beside the list only on the widest windows.
+    val showsJobBeside = currentWidthClass() >= if (actions.onBack == null) WidthClass.EXTRA_LARGE else WidthClass.EXPANDED
     StackScaffold(
         topBar = { scroll ->
             val openLabel = stringResource(Res.string.open_on_9e23, state.host.displayName)
@@ -122,24 +132,53 @@ internal fun RunScreen(state: RunState, isWriting: Boolean, actions: RunActions,
             )
         },
         snackbar = snackbar,
+        fillsWidth = showsJobBeside,
     ) { padding ->
         PartContent(state.run, actions.onRetry, actions.onUpdateToken, padding) { run ->
             val now = rememberNow(run.isLive)
             StackPullToRefresh(state.isRefreshing, actions.onRefresh) {
-                LazyColumn(Modifier.fillMaxSize(), contentPadding = padding.withExtra(bottom = Spacing.xl)) {
-                    item(key = "header") { Header(run, state) }
-                    state.run.problem?.let { problem ->
-                        item(key = "problem") { ProblemRow(problem, Modifier.padding(horizontal = screenMargin()), actions.onRetry) }
+                Row {
+                    LazyColumn(Modifier.weight(1f).fillMaxHeight(), contentPadding = padding.withExtra(bottom = Spacing.xl)) {
+                        item(key = "header") { Header(run, state) }
+                        state.run.problem?.let { problem ->
+                            item(key = "problem") { ProblemRow(problem, Modifier.padding(horizontal = screenMargin()), actions.onRetry) }
+                        }
+                        item(key = "deployments") { Deployments(state, isWriting, actions.onAsk) }
+                        item(key = "actions") { Actions(run, isWriting, actions.onAsk) }
+                        item(key = "facts") { Facts(run, state.host, now, actions) }
+                        jobs(state, now, isWriting, actions, showsJobBeside)
                     }
-                    item(key = "deployments") { Deployments(state, isWriting, actions.onAsk) }
-                    item(key = "actions") { Actions(run, isWriting, actions.onAsk) }
-                    item(key = "facts") { Facts(run, state.host, now, actions) }
-                    jobs(state, now, isWriting, actions)
+                    if (showsJobBeside) JobPane(state, isWriting, actions, padding, Modifier.weight(1f))
                 }
             }
         }
     }
     state.question?.let { RunQuestionDialog(state, it, actions.onConfirm, actions.onDismiss) }
+}
+
+/** The steps and the log of the open job, beside the jobs. */
+@Composable
+private fun JobPane(state: RunState, isWriting: Boolean, actions: RunActions, padding: PaddingValues, modifier: Modifier) {
+    val job = state.jobs.value
+        ?.stages
+        ?.flatMap { it.jobs }
+        ?.find { it.job.id == state.openJobId }
+    if (job == null) {
+        // Nothing to choose from while the jobs load or when there are none.
+        if (state.jobs.value
+                ?.stages
+                ?.isEmpty() == false
+        ) {
+            StackNothingSelected(modifier.padding(padding))
+        } else {
+            Spacer(modifier)
+        }
+        return
+    }
+    Column(modifier.fillMaxHeight().verticalScroll(rememberScrollState()).padding(padding)) {
+        StackSectionHeader(job.job.name)
+        OpenJob(job, state, isWriting, actions)
+    }
 }
 
 /** The time, every second while something is running. */
@@ -275,7 +314,7 @@ private fun Facts(run: CodePipelineRun, host: CodeHostKind, now: Instant, action
     }
 }
 
-private fun LazyListScope.jobs(state: RunState, now: Instant, isWriting: Boolean, actions: RunActions) {
+private fun LazyListScope.jobs(state: RunState, now: Instant, isWriting: Boolean, actions: RunActions, isJobBeside: Boolean) {
     val overview = state.jobs.value
     val margin = @Composable { Modifier.padding(horizontal = screenMargin()) }
     if (overview == null || overview.stages.isEmpty()) {
@@ -300,8 +339,8 @@ private fun LazyListScope.jobs(state: RunState, now: Instant, isWriting: Boolean
         stackGroup(stage.jobs, key = { "job ${it.job.id}" }) { job, position ->
             Column {
                 val isOpen = state.openJobId == job.job.id
-                JobRow(job, state.host, isOpen, now, position) { actions.onToggleJob(job.job) }
-                AnimatedVisibility(isOpen) { OpenJob(job, state, isWriting, actions) }
+                JobRow(job, state.host, isOpen, now, position, isJobBeside) { actions.onToggleJob(job.job) }
+                AnimatedVisibility(isOpen && !isJobBeside) { OpenJob(job, state, isWriting, actions) }
             }
         }
     }

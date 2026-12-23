@@ -62,16 +62,29 @@ import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Instant
 
 @Composable
-internal fun JobRow(job: CodeRunJob, host: CodeHostKind, isOpen: Boolean, now: Instant, position: RowPosition, onToggle: () -> Unit) {
+internal fun JobRow(
+    job: CodeRunJob,
+    host: CodeHostKind,
+    isOpen: Boolean,
+    now: Instant,
+    position: RowPosition,
+    /** It opens in the pane at the side, not under the row. */
+    isBeside: Boolean,
+    onToggle: () -> Unit,
+) {
     val hasRun = job.job.startedAt != null
     val time = job.job.startedAt?.let { start -> ((job.job.finishedAt ?: now) - start).asElapsed() }
     val spoken = stringResource(if (isOpen) Res.string.expanded else Res.string.collapsed)
     StackRow(
-        Modifier.semantics { stateDescription = spoken },
-        RowAction.Click(onClick = onToggle),
+        if (isBeside) Modifier else Modifier.semantics { stateDescription = spoken },
+        RowAction.Click(isOpen.takeIf { isBeside }, onToggle),
         position,
         leading = { StackRunIcon(job.state.drawn, label = null) },
-        trailing = { StackIcon(if (isOpen) StackIcons.ExpandLess else StackIcons.ExpandMore, contentDescription = null) },
+        trailing = if (isBeside) {
+            null
+        } else {
+            { StackIcon(if (isOpen) StackIcons.ExpandLess else StackIcons.ExpandMore, contentDescription = null) }
+        },
         supporting = { Text(listOfNotNull(job.state.words(host), time).joinToString(" · ")) },
     ) {
         Text(

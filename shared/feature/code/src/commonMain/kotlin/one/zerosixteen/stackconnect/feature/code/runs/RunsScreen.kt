@@ -62,6 +62,7 @@ import one.zerosixteen.stackconnect.core.resources.code_runs_filter_running
 import one.zerosixteen.stackconnect.core.resources.code_runs_load_more
 import one.zerosixteen.stackconnect.core.resources.code_runs_scope_branch
 import one.zerosixteen.stackconnect.core.resources.code_runs_scope_commit
+import one.zerosixteen.stackconnect.core.resources.code_tags_tag
 import one.zerosixteen.stackconnect.core.resources.code_write_run_button
 import one.zerosixteen.stackconnect.core.resources.open_on_9e23
 import one.zerosixteen.stackconnect.feature.code.browsing.reference
@@ -147,11 +148,11 @@ private fun Scope(scope: RunScope) = FlowRow(
     verticalArrangement = Arrangement.spacedBy(Spacing.xs),
 ) {
     scope.reference?.let { reference ->
-        // There is no other word for a tag here: its icon says it.
-        val spoken = stringResource(Res.string.code_runs_scope_branch, reference.name)
+        // Only the icon tells a tag from a branch.
+        val spoken = stringResource(if (reference.isTag) Res.string.code_tags_tag else Res.string.code_runs_scope_branch, reference.name)
         StackTag(
             reference.name,
-            if (reference.isTag) Modifier else Modifier.clearAndSetSemantics { contentDescription = spoken },
+            Modifier.clearAndSetSemantics { contentDescription = spoken },
             icon = if (reference.isTag) StackIcons.Sell else StackIcons.GitBranch,
         )
     }
