@@ -159,6 +159,9 @@ internal class CodePullState(var summary: CodePullRequest, var detail: CodePullR
     val reviewers = mutableListOf<CodeReviewer>()
     val threads = mutableListOf<CodeReviewThread>()
     val runs = mutableListOf<CodePipelineRun>()
+
+    /** What is left of a merge the host took and has not finished; the next look at the pull request finishes it. */
+    var pendingMerge: (() -> Unit)? = null
 }
 
 internal val CodePipelineStatus.isOver: Boolean get() = this != CodePipelineStatus.QUEUED && this != CodePipelineStatus.RUNNING

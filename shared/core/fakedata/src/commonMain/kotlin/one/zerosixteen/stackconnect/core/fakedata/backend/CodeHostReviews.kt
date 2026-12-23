@@ -22,6 +22,7 @@ import io.github.r1b2ns.stackcore.CodeIssuePage
 import io.github.r1b2ns.stackcore.CodeIssueState
 import io.github.r1b2ns.stackcore.CodeLabel
 import io.github.r1b2ns.stackcore.CodeMergeBlock
+import io.github.r1b2ns.stackcore.CodeMergeMethod
 import io.github.r1b2ns.stackcore.CodeMergeOptions
 import io.github.r1b2ns.stackcore.CodeMergeability
 import io.github.r1b2ns.stackcore.CodePipelineRun
@@ -64,7 +65,13 @@ internal class FakeCodePullRequests(private val store: FakeStore<CodeHostState>,
     }
 
     override suspend fun detail(repository: CodeHostRepository, number: Long, viewer: CodeHostUser?): CodePullRequestDetail =
-        on(repository) { pullRequest(number).detail }
+        on(repository) {
+            pullRequest(number).run {
+                pendingMerge?.invoke()
+                pendingMerge = null
+                detail
+            }
+        }
 
     override suspend fun changedFiles(repository: CodeHostRepository, pullRequest: CodePullRequestDetail, cursor: String?): CodeFileChangePage =
         on(repository) { CodeFileChangePage(pullRequest(pullRequest.number).files.toList(), null) }
@@ -183,6 +190,7 @@ internal class FakeCodePullRequests(private val store: FakeStore<CodeHostState>,
     override suspend fun addComment(repository: CodeHostRepository, pullRequest: CodePullRequestDetail, body: String): CodeReviewComment =
         change(repository, pullRequest) { state, pull -> addThread(state, pull, CodeReviewThreadKind.GENERAL, null, body).comments.single() }
 
+    /** In the demo GitLab answers that it still works on it, and rebasing on GitHub goes to the merge queue. */
     override suspend fun merge(repository: CodeHostRepository, pullRequest: CodePullRequestDetail, options: CodeMergeOptions) =
         change(repository, pullRequest) { state, pull ->
             val detail = pull.detail
@@ -190,20 +198,31 @@ internal class FakeCodePullRequests(private val store: FakeStore<CodeHostState>,
             if (options.expectedHeadSha != null && options.expectedHeadSha != detail.headSha) throw CodeHostException.HeadChanged()
             val isStopped = CodeMergeBlock.NotOpen in blocks || CodeMergeBlock.Draft in blocks || CodeMergeBlock.Conflicts in blocks
             if (isStopped || (blocks.isNotEmpty() && !options.bypassRules)) throw CodeHostException.Rejected("Pull Request is not mergeable")
-            val now = store.nowMs
-            pull.summary = pull.summary.copy(closure = CodePullRequestClosure.MERGED, closedAtMs = now)
-            pull.detail =
-                detail.copy(state = CodePullRequestState.MERGED, mergeability = CodeMergeability(listOf(CodeMergeBlock.NotOpen), isUnknown = false))
-            val title = options.title?.ifBlank { null } ?: "${detail.title} (#${detail.number})"
-            val commit = CodeCommit("${detail.headSha.orEmpty().take(8)}${now.toString(16)}".padEnd(40, '0'), title, user.login, now, repository.webUrl)
-            state.commits[detail.targetBranch] = listOf(commit) + state.commits[detail.targetBranch].orEmpty()
-            state.branches.replaceAll {
-                if (it.name != detail.targetBranch) it else it.copy(commitSha = commit.sha, lastCommitTitle = title, lastCommitAtMs = now, lastCommitAuthor = user.login)
+            if (host == CodeHostKind.GIT_LAB) {
+                if (pull.pendingMerge == null) pull.pendingMerge = { finishMerge(state, pull, options) }
+                throw CodeHostException.MergeStillProcessing()
             }
-            if (options.deleteSourceBranch) state.branches.removeAll { it.name == detail.sourceBranch && !it.isDefault }
-            state.events +=
-                CodeActivityEvent("m$now", CodeActivityKind.MERGE, user.login, detail.targetBranch, detail.title, detail.number, now, detail.webUrl, null)
+            if (host == CodeHostKind.GIT_HUB && options.method == CodeMergeMethod.REBASE) throw CodeHostException.MergeQueued()
+            finishMerge(state, pull, options)
         }
+
+    private fun CodeHostState.finishMerge(state: CodeRepositoryState, pull: CodePullState, options: CodeMergeOptions) {
+        val repository = state.record
+        val detail = pull.detail
+        val now = store.nowMs
+        pull.summary = pull.summary.copy(closure = CodePullRequestClosure.MERGED, closedAtMs = now)
+        pull.detail =
+            detail.copy(state = CodePullRequestState.MERGED, mergeability = CodeMergeability(listOf(CodeMergeBlock.NotOpen), isUnknown = false))
+        val title = options.title?.ifBlank { null } ?: "${detail.title} (#${detail.number})"
+        val commit = CodeCommit("${detail.headSha.orEmpty().take(8)}${now.toString(16)}".padEnd(40, '0'), title, user.login, now, repository.webUrl)
+        state.commits[detail.targetBranch] = listOf(commit) + state.commits[detail.targetBranch].orEmpty()
+        state.branches.replaceAll {
+            if (it.name != detail.targetBranch) it else it.copy(commitSha = commit.sha, lastCommitTitle = title, lastCommitAtMs = now, lastCommitAuthor = user.login)
+        }
+        if (options.deleteSourceBranch) state.branches.removeAll { it.name == detail.sourceBranch && !it.isDefault }
+        state.events +=
+            CodeActivityEvent("m$now", CodeActivityKind.MERGE, user.login, detail.targetBranch, detail.title, detail.number, now, detail.webUrl, null)
+    }
 
     override fun close() = Unit
 }

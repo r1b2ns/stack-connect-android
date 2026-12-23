@@ -22,7 +22,9 @@ import io.github.r1b2ns.stackcore.CodeMergeMethod
 import io.github.r1b2ns.stackcore.CodeMergeability
 import io.github.r1b2ns.stackcore.CodePendingDeployment
 import io.github.r1b2ns.stackcore.CodePipelineJob
+import io.github.r1b2ns.stackcore.CodePipelineJobHold
 import io.github.r1b2ns.stackcore.CodePipelineRun
+import io.github.r1b2ns.stackcore.CodePipelineStatus
 import io.github.r1b2ns.stackcore.CodePipelineStep
 import io.github.r1b2ns.stackcore.CodePullRequest
 import io.github.r1b2ns.stackcore.CodePullRequestClosure
@@ -230,6 +232,7 @@ internal class CodeRepositoryContent(
         if (host == CodeHostKind.GIT_HUB) {
             runs.firstOrNull { !it.status.isOver }?.let { pending[it.id] = listOf(CodePendingDeployment(PRODUCTION, "production", true)) }
         }
+        if (host == CodeHostKind.GIT_LAB) addManualJobs()
         if (host == CodeHostKind.AZURE_DEV_OPS) return
         releases += tags.mapIndexed { index, tag ->
             val isPrerelease = "beta" in tag.name
@@ -251,6 +254,27 @@ internal class CodeRepositoryContent(
                 webUrl = "$web/releases/tag/${tag.name}",
             )
         }
+    }
+
+    /** A run that passed can still have jobs somebody has to start. One also needs an approval. */
+    private fun CodeRepositoryState.addManualJobs() {
+        val run = runs.firstOrNull { it.status == CodePipelineStatus.SUCCEEDED } ?: return
+
+        fun manual(name: String) = defaultJob(run).copy(
+            id = "${run.id}-$name",
+            name = name,
+            stage = "deploy",
+            status = CodePipelineStatus.QUEUED,
+            rawStatus = "manual",
+            startedAtMs = null,
+            finishedAtMs = null,
+            steps = emptyList(),
+            allowsFailure = true,
+            hold = CodePipelineJobHold.MANUAL_APPROVAL,
+        )
+        val production = manual("deploy_production")
+        jobs[run.id] = jobs[run.id].orEmpty() + production + manual("notify_testers")
+        missingApprovals[production.id] = 1u
     }
 
     private fun defaultJob(run: CodePipelineRun) = CodePipelineJob(
@@ -278,6 +302,7 @@ internal class CodeRepositoryContent(
             val summary = seeded.toCore().copy(headSha = headOf(seeded.number))
             val blocks = when {
                 seeded.isDraft -> listOf(CodeMergeBlock.Draft)
+                path.endsWith("ledger-pocket") -> listOf(CodeMergeBlock.Conflicts, CodeMergeBlock.ChecksFailing)
                 index == 1 -> listOf(CodeMergeBlock.ChecksPending, CodeMergeBlock.ApprovalsMissing(1u))
                 else -> emptyList()
             }
@@ -364,6 +389,9 @@ internal class CodeRepositoryContent(
             val written = comment(stored.id, stored.author.orEmpty(), stored.body, stored.createdAt.toEpochMilliseconds())
             thread(stored.id, kind, place, written).copy(canReply = place != null || host != CodeHostKind.GIT_HUB)
         }
+        val removed = CodeReviewLinePosition(files.first().path, null, 3u, null, CodeReviewLineSide.OLD)
+        threads += thread("line-2", CodeReviewThreadKind.LINE, removed, comment("lc-2", other, "Clearing everything was too much.", at + HOUR_MS))
+            .copy(isResolved = if (host == CodeHostKind.GIT_HUB) null else true, isOutdated = true)
         threads.sortBy { it.comments.first().createdAtMs }
         runs += seededRuns.filter { it.branch == detail.sourceBranch }.map { it.toCore() }.ifEmpty {
             seededRuns.takeLast(1).map { it.toCore().copy(id = "${it.id}-pr${detail.number}", branch = detail.sourceBranch, commitSha = detail.headSha) }
