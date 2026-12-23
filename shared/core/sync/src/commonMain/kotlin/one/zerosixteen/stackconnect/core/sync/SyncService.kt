@@ -133,7 +133,7 @@ class SyncService(private val dependencies: SyncDependencies, private val scope:
         val accounts = try {
             accountsToSync(request.mode)
         } catch (error: SQLiteException) {
-            log.e(error) { "The accounts could not be read" }
+            log.e { "The accounts could not be read: ${error::class.simpleName}" }
             val lastRun = SyncState.LastRun(
                 request.mode,
                 error = AppError.Storage(error),
@@ -239,7 +239,8 @@ class SyncService(private val dependencies: SyncDependencies, private val scope:
     } catch (cancellation: CancellationException) {
         throw cancellation
     } catch (error: Exception) {
-        log.e(error) { "The step $phase failed" }
+        // The class only: a message can hold an address or a part of an answer.
+        log.e { "The step $phase failed: ${error::class.simpleName}" }
     }
 
     private suspend fun notify(changes: SyncChange) = with(dependencies.notifications) {
@@ -268,10 +269,10 @@ class SyncService(private val dependencies: SyncDependencies, private val scope:
         } catch (cancellation: CancellationException) {
             // A timeout inside the account's work is its failure; the end of this coroutine is not.
             currentCoroutineContext().ensureActive()
-            log.w(cancellation) { "An account of ${account.providerType.raw} stopped by itself" }
+            log.w { "An account of ${account.providerType.raw} stopped by itself: ${cancellation::class.simpleName}" }
             SyncChange.failed(account.id)
         } catch (error: Exception) {
-            log.e(error) { "An account of ${account.providerType.raw} failed" }
+            log.e { "An account of ${account.providerType.raw} failed: ${error::class.simpleName}" }
             SyncChange.failed(account.id)
         }
     }
