@@ -11,9 +11,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalUriHandler
+import kotlinx.coroutines.launch
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsButton
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsErrorPresentation
 import one.zerosixteen.stackconnect.core.appstoreui.rememberReport
@@ -24,6 +27,7 @@ import one.zerosixteen.stackconnect.core.designsystem.component.ButtonEmphasis
 import one.zerosixteen.stackconnect.core.designsystem.component.RowAction
 import one.zerosixteen.stackconnect.core.designsystem.component.RowPosition
 import one.zerosixteen.stackconnect.core.designsystem.component.StackAction
+import one.zerosixteen.stackconnect.core.designsystem.component.StackActionBar
 import one.zerosixteen.stackconnect.core.designsystem.component.StackButton
 import one.zerosixteen.stackconnect.core.designsystem.component.StackEmptyState
 import one.zerosixteen.stackconnect.core.designsystem.component.StackErrorState
@@ -33,6 +37,7 @@ import one.zerosixteen.stackconnect.core.designsystem.component.StackMessageCard
 import one.zerosixteen.stackconnect.core.designsystem.component.StackMoreButton
 import one.zerosixteen.stackconnect.core.designsystem.component.StackProgressBar
 import one.zerosixteen.stackconnect.core.designsystem.component.StackRow
+import one.zerosixteen.stackconnect.core.designsystem.component.StackSnackbarState
 import one.zerosixteen.stackconnect.core.designsystem.icon.generated.StackIcons
 import one.zerosixteen.stackconnect.core.designsystem.theme.Spacing
 import one.zerosixteen.stackconnect.core.designsystem.theme.StatusTone
@@ -44,10 +49,13 @@ import one.zerosixteen.stackconnect.core.providers.AccountIssue
 import one.zerosixteen.stackconnect.core.resources.Res
 import one.zerosixteen.stackconnect.core.resources.UiText
 import one.zerosixteen.stackconnect.core.resources.android_more_options
+import one.zerosixteen.stackconnect.core.resources.android_play_no_app_opens_it
 import one.zerosixteen.stackconnect.core.resources.asString
+import one.zerosixteen.stackconnect.core.resources.discard
 import one.zerosixteen.stackconnect.core.resources.permission_denied
 import one.zerosixteen.stackconnect.core.resources.re_import_file
 import one.zerosixteen.stackconnect.core.resources.reconnect_account
+import one.zerosixteen.stackconnect.core.resources.save
 import one.zerosixteen.stackconnect.core.resources.sign_in_again
 import org.jetbrains.compose.resources.stringResource
 
@@ -125,6 +133,15 @@ internal fun InlineFailure(
 internal fun DeniedState(denial: UiText, modifier: Modifier = Modifier) =
     StackEmptyState(stringResource(Res.string.permission_denied), modifier, denial.asString(), StackIcons.Lock)
 
+/** Opens a page outside the app, or says that nothing can. */
+@Composable
+internal fun rememberPageOpener(snackbar: StackSnackbarState): (String) -> Unit {
+    val browser = LocalUriHandler.current
+    val scope = rememberCoroutineScope()
+    val failed = stringResource(Res.string.android_play_no_app_opens_it)
+    return { address -> if (runCatching { browser.openUri(address) }.isFailure) scope.launch { snackbar.show(failed) } }
+}
+
 /** The bar and the words of a rollout. The words carry the value: the bar only shows it. */
 @Composable
 internal fun RolloutProgress(release: GooglePlayReleaseModel, modifier: Modifier = Modifier) {
@@ -134,6 +151,19 @@ internal fun RolloutProgress(release: GooglePlayReleaseModel, modifier: Modifier
         StackProgressBar(fraction.toFloat(), Modifier.fillMaxWidth(), tone)
         rolloutText(release)?.let { Text(it.asString()) }
     }
+}
+
+/** Shows instead of the other actions while something was edited. */
+@Composable
+internal fun EditBar(onDiscard: () -> Unit, onSave: () -> Unit, isSaving: Boolean = false) = StackActionBar {
+    StackButton(
+        stringResource(Res.string.discard),
+        onDiscard,
+        Modifier.weight(1f),
+        emphasis = ButtonEmphasis.OUTLINED,
+        enabled = !isSaving,
+    )
+    StackButton(stringResource(Res.string.save), onSave, Modifier.weight(1f), isBusy = isSaving)
 }
 
 /** A row with the same actions behind its menu button and a long press. */

@@ -12,6 +12,7 @@ import one.zerosixteen.stackconnect.core.common.Outcome
 import one.zerosixteen.stackconnect.core.model.AccountModel
 import one.zerosixteen.stackconnect.core.providers.errors.PlayOperation
 import one.zerosixteen.stackconnect.core.providers.errors.PlayUsersCall
+import one.zerosixteen.stackconnect.core.resources.UiText
 
 /** A screen of one Google Play account. */
 abstract class PlayViewModel(
@@ -29,6 +30,9 @@ abstract class PlayViewModel(
 
     protected suspend fun explain(error: AppError, operation: PlayOperation, call: PlayUsersCall? = null): PlayFailure =
         access.explain(access.accounts.find(accountId), error, operation, call)
+
+    /** What a dialog above the screen did, once it is closed. */
+    fun announce(text: UiText) = tell(text)
 
     protected fun trackToggle(action: AnalyticsAction, isOn: Boolean) =
         track(action, Outcome.Success(Unit), mapOf(AnalyticsParameterKey.ENABLED to isOn.analytics))

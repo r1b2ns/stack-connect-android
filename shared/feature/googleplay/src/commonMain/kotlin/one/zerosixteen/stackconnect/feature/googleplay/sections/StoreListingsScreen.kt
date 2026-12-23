@@ -14,9 +14,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -24,7 +22,6 @@ import io.ktor.client.request.header
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.launch
 import one.zerosixteen.stackconnect.core.analytics.AnalyticsEvent
 import one.zerosixteen.stackconnect.core.analytics.AnalyticsTracker
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsButton
@@ -63,7 +60,6 @@ import one.zerosixteen.stackconnect.core.designsystem.theme.StackScreenPreview
 import one.zerosixteen.stackconnect.core.model.GooglePlayStoreListingModel
 import one.zerosixteen.stackconnect.core.navigation.Navigator
 import one.zerosixteen.stackconnect.core.resources.Res
-import one.zerosixteen.stackconnect.core.resources.android_play_no_app_opens_it
 import one.zerosixteen.stackconnect.core.resources.default_text
 import one.zerosixteen.stackconnect.core.resources.full_description
 import one.zerosixteen.stackconnect.core.resources.language
@@ -81,6 +77,7 @@ import one.zerosixteen.stackconnect.core.resources.this_app_has_no_store_listing
 import one.zerosixteen.stackconnect.core.resources.title
 import one.zerosixteen.stackconnect.core.sync.data.PlayAppRepository
 import one.zerosixteen.stackconnect.feature.googleplay.StoreListingRoute
+import one.zerosixteen.stackconnect.feature.googleplay.common.rememberPageOpener
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
@@ -226,10 +223,7 @@ private fun ListingItem(row: ListingRow, onOpen: () -> Unit, position: RowPositi
 internal fun ListingDetail(row: ListingRow?, onTap: (AnalyticsButton) -> Unit, onBack: (() -> Unit)?) =
     TrackedScreen(AnalyticsScreen.GOOGLE_PLAY_STORE_LISTING_DETAIL) {
         val copy = rememberCopy()
-        val browser = LocalUriHandler.current
         val snackbar = rememberStackSnackbarState()
-        val scope = rememberCoroutineScope()
-        val noApp = stringResource(Res.string.android_play_no_app_opens_it)
         StackScaffold(
             topBar = { StackTopAppBar(row?.name.orEmpty(), onBack = onBack, scrollBehavior = it) },
             snackbar = snackbar,
@@ -240,9 +234,7 @@ internal fun ListingDetail(row: ListingRow?, onTap: (AnalyticsButton) -> Unit, o
                 ListingTexts(
                     row,
                     padding,
-                    onOpen = { address ->
-                        if (runCatching { browser.openUri(address) }.isFailure) scope.launch { snackbar.show(noApp) }
-                    },
+                    onOpen = rememberPageOpener(snackbar),
                     onCopy = {
                         onTap(AnalyticsButton.COPY)
                         copy(it)
