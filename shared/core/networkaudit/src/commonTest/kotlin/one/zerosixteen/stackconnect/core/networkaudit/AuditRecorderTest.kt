@@ -8,6 +8,8 @@ import io.github.r1b2ns.stackcore.NetworkAuditProvider
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
 import one.zerosixteen.stackconnect.core.resources.UiText
+import one.zerosixteen.stackconnect.core.secrets.SecretRead
+import one.zerosixteen.stackconnect.core.secrets.SecretStore
 import one.zerosixteen.stackconnect.core.testing.FakePreferenceStore
 import one.zerosixteen.stackconnect.core.testing.FakeSecretStore
 import one.zerosixteen.stackconnect.core.testing.FixedClock
@@ -98,7 +100,7 @@ class AuditRecorderTest {
         recorder.save(exchange())
         val sealed = assertNotNull(store.only().sealedSecrets)
 
-        secrets.unreadable = one.zerosixteen.stackconnect.core.secrets.SecretRead.Reason.LOCKED
+        secrets.unreadable = SecretRead.Reason.LOCKED
         assertNull(vault.seal(mapOf("a" to "b")))
         secrets.unreadable = null
 
@@ -109,25 +111,26 @@ class AuditRecorderTest {
     }
 
     @Test
-    fun theRelayLeavesNoTrace() = runTest {
+    fun theRelayIsNotRecorded() = runTest {
         val store = store()
-        recorder(store).save(
-            exchange(
-                url = "https://relay.example.com/v1/hooks/123/secret-id",
-                requestBody = """{"url":"https://x","deviceSecret":"hidden-one","name":"kept"}""",
-            ),
-        )
+        val recorder = recorder(store)
+        listOf("https://relay.example.com/v1/hooks/123", "https://RELAY.example.com:443/v1/devices").forEach { url ->
+            recorder.save(exchange(url = url, requestBody = """{"deviceSecret":"hidden"}"""))
+        }
 
-        val event = store.only()
-        assertEquals(AuditRelayMasker.LABEL, event.host)
-        assertEquals("/v1/hooks/…", event.path)
-        assertNull(event.url)
-        assertNull(event.sealedSecrets)
-        assertNull(event.credential)
-        assertEquals(AuditCategory.CODE, event.category)
-        val disk = everythingOnDisk()
-        listOf("relay.example.com", "hidden-one", "secret-id", "secret-value").forEach { assertFalse(it in disk, it) }
-        assertTrue("kept" in disk)
+        assertEquals(0, store.stats().eventCount)
+        assertEquals("", everythingOnDisk())
+    }
+
+    @Test
+    fun aKeyThatIsLostIsMadeAgain() = runTest {
+        val damaged = object : SecretStore by secrets {
+            override suspend fun read(key: String) = SecretRead.Unreadable(SecretRead.Reason.LOST)
+        }
+
+        val sealed = assertNotNull(AuditSecretVault(damaged).seal(mapOf("a" to "b")))
+
+        assertEquals(mapOf("a" to "b"), vault.open(sealed))
     }
 
     @Test

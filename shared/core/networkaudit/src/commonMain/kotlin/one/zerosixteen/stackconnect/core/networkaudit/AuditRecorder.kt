@@ -168,27 +168,28 @@ class AuditRecorder(
     }
 
     internal suspend fun save(exchange: AuditExchange, annotations: AuditAnnotations = AuditAnnotations()) {
+        // The push service is private infrastructure: not even its answers are kept.
+        if (relay.isRelay(AuditUrl.of(exchange.url).host)) return
         store.append(event(exchange, annotations))
     }
 
     @Suppress("LongMethod", "CyclomaticComplexMethod")
     private suspend fun event(exchange: AuditExchange, annotations: AuditAnnotations): AuditEvent {
         val url = AuditUrl.of(exchange.url)
-        val isRelay = relay.isRelay(url.host)
-        val catalog = if (isRelay) AuditHostCatalog.relay else AuditHostCatalog.entry(url.host, url.path)
+        val catalog = AuditHostCatalog.entry(url.host, url.path)
         val category = annotations.category ?: catalog.category
         rememberTokenExpiry(exchange)
         val requestHeaders = exchange.requestHeaders.map { (name, value) -> AuditSecretMasker.maskHeader(name, value) }
         val responseHeaders = exchange.responseHeaders.map { (name, value) -> AuditSecretMasker.maskHeader(name, value) }
         val bodies = BodyRules(
             recordsBodies = settings.recordsFullBodiesNow(),
-            secretFields = annotations.extraSecretFields + if (isRelay) AuditRelayMasker.bodyFields else emptySet(),
+            secretFields = annotations.extraSecretFields,
             // The core hands its bodies over already decoded.
             isEncoded = exchange.source == AuditSource.APP,
             relay = relay,
         )
-        // The app's own telemetry and its relay: these secrets are not the user's, nobody can reveal them.
-        val keepsSecrets = !isRelay && category != AuditCategory.TELEMETRY
+        // The app's own telemetry: these secrets are not the user's, nobody can reveal them.
+        val keepsSecrets = category != AuditCategory.TELEMETRY
         val event = AuditEvent(
             id = UUID.randomUUID().toString().uppercase(),
             kind = AuditEventKind.HTTP,
@@ -197,9 +198,9 @@ class AuditRecorder(
             date = exchange.startedAt,
             durationMillis = exchange.durationMillis,
             method = exchange.method.uppercase(),
-            url = if (isRelay) null else relay.maskUrls(AuditSecretMasker.maskUrl(exchange.url)),
-            host = if (isRelay) AuditRelayMasker.LABEL else url.host,
-            path = if (isRelay) AuditRelayMasker.redactedPath(url.path) else relay.maskUrls(AuditSecretMasker.maskedPathAndQuery(url)),
+            url = relay.maskUrls(AuditSecretMasker.maskUrl(exchange.url)),
+            host = url.host,
+            path = relay.maskUrls(AuditSecretMasker.maskedPathAndQuery(url)),
             statusCode = exchange.statusCode,
             errorDescription = exchange.errorDescription?.let { relay.maskUrls(AuditSecretMasker.maskFreeText(it)) },
             bytesSent = exchange.requestBodyLength,
@@ -210,8 +211,8 @@ class AuditRecorder(
             origin = exchange.origin?.let { texts(it) },
             purpose = texts(exchange.purpose ?: UiText.of(catalog.purpose)),
             accountName = exchange.accountName ?: annotations.coreAccountId?.let { accounts.nameOf(it) },
-            requestHeaders = requestHeaders.map { if (keepsSecrets) it else it.withoutPreview(isRelay) },
-            responseHeaders = responseHeaders.map { if (keepsSecrets) it else it.withoutPreview(isRelay) },
+            requestHeaders = requestHeaders.map { if (keepsSecrets) it else it.withoutPreview() },
+            responseHeaders = responseHeaders.map { if (keepsSecrets) it else it.withoutPreview() },
             requestBody = bodies.body(
                 exchange.requestBody,
                 exchange.requestBodyLength,
@@ -311,13 +312,12 @@ class AuditRecorder(
     }
 }
 
-/** [hidesAll] for the relay; telemetry still shows the scheme and the cookie names. */
-private fun AuditHeader.withoutPreview(hidesAll: Boolean): AuditHeader {
+/** Only the scheme and the names of the cookies. */
+private fun AuditHeader.withoutPreview(): AuditHeader {
     val preview = maskedPreview
     val scheme = AuditSecretMasker.splitScheme(value)?.first
     return when {
         !isSecret || preview == null -> this
-        hidesAll -> copy(maskedPreview = null)
         scheme != null -> copy(maskedPreview = "$scheme ${AuditSecretMasker.PREVIEW_DOTS}")
         "=" in preview -> this
         else -> copy(maskedPreview = AuditSecretMasker.PREVIEW_DOTS)

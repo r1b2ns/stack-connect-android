@@ -21,14 +21,11 @@ import one.zerosixteen.stackconnect.core.resources.public_app_store_lookup_ratin
 import one.zerosixteen.stackconnect.core.resources.remote_config_of_your_firebase_projects
 import one.zerosixteen.stackconnect.core.resources.remote_configuration_turns_app_features
 import one.zerosixteen.stackconnect.core.resources.stackconnect_analytics_screens_visited
-import one.zerosixteen.stackconnect.core.resources.stackconnect_push_service_shows_your_ci
 import org.jetbrains.compose.resources.StringResource
 
 /** Who is behind a host and why the app talks to it. */
 object AuditHostCatalog {
     data class Entry(val category: AuditCategory, val purpose: StringResource)
-
-    val relay = Entry(AuditCategory.CODE, Res.string.stackconnect_push_service_shows_your_ci)
 
     private val gitHub = Entry(AuditCategory.CODE, Res.string.github_api_your_repositories_actions)
     private val gitLab = Entry(AuditCategory.CODE, Res.string.gitlab_api_your_projects_pipelines_and)

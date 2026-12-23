@@ -59,7 +59,7 @@ class AuditAppIdentity(
     }
 }
 
-/** The push relay is private infrastructure: no address, no URL and no secret of it is ever stored. */
+/** The push relay is private infrastructure: its requests are not recorded, and its address is hidden in the others. */
 class AuditRelayMasker(relayUrl: String?) {
     private val host = relayUrl
         ?.let {
@@ -78,14 +78,6 @@ class AuditRelayMasker(relayUrl: String?) {
     fun maskUrls(text: String): String = pattern?.replace(text, Regex.escapeReplacement(PLACEHOLDER)) ?: text
 
     companion object {
-        const val LABEL = "StackConnect push service"
         const val PLACEHOLDER = "[StackConnect push service]"
-        val bodyFields: Set<String> =
-            setOf("url", "secret", "devicesecret", "token", "pushtostarttoken", "alerttoken", "reviewpushtostarttoken")
-
-        fun redactedPath(path: String): String {
-            val segments = path.split('/').filter { it.isNotEmpty() }
-            return "/" + segments.take(2).joinToString("/") + if (segments.size > 2) "/…" else ""
-        }
     }
 }

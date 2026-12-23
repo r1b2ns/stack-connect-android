@@ -54,8 +54,13 @@ class AuditSecretVault(private val secrets: SecretStore) {
 
             is SecretRead.Missing -> if (createIfMissing) create() else null
 
-            // A locked store must not get a second key: the events of the first one would become unreadable.
-            is SecretRead.Unreadable -> null
+            is SecretRead.Unreadable -> when (read.reason) {
+                // A locked store must not get a second key: the events of the first one would become unreadable.
+                SecretRead.Reason.LOCKED -> null
+
+                // They already are.
+                SecretRead.Reason.LOST -> if (createIfMissing) create() else null
+            }
         }
     }
 
@@ -64,7 +69,7 @@ class AuditSecretVault(private val secrets: SecretStore) {
         secrets.write(SecretKeys.NETWORK_AUDIT_SECRETS_KEY, Base64.encode(bytes))
         SecretKeySpec(bytes, "AES")
     } catch (error: AppError.Storage) {
-        StackLog.tag("NetworkAudit").w(error) { "The key of the audit secrets could not be saved" }
+        StackLog.tag("NetworkAudit").w { "The key of the audit secrets could not be saved: ${error.cause?.let { it::class.simpleName }}" }
         null
     }
 
