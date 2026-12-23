@@ -1,8 +1,12 @@
 package one.zerosixteen.stackconnect.feature.appstore
 
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
 import one.zerosixteen.stackconnect.core.model.AppPlatform
 import one.zerosixteen.stackconnect.core.model.ProviderType
+import one.zerosixteen.stackconnect.core.providers.AccountIssue
+import one.zerosixteen.stackconnect.core.sync.data.AccountAttention
+import one.zerosixteen.stackconnect.feature.appstore.common.AccountHealth
 import one.zerosixteen.stackconnect.feature.appstore.list.AppListViewModel
 import one.zerosixteen.stackconnect.feature.appstore.list.HiddenAppsViewModel
 import org.koin.core.parameter.parametersOf
@@ -21,6 +25,17 @@ class AppListViewModelTest {
         assertEquals(listOf(AppPlatform.IOS, AppPlatform.MAC_OS), ledger.lines.map { it.platform })
         assertTrue(state.canViewUsers)
         assertNull(state.issue)
+    }
+
+    /** The user is not asked to sign in while the app does it. */
+    @Test
+    fun anAccountTheAppSignsInAgainIsReconnecting() = demoTest {
+        val attention = object : AccountAttention {
+            override val accountIds = flowOf(emptySet<String>())
+            override val issues = flowOf(mapOf(STUDIO to AccountIssue.RECONNECTING))
+        }
+        assertEquals(AccountIssue.RECONNECTING, AccountHealth(koin.get(), koin.get(), koin.get(), attention).observe(STUDIO).first())
+        assertNull(AccountHealth(koin.get(), koin.get(), koin.get(), attention = null).observe(STUDIO).first())
     }
 
     @Test

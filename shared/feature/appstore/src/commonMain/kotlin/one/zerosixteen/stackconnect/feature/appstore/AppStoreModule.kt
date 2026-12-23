@@ -46,7 +46,7 @@ import org.koin.dsl.module
 val appStoreModule: Module = module {
     includes(appStoreUiModule)
     single { AppStoreEntry() } bind FeatureEntry::class
-    single { AccountHealth(get(), get(), get()) }
+    single { AccountHealth(get(), get(), get(), getOrNull()) }
     single { ReviewChecklistLoader(get(), get()) }
     single { InformationDependencies(get(), get()) }
     single { SubmissionResults() }

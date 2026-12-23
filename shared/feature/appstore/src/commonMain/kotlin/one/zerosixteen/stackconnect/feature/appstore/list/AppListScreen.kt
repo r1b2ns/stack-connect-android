@@ -78,6 +78,7 @@ import one.zerosixteen.stackconnect.core.resources.pin_item_action_unpin
 import one.zerosixteen.stackconnect.core.resources.pin_item_section_pinned
 import one.zerosixteen.stackconnect.core.resources.quick_actions
 import one.zerosixteen.stackconnect.core.resources.re_import_file
+import one.zerosixteen.stackconnect.core.resources.reconnect_account
 import one.zerosixteen.stackconnect.core.resources.refresh
 import one.zerosixteen.stackconnect.core.resources.search_by_name_or_bundle_id
 import one.zerosixteen.stackconnect.core.resources.sign_in_again
@@ -198,6 +199,7 @@ private fun IssueCard(issue: AccountIssue, onReconnect: () -> Unit) {
     val action = when (issue) {
         AccountIssue.SIGN_IN_EXPIRED -> stringResource(Res.string.sign_in_again)
         AccountIssue.SHARE_EXPIRED -> stringResource(Res.string.re_import_file)
+        AccountIssue.MISSING_CREDENTIALS -> stringResource(Res.string.reconnect_account)
         else -> null
     }
     StackMessageCard(
