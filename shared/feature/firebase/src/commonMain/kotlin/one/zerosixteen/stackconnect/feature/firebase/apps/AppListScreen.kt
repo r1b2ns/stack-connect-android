@@ -151,7 +151,7 @@ private fun AppRows(
     onDelete: (FirebaseAppModel) -> Unit,
 ) = LazyColumn(Modifier.fillMaxSize(), contentPadding = padding.withExtra(bottom = ROOM_FOR_BUTTON)) {
     if (apps.isNotEmpty()) item(key = "search", contentType = "search") { AppSearch(apps, actions.onOpen) }
-    state.issue?.let { item(key = "issue") { IssueCard(it, actions.failure.onReconnect) } }
+    if (state.issues.isNotEmpty()) item(key = "issue") { IssueCard(state.issues, actions.failure.onReconnect) }
     items(state.failedPlatforms, key = { "failed.${it.platform}" }) { FailedPlatformCard(it, actions.onRefresh) }
     // With a platform that failed nobody knows whether there are none.
     if (apps.isEmpty() && state.failedPlatforms.isEmpty()) {

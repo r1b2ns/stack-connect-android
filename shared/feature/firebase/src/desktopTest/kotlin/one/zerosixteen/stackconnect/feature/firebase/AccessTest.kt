@@ -143,11 +143,11 @@ class AccessTest {
     @Test
     fun theBannerFollowsTheAccount() = demoTest {
         val access = koin.get<FirebaseAccess>()
-        assertNull(access.observeIssue(NORTHWIND).first())
+        assertEquals(emptyList(), access.observeIssues(NORTHWIND).first())
         useGoogleLogin()
         koin.get<PreferenceStore>().set(PreferenceKeys.expiredGoogleLoginIds, setOf(FAKE_GOOGLE_LOGIN_ID))
-        access.observeIssue(NORTHWIND).until { it == AccountIssue.SIGN_IN_EXPIRED }
+        access.observeIssues(NORTHWIND).until { it == listOf(AccountIssue.SIGN_IN_EXPIRED) }
         koin.get<SecretStore>().delete(SecretKeys.credentials(NORTHWIND))
-        access.observeIssue(NORTHWIND).until { it == AccountIssue.MISSING_CREDENTIALS }
+        access.observeIssues(NORTHWIND).until { it == listOf(AccountIssue.MISSING_CREDENTIALS) }
     }
 }

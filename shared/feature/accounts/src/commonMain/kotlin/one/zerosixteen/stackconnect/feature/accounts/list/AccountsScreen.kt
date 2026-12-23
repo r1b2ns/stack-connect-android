@@ -302,10 +302,10 @@ private fun AccountDetails(status: AccountStatus) {
                 stringResource(Res.string.text_ce12, connection, account.role.title.asString())
             },
         )
-        if (account.origin == AccountOrigin.IMPORTED || status.issue != null) {
+        if (account.origin == AccountOrigin.IMPORTED || status.issues.isNotEmpty()) {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.s), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
                 if (account.origin == AccountOrigin.IMPORTED) StackTag(stringResource(Res.string.imported))
-                status.issue?.let { AccountStatusBadge(it) }
+                AccountStatusBadge(status.issues)
             }
         }
     }
@@ -365,7 +365,7 @@ private fun previewStatus(
     method: AccountAuthMethod = AccountAuthMethod.KEY_FILE,
 ) = AccountStatus(
     AccountModel(id, name, provider, Instant.fromEpochSeconds(0), origin = origin, role = AccountRole.ADMIN, authMethod = method),
-    issue,
+    listOfNotNull(issue),
 )
 
 private val previewGroups = listOf(

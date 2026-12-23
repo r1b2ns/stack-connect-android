@@ -41,11 +41,11 @@ class PlayAccountCaller(
     suspend fun usersAccess(account: AccountModel): PlayUsersAccess = PlayUsersAccess(account, ownEmail(account.id))
 
     /** The banner over the screens of the account. */
-    fun observeIssue(accountId: String): Flow<AccountIssue?> = combine(
+    fun observeIssues(accountId: String): Flow<List<AccountIssue>> = combine(
         accounts.observe(accountId),
         secrets.versions(SecretKeys.credentials(accountId)),
         preferences.observe(PreferenceKeys.expiredGoogleLoginIds),
-    ) { account, _, expired -> account?.let { AccountIssue.of(it, session(it.id, expired), clock.now()) } }.distinctUntilChanged()
+    ) { account, _, expired -> account?.let { AccountIssue.of(it, session(it.id, expired), clock.now()) }.orEmpty() }.distinctUntilChanged()
 
     private suspend fun session(accountId: String, expired: Set<String>): AccountIssue.Session =
         when (val stored = accounts.credentials<GooglePlayCredentials>(accountId)) {

@@ -7,6 +7,6 @@ import one.zerosixteen.stackconnect.core.providers.AccountIssue
 interface AccountAttention {
     val accountIds: Flow<Set<String>>
 
-    /** What is wrong, by account id. Also of the ones the app is signing in again by itself. */
+    /** The most serious thing that is wrong, by account id. Also of the ones the app is signing in again by itself. */
     val issues: Flow<Map<String, AccountIssue>>
 }

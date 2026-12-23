@@ -8,6 +8,7 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SkikoComposeUiTest
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onFirst
@@ -96,13 +97,26 @@ internal class AccountScreensTest {
     fun anAccountThatIsSignedOutOffersToSignIn() = uiTest({
         val signedOut = account.copy(authMethod = AccountAuthMethod.APPLE_ID_SIGN_IN)
         AccountDetailScreen(
-            AccountDetailState(isLoading = false, signedOut, AccountIssue.SIGN_IN_EXPIRED, Repair.SIGN_IN),
+            AccountDetailState(isLoading = false, signedOut, listOf(AccountIssue.SIGN_IN_EXPIRED), Repair.SIGN_IN),
             AccountDetailActions(onRepair = { calls += it.name }),
         )
     }) {
         onNodeWithText("Disconnected", useUnmergedTree = true).assertExists()
         onNodeWithText("Sign in again").performClick()
         assertEquals(listOf("SIGN_IN"), calls)
+    }
+
+    @Test
+    fun everythingThatIsWrongIsTold() = uiTest({
+        val issues = listOf(AccountIssue.MISSING_CREDENTIALS, AccountIssue.PENDING_AGREEMENTS)
+        AccountDetailScreen(AccountDetailState(isLoading = false, account, issues), AccountDetailActions())
+    }) {
+        onNodeWithText("The credentials of this account", substring = true).assertExists()
+        onNodeWithText("App Store Connect has agreements", substring = true).assertExists()
+        // The badge says both: a screen reader does not have to look for the rest.
+        onNode(
+            hasContentDescription("credentials", substring = true) and hasContentDescription("agreements", substring = true),
+        ).assertExists()
     }
 
     /** A file can end in the middle of the day. */

@@ -1,11 +1,13 @@
 package one.zerosixteen.stackconnect.core.catalog
 
+import androidx.compose.runtime.Composable
 import one.zerosixteen.stackconnect.core.designsystem.theme.StatusTone
 import one.zerosixteen.stackconnect.core.providers.AccountIssue
 import one.zerosixteen.stackconnect.core.resources.Res
 import one.zerosixteen.stackconnect.core.resources.UiText
 import one.zerosixteen.stackconnect.core.resources.action_needed
 import one.zerosixteen.stackconnect.core.resources.app_store_connect_has_agreements_waiting
+import one.zerosixteen.stackconnect.core.resources.asString
 import one.zerosixteen.stackconnect.core.resources.disconnected
 import one.zerosixteen.stackconnect.core.resources.reconnecting
 import one.zerosixteen.stackconnect.core.resources.the_credentials_of_this_account_are
@@ -48,3 +50,7 @@ val AccountIssue.message: UiText
             UiText.of(Res.string.this_shared_account_expires_within_24)
         }
     }
+
+/** Each of them, one under the other. */
+@Composable
+fun List<AccountIssue>.messages(): String = map { it.message.asString() }.joinToString("\n")

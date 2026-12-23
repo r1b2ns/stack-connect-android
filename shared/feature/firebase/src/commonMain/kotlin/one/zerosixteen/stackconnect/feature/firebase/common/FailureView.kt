@@ -15,7 +15,7 @@ import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsErrorCateg
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsErrorPresentation
 import one.zerosixteen.stackconnect.core.appstoreui.rememberTextSharer
 import one.zerosixteen.stackconnect.core.catalog.label
-import one.zerosixteen.stackconnect.core.catalog.message
+import one.zerosixteen.stackconnect.core.catalog.messages
 import one.zerosixteen.stackconnect.core.catalog.tone
 import one.zerosixteen.stackconnect.core.designsystem.analytics.TrackErrorShown
 import one.zerosixteen.stackconnect.core.designsystem.component.ButtonEmphasis
@@ -226,7 +226,8 @@ private fun rememberShareError(failure: FirebaseFailure, actions: FailureActions
 
 /** What is wrong with the account, over what it last read. */
 @Composable
-internal fun IssueCard(issue: AccountIssue, onReconnect: () -> Unit) {
+internal fun IssueCard(issues: List<AccountIssue>, onReconnect: () -> Unit) {
+    val issue = issues.firstOrNull() ?: return
     val action = when (issue) {
         AccountIssue.SIGN_IN_EXPIRED -> stringResource(Res.string.sign_in_again)
         AccountIssue.SHARE_EXPIRED -> stringResource(Res.string.re_import_file)
@@ -234,7 +235,7 @@ internal fun IssueCard(issue: AccountIssue, onReconnect: () -> Unit) {
         else -> null
     }
     StackMessageCard(
-        issue.message.asString(),
+        issues.messages(),
         Modifier.padding(horizontal = screenMargin(), vertical = Spacing.s),
         title = issue.label.text.asString(),
         tone = issue.label.tone,

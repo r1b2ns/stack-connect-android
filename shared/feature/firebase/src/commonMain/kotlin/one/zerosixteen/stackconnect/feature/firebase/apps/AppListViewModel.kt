@@ -44,11 +44,15 @@ data class FailedPlatform(val platform: FirebaseAppPlatform, val message: UiText
 data class AppListState(
     val projectName: String = "",
     val load: LoadState = LoadState(),
-    val issue: AccountIssue? = null,
+    /** What is wrong with the account, the most serious first. */
+    val issues: List<AccountIssue> = emptyList(),
     /** `null` until they are read once. */
     val apps: List<FirebaseAppModel>? = null,
     val failedPlatforms: List<FailedPlatform> = emptyList(),
 ) {
+    /** The most serious one: it decides what the screen offers. */
+    val issue: AccountIssue? get() = issues.firstOrNull()
+
     val platforms: List<Pair<FirebaseAppPlatform, List<FirebaseAppModel>>>
         get() = apps
             .orEmpty()
@@ -71,12 +75,12 @@ class AppListViewModel(
     val state: StateFlow<AppListState> = combine(
         repository.observeProject(accountId, projectId),
         repository.observeApps(accountId, projectId),
-        access.observeIssue(accountId),
+        access.observeIssues(accountId),
         failures,
         loads,
-    ) { project, apps, issue, failures, load ->
+    ) { project, apps, issues, failures, load ->
         val stored = failures.map { failure -> failure.copy(isStored = apps.orEmpty().any { it.platform == failure.platform }) }
-        AppListState(project?.displayName ?: projectId, load, issue, apps, stored)
+        AppListState(project?.displayName ?: projectId, load, issues, apps, stored)
     }.stateIn(viewModelScope, whileShown, AppListState())
 
     init {

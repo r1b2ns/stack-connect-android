@@ -63,13 +63,17 @@ data class AppListState(
     val accountName: String = "",
     val isLoading: Boolean = true,
     val isSyncing: Boolean = false,
-    val issue: AccountIssue? = null,
+    /** What is wrong with the account, the most serious first. */
+    val issues: List<AccountIssue> = emptyList(),
     val canViewUsers: Boolean = false,
     val showsTip: Boolean = false,
     val apps: List<AppRow> = emptyList(),
     /** Why the last sync failed. */
     val syncError: String? = null,
 ) {
+    /** The most serious one: it decides what the screen offers. */
+    val issue: AccountIssue? get() = issues.firstOrNull()
+
     val pinned: List<AppRow> get() = apps.filter { it.isPinned }
     val others: List<AppRow> get() = apps.filterNot { it.isPinned }
 }
@@ -110,9 +114,9 @@ class AppListViewModel(private val accountId: String, private val dependencies: 
             .map { it.toRow(phased) }
         AppListState(
             accountName = account?.name.orEmpty(),
-            isLoading = apps.isEmpty() && (isSyncing || about.sync[accountId] == null) && about.issue?.isDisconnected != true,
+            isLoading = apps.isEmpty() && (isSyncing || about.sync[accountId] == null) && about.issues.none { it.isDisconnected },
             isSyncing = isSyncing,
-            issue = about.issue,
+            issues = about.issues,
             canViewUsers = account?.canView(AccountRuleResource.USERS) == true,
             showsTip = !about.isTipSeen && rows.isNotEmpty(),
             apps = rows,
@@ -182,7 +186,12 @@ class AppListViewModel(private val accountId: String, private val dependencies: 
         }
     }
 
-    private class About(val account: AccountModel?, val sync: Map<String, SyncMetadata>, val issue: AccountIssue?, val isTipSeen: Boolean)
+    private class About(
+        val account: AccountModel?,
+        val sync: Map<String, SyncMetadata>,
+        val issues: List<AccountIssue>,
+        val isTipSeen: Boolean,
+    )
 
     private companion object {
         val tipSeen = PreferenceKeys.hasSeenOnboarding("appListTip")

@@ -28,7 +28,10 @@ import kotlin.time.Clock
 import kotlin.time.Duration.Companion.minutes
 
 @Immutable
-internal data class AccountStatus(val account: AccountModel, val issue: AccountIssue?)
+internal data class AccountStatus(val account: AccountModel, val issues: List<AccountIssue>) {
+    /** The most serious one: it decides what repairs the account. */
+    val issue: AccountIssue? get() = issues.firstOrNull()
+}
 
 /** What is wrong with each account, from what is on the device: nothing is asked to the services. */
 internal class AccountStatuses(

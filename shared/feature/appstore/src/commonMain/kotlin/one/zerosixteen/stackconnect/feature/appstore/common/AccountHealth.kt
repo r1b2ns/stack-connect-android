@@ -25,14 +25,14 @@ class AccountHealth(
 ) {
     fun observe(
         accountId: String,
-    ): Flow<AccountIssue?> = combine(
+    ): Flow<List<AccountIssue>> = combine(
         accounts.observe(accountId),
         sessions.expiredAppleIds,
         attention?.issues ?: flowOf(emptyMap()),
     ) { account, expired, known ->
         // While the app signs in again by itself there is nothing for the user to do.
         val isReconnecting = known[accountId] == AccountIssue.RECONNECTING
-        account?.let { AccountIssue.of(it, if (isReconnecting) Session.RECONNECTING else session(it, expired), clock.now()) }
+        account?.let { AccountIssue.of(it, if (isReconnecting) Session.RECONNECTING else session(it, expired), clock.now()) }.orEmpty()
     }
 
     private suspend fun session(account: AccountModel, expired: Set<String>): Session =

@@ -175,10 +175,10 @@ private fun StatusCard(account: AccountModel, state: AccountDetailState, onRepai
         if (state.issue == null) {
             StackStatusLabel(stringResource(Res.string.connected), StatusTone.SUCCESS, icon = StackIcons.CheckCircleFilled)
         } else {
-            AccountStatusBadge(state.issue)
+            AccountStatusBadge(state.issues)
         }
     }
-    state.issue?.let {
+    state.issues.forEach {
         Text(
             it.message.asString(),
             Modifier.padding(top = Spacing.m),
@@ -321,7 +321,7 @@ private fun ExpiredDetailPreview() = PreviewTheme {
         AccountDetailState(
             isLoading = false,
             account,
-            AccountIssue.SIGN_IN_EXPIRED,
+            listOf(AccountIssue.SIGN_IN_EXPIRED),
             Repair.SIGN_IN,
             exportDenial = AccountFeature.EXPORT.denial(account),
         ),

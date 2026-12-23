@@ -34,8 +34,11 @@ class AppListViewModelTest {
             override val accountIds = flowOf(emptySet<String>())
             override val issues = flowOf(mapOf(STUDIO to AccountIssue.RECONNECTING))
         }
-        assertEquals(AccountIssue.RECONNECTING, AccountHealth(koin.get(), koin.get(), koin.get(), attention).observe(STUDIO).first())
-        assertNull(AccountHealth(koin.get(), koin.get(), koin.get(), attention = null).observe(STUDIO).first())
+        assertEquals(
+            listOf(AccountIssue.RECONNECTING),
+            AccountHealth(koin.get(), koin.get(), koin.get(), attention).observe(STUDIO).first(),
+        )
+        assertEquals(emptyList(), AccountHealth(koin.get(), koin.get(), koin.get(), attention = null).observe(STUDIO).first())
     }
 
     @Test

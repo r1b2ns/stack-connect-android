@@ -37,14 +37,18 @@ internal data class AccountDetailState(
     val isLoading: Boolean = true,
     /** `null` once it was deleted. */
     val account: AccountModel? = null,
-    val issue: AccountIssue? = null,
+    /** What is wrong with the account, the most serious first. */
+    val issues: List<AccountIssue> = emptyList(),
     val repair: Repair? = null,
     /** Restored from a backup a few days ago. */
     val isFromBackup: Boolean = false,
     val showsProvisioning: Boolean = false,
     /** Why the account cannot be shared; `null` when it can. */
     val exportDenial: UiText? = null,
-)
+) {
+    /** The most serious one: it decides what the screen offers. */
+    val issue: AccountIssue? get() = issues.firstOrNull()
+}
 
 internal class AccountDetailViewModel(
     accountId: String,
@@ -57,7 +61,7 @@ internal class AccountDetailViewModel(
         AccountDetailState(
             isLoading = false,
             account = account,
-            issue = status.issue,
+            issues = status.issues,
             repair = repair(account, status.issue),
             isFromBackup = accountId in recent,
             showsProvisioning = account.providerType == ProviderType.APPLE && account.canView(AccountRuleResource.PROVISIONING),

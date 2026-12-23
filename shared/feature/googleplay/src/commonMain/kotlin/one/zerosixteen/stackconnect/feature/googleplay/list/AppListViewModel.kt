@@ -79,7 +79,8 @@ internal data class AppListState(
     val accountName: String = "",
     val isLoading: Boolean = true,
     val isSyncing: Boolean = false,
-    val issue: AccountIssue? = null,
+    /** What is wrong with the account, the most serious first. */
+    val issues: List<AccountIssue> = emptyList(),
     val canViewUsers: Boolean = false,
     val canRemove: Boolean = false,
     val apps: List<AppRow> = emptyList(),
@@ -88,6 +89,9 @@ internal data class AppListState(
     val pausedUntil: String? = null,
     val failure: PlayFailure? = null,
 ) {
+    /** The most serious one: it decides what the screen offers. */
+    val issue: AccountIssue? get() = issues.firstOrNull()
+
     val pinned: List<AppRow> get() = apps.filter { it.isPinned }
     val others: List<AppRow> get() = apps.filterNot { it.isPinned }
 }
@@ -103,7 +107,9 @@ internal class AppListViewModel(accountId: String, private val dependencies: App
     PlayViewModel(accountId, dependencies.access, tracker, AnalyticsScreen.GOOGLE_PLAY_APP_LIST) {
     private class Progress(val isRefreshing: Boolean = false, val failure: PlayFailure? = null)
 
-    private class About(val account: AccountModel?, val sync: SyncMetadata?, val issue: AccountIssue?)
+    private class About(val account: AccountModel?, val sync: SyncMetadata?, val issues: List<AccountIssue>) {
+        val isDisconnected = issues.any { it.isDisconnected }
+    }
 
     private class Stored(val apps: List<GooglePlayAppItem>, val releases: Map<String, List<TrackLine>>, val quotaEnd: Instant?)
 
@@ -112,8 +118,8 @@ internal class AppListViewModel(accountId: String, private val dependencies: App
     private val about = combine(
         account,
         access.accounts.syncMetadata,
-        access.caller.observeIssue(accountId),
-    ) { account, sync, issue -> About(account, sync[accountId], issue) }
+        access.caller.observeIssues(accountId),
+    ) { account, sync, issues -> About(account, sync[accountId], issues) }
 
     private val stored = combine(
         dependencies.apps.observeApps(accountId),
@@ -131,16 +137,16 @@ internal class AppListViewModel(accountId: String, private val dependencies: App
             val lastError = about.sync?.lastError?.let { PlayFailure(UiText.Plain(it)) }
             AppListState(
                 accountName = account?.name.orEmpty(),
-                isLoading = stored.apps.isEmpty() && (isSyncing || about.sync == null) && about.issue?.isDisconnected != true,
+                isLoading = stored.apps.isEmpty() && (isSyncing || about.sync == null) && !about.isDisconnected,
                 isSyncing = isSyncing,
-                issue = about.issue,
+                issues = about.issues,
                 canViewUsers = account?.canView(AccountRuleResource.USERS) == true,
                 canRemove = account?.canDelete(AccountRuleResource.APPS) == true,
                 apps = inScope.filterNot { it.isArchived }.map { it.toRow(stored.releases[it.packageName].orEmpty()) },
                 hasHidden = inScope.any { it.isArchived },
                 pausedUntil = stored.quotaEnd?.takeIf { it > dependencies.clock.now() }?.let(::moment),
                 // What is wrong with the account is said above the list.
-                failure = (progress.failure ?: lastError).takeIf { !isSyncing && about.issue?.isDisconnected != true },
+                failure = (progress.failure ?: lastError).takeIf { !isSyncing && !about.isDisconnected },
             )
         }.stateIn(viewModelScope, whileShown, AppListState())
 

@@ -115,7 +115,7 @@ internal fun AppListTab(state: AppListState, actions: AppListActions, padding: P
 
 @Composable
 private fun NoApps(state: AppListState, actions: AppListActions, padding: PaddingValues) = Column(Modifier.padding(padding)) {
-    state.issue?.let { IssueCard(it, actions.onReconnect) }
+    IssueCard(state.issues, actions.onReconnect)
     StackEmptyState(
         stringResource(Res.string.no_apps),
         message = stringResource(Res.string.no_apps_found_for_this_account),
@@ -135,7 +135,7 @@ private fun AppRows(state: AppListState, actions: AppListActions, padding: Paddi
     val pinned = state.pinned
     LazyColumn(Modifier.fillMaxSize(), contentPadding = padding.withExtra(bottom = Spacing.xl)) {
         item(key = "search", contentType = "search") { AppSearch(state.apps, actions.onOpen) }
-        state.issue?.let { issue -> item(key = "issue") { IssueCard(issue, actions.onReconnect) } }
+        if (state.issues.isNotEmpty()) item(key = "issue") { IssueCard(state.issues, actions.onReconnect) }
         state.failure?.let { failure ->
             item(key = "failure") {
                 InlineFailure(
@@ -282,7 +282,7 @@ private fun AppListPreview() = PreviewList(previewList)
 @Composable
 private fun PausedAppListPreview() = PreviewList(
     previewList.copy(
-        issue = AccountIssue.SIGN_IN_EXPIRED,
+        issues = listOf(AccountIssue.SIGN_IN_EXPIRED),
         pausedUntil = "14:35",
         hasHidden = true,
         failure = PlayFailure(UiText.of(Res.string.couldnt_reach_google_play_check_your)),

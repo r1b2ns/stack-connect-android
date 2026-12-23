@@ -55,7 +55,7 @@ class AccountFeaturesTest {
         fun issue(
             account: AccountModel,
             session: AccountIssue.Session = AccountIssue.Session.VALID,
-        ) = AccountIssue.of(account, session, now)
+        ) = AccountIssue.of(account, session, now).firstOrNull()
         assertNull(issue(account))
         val pending = account.copy(hasPendingAgreements = true)
         assertEquals(AccountIssue.PENDING_AGREEMENTS, issue(pending))
@@ -64,6 +64,21 @@ class AccountFeaturesTest {
         assertEquals(AccountIssue.MISSING_CREDENTIALS, issue(account, AccountIssue.Session.MISSING))
         assertEquals(AccountIssue.SHARE_EXPIRES_SOON, issue(account.copy(expirationDate = now + 3.hours)))
         assertEquals(AccountIssue.SHARE_EXPIRED, issue(pending.copy(expirationDate = now)))
+    }
+
+    @Test
+    fun everyIssueIsToldTheMostSeriousFirst() {
+        val shared = account.copy(hasPendingAgreements = true, expirationDate = now + 3.hours)
+        assertEquals(
+            listOf(AccountIssue.MISSING_CREDENTIALS, AccountIssue.PENDING_AGREEMENTS, AccountIssue.SHARE_EXPIRES_SOON),
+            AccountIssue.of(shared, AccountIssue.Session.MISSING, now),
+        )
+        // What ended does not also end soon.
+        assertEquals(
+            listOf(AccountIssue.SHARE_EXPIRED, AccountIssue.PENDING_AGREEMENTS),
+            AccountIssue.of(shared.copy(expirationDate = now), AccountIssue.Session.VALID, now),
+        )
+        assertEquals(emptyList(), AccountIssue.of(account, AccountIssue.Session.VALID, now))
     }
 
     @Test

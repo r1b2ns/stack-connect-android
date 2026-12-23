@@ -108,30 +108,32 @@ val AccountModel.canBeExported: Boolean
     get() = origin == AccountOrigin.CREATED && authMethod == AccountAuthMethod.KEY_FILE &&
         (providerType == ProviderType.APPLE || providerType == ProviderType.GOOGLE_PLAY)
 
-/** What is wrong with an account, the most serious first. */
+/** What is wrong with an account, the most serious first. One account can have several. */
 enum class AccountIssue(val isDisconnected: Boolean) {
+    /** The end date of an imported account passed. */
+    SHARE_EXPIRED(isDisconnected = true),
+
     /** An Apple ID or Google login that has to sign in again. */
     SIGN_IN_EXPIRED(isDisconnected = true),
 
     /** The same, while the saved password is tried. */
     RECONNECTING(isDisconnected = true),
-
-    /** The end date of an imported account passed. */
-    SHARE_EXPIRED(isDisconnected = true),
     MISSING_CREDENTIALS(isDisconnected = true),
     PENDING_AGREEMENTS(isDisconnected = false),
     SHARE_EXPIRES_SOON(isDisconnected = false),
     ;
 
     companion object {
-        fun of(account: AccountModel, session: Session, now: Instant): AccountIssue? = when {
-            account.isExpired(now) -> SHARE_EXPIRED
-            session == Session.RECONNECTING -> RECONNECTING
-            session == Session.EXPIRED -> SIGN_IN_EXPIRED
-            session == Session.MISSING -> MISSING_CREDENTIALS
-            account.hasPendingAgreements -> PENDING_AGREEMENTS
-            account.isExpiringSoon(now) -> SHARE_EXPIRES_SOON
-            else -> null
+        /** All of them, the most serious first; empty for an account that works. */
+        fun of(account: AccountModel, session: Session, now: Instant): List<AccountIssue> = entries.filter { issue ->
+            when (issue) {
+                SHARE_EXPIRED -> account.isExpired(now)
+                SIGN_IN_EXPIRED -> session == Session.EXPIRED
+                RECONNECTING -> session == Session.RECONNECTING
+                MISSING_CREDENTIALS -> session == Session.MISSING
+                PENDING_AGREEMENTS -> account.hasPendingAgreements
+                SHARE_EXPIRES_SOON -> !account.isExpired(now) && account.isExpiringSoon(now)
+            }
         }
     }
 

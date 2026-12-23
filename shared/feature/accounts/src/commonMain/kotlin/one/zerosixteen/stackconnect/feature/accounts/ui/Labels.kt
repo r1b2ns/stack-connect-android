@@ -193,12 +193,12 @@ internal val AccountIssue.message: UiText
         },
     )
 
-/** The state in one word, never by color alone. TalkBack also hears what is wrong. */
+/** The state in one word, never by color alone. TalkBack also hears everything that is wrong. */
 @Composable
-internal fun AccountStatusBadge(issue: AccountIssue, modifier: Modifier = Modifier) {
-    val level = issue.level
+internal fun AccountStatusBadge(issues: List<AccountIssue>, modifier: Modifier = Modifier) {
+    val level = issues.firstOrNull()?.level ?: return
     val title = stringResource(level.title)
-    val spoken = stringResource(Res.string.account_status, title, issue.message.asString())
+    val spoken = stringResource(Res.string.account_status, title, issues.map { it.message.asString() }.joinToString(" "))
     StackStatusLabel(title, level.tone, modifier.clearAndSetSemantics { contentDescription = spoken }, level.icon)
 }
 

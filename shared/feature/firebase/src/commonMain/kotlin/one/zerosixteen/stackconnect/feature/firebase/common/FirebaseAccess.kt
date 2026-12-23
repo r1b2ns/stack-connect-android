@@ -58,11 +58,11 @@ class FirebaseAccess(
     private val clock: Clock,
 ) {
     /** The banner over the screens of the account. */
-    fun observeIssue(accountId: String): Flow<AccountIssue?> = combine(
+    fun observeIssues(accountId: String): Flow<List<AccountIssue>> = combine(
         accounts.observe(accountId),
         secrets.versions(SecretKeys.credentials(accountId)),
         preferences.observe(PreferenceKeys.expiredGoogleLoginIds),
-    ) { account, _, expired -> account?.let { AccountIssue.of(it, session(it, expired), clock.now()) } }.distinctUntilChanged()
+    ) { account, _, expired -> account?.let { AccountIssue.of(it, session(it, expired), clock.now()) }.orEmpty() }.distinctUntilChanged()
 
     private suspend fun session(account: AccountModel, expired: Set<String>): AccountIssue.Session =
         when (val stored = accounts.credentials<FirebaseCredentials>(account.id)) {

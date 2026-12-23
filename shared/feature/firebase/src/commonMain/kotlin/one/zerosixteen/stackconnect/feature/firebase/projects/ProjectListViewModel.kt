@@ -21,10 +21,14 @@ import one.zerosixteen.stackconnect.feature.firebase.common.LoadState
 data class ProjectListState(
     val accountName: String = "",
     val load: LoadState = LoadState(),
-    val issue: AccountIssue? = null,
+    /** What is wrong with the account, the most serious first. */
+    val issues: List<AccountIssue> = emptyList(),
     /** `null` until they are read once. */
     val projects: List<FirebaseProjectModel>? = null,
-)
+) {
+    /** The most serious one: it decides what the screen offers. */
+    val issue: AccountIssue? get() = issues.firstOrNull()
+}
 
 class ProjectListViewModel(
     accountId: String,
@@ -36,9 +40,9 @@ class ProjectListViewModel(
     val state: StateFlow<ProjectListState> = combine(
         accounts.observe(accountId),
         repository.observeProjects(accountId),
-        access.observeIssue(accountId),
+        access.observeIssues(accountId),
         loads,
-    ) { account, projects, issue, load -> ProjectListState(account?.name.orEmpty(), load, issue, projects) }
+    ) { account, projects, issues, load -> ProjectListState(account?.name.orEmpty(), load, issues, projects) }
         .stateIn(viewModelScope, whileShown, ProjectListState())
 
     init {

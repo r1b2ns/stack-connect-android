@@ -22,7 +22,7 @@ import androidx.compose.ui.semantics.contentType
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.unit.dp
 import one.zerosixteen.stackconnect.core.catalog.label
-import one.zerosixteen.stackconnect.core.catalog.message
+import one.zerosixteen.stackconnect.core.catalog.messages
 import one.zerosixteen.stackconnect.core.catalog.tone
 import one.zerosixteen.stackconnect.core.designsystem.analytics.TrackSearch
 import one.zerosixteen.stackconnect.core.designsystem.component.ButtonEmphasis
@@ -147,7 +147,7 @@ internal fun AppListScreen(
 
 @Composable
 private fun NoApps(state: AppListState, actions: AppListActions, padding: PaddingValues) = Column(Modifier.padding(padding)) {
-    state.issue?.let { IssueCard(it, actions.onReconnect) }
+    IssueCard(state.issues, actions.onReconnect)
     StackEmptyState(
         stringResource(Res.string.no_apps),
         message = state.syncError?.takeIf { state.issue == null } ?: stringResource(Res.string.no_apps_found_for_this_account),
@@ -164,7 +164,7 @@ private fun AppRows(state: AppListState, actions: AppListActions, padding: Paddi
         item(key = "search", contentType = "search") {
             AppSearch(state.apps, stringResource(Res.string.search_by_name_or_bundle_id), actions.onOpen)
         }
-        state.issue?.let { issue -> item(key = "issue") { IssueCard(issue, actions.onReconnect) } }
+        if (state.issues.isNotEmpty()) item(key = "issue") { IssueCard(state.issues, actions.onReconnect) }
         if (state.showsTip) {
             item(key = "tip") {
                 StackMessageCard(
@@ -195,7 +195,8 @@ private fun AppRows(state: AppListState, actions: AppListActions, padding: Paddi
 }
 
 @Composable
-private fun IssueCard(issue: AccountIssue, onReconnect: () -> Unit) {
+private fun IssueCard(issues: List<AccountIssue>, onReconnect: () -> Unit) {
+    val issue = issues.firstOrNull() ?: return
     val action = when (issue) {
         AccountIssue.SIGN_IN_EXPIRED -> stringResource(Res.string.sign_in_again)
         AccountIssue.SHARE_EXPIRED -> stringResource(Res.string.re_import_file)
@@ -203,7 +204,7 @@ private fun IssueCard(issue: AccountIssue, onReconnect: () -> Unit) {
         else -> null
     }
     StackMessageCard(
-        issue.message.asString(),
+        issues.messages(),
         Modifier.padding(horizontal = screenMargin(), vertical = Spacing.s),
         title = issue.label.text.asString(),
         tone = issue.label.tone,
@@ -310,7 +311,9 @@ private fun AppListPreview() = PreviewList(previewList)
 
 @StackScreenPreview
 @Composable
-private fun AppListIssuePreview() = PreviewList(previewList.copy(issue = AccountIssue.SIGN_IN_EXPIRED, showsTip = false, isSyncing = true))
+private fun AppListIssuePreview() = PreviewList(
+    previewList.copy(issues = listOf(AccountIssue.SIGN_IN_EXPIRED), showsTip = false, isSyncing = true),
+)
 
 @StackScreenPreview
 @Composable

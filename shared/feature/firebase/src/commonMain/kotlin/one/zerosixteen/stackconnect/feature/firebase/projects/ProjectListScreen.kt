@@ -105,7 +105,7 @@ internal fun ProjectListScreen(
 
 @Composable
 private fun NoProjects(state: ProjectListState, actions: ProjectListActions, modifier: Modifier) = Column(modifier) {
-    state.issue?.let { IssueCard(it, actions.failure.onReconnect) }
+    IssueCard(state.issues, actions.failure.onReconnect)
     StackEmptyState(
         stringResource(Res.string.no_projects),
         message = stringResource(Res.string.no_firebase_projects_found_for_this),
@@ -122,7 +122,7 @@ private fun ProjectRows(
     selectedId: String?,
 ) = LazyColumn(Modifier.fillMaxSize(), contentPadding = padding.withExtra(bottom = Spacing.xl)) {
     item(key = "search", contentType = "search") { ProjectSearch(projects, actions.onOpen) }
-    state.issue?.let { item(key = "issue") { IssueCard(it, actions.failure.onReconnect) } }
+    if (state.issues.isNotEmpty()) item(key = "issue") { IssueCard(state.issues, actions.failure.onReconnect) }
     stackGroup(projects, key = FirebaseProjectModel::projectId) { project, position ->
         ProjectRow(project, RowAction.Click(selectedId?.let { it == project.projectId }) { actions.onOpen(project.projectId) }, position)
     }
@@ -196,7 +196,7 @@ private fun ProjectListPreview() = PreviewList(ProjectListState(load = LoadState
 @StackScreenPreview
 @Composable
 private fun ProjectListIssuePreview() =
-    PreviewList(ProjectListState(issue = AccountIssue.MISSING_CREDENTIALS, projects = previewProjects))
+    PreviewList(ProjectListState(issues = listOf(AccountIssue.MISSING_CREDENTIALS), projects = previewProjects))
 
 @StackScreenPreview
 @Composable
