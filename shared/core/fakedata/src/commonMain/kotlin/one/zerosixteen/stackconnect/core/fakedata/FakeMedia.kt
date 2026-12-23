@@ -1,7 +1,6 @@
 package one.zerosixteen.stackconnect.core.fakedata
 
 import java.io.ByteArrayOutputStream
-import java.net.URI
 import java.nio.ByteBuffer
 import java.util.zip.CRC32
 import java.util.zip.DeflaterOutputStream
@@ -21,9 +20,8 @@ object FakeMedia {
     /** A PNG in the shape the address asks for, but smaller. `null` for any other address. */
     fun png(url: String): ByteArray? {
         if (!isFake(url)) return null
-        val values = URI(url)
-            .rawQuery
-            .orEmpty()
+        val values = url
+            .substringAfter("?", "")
             .split("&")
             .associate { it.substringBefore("=") to it.substringAfter("=", "") }
         val color = values["color"]?.toIntOrNull(16) ?: GRAY

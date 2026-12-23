@@ -8,7 +8,7 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 
 class FakeMediaTest {
-    private val screenshot = "https://media.fakedata.example/screenshot/trailhead.png?symbol=map&color=2E7D5B&caption=Plan+a+hike"
+    private val screenshot = "https://media.fakedata.example/screenshot/trailhead.png?symbol=map&color=2E7D5B&caption=Plan a hike"
 
     @Test
     fun aScreenshotHasTheShapeItsAddressAsksFor() {
