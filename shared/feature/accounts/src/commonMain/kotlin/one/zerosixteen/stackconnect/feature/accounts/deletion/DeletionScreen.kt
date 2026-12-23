@@ -19,6 +19,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
@@ -27,8 +28,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
 import one.zerosixteen.stackconnect.core.common.Outcome
 import one.zerosixteen.stackconnect.core.common.getOrNull
+import one.zerosixteen.stackconnect.core.designsystem.component.LocalGroupMargin
 import one.zerosixteen.stackconnect.core.designsystem.component.RowPosition
 import one.zerosixteen.stackconnect.core.designsystem.component.StackCard
 import one.zerosixteen.stackconnect.core.designsystem.component.StackCover
@@ -216,7 +219,7 @@ private fun Accounts(deletion: Deletion.All) {
 @Composable
 private fun Result(deletion: Deletion, outcome: Deletion.Outcome, actions: DeletionActions) {
     Column(
-        Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing).padding(screenMargin()),
+        Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Column(
@@ -224,11 +227,12 @@ private fun Result(deletion: Deletion, outcome: Deletion.Outcome, actions: Delet
                 .weight(1f)
                 .widthIn(max = Sizes.maxContentWidth)
                 .fillMaxWidth()
-                .verticalScroll(rememberScrollState()),
+                .verticalScroll(rememberScrollState())
+                .padding(screenMargin()),
             verticalArrangement = Arrangement.spacedBy(Spacing.l),
         ) {
             ResultHeader(deletion, outcome)
-            Summary(DeletionTexts.summary(deletion, outcome))
+            CompositionLocalProvider(LocalGroupMargin provides 0.dp) { Summary(DeletionTexts.summary(deletion, outcome)) }
             DeletionTexts.leftovers(deletion).forEach { card ->
                 StackMessageCard(
                     card.text.asString(),

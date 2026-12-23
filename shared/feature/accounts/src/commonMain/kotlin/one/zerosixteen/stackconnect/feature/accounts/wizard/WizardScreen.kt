@@ -1,6 +1,7 @@
 package one.zerosixteen.stackconnect.feature.accounts.wizard
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -8,6 +9,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -186,7 +188,12 @@ internal fun WizardFrame(state: WizardState, actions: WizardFrameActions, conten
         },
         bottomBar = {
             if (nextText != null && !state.isLoading && !state.isUnavailable) {
-                StackFlowActions(nextText, actions.onNext, Modifier.imePadding(), isPrimaryBusy = state.isWorking)
+                StackFlowActions(
+                    nextText,
+                    actions.onNext,
+                    Modifier.background(MaterialTheme.colorScheme.surface).imePadding(),
+                    isPrimaryBusy = state.isWorking,
+                )
             }
         },
         content = content,

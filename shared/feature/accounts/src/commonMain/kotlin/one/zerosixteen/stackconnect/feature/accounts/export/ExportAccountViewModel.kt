@@ -67,6 +67,8 @@ internal data class ExportAccountState(
     val expiration: Instant,
     val isPasswordCopied: Boolean = false,
     val showsErrors: Boolean = false,
+    /** Grows each time an export is refused: the form then scrolls to what is missing. */
+    val refusals: Int = 0,
     val isExporting: Boolean = false,
     val failure: UiText? = null,
     /** The encrypted file, until the dialog closes. It is only in memory. */
@@ -158,7 +160,7 @@ internal class ExportAccountViewModel(
         val account = state.account ?: return
         if (state.isExporting) return
         if (!isComplete(state)) {
-            current.update { it.copy(showsErrors = true) }
+            current.update { it.copy(showsErrors = true, refusals = it.refusals + 1) }
             return
         }
         current.update { it.copy(isExporting = true, failure = null) }

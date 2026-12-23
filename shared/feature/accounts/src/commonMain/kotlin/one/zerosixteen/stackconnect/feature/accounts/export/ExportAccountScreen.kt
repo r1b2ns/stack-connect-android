@@ -6,12 +6,16 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -209,6 +213,17 @@ internal fun ExportForm(state: ExportAccountState, fields: ExportFields, actions
     var picksApps by rememberSaveable { mutableStateOf(false) }
     var picksDate by rememberSaveable { mutableStateOf(false) }
     val isEditable = !state.isExporting
+    val top = remember { BringIntoViewRequester() }
+    val permissions = remember { BringIntoViewRequester() }
+    val end = remember { BringIntoViewRequester() }
+    LaunchedEffect(state.refusals) {
+        when {
+            state.refusals == 0 -> Unit
+            fields.name.text.isBlank() -> top.bringIntoView()
+            state.permissions.values.any { it == null } -> permissions.bringIntoView()
+            else -> end.bringIntoView()
+        }
+    }
     StackFormColumn(padding) {
         StackMessageCard(
             stringResource(Res.string.exporting_an_account_is_a_convenient_way),
@@ -218,11 +233,12 @@ internal fun ExportForm(state: ExportAccountState, fields: ExportFields, actions
         StackTextField(
             fields.name,
             stringResource(Res.string.account_name),
+            Modifier.bringIntoViewRequester(top),
             errorText = stringResource(Res.string.account_name_is_required).takeIf { state.showsErrors && fields.name.text.isBlank() },
             enabled = isEditable,
             keyboardOptions = KeyboardOptions(KeyboardCapitalization.Words, imeAction = ImeAction.Next),
         )
-        PermissionRows(state, account.providerType, isEditable) {
+        PermissionRows(state, account.providerType, isEditable, Modifier.bringIntoViewRequester(permissions)) {
             actions.onTap(AnalyticsButton.EDIT_PERMISSION)
             editing = it
         }
@@ -230,8 +246,10 @@ internal fun ExportForm(state: ExportAccountState, fields: ExportFields, actions
             actions.onTap(AnalyticsButton.SELECT_APPS)
             picksApps = true
         }
-        Encryption(state, fields, isEditable, actions)
-        Expiration(state, isEditable, actions.onHasExpiration) { picksDate = true }
+        Column(Modifier.bringIntoViewRequester(end), Arrangement.spacedBy(Spacing.l)) {
+            Encryption(state, fields, isEditable, actions)
+            Expiration(state, isEditable, actions.onHasExpiration) { picksDate = true }
+        }
     }
     editing?.let { resource ->
         PermissionPicker(
@@ -274,8 +292,14 @@ internal fun ExportForm(state: ExportAccountState, fields: ExportFields, actions
 }
 
 @Composable
-private fun PermissionRows(state: ExportAccountState, provider: ProviderType, isEditable: Boolean, onEdit: (AccountRuleResource) -> Unit) =
-    Column {
+private fun PermissionRows(
+    state: ExportAccountState,
+    provider: ProviderType,
+    isEditable: Boolean,
+    modifier: Modifier,
+    onEdit: (AccountRuleResource) -> Unit,
+) =
+    Column(modifier) {
         StackSectionHeader(stringResource(Res.string.permissions_abcc))
         val resources = state.permissions.keys.toList()
         resources.forEachIndexed { index, resource ->

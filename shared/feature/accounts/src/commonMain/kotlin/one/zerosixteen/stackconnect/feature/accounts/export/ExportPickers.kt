@@ -191,7 +191,6 @@ internal fun AppChoice(
                 app.name,
                 isChecked = app.id in picked,
                 onChange = { onToggle(app.id) },
-                Modifier.padding(horizontal = Spacing.l),
                 subtitle = app.id,
                 leading = { StackAppIcon(app.iconUrl) },
                 position = RowPosition(index, found.size),

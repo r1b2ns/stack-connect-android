@@ -21,6 +21,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -40,6 +41,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.filter
 import one.zerosixteen.stackconnect.core.designsystem.component.ButtonEmphasis
+import one.zerosixteen.stackconnect.core.designsystem.component.LocalGroupMargin
 import one.zerosixteen.stackconnect.core.designsystem.component.RowAction
 import one.zerosixteen.stackconnect.core.designsystem.component.RowPosition
 import one.zerosixteen.stackconnect.core.designsystem.component.StackButton
@@ -297,7 +299,7 @@ internal fun ItemsStep(state: WizardState, onToggle: (WizardItem) -> Unit, onTog
         item(key = "footer") {
             Centered {
                 Column(Modifier.padding(horizontal = screenMargin()), verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
-                    StackSectionFooter(stringResource(itemsFooter(state)))
+                    CompositionLocalProvider(LocalGroupMargin provides 0.dp) { StackSectionFooter(stringResource(itemsFooter(state))) }
                     state.problem?.let { StackMessageCard(it.text.asString(), tone = StatusTone.ERROR) }
                 }
             }
