@@ -75,6 +75,8 @@ internal data class AscTestFlightSeed(
     val builds: List<String>,
     val whatToTest: String,
     val externalGroupName: String,
+    /** The only build came from a pipeline this long ago, and is processed. */
+    val deliveredHoursAgo: Double? = null,
 )
 
 internal data class AscPersonSeed(

@@ -132,6 +132,9 @@ internal class AscCatalog(
     /** The next version: the oldest build is in testing, the last one still processes, the others wait for review. */
     private fun testFlightBuilds(app: AscAppSeed): List<BuildModel> {
         val seed = app.testFlight ?: return emptyList()
+        seed.deliveredHoursAgo?.let { hours ->
+            return seed.builds.map { build(app, app.versions.first().platform, seed.version, it, hours / 24, "APPROVED") }
+        }
         return seed.builds.mapIndexed { index, number ->
             val state = when (index) {
                 seed.builds.lastIndex -> null
@@ -151,7 +154,7 @@ internal class AscCatalog(
         uploadedDaysAgo: Double,
         betaReview: String?,
     ): BuildModel {
-        val uploaded = clock.daysAgo(uploadedDaysAgo.coerceAtLeast(0.05))
+        val uploaded = clock.daysAgo(uploadedDaysAgo.coerceAtLeast(0.01))
         val expiration = uploaded + 90.days
         val isExpired = expiration < clock.now
         val external = when {
@@ -170,7 +173,7 @@ internal class AscCatalog(
             platform = platform,
             externalBuildState = external,
             betaReviewState = betaReview,
-            submittedDate = betaReview?.let { uploaded + 3.hours },
+            submittedDate = betaReview?.let { minOf(uploaded + 3.hours, clock.now) },
             expirationDate = expiration,
             isExpired = isExpired,
             minOsVersion = if (platform == "MAC_OS") "14.0" else "17.0",

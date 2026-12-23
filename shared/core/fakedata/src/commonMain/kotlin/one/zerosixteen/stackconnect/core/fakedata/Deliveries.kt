@@ -11,7 +11,10 @@ import one.zerosixteen.stackconnect.core.model.CodePipelineTrigger
 
 internal val amperiaSeed = amperia("6479201106", "Amperia", "com.northwind.amperia", "2E9E6B", "Charge your EV anywhere")
 internal val amperiaQaSeed = amperia("6479201107", "Amperia QA", "com.northwind.amperia.qa", "7A8B99", "Amperia's QA build")
-    .let { it.copy(testFlight = AscTestFlightSeed("3.6.0", listOf(AMPERIA_READY_BUILD, "2042"), "Charging history filters.", "Drivers")) }
+    .let {
+        val delivered = AscTestFlightSeed("3.6.0", listOf(AMPERIA_READY_BUILD), "Charging history filters.", "Drivers", deliveredHoursAgo = 0.3)
+        it.copy(testFlight = delivered)
+    }
 
 internal const val AMPERIA_REPOSITORY = "northwind/Mobile/amperia-ios"
 internal const val AMPERIA_READY_BUILD = "2041"
