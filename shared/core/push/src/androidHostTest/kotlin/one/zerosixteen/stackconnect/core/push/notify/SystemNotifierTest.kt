@@ -90,6 +90,20 @@ class SystemNotifierTest {
         assertNull(locked.getCharSequence(Notification.EXTRA_TEXT))
     }
 
+    /** `subText` is on the line of the title when the notification is small, and cut it. */
+    @Test
+    fun theTitleHasItsLineAlone() = runTest {
+        notifier.show(alert())
+        notifier.show(live())
+        val shown = listOf("t-1", "k").map { assertNotNull(posted(it)).extras }
+        assertEquals(listOf(null, null), shown.map { it.getCharSequence(Notification.EXTRA_SUB_TEXT) })
+        assertEquals(
+            listOf("Fix the login screen · octo-org/demo", "Running · octo-org/demo"),
+            shown.map { it.getCharSequence(Notification.EXTRA_TEXT).toString() },
+        )
+        assertEquals("octo-org/demo", shown.first().getCharSequence(Notification.EXTRA_SUMMARY_TEXT).toString())
+    }
+
     @Test
     fun aTapOpensTheLinkInsideTheApp() = runTest {
         notifier.show(alert())

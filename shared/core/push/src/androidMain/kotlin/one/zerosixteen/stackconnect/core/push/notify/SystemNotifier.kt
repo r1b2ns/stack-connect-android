@@ -76,10 +76,10 @@ internal class SystemNotifier(
     override suspend fun show(notification: PushNotification) {
         if (!isAllowed) return
         prepareChannels()
-        val builder = builder(notification.channel, notification.title, notification.subText)
+        val builder = builder(notification.channel, notification.title)
             .setSmallIcon(R.drawable.push_ic_app)
-            .setContentText(notification.lines.first().resolve())
-            .setStyle(styleOf(notification.lines))
+            .setContentText(withPlace(notification.lines.first().resolve(), notification.subText))
+            .setStyle(styleOf(notification.lines, notification.subText))
             .setContentIntent(intents.open(notification.link))
             .setAutoCancel(true)
             .setSilent(notification.isSilent)
@@ -97,7 +97,7 @@ internal class SystemNotifier(
     override suspend fun show(notification: LiveNotification) {
         if (!isAllowed) return
         prepareChannels()
-        val builder = builder(notification.channel, notification.title, notification.subText.resolve())
+        val builder = builder(notification.channel, notification.title)
             .setContentIntent(intents.open(notification.link))
             .setDeleteIntent(intents.dismissed(notification.key))
             .setLargeIcon(images.bitmap(notification.image))
@@ -131,7 +131,7 @@ internal class SystemNotifier(
     )
 
     /** Names of apps, people and branches stay off a locked screen, unless the user lets it show them. */
-    private suspend fun builder(channel: PushChannel, title: UiText, subText: String?): NotificationCompat.Builder {
+    private suspend fun builder(channel: PushChannel, title: UiText): NotificationCompat.Builder {
         val hidden = NotificationCompat
             .Builder(context, channel.id)
             .setSmallIcon(R.drawable.push_ic_app)
@@ -142,15 +142,14 @@ internal class SystemNotifier(
             .Builder(context, channel.id)
             .setColor(ContextCompat.getColor(context, R.color.push_brand))
             .setContentTitle(title.resolve())
-            .setSubText(subText)
             .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
             .setPublicVersion(hidden)
     }
 
-    private suspend fun styleOf(lines: List<UiText>): NotificationCompat.Style {
+    private suspend fun styleOf(lines: List<UiText>, place: String?): NotificationCompat.Style {
         val texts = lines.map { it.resolve() }
-        if (texts.size == 1) return NotificationCompat.BigTextStyle().bigText(texts.single())
-        return NotificationCompat.InboxStyle().also { style -> texts.forEach { style.addLine(it) } }
+        if (texts.size == 1) return NotificationCompat.BigTextStyle().bigText(texts.single()).setSummaryText(place)
+        return NotificationCompat.InboxStyle().setSummaryText(place).also { style -> texts.forEach { style.addLine(it) } }
     }
 
     private suspend fun addAnswers(builder: NotificationCompat.Builder, request: ApprovalRequest) {
@@ -169,7 +168,7 @@ internal class SystemNotifier(
         val tag = "$SUMMARY$group"
         val count = manager.activeNotifications.count { it.notification.group == group && it.tag != tag }
         if (count < 2) return
-        val summary = builder(latest.channel, latest.title, latest.subText)
+        val summary = builder(latest.channel, latest.title)
             .setSmallIcon(R.drawable.push_ic_app)
             .setGroup(group)
             .setGroupSummary(true)
@@ -194,6 +193,9 @@ internal class SystemNotifier(
         const val SUMMARY = "group."
     }
 }
+
+/** Where it happened, after what happened: as `subText` it shares the line of the title, which is then cut. */
+internal fun withPlace(text: String, place: String?): String = if (place.isNullOrEmpty()) text else "$text · $place"
 
 private val PushChannel.Importance.value: Int
     get() = when (this) {

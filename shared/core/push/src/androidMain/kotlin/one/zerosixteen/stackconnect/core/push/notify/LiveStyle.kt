@@ -22,7 +22,7 @@ internal class LiveStyle(private val context: Context) {
         builder
             .setSmallIcon(live.icon.drawable)
             .setColor(live.tone.color)
-            .setContentText(status)
+            .setContentText(withPlace(status, live.subText.resolve()))
             .setOngoing(!live.isFinal)
             .setCategory(if (live.isFinal) Notification.CATEGORY_STATUS else Notification.CATEGORY_PROGRESS)
         val since = live.since
@@ -40,7 +40,7 @@ internal class LiveStyle(private val context: Context) {
             if (since == null) builder.setShortCriticalText(live.chip.resolve())
         } else {
             val text = (listOf(status) + live.details.map { it.resolve() }).joinToString("\n")
-            builder.setStyle(NotificationCompat.BigTextStyle().bigText(text))
+            builder.setStyle(NotificationCompat.BigTextStyle().bigText(text).setSummaryText(live.subText.resolve()))
             if (!live.isFinal) builder.setProgress(MAX, ((live.progress ?: 0.0) * MAX).roundToInt(), live.progress == null)
         }
     }
