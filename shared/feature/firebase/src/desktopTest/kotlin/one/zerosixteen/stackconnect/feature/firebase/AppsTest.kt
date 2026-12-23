@@ -93,6 +93,7 @@ class AppsTest {
 
     @Test
     fun aPlatformThatNeverLoadedDoesNotLookEmpty() = demoTest {
+        forgetLists()
         answer(::NoAndroid)
         val state = list().state.until { it.failedPlatforms.isNotEmpty() && it.apps != null }
         assertFalse(state.failedPlatforms.single().isStored)

@@ -52,6 +52,7 @@ class ProjectsTest {
 
     @Test
     fun withoutAListTheFailureTakesTheScreen() = demoTest {
+        forgetLists()
         answer { NoProjects(it, offline()) }
         val state = list().state.until { it.load.failure != null }
         assertNull(state.projects)

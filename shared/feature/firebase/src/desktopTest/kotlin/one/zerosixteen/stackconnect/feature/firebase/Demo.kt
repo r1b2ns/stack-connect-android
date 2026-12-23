@@ -27,7 +27,9 @@ import one.zerosixteen.stackconnect.core.common.ApplicationScope
 import one.zerosixteen.stackconnect.core.common.Connectivity
 import one.zerosixteen.stackconnect.core.common.Outcome
 import one.zerosixteen.stackconnect.core.common.map
+import one.zerosixteen.stackconnect.core.database.CacheIds
 import one.zerosixteen.stackconnect.core.database.CacheStore
+import one.zerosixteen.stackconnect.core.database.CacheTypes
 import one.zerosixteen.stackconnect.core.database.StackDatabase
 import one.zerosixteen.stackconnect.core.database.createInMemoryDatabase
 import one.zerosixteen.stackconnect.core.fakedata.FakeCatalog
@@ -126,6 +128,13 @@ class Demo(mode: FakeDataMode) {
     /** What Google answers instead of the demo. */
     fun answer(script: (FirebaseConnection) -> FirebaseConnection) {
         koin.get<ScriptedConnections>().script = script
+    }
+
+    /** As on the first visit: nothing of Firebase was read yet. */
+    suspend fun forgetLists() {
+        val caches = koin.get<CacheStore>()
+        caches.delete(CacheTypes.firebaseProjects, CacheIds.firebaseProjects(NORTHWIND))
+        listOf(TRAILHEAD, MOSAIC).forEach { caches.delete(CacheTypes.firebaseApps, CacheIds.firebaseApps(NORTHWIND, it)) }
     }
 
     private fun core(mode: FakeDataMode, secrets: SecretStore) = CoreConnectionDependencies(
