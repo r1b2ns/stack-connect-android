@@ -24,10 +24,18 @@ playApps.refreshApps(account).onFailure { error -> show(PlayErrors.text(error, â
 |---|---|
 | `AccountRepository` | accounts, their credentials, release alerts, the result of the last sync |
 | `AppStoreAppRepository` | apps, versions, builds, phased releases |
+| `AppStoreMetadataRepository` | texts of a version and information of an app (stored); screenshots, categories, accessibility, review contact (read each time) |
+| `AppStoreSubmissionRepository`, `AppStoreBuildRepository` | App Review submissions and builds, read each time |
+| `AppRatingRepository` | the public rating of an App Store app, for a day |
+| `ReplyTemplateRepository` | saved replies to reviews |
 | `PlayAppRepository` | apps, details, listings, tracks, release summaries |
 | `PlayUserRepository` | users and permissions |
 | `CustomerReviewRepository` | reviews of both stores, replies |
 | `AppAnnotations` | favorite and archived. They are the user's and survive every sync |
+
+`AppStoreVersionWriter` changes App Store versions: submit, withdraw, release, reject, delete, phased release, build. It reads
+the state before it writes, so a double tap or a retry never writes twice, and what already happened is a success. Do not call
+the connection for these.
 
 `PlayReleaseWriter` changes releases, and only when the flag `GOOGLE_PLAY_RELEASE_WRITES` allows it.
 

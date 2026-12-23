@@ -32,7 +32,9 @@ import one.zerosixteen.stackconnect.core.sync.AccountSync
 import one.zerosixteen.stackconnect.core.sync.SyncChange
 import one.zerosixteen.stackconnect.core.sync.SyncMode
 import one.zerosixteen.stackconnect.core.sync.data.AppAnnotations
+import one.zerosixteen.stackconnect.core.sync.data.AppStoreAppRepository
 import one.zerosixteen.stackconnect.core.sync.data.annotated
+import one.zerosixteen.stackconnect.core.sync.data.saveRead
 import one.zerosixteen.stackconnect.core.sync.mapAtMost
 import kotlin.time.Clock
 import kotlin.time.Instant
@@ -155,7 +157,7 @@ class AppStoreAccountSync(
         }
 
         private suspend fun save(app: AppModel, versions: List<AppStoreVersionModel>) = unlessAccountIsGone {
-            database.appStoreDao().replaceVersions(app.accountId, app.id, versions.map { it.toEntity(app.accountId) })
+            database.appStoreDao().saveRead(app.accountId, app.id, versions, AppStoreAppRepository.NEWEST_VERSIONS)
         }
 
         /** An app with one platform has one icon, already read. The background sync asks only for icons it does not have. */

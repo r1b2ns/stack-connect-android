@@ -51,13 +51,32 @@ class AppStoreAppRepository(
         dao.observePhasedReleases().map { rows -> rows.associate { it.versionId to it.toModel() } }
 
     /** Also updates what the lists show of the app. Asks for one icon per platform only if some is missing. */
-    suspend fun refreshVersions(accountId: String, appId: String): Outcome<Unit> = storageOutcome {
+    suspend fun refreshVersions(accountId: String, appId: String, limit: Int = NEWEST_VERSIONS): Outcome<Unit> = storageOutcome {
         val connection = connections.appStore(accountId).getOrThrow()
-        val versions = connection.versions(appId).getOrThrow().sortedByDescending { it.createdDate ?: Instant.DISTANT_PAST }
-        saveUnlessGone { dao.replaceVersions(accountId, appId, versions.map { it.toEntity(accountId) }) }
+        saveVersions(accountId, appId, connection.versions(appId, limit).getOrThrow(), limit)
+    }
+
+    internal suspend fun saveVersions(accountId: String, appId: String, read: List<AppStoreVersionModel>, limit: Int) {
+        val versions = read.sortedByDescending { it.createdDate ?: Instant.DISTANT_PAST }
+        saveUnlessGone { dao.saveRead(accountId, appId, versions, limit) }
         val app = dao.apps(accountId).firstOrNull { it.appId == appId }?.toModel()
         if (app != null) saveUnlessGone { dao.saveApps(listOf(app.withVersions(versions, app.platformIcons).toEntity())) }
     }
+
+    /** What a change made of a version, until the next refresh reads it. */
+    internal suspend fun changeVersion(
+        accountId: String,
+        version: AppStoreVersionModel,
+        change: (AppStoreVersionModel) -> AppStoreVersionModel,
+    ) {
+        val stored = dao.versions(accountId, version.appId).map(AppStoreVersionEntity::toModel)
+        if (stored.none { it.id == version.id }) return
+        val versions = stored.map { if (it.id == version.id) change(it) else it }
+        saveVersions(accountId, version.appId, versions, limit = Int.MAX_VALUE)
+    }
+
+    internal suspend fun saveBuild(accountId: String, versionId: String, build: BuildModel) =
+        saveUnlessGone { dao.saveBuilds(listOf(build.toEntity(accountId, versionId))) }
 
     suspend fun refreshBuild(accountId: String, versionId: String): Outcome<BuildModel?> = storageOutcome {
         val build = connections
@@ -65,7 +84,7 @@ class AppStoreAppRepository(
             .getOrThrow()
             .currentBuild(versionId)
             .getOrThrow()
-        if (build != null) saveUnlessGone { dao.saveBuilds(listOf(build.toEntity(accountId, versionId))) }
+        if (build != null) saveBuild(accountId, versionId, build)
         build
     }
 
@@ -92,6 +111,26 @@ class AppStoreAppRepository(
 
     private fun Flow<List<AppEntity>>.annotated(): Flow<List<AppModel>> =
         combine(this, annotations.observe()) { rows, own -> rows.map { it.toModel().annotated(own) } }
+
+    companion object {
+        /** Enough for what an app shows. */
+        const val NEWEST_VERSIONS: Int = 20
+
+        /** The most App Store Connect gives at once. */
+        const val ALL_VERSIONS: Int = 200
+    }
+}
+
+/** An answer as long as its [limit] may be cut: the versions older than those in it stay. */
+internal suspend fun AppStoreDao.saveRead(accountId: String, appId: String, read: List<AppStoreVersionModel>, limit: Int) {
+    val ids = read.mapTo(mutableSetOf()) { it.id }
+    val oldest = read.mapNotNull { it.createdDate }.minOrNull()?.toEpochMilliseconds()
+    val older = if (read.size < limit || oldest == null) {
+        emptyList()
+    } else {
+        versions(accountId, appId).filter { it.versionId !in ids && (it.createdDate ?: oldest) < oldest }
+    }
+    replaceVersions(accountId, appId, read.map { it.toEntity(accountId) } + older)
 }
 
 /** The account may be deleted while its data arrives: then there is nothing to save. */

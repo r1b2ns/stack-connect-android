@@ -15,6 +15,7 @@ import io.github.r1b2ns.stackcore.ScreenshotInfo
 import io.github.r1b2ns.stackcore.ScreenshotSetInfo
 
 private const val WAITING = "WAITING_FOR_REVIEW"
+private const val DRAFT = "READY_FOR_REVIEW"
 
 private fun AppStoreVersionInfo.inState(state: String) = copy(appStoreState = state, appVersionState = state)
 
@@ -242,8 +243,28 @@ internal class AscReviews(private val team: FakeStore<AscState>) : Reviews(NoHan
         sent.versionId?.let { id -> changeVersion(id) { it.inState(WAITING) } }
     }
 
-    override suspend fun discardReviewSubmission(submissionId: String) =
-        team.use { submissions.removeAll { it.id == submissionId && it.state == "READY_FOR_REVIEW" } }
+    /** A draft loses its version; what waits or is in review is canceled. */
+    override suspend fun discardReviewSubmission(submissionId: String) = team.use<Unit> {
+        val submission = submissions.keys
+            .flatMap { submissions.of(it) }
+            .firstOrNull { it.id == submissionId }
+            ?: throw FakeErrors.notFound("Review submission $submissionId")
+        val isDraft = submission.state == DRAFT
+        when {
+            isDraft -> {
+                submissions.removeAll { it.id == submissionId }
+            }
+
+            submission.state in setOf(WAITING, "IN_REVIEW", "UNRESOLVED_ISSUES") -> {
+                submissions.change("Review submission", { it.id == submissionId }) { it.copy(state = "COMPLETE") }
+            }
+
+            else -> {
+                return@use
+            }
+        }
+        submission.versionId?.let { id -> changeVersion(id) { it.inState(if (isDraft) "PREPARE_FOR_SUBMISSION" else "DEVELOPER_REJECTED") } }
+    }
 }
 
 /** One page of the reviews of either store. */

@@ -4,15 +4,21 @@ import one.zerosixteen.stackconnect.core.common.ApplicationScope
 import one.zerosixteen.stackconnect.core.database.StackDatabase
 import one.zerosixteen.stackconnect.core.sync.appstore.AppStoreAccountSync
 import one.zerosixteen.stackconnect.core.sync.appstore.AppStoreSources
+import one.zerosixteen.stackconnect.core.sync.appstore.AppStoreSubmissionRepository
+import one.zerosixteen.stackconnect.core.sync.appstore.AppStoreVersionWriter
 import one.zerosixteen.stackconnect.core.sync.appstore.ConnectedAppStoreSources
 import one.zerosixteen.stackconnect.core.sync.appstore.SigningAssetsSync
 import one.zerosixteen.stackconnect.core.sync.data.AccountRepository
 import one.zerosixteen.stackconnect.core.sync.data.AppAnnotations
+import one.zerosixteen.stackconnect.core.sync.data.AppRatingRepository
 import one.zerosixteen.stackconnect.core.sync.data.AppStoreAppRepository
+import one.zerosixteen.stackconnect.core.sync.data.AppStoreBuildRepository
+import one.zerosixteen.stackconnect.core.sync.data.AppStoreMetadataRepository
 import one.zerosixteen.stackconnect.core.sync.data.CustomerReviewRepository
 import one.zerosixteen.stackconnect.core.sync.data.PlayAppDependencies
 import one.zerosixteen.stackconnect.core.sync.data.PlayAppRepository
 import one.zerosixteen.stackconnect.core.sync.data.PlayUserRepository
+import one.zerosixteen.stackconnect.core.sync.data.ReplyTemplateRepository
 import one.zerosixteen.stackconnect.core.sync.deletion.AccountDeleter
 import one.zerosixteen.stackconnect.core.sync.deletion.AccountDeletionDependencies
 import one.zerosixteen.stackconnect.core.sync.deletion.FactoryReset
@@ -56,6 +62,12 @@ val syncModule: Module = module {
 
     single { AccountRepository(get<StackDatabase>().accountDao(), get()) }
     single { AppStoreAppRepository(get<StackDatabase>().appStoreDao(), get(), get()) }
+    single { AppStoreVersionWriter(get(), get()) }
+    single { AppStoreSubmissionRepository(get(), get()) }
+    single { AppStoreMetadataRepository(get(), get()) }
+    single { AppStoreBuildRepository(get()) }
+    single { AppRatingRepository(get(), get(), get()) }
+    single { ReplyTemplateRepository(get<StackDatabase>().replyTemplateDao(), get()) }
     single {
         PlayAppRepository(PlayAppDependencies(get<StackDatabase>().playAppDao(), get(), get(), get(), get(), get(), get(), get()))
     }

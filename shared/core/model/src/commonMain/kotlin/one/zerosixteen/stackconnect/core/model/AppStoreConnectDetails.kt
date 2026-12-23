@@ -21,6 +21,10 @@ fun CustomerReviewModel.withResponse(response: CustomerReviewResponseModel?): Cu
     responseDate = response?.date,
 )
 
+/** The public rating of an app over all storefronts. With [isComplete] off some did not answer and the count is too low. */
+@Serializable
+data class AppRatingSummary(val average: Double?, val ratingCount: Int, val isComplete: Boolean, val fetchedAt: Instant)
+
 /** One page of a list; [nextPageToken] is opaque. */
 data class Page<T>(val items: List<T>, val nextPageToken: String? = null) {
     val hasNextPage: Boolean get() = nextPageToken != null

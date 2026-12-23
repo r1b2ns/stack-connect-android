@@ -6,7 +6,10 @@ import kotlinx.serialization.KSerializer
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.serializer
 import one.zerosixteen.stackconnect.core.common.StackLog
+import one.zerosixteen.stackconnect.core.model.AppInformationModel
+import one.zerosixteen.stackconnect.core.model.AppRatingSummary
 import one.zerosixteen.stackconnect.core.model.AppStoreDeliveryRecoveryRecord
+import one.zerosixteen.stackconnect.core.model.AppStoreLocalizationModel
 import one.zerosixteen.stackconnect.core.model.AppleSigningAssetsSnapshot
 import one.zerosixteen.stackconnect.core.model.BackupPendingPush
 import one.zerosixteen.stackconnect.core.model.CodeHostAccountSnapshot
@@ -37,6 +40,9 @@ class CacheType<T>(val typeName: String, internal val serializer: KSerializer<T>
 /** Every cache kept as "the last answer of a call", with the identifier each one uses. */
 object CacheTypes {
     val signingAssets = type<AppleSigningAssetsSnapshot>("AppleSigningAssetsSnapshot")
+    val appStoreLocalizations = type<List<AppStoreLocalizationModel>>("AppStoreLocalizationsCache")
+    val appStoreInformation = type<AppInformationModel>("AppStoreInformationCache")
+    val appStoreRating = type<AppRatingSummary>("AppStoreRatingCache")
     val playDetails = type<GooglePlayAppDetailsCache>("GooglePlayAppDetailsCache")
     val playListings = type<GooglePlayStoreListingsCache>("GooglePlayStoreListingsCache")
     val playTracks = type<GooglePlayTracksCache>("GooglePlayTracksCache")
@@ -69,6 +75,12 @@ object CacheIds {
     const val BACKUP_PENDING_PUSH = "backup.pendingPush"
 
     fun signingAssets(accountId: String) = "today.signing.$accountId"
+
+    fun appStoreLocalizations(accountId: String, versionId: String) = "appstore-localizations.$accountId.$versionId"
+
+    fun appStoreInformation(accountId: String, appId: String) = "appstore-information.$accountId.$appId"
+
+    fun appStoreRating(accountId: String, appId: String) = "appstore-rating.$accountId.$appId"
 
     fun playDetails(accountId: String, packageName: String) = "googleplay-details.$accountId.$packageName"
 

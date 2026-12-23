@@ -5,6 +5,32 @@ import kotlin.time.Instant
 
 // Rules over the App Store Connect models, the same as on iOS.
 
+/** Version numbers part by part, so that 4.10.0 comes after 4.9.0. */
+object VersionNumbers : Comparator<String?> {
+    private const val FIRST = "1.0.0"
+
+    override fun compare(a: String?, b: String?): Int {
+        val left = parts(a)
+        val right = parts(b)
+        if (left == null || right == null) return compareValues(left != null, right != null).takeIf { it != 0 } ?: compareValues(a, b)
+        val length = maxOf(left.size, right.size)
+        return (0..<length)
+            .map { compareValues(left.getOrElse(it) { 0 }, right.getOrElse(it) { 0 }) }
+            .firstOrNull { it != 0 } ?: 0
+    }
+
+    /** The next minor version after the highest of [versions]: 4.3.0 after 4.2.1. */
+    fun next(versions: List<String>): String {
+        val highest = versions.filter { parts(it) != null }.maxWithOrNull(this)?.let(::parts) ?: return FIRST
+        return "${highest[0]}.${highest.getOrElse(1) { 0 } + 1}.0"
+    }
+
+    /** `null` when some part is not a number. */
+    private fun parts(version: String?): List<Long>? = version
+        ?.split('.')
+        ?.map { it.toLongOrNull() ?: return null }
+}
+
 /** One icon per platform: that of the newest build that has one. */
 fun List<BuildModel>.platformIcons(): Map<AppPlatform, String> = sortedByDescending { it.uploadedDate ?: Instant.DISTANT_PAST }
     .mapNotNull { build ->
