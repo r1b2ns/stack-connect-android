@@ -436,7 +436,7 @@
         <item quantity="one">Dein Authenticator-Code wird ebenfalls gelöscht. Stelle sicher, dass du dich bei diesem Dienst noch anders anmelden kannst.</item>
         <item quantity="other">Deine %1$d Authenticator-Codes werden ebenfalls gelöscht. Stelle sicher, dass du dich bei diesen Diensten noch anders anmelden kannst.</item>
     </plurals>
-    <string name="authenticator_settings">Authenticator-Einstellungen</string>
+    <string name="authenticator_settings">Authenticator anpassen</string>
     <string name="authorization_and_bearer_tokens_apple">Autorisierungs- und Bearer-Tokens (Apple-JWT)</string>
     <string name="auto_notify_testers">Tester automatisch benachrichtigen</string>
     <string name="automatic">Automatisch</string>
@@ -4690,7 +4690,7 @@
     <string name="share_steps">Schritte teilen</string>
     <string name="share_text">Text teilen</string>
     <string name="share_the_generated_scexport_file">Teile die erstellte .scexport-Datei (Quick Share, Drive, E-Mail usw.)</string>
-    <string name="share_usage_analytics">Nutzungsanalysen teilen</string>
+    <string name="share_usage_analytics">Nutzungsdaten teilen</string>
     <string name="share_with_account_holder">Mit Account-Inhaber teilen</string>
     <string name="shared">Geteilt</string>
     <string name="shareplay_sessions_grouped_by_the">SharePlay-Sitzungen nach den Aktivitäten gruppiert, die deine App anbietet.</string>
@@ -4964,7 +4964,7 @@
     <string name="syncing_versions">Versionen werden synchronisiert ...</string>
     <string name="syncing_your_accounts">Accounts werden synchronisiert …</string>
     <string name="system">System</string>
-    <string name="tap_a_code_to_copy_it_the_secrets_stay">Tippe auf einen Code, um ihn zu kopieren. Die Geheimnisse bleiben im sicheren Speicher dieses Geräts, und die App-Sperre unter Einstellungen › Sicherheit schützt deine Codes. In den Authenticator-Einstellungen kannst du Codes bis zum Antippen ausblenden.</string>
+    <string name="tap_a_code_to_copy_it_the_secrets_stay">Tippe auf einen Code, um ihn zu kopieren. Die Geheimnisse bleiben im sicheren Speicher dieses Geräts, und die App-Sperre unter Einstellungen › Sicherheit schützt deine Codes. Unter „Authenticator anpassen“ kannst du Codes bis zum Antippen ausblenden.</string>
     <string name="tap_a_locale_to_edit_the_privacy_policy">Tippe auf eine Sprache, um die URL der Datenschutzrichtlinie, die URL der Datenschutzeinstellungen und den Text der Datenschutzrichtlinie zu bearbeiten.</string>
     <string name="tap_a_template_to_use_it_swipe_a_row_to">Tippe auf eine Vorlage, um sie zu verwenden. Streiche über eine Zeile, um sie zu bearbeiten oder zu löschen.</string>
     <string name="tap_create_and_copy_the_token_azure">Tippe auf Create und kopiere den Token. Azure DevOps zeigt ihn nur einmal an.</string>
