@@ -8,7 +8,12 @@ import androidx.compose.ui.test.ComposeTimeoutException
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SkikoComposeUiTest
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasAnySibling
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -31,6 +36,7 @@ import one.zerosixteen.stackconnect.core.fakedata.FakeDataMode
 import one.zerosixteen.stackconnect.core.navigation.LinkTarget
 import one.zerosixteen.stackconnect.core.navigation.Navigator
 import one.zerosixteen.stackconnect.core.navigation.Route
+import one.zerosixteen.stackconnect.feature.firebase.analytics.Dashboard
 import one.zerosixteen.stackconnect.feature.firebase.apps.AppDetail
 import one.zerosixteen.stackconnect.feature.firebase.apps.AppListPanes
 import one.zerosixteen.stackconnect.feature.firebase.apps.NewApp
@@ -44,6 +50,8 @@ import one.zerosixteen.stackconnect.feature.firebase.history.ValueKey
 import one.zerosixteen.stackconnect.feature.firebase.history.VersionContents
 import one.zerosixteen.stackconnect.feature.firebase.history.VersionDetail
 import one.zerosixteen.stackconnect.feature.firebase.history.VersionListPanes
+import one.zerosixteen.stackconnect.feature.firebase.messaging.Messaging
+import one.zerosixteen.stackconnect.feature.firebase.messaging.NewCampaign
 import one.zerosixteen.stackconnect.feature.firebase.project.ProjectDetail
 import one.zerosixteen.stackconnect.feature.firebase.projects.ProjectListPanes
 import org.koin.compose.KoinIsolatedContext
@@ -146,7 +154,7 @@ class ScreensTest {
         everywhere("Changes since #46") { VersionDetail(NORTHWIND, TRAILHEAD, "47", navigator, navigator::back) }
         everywhere("1 · iOS users") { VersionContents(NORTHWIND, TRAILHEAD, "46", parameter = null, navigator) }
         everywhere("Regions a user can keep offline") { VersionContents(NORTHWIND, TRAILHEAD, "46", "max_offline_regions", navigator) }
-        everywhere("low_power_mode_enabled") { ComparisonPanes(NORTHWIND, TRAILHEAD, "44", "47", navigator) }
+        everywhere("Premium") { ComparisonPanes(NORTHWIND, TRAILHEAD, "44", "47", navigator) }
         everywhere("shadeOpacity") {
             ValueDetail(NORTHWIND, TRAILHEAD, "46", "47", ValueKey("map_style_config"), navigator)
         }
@@ -169,6 +177,37 @@ class ScreensTest {
         onNodeWithText("min_supported_version").performClick()
         waitFor("#46 → #47")
         waitFor("Older versions must update")
+    }
+
+    @Test
+    fun messagingAndTheDashboard() {
+        everywhere("Firebase does not provide a public API") { Messaging(NORTHWIND, TRAILHEAD, navigator) }
+        everywhere("Send to all devices subscribed") { NewCampaign(NORTHWIND, TRAILHEAD) { } }
+        everywhere("Users in last 30 minutes") { Dashboard(NORTHWIND, TRAILHEAD, navigator) }
+    }
+
+    @Test
+    fun theReportsOpenInTheirTab() = screen(content = { Messaging(NORTHWIND, TRAILHEAD, navigator) }) {
+        waitFor("Reports")
+        onNodeWithText("Reports").performClick()
+        waitFor("weekly_digest")
+        waitFor("Delivered")
+    }
+
+    @Test
+    fun aPushIsAskedAboutBeforeItIsSent() = screen(content = { Messaging(NORTHWIND, TRAILHEAD, navigator) }) {
+        waitFor("New campaign")
+        onNodeWithText("New campaign").performClick()
+        waitFor("Send to all devices subscribed")
+        onNodeWithText("Send").performClick()
+        waitFor("Enter a title.")
+        onNodeWithText("Title").performTextInput("New trails")
+        onNodeWithText("Body").performTextInput("Three loops near you")
+        onNode(hasText("Topic") and hasSetTextAction()).performScrollTo().performTextInput("news")
+        onNodeWithText("Send").performClick()
+        waitFor("Every device subscribed to news gets it")
+        onNode(hasText("Send") and hasAnyAncestor(isDialog()) and hasClickAction() and hasAnySibling(hasText("Cancel"))).performClick()
+        waitFor("Campaign sent")
     }
 
     @Test
