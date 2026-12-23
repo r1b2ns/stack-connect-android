@@ -459,4 +459,27 @@
     <string name="android_now_syncing">Sincronizando %1$d de %2$d</string>
     <string name="android_now_crash">Falha</string>
     <!-- End of Now -->
+
+    <!-- Payments -->
+    <string name="android_billing_loading_plans">Carregando os planos</string>
+    <string name="android_billing_change_plan">Mudar de plano</string>
+    <string name="android_billing_change_plan_text">Os dois planos incluem o mesmo. O Google Play mostra quanto você paga antes de confirmar.</string>
+    <string name="android_billing_current_plan">Seu plano</string>
+    <string name="android_billing_change_to_yearly">Você paga %1$s agora por um ano. O Google Play soma o que resta do período já pago.</string>
+    <string name="android_billing_change_to_monthly">Nada a pagar agora. Você paga %1$s por mês a partir do dia em que o seu ano termina.</string>
+    <string name="android_billing_change_blocked">O plano pode ser mudado quando o Google Play listar uma assinatura ativa para esta conta Google.</string>
+    <string name="android_billing_changed_to_yearly">Seu plano agora é anual</string>
+    <string name="android_billing_changed_to_monthly">Seu plano agora é mensal</string>
+    <string name="android_billing_perk_devices">Em todos os aparelhos Android com a sua conta Google</string>
+    <string name="android_billing_separate_stores">Uma assinatura comprada no iPhone ou iPad funciona só lá. Esta funciona só no Android.</string>
+    <string name="android_billing_failed">O Google Play não conseguiu concluir a compra. Tente novamente.</string>
+    <string name="android_billing_offline">Não foi possível acessar o Google Play. Verifique sua conexão e tente novamente.</string>
+    <string name="android_billing_plans_unavailable">Planos não disponíveis</string>
+    <string name="android_billing_plans_not_for_sale">O StackConnect Push não está à venda no Google Play no momento. Tente novamente mais tarde.</string>
+    <string name="android_billing_plans_no_store">O Google Play não pode vender nada neste aparelho. Confira se a Play Store está instalada e se você entrou na sua conta.</string>
+    <string name="android_billing_paid_title">Sua compra foi concluída</string>
+    <string name="android_billing_paid_text">O serviço de push ainda não respondeu, por isso o push não está ativo. O StackConnect tenta de novo sozinho. Não compre outra vez.</string>
+    <string name="android_billing_later">Mais tarde</string>
+    <string name="android_billing_send_tip">Enviar %1$s, %2$s</string>
+    <!-- End of payments -->
 </resources>

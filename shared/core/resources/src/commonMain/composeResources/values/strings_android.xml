@@ -458,4 +458,27 @@
     <string name="android_now_syncing">Syncing %1$d of %2$d</string>
     <string name="android_now_crash">Crash</string>
     <!-- End of Now -->
+
+    <!-- Payments -->
+    <string name="android_billing_loading_plans">Loading plans</string>
+    <string name="android_billing_change_plan">Change plan</string>
+    <string name="android_billing_change_plan_text">Both plans include the same. Google Play shows what you pay before you confirm.</string>
+    <string name="android_billing_current_plan">Your plan</string>
+    <string name="android_billing_change_to_yearly">You pay %1$s now for a year. Google Play adds what is left of the time you paid for.</string>
+    <string name="android_billing_change_to_monthly">Nothing to pay now. You pay %1$s per month from the day your year ends.</string>
+    <string name="android_billing_change_blocked">The plan can be changed once Google Play lists an active subscription for this Google account.</string>
+    <string name="android_billing_changed_to_yearly">Your plan is now yearly</string>
+    <string name="android_billing_changed_to_monthly">Your plan is now monthly</string>
+    <string name="android_billing_perk_devices">On every Android device with your Google account</string>
+    <string name="android_billing_separate_stores">A subscription bought on iPhone or iPad works only there. This one works only on Android.</string>
+    <string name="android_billing_failed">Google Play couldn’t complete the purchase. Try again.</string>
+    <string name="android_billing_offline">Google Play can’t be reached. Check your connection and try again.</string>
+    <string name="android_billing_plans_unavailable">Plans not available</string>
+    <string name="android_billing_plans_not_for_sale">StackConnect Push isn’t for sale on Google Play right now. Try again later.</string>
+    <string name="android_billing_plans_no_store">Google Play can’t sell anything on this device. Check that the Play Store is installed and that you’re signed in.</string>
+    <string name="android_billing_paid_title">Your purchase went through</string>
+    <string name="android_billing_paid_text">The push service can’t be reached yet, so push isn’t on. StackConnect tries again on its own. Don’t buy it a second time.</string>
+    <string name="android_billing_later">Later</string>
+    <string name="android_billing_send_tip">Send %1$s, %2$s</string>
+    <!-- End of payments -->
 </resources>
