@@ -1,5 +1,6 @@
 package one.zerosixteen.stackconnect.core.fakedata
 
+import java.net.URLEncoder
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Instant
@@ -13,6 +14,7 @@ data class FakeClock(val now: Instant) {
     fun daysFromNow(days: Double): Instant = now + days.days
 }
 
+private const val MEDIA = "https://media.fakedata.example"
 private const val FNV_OFFSET = 0xcbf29ce484222325uL
 private const val FNV_PRIME = 0x100000001b3uL
 
@@ -46,4 +48,9 @@ private fun hex(value: ULong) = value.toString(16).padStart(16, '0')
 
 /** `.example` is a reserved domain: nothing here can reach a real host. */
 internal fun fakeIconUrl(name: String, symbol: String, color: String): String =
-    "https://media.fakedata.example/icon/${slug(name)}.png?symbol=$symbol&color=$color"
+    "$MEDIA/icon/${slug(name)}.png?symbol=$symbol&color=$color"
+
+internal fun fakeScreenshotUrl(app: AscAppSeed, caption: String, width: Int, height: Int): String {
+    val text = URLEncoder.encode(caption, Charsets.UTF_8.name())
+    return "$MEDIA/screenshot/${slug(app.name)}.png?symbol=${app.symbol}&color=${app.color}&caption=$text&width=$width&height=$height"
+}

@@ -35,9 +35,9 @@ data class FakeAppStoreApp(
 
 /** One App Store Connect team, expanded from its seed. */
 internal class AscCatalog(
-    private val team: AscTeamSeed,
+    val team: AscTeamSeed,
     private val accountId: String,
-    private val clock: FakeClock,
+    val clock: FakeClock,
 ) {
     val apps: List<FakeAppStoreApp> = team.apps.map(::app)
 
