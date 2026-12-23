@@ -108,6 +108,7 @@ interface AppStoreVersions {
 interface AppStoreMetadata {
     suspend fun localizations(versionId: String): Outcome<List<AppStoreLocalizationModel>>
 
+    /** `null` leaves a text as it is, an empty address removes the one that was set. */
     suspend fun updateLocalization(localization: AppStoreLocalizationModel): Outcome<Unit>
 
     suspend fun screenshotSets(localizationId: String): Outcome<List<ScreenshotSetModel>>
@@ -135,6 +136,7 @@ interface AppStoreMetadata {
 
     suspend fun updateAppInfoLocalization(id: String, name: String, subtitle: String?): Outcome<AppInfoLocalizationModel>
 
+    /** `null` leaves a value as it is, an empty one removes it. */
     suspend fun updatePrivacy(id: String, policyUrl: String?, choicesUrl: String?, policyText: String?): Outcome<AppInfoLocalizationModel>
 
     suspend fun deleteAppInfoLocalization(id: String): Outcome<Unit>

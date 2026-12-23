@@ -103,21 +103,14 @@ class PrivacyForm(val localization: AppInfoLocalizationModel) {
 
     val hasChanges: Boolean get() = listOf(policyUrl, choicesUrl, policyText).any { it.isChanged }
 
-    fun check(): Boolean = listOf(policyUrl.checkUrl(), choicesUrl.checkUrl(), policyText.checkNotCleared()).all { it }
+    fun check(): Boolean = listOf(policyUrl.checkUrl(), choicesUrl.checkUrl()).all { it }
 
     private fun DraftField.checkUrl(): Boolean {
-        if (!checkNotCleared()) return false
         val address = text.trim().lowercase()
         val isRight = address.isEmpty() || address.startsWith("http://") || address.startsWith("https://")
         error = UiText.of(Res.string.android_url_invalid).takeIf { !isRight }
         return isRight
     }
-
-    fun toModel() = localization.copy(
-        privacyPolicyUrl = policyUrl.text.trim(),
-        privacyChoicesUrl = choicesUrl.text.trim(),
-        privacyPolicyText = policyText.text,
-    )
 }
 
 class AppPrivacyViewModel(accountId: String, appId: String, dependencies: InformationDependencies, tracker: AnalyticsTracker) :
@@ -140,11 +133,26 @@ class AppPrivacyViewModel(accountId: String, appId: String, dependencies: Inform
         val form = openForm.value ?: return
         tap(AnalyticsButton.SAVE, AnalyticsScreen.APP_PRIVACY_EDIT)
         if (!form.check()) return
+        if (!form.hasChanges) {
+            openForm.value = null
+            return
+        }
         form.failure = null
         write(
             AnalyticsAction.UPDATE_APP_PRIVACY,
             onFailure = { form.failure = AppStoreErrors.text(it) },
-            change = { dependencies.access.withAccount(accountId) { dependencies.metadata.updatePrivacy(it, appId, form.toModel()) } },
+            change = {
+                dependencies.access.withAccount(accountId) {
+                    dependencies.metadata.updatePrivacy(
+                        it,
+                        appId,
+                        form.localization,
+                        policyUrl = form.policyUrl.change?.trim(),
+                        choicesUrl = form.choicesUrl.change?.trim(),
+                        policyText = form.policyText.change,
+                    )
+                }
+            },
         ) {
             openForm.value = null
             tell(Res.string.privacy_updated)

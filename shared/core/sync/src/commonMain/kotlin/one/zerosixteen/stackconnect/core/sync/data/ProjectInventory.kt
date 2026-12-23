@@ -49,7 +49,7 @@ data class ProjectCandidate(
 data class ProjectItemSection(val account: AccountModel, val items: List<ProjectCandidate>?)
 
 /** Everything the accounts hold, as the app has it stored. */
-class ProjectItems(val accounts: List<AccountModel>, all: List<ProjectCandidate>, private val unread: Set<String>) {
+class ProjectItems(val accounts: List<AccountModel>, all: List<ProjectCandidate>, val unread: Set<String>) {
     private val all = all.sortedWith(ProjectRules.accountOrder)
     private val byItem = this.all.associateBy { it.item }
 

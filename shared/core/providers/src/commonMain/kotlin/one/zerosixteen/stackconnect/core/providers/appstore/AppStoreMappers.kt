@@ -5,10 +5,13 @@ import io.github.r1b2ns.stackcore.AgeRatingDeclarationInfo
 import io.github.r1b2ns.stackcore.AppInfo
 import io.github.r1b2ns.stackcore.AppInfoDetails
 import io.github.r1b2ns.stackcore.AppInfoLocalizationInfo
+import io.github.r1b2ns.stackcore.AppInfoLocalizationPrivacyUpdate
 import io.github.r1b2ns.stackcore.AppMetadata
 import io.github.r1b2ns.stackcore.AppReviewDetailInfo
 import io.github.r1b2ns.stackcore.AppStoreLocalizationInfo
+import io.github.r1b2ns.stackcore.AppStoreLocalizationUpdate
 import io.github.r1b2ns.stackcore.AppStoreVersionInfo
+import io.github.r1b2ns.stackcore.AttributeChange
 import io.github.r1b2ns.stackcore.BetaAppLocalizationInfo
 import io.github.r1b2ns.stackcore.BetaAppReviewDetailInfo
 import io.github.r1b2ns.stackcore.BetaBuildLocalizationInfo
@@ -213,6 +216,24 @@ internal fun AppStoreLocalizationInfo.toModel() = AppStoreLocalizationModel(
     marketingUrl = marketingUrl,
     whatsNew = whatsNew,
 )
+
+/** Only what has a value is sent. An address cannot be empty on App Store Connect: it is removed. */
+internal fun AppStoreLocalizationModel.toUpdate() = AppStoreLocalizationUpdate(
+    description = description?.let(AttributeChange::Set),
+    keywords = keywords?.let(AttributeChange::Set),
+    promotionalText = promotionalText?.let(AttributeChange::Set),
+    supportUrl = supportUrl?.setOrClear(),
+    marketingUrl = marketingUrl?.setOrClear(),
+    whatsNew = whatsNew?.let(AttributeChange::Set),
+)
+
+internal fun privacyUpdate(policyUrl: String?, choicesUrl: String?, policyText: String?) = AppInfoLocalizationPrivacyUpdate(
+    privacyPolicyUrl = policyUrl?.setOrClear(),
+    privacyChoicesUrl = choicesUrl?.setOrClear(),
+    privacyPolicyText = policyText?.setOrClear(),
+)
+
+private fun String.setOrClear(): AttributeChange = if (isBlank()) AttributeChange.Clear else AttributeChange.Set(this)
 
 internal fun ScreenshotInfo.toModel() = ScreenshotModel(
     id = id,

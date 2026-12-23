@@ -52,7 +52,7 @@ class AppStoreMetadataRepository(private val caches: CacheStore, private val con
         texts
     }
 
-    /** Sends only what has a value in [change], which carries the id of the localization. */
+    /** Sends only what has a value in [change], which carries the id of the localization. An empty address removes it. */
     suspend fun updateLocalization(account: AccountModel, versionId: String, change: AppStoreLocalizationModel): Outcome<Unit> =
         storageOutcome {
             account.require(AccountModel::canEdit, AccountRuleResource.VERSION)
@@ -149,14 +149,17 @@ class AppStoreMetadataRepository(private val caches: CacheStore, private val con
         }
     }
 
-    suspend fun updatePrivacy(account: AccountModel, appId: String, localization: AppInfoLocalizationModel): Outcome<Unit> =
+    /** `null` leaves a value as it is, an empty one removes it. */
+    suspend fun updatePrivacy(
+        account: AccountModel,
+        appId: String,
+        localization: AppInfoLocalizationModel,
+        policyUrl: String?,
+        choicesUrl: String?,
+        policyText: String?,
+    ): Outcome<Unit> =
         edit(account, appId) {
-            updatePrivacy(
-                localization.id,
-                localization.privacyPolicyUrl?.ifBlank { null },
-                localization.privacyChoicesUrl?.ifBlank { null },
-                localization.privacyPolicyText?.ifBlank { null },
-            ).map { saved ->
+            updatePrivacy(localization.id, policyUrl, choicesUrl, policyText).map { saved ->
                 {
                     it.replacing(
                         localization.copy(
@@ -260,8 +263,8 @@ private fun AppStoreLocalizationModel.with(change: AppStoreLocalizationModel) = 
     description = change.description ?: description,
     keywords = change.keywords ?: keywords,
     promotionalText = change.promotionalText ?: promotionalText,
-    supportUrl = change.supportUrl ?: supportUrl,
-    marketingUrl = change.marketingUrl ?: marketingUrl,
+    supportUrl = (change.supportUrl ?: supportUrl)?.ifBlank { null },
+    marketingUrl = (change.marketingUrl ?: marketingUrl)?.ifBlank { null },
     whatsNew = change.whatsNew ?: whatsNew,
 )
 

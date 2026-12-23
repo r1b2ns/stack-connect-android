@@ -95,7 +95,7 @@ class LanguageDraft(localization: AppStoreLocalizationModel) {
 
     val isChanged: Boolean get() = keywords.isChanged || supportUrl.isChanged || marketingUrl.isChanged
 
-    val hasError: Boolean get() = listOf(keywords, supportUrl, marketingUrl).any { it.error != null }
+    val hasError: Boolean get() = keywords.error != null
 
     fun load(localization: AppStoreLocalizationModel) {
         keywords.load(localization.keywords)
@@ -103,12 +103,9 @@ class LanguageDraft(localization: AppStoreLocalizationModel) {
         marketingUrl.load(localization.marketingUrl)
     }
 
-    fun check(): Boolean = listOf(
-        keywords.checkLimit(KEYWORDS_LIMIT),
-        supportUrl.checkNotCleared(),
-        marketingUrl.checkNotCleared(),
-    ).all { it }
+    fun check(): Boolean = keywords.checkLimit(KEYWORDS_LIMIT)
 
+    /** An empty address removes the one that was set. */
     fun change() = AppStoreLocalizationModel(
         id,
         keywords = keywords.change,

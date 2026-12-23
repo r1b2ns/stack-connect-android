@@ -1,10 +1,12 @@
 package one.zerosixteen.stackconnect.feature.appstore
 
+import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsAction
 import one.zerosixteen.stackconnect.core.catalog.ReleaseType
 import one.zerosixteen.stackconnect.core.common.getOrThrow
 import one.zerosixteen.stackconnect.core.model.AppPlatform
+import one.zerosixteen.stackconnect.core.model.AppStoreLocalizationModel
 import one.zerosixteen.stackconnect.core.model.AppStoreState
 import one.zerosixteen.stackconnect.core.model.AppStoreVersionModel
 import one.zerosixteen.stackconnect.core.model.PhasedReleaseStatus
@@ -183,6 +185,24 @@ class VersionDetailViewModelTest {
         picker.pick(build)
         assertEquals(build.id, picker.state.until { it.pickedId != null || picker.problem.value != null }.pickedId)
         assertEquals(1, tracker.count(AnalyticsAction.SELECT_BUILD))
+    }
+
+    @Test
+    fun anAddressOfOneLanguageIsRemovedAndTheRestStays() = demoTest {
+        val detail = detail(TRAILHEAD, newVersion().id)
+        val before = detail.state.until { it.isEditable && it.texts.isNotEmpty() && !it.isRefreshing }.texts
+        val language = detail.form.languages.first()
+        assertTrue(language.supportUrl.text.isNotEmpty() && language.marketingUrl.text.isNotEmpty())
+        language.supportUrl.state.clearText()
+        assertEquals(AppStoreLocalizationModel(language.id, supportUrl = ""), language.change())
+
+        detail.saveMetadata()
+
+        val after = detail.state.until { state -> state.texts.any { it.id == language.id && it.supportUrl == null } }.texts
+        assertEquals(before.map { if (it.id == language.id) it.copy(supportUrl = null) else it }, after)
+        detail.isWriting.until { !it }
+        assertNull(detail.form.failure)
+        assertFalse(detail.form.hasChanges)
     }
 
     private suspend fun Demo.versionWithoutContact(): AppStoreVersionModel {

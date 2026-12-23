@@ -6,6 +6,7 @@ import kotlinx.coroutines.test.runTest
 import one.zerosixteen.stackconnect.core.common.AppError
 import one.zerosixteen.stackconnect.core.common.errorOrNull
 import one.zerosixteen.stackconnect.core.model.AppPlatform
+import one.zerosixteen.stackconnect.core.model.AppStoreLocalizationModel
 import one.zerosixteen.stackconnect.core.model.AppStoreState
 import one.zerosixteen.stackconnect.core.model.AppleCredentials
 import one.zerosixteen.stackconnect.core.model.BetaFeedbackKind
@@ -166,6 +167,19 @@ class FakeAppStoreConnectTest {
         connection.updateVersion(scheduled.id, earliestReleaseDate = date).value
         val changed = connection.versions(orbit).value.first { it.id == scheduled.id }
         assertEquals(date, changed.earliestReleaseDate)
+    }
+
+    @Test
+    fun anAddressIsRemovedAndTheOtherTextsStay() = runTest {
+        val connection = demo.appStore()
+        val version = connection.versions(trailhead).value.first()
+        val text = connection.localizations(version.id).value.first()
+        connection.updateLocalization(AppStoreLocalizationModel(text.id, supportUrl = "")).value
+        assertEquals(text.copy(supportUrl = null), connection.localizations(version.id).value.first())
+
+        val information = connection.appInformation(trailhead).value
+        val privacy = information.localizations.first { it.privacyPolicyUrl != null }
+        assertEquals(privacy.copy(privacyPolicyUrl = null), connection.updatePrivacy(privacy.id, "", null, null).value)
     }
 
     @Test

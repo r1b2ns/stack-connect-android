@@ -16,6 +16,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.v2.runSkikoComposeUiTest
 import androidx.compose.ui.test.waitUntilAtLeastOneExists
@@ -159,6 +160,16 @@ class ScreensTest {
     ) {
         waitFor("Contact information")
         onNodeWithText("Save").assertIsEnabled()
+    }
+
+    @Test
+    fun aPrivacyAddressCanBeEmptied() = screen(content = { AppPrivacy(STUDIO, TRAILHEAD, navigator) }) {
+        waitFor("https://")
+        onNodeWithText("English (United States)").performClick()
+        waitFor("Privacy choices URL")
+        onNode(hasSetTextAction() and hasText("Privacy policy URL")).performTextClearance()
+        onNodeWithText("Save").performClick()
+        waitFor("Privacy updated")
     }
 
     @Test

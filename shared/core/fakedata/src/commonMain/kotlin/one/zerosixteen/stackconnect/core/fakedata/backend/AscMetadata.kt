@@ -13,6 +13,7 @@ import io.github.r1b2ns.stackcore.AnalyticsReportsPage
 import io.github.r1b2ns.stackcore.AppCategoryInfo
 import io.github.r1b2ns.stackcore.AppInfoDetails
 import io.github.r1b2ns.stackcore.AppInfoLocalizationInfo
+import io.github.r1b2ns.stackcore.AppInfoLocalizationPrivacyUpdate
 import io.github.r1b2ns.stackcore.AppMetadata
 import io.github.r1b2ns.stackcore.NoHandle
 
@@ -60,6 +61,17 @@ internal class AscMetadata(private val team: FakeStore<AscState>) : AppMetadata(
         privacyPolicyText: String?,
     ): AppInfoLocalizationInfo = changeText(id) {
         it.copy(privacyPolicyUrl = privacyPolicyUrl, privacyChoicesUrl = privacyChoicesUrl, privacyPolicyText = privacyPolicyText)
+    }
+
+    override suspend fun changeAppInfoLocalizationPrivacy(id: String, update: AppInfoLocalizationPrivacyUpdate): AppInfoLocalizationInfo {
+        listOf(update.privacyPolicyUrl, update.privacyChoicesUrl).forEach(::requireAddress)
+        return changeText(id) {
+            it.copy(
+                privacyPolicyUrl = update.privacyPolicyUrl.on(it.privacyPolicyUrl),
+                privacyChoicesUrl = update.privacyChoicesUrl.on(it.privacyChoicesUrl),
+                privacyPolicyText = update.privacyPolicyText.on(it.privacyPolicyText),
+            )
+        }
     }
 
     override suspend fun updateAppInfoCategory(

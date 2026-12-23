@@ -43,7 +43,7 @@ class DraftField(saved: String? = null) {
         return error == null
     }
 
-    /** The core cannot empty an address: Apple's website can. */
+    /** For the copyright and the subtitle: the core cannot empty them, Apple's website can. */
     fun checkNotCleared(): Boolean {
         error = UiText.of(Res.string.android_clear_on_web).takeIf { text.isBlank() && saved.isNotBlank() }
         return error == null

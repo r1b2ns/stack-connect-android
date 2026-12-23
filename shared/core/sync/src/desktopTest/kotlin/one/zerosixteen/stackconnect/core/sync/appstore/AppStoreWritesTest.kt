@@ -204,6 +204,10 @@ class AppStoreWritesTest {
         val texts = metadata.observeLocalizations(ACCOUNT, "v1").first().orEmpty()
         assertEquals("trail" to "Walk", texts.first { it.id == "en" }.let { it.keywords to it.description })
         assertEquals(null, texts.first { it.id == "pt" }.keywords)
+        metadata.updateLocalization(account, "v1", AppStoreLocalizationModel("en", supportUrl = "")).getOrThrow()
+        val after = metadata.observeLocalizations(ACCOUNT, "v1").first().orEmpty()
+        val cleared = after.first { it.id == "en" }
+        assertEquals(null to "trail", cleared.supportUrl to cleared.keywords)
     }
 
     @Test

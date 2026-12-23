@@ -2,8 +2,10 @@ package one.zerosixteen.stackconnect.core.fakedata.backend
 
 import io.github.r1b2ns.stackcore.AppReviewDetailInfo
 import io.github.r1b2ns.stackcore.AppStoreLocalizationInfo
+import io.github.r1b2ns.stackcore.AppStoreLocalizationUpdate
 import io.github.r1b2ns.stackcore.AppStoreVersionInfo
 import io.github.r1b2ns.stackcore.AppStoreVersions
+import io.github.r1b2ns.stackcore.AttributeChange
 import io.github.r1b2ns.stackcore.CustomerReview
 import io.github.r1b2ns.stackcore.CustomerReviewsPage
 import io.github.r1b2ns.stackcore.NoHandle
@@ -133,6 +135,20 @@ internal class AscVersions(private val team: FakeStore<AscState>) : AppStoreVers
                 supportUrl = supportUrl ?: it.supportUrl,
                 marketingUrl = marketingUrl ?: it.marketingUrl,
                 whatsNew = whatsNew ?: it.whatsNew,
+            )
+        }
+    }
+
+    override suspend fun changeLocalization(id: String, update: AppStoreLocalizationUpdate) = team.use<Unit> {
+        listOf(update.supportUrl, update.marketingUrl).forEach(::requireAddress)
+        localizations.change("Localization $id", { it.id == id }) {
+            it.copy(
+                description = update.description.on(it.description),
+                keywords = update.keywords.on(it.keywords),
+                promotionalText = update.promotionalText.on(it.promotionalText),
+                supportUrl = update.supportUrl.on(it.supportUrl),
+                marketingUrl = update.marketingUrl.on(it.marketingUrl),
+                whatsNew = update.whatsNew.on(it.whatsNew),
             )
         }
     }
@@ -292,6 +308,18 @@ internal class AscReviews(private val team: FakeStore<AscState>) : Reviews(NoHan
         }
         submission.versionId?.let { id -> changeVersion(id) { it.inState(if (isDraft) "PREPARE_FOR_SUBMISSION" else "DEVELOPER_REJECTED") } }
     }
+}
+
+/** The value after a change; without one it stays. */
+internal fun AttributeChange?.on(old: String?): String? = when (this) {
+    null -> old
+    is AttributeChange.Set -> value
+    AttributeChange.Clear -> null
+}
+
+/** App Store Connect refuses an empty address: it has to be cleared. */
+internal fun requireAddress(change: AttributeChange?) {
+    if (change is AttributeChange.Set && change.value.isBlank()) throw FakeErrors.conflict("The URL is not valid.")
 }
 
 /** One page of the reviews of either store. */

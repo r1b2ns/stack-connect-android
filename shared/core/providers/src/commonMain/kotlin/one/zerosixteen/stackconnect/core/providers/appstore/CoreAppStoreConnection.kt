@@ -158,15 +158,7 @@ internal class CoreAppStoreConnection(private val session: CoreSession<Provider>
     override suspend fun updateLocalization(localization: AppStoreLocalizationModel) = write(
         Provider::appStoreVersions,
     ) { appStoreVersions ->
-        appStoreVersions.updateLocalization(
-            localization.id,
-            localization.description,
-            localization.keywords,
-            localization.promotionalText,
-            localization.supportUrl,
-            localization.marketingUrl,
-            localization.whatsNew,
-        )
+        appStoreVersions.changeLocalization(localization.id, localization.toUpdate())
     }
 
     override suspend fun screenshotSets(localizationId: String) = read(
@@ -229,7 +221,7 @@ internal class CoreAppStoreConnection(private val session: CoreSession<Provider>
 
     override suspend fun updatePrivacy(id: String, policyUrl: String?, choicesUrl: String?, policyText: String?) = write(
         Provider::appMetadata,
-    ) { appMetadata -> appMetadata.updateAppInfoLocalizationPrivacy(id, policyUrl, choicesUrl, policyText).toModel() }
+    ) { appMetadata -> appMetadata.changeAppInfoLocalizationPrivacy(id, privacyUpdate(policyUrl, choicesUrl, policyText)).toModel() }
 
     override suspend fun deleteAppInfoLocalization(id: String) = write(
         Provider::appMetadata,

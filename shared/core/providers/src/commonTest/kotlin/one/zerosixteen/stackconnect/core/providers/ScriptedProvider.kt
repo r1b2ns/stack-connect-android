@@ -2,6 +2,8 @@ package one.zerosixteen.stackconnect.core.providers
 
 import io.github.r1b2ns.stackcore.AccessTokenProvider
 import io.github.r1b2ns.stackcore.AppInfo
+import io.github.r1b2ns.stackcore.AppMetadata
+import io.github.r1b2ns.stackcore.AppStoreVersions
 import io.github.r1b2ns.stackcore.CodeHostKind
 import io.github.r1b2ns.stackcore.CodeHostProvider
 import io.github.r1b2ns.stackcore.CommitOptions
@@ -77,6 +79,14 @@ internal class ScriptedProvider(private val kind: ServiceKind = ServiceKind.APP_
 
         override fun close() = Unit
     }
+
+    var versions: AppStoreVersions? = null
+
+    override fun appStoreVersions() = versions
+
+    var metadata: AppMetadata? = null
+
+    override fun appMetadata() = metadata
 
     override fun betaFeedback() = null
 

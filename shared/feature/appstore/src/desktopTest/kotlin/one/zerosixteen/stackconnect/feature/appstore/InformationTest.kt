@@ -1,8 +1,10 @@
 package one.zerosixteen.stackconnect.feature.appstore
 
+import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.ui.semantics.error
 import androidx.datastore.preferences.core.edit
+import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsAction
 import one.zerosixteen.stackconnect.core.model.AccountPermission
 import one.zerosixteen.stackconnect.core.model.canDelete
 import one.zerosixteen.stackconnect.core.model.canEdit
@@ -128,5 +130,24 @@ class InformationTest {
         model.form.until { it == null || form.failure != null }
         assertNull(form.failure)
         model.state.until { state -> state.localizations.any { it.privacyChoicesUrl == "https://example.com/choices" } }
+    }
+
+    @Test
+    fun aPrivacyAddressIsRemovedAndTheOtherValuesStay() = demoTest {
+        val model = keep(koin.get<AppPrivacyViewModel> { parametersOf(STUDIO, TRAILHEAD) })
+        val text = model.ready().localizations.first { !it.privacyPolicyUrl.isNullOrEmpty() }
+        model.edit(text)
+        model.save()
+        assertNull(model.form.value)
+        assertEquals(0, tracker.count(AnalyticsAction.UPDATE_APP_PRIVACY), "Nothing changed, nothing is sent")
+
+        model.edit(text)
+        val form = assertNotNull(model.form.value)
+        form.policyUrl.state.clearText()
+        model.save()
+        model.form.until { it == null || form.failure != null }
+        assertNull(form.failure)
+        val saved = model.state.until { state -> state.localizations.any { it.id == text.id && it.privacyPolicyUrl == null } }
+        assertEquals(text.copy(privacyPolicyUrl = null), saved.localizations.first { it.id == text.id })
     }
 }
