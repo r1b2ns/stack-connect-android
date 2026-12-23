@@ -4,11 +4,17 @@ import one.zerosixteen.stackconnect.core.appstoreui.appStoreUiModule
 import one.zerosixteen.stackconnect.core.model.AppPlatform
 import one.zerosixteen.stackconnect.core.model.BetaGroupModel
 import one.zerosixteen.stackconnect.core.navigation.FeatureEntry
+import one.zerosixteen.stackconnect.core.sync.deletion.ResetStep
 import one.zerosixteen.stackconnect.feature.appstoreteam.feedback.FeedbackDependencies
 import one.zerosixteen.stackconnect.feature.appstoreteam.feedback.FeedbackDetailViewModel
 import one.zerosixteen.stackconnect.feature.appstoreteam.feedback.FeedbackExporter
 import one.zerosixteen.stackconnect.feature.appstoreteam.feedback.FeedbackListViewModel
 import one.zerosixteen.stackconnect.feature.appstoreteam.feedback.FeedbackSource
+import one.zerosixteen.stackconnect.feature.appstoreteam.reports.ReportDependencies
+import one.zerosixteen.stackconnect.feature.appstoreteam.reports.ReportDetailViewModel
+import one.zerosixteen.stackconnect.feature.appstoreteam.reports.ReportFilesViewModel
+import one.zerosixteen.stackconnect.feature.appstoreteam.reports.ReportsReset
+import one.zerosixteen.stackconnect.feature.appstoreteam.reports.ReportsViewModel
 import one.zerosixteen.stackconnect.feature.appstoreteam.signing.CertificateViewModel
 import one.zerosixteen.stackconnect.feature.appstoreteam.signing.CertificatesViewModel
 import one.zerosixteen.stackconnect.feature.appstoreteam.signing.CreateCertificateViewModel
@@ -86,4 +92,9 @@ val appStoreTeamModule: Module = module {
     viewModel { (accountId: String) -> ProfilesViewModel(accountId, get(), get()) }
     viewModel { (accountId: String, id: String) -> ProfileViewModel(accountId, id, get(), get()) }
     viewModel { (accountId: String) -> CreateProfileViewModel(accountId, get(), get()) }
+    single { ReportDependencies(get(), get(), get(), get(), get()) }
+    single { ReportsReset(get()) } bind ResetStep::class
+    viewModel { (accountId: String, appId: String) -> ReportsViewModel(accountId, appId, get(), get()) }
+    viewModel { (accountId: String, appId: String, name: String) -> ReportDetailViewModel(accountId, appId, name, get(), get()) }
+    viewModel { (accountId: String, appId: String, name: String) -> ReportFilesViewModel(accountId, appId, name, get(), get()) }
 }

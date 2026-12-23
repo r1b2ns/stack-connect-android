@@ -28,13 +28,7 @@ internal data class BuildRoute(val accountId: String, val appId: String, val bui
 @Serializable
 internal data class FeedbackRoute(val accountId: String, val appId: String, val areCrashes: Boolean) : Route
 
-@Serializable
-internal data class FeedbackDetailRoute(val accountId: String, val appId: String, val areCrashes: Boolean, val feedbackId: String) : Route
-
 // Signing
-
-@Serializable
-internal data class CertificateRoute(val accountId: String, val certificateId: String) : Route
 
 @Serializable
 internal data class CreateCertificateRoute(val accountId: String) : Route
@@ -49,7 +43,13 @@ internal data class DeviceRoute(val accountId: String, val deviceId: String) : R
 internal data class ImportDevicesRoute(val accountId: String) : Route
 
 @Serializable
-internal data class ProfileRoute(val accountId: String, val profileId: String) : Route
+internal data class CreateProfileRoute(val accountId: String) : Route
+
+// Analytics
+
+/** @param name of the report, as Apple writes it */
+@Serializable
+internal data class ReportRoute(val accountId: String, val appId: String, val name: String) : Route
 
 @Serializable
-internal data class CreateProfileRoute(val accountId: String) : Route
+internal data class ReportFilesRoute(val accountId: String, val appId: String, val name: String) : Route

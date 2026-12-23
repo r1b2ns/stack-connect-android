@@ -54,6 +54,7 @@ import one.zerosixteen.stackconnect.core.sync.SyncDependencies
 import one.zerosixteen.stackconnect.core.sync.SyncService
 import one.zerosixteen.stackconnect.core.sync.appstore.AppStoreAccountSync
 import one.zerosixteen.stackconnect.core.sync.data.AccountRepository
+import one.zerosixteen.stackconnect.core.sync.data.AnalyticsReportStore
 import one.zerosixteen.stackconnect.core.sync.syncModule
 import one.zerosixteen.stackconnect.core.testing.FakeConnectivity
 import one.zerosixteen.stackconnect.core.testing.FakePreferenceStore
@@ -61,6 +62,7 @@ import one.zerosixteen.stackconnect.core.testing.FakeSecretStore
 import org.koin.core.Koin
 import org.koin.dsl.koinApplication
 import org.koin.dsl.module
+import java.nio.file.Files
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.seconds
 
@@ -91,6 +93,7 @@ private object AllFlags : FeatureFlags {
 class Demo(mode: FakeDataMode) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val connectivity = FakeConnectivity()
+    private val reports = Files.createTempDirectory("reports").toFile()
     private val models = ViewModelStore()
     val tracker = RecordingTracker()
 
@@ -106,6 +109,7 @@ class Demo(mode: FakeDataMode) {
                 single { CacheStore(get<StackDatabase>().cacheBlobDao(), get()) }
                 single<SecretStore> { FakeSecretStore() }
                 single<PreferenceStore> { FakePreferenceStore() }
+                single { AnalyticsReportStore({ reports }, Dispatchers.IO) }
                 single<AnalyticsTracker> { tracker }
                 single { AppleSessionStatus(get()) }
                 single { CustomerReviewsProvider(get(), get()) }
@@ -165,6 +169,7 @@ class Demo(mode: FakeDataMode) {
         scope.cancel()
         koin.get<StackDatabase>().close()
         koin.close()
+        val _ = reports.deleteRecursively()
     }
 }
 

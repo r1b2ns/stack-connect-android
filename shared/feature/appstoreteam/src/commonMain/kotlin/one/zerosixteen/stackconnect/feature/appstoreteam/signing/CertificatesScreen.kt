@@ -38,6 +38,7 @@ import one.zerosixteen.stackconnect.core.designsystem.theme.StatusTone
 import one.zerosixteen.stackconnect.core.model.CertificateModel
 import one.zerosixteen.stackconnect.core.model.canDelete
 import one.zerosixteen.stackconnect.core.model.isExpired
+import one.zerosixteen.stackconnect.core.navigation.CertificateRoute
 import one.zerosixteen.stackconnect.core.navigation.Navigator
 import one.zerosixteen.stackconnect.core.resources.Res
 import one.zerosixteen.stackconnect.core.resources.android_revoke_certificate_text
@@ -59,7 +60,6 @@ import one.zerosixteen.stackconnect.core.resources.search_certificates
 import one.zerosixteen.stackconnect.core.resources.serial_number
 import one.zerosixteen.stackconnect.core.resources.syncing
 import one.zerosixteen.stackconnect.core.resources.type
-import one.zerosixteen.stackconnect.feature.appstoreteam.CertificateRoute
 import one.zerosixteen.stackconnect.feature.appstoreteam.CreateCertificateRoute
 import one.zerosixteen.stackconnect.feature.appstoreteam.common.LoadState
 import one.zerosixteen.stackconnect.feature.appstoreteam.common.LoadedList

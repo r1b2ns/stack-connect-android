@@ -21,6 +21,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
+import one.zerosixteen.stackconnect.core.analytics.analytics
 import one.zerosixteen.stackconnect.core.designsystem.theme.StackTheme
 import one.zerosixteen.stackconnect.core.fakedata.FakeDataMode
 import one.zerosixteen.stackconnect.core.model.BetaFeedbackKind
@@ -30,6 +31,9 @@ import one.zerosixteen.stackconnect.core.navigation.Route
 import one.zerosixteen.stackconnect.feature.appstoreteam.feedback.FeedbackDetail
 import one.zerosixteen.stackconnect.feature.appstoreteam.feedback.FeedbackPanes
 import one.zerosixteen.stackconnect.feature.appstoreteam.feedback.FeedbackSource
+import one.zerosixteen.stackconnect.feature.appstoreteam.reports.ReportDetail
+import one.zerosixteen.stackconnect.feature.appstoreteam.reports.ReportFiles
+import one.zerosixteen.stackconnect.feature.appstoreteam.reports.ReportsPanes
 import one.zerosixteen.stackconnect.feature.appstoreteam.signing.CertificatesPanes
 import one.zerosixteen.stackconnect.feature.appstoreteam.signing.CreateCertificate
 import one.zerosixteen.stackconnect.feature.appstoreteam.signing.CreateProfile
@@ -145,7 +149,7 @@ class ScreensTest {
     fun certificatesAndProfiles() {
         everywhere("Developer ID Application") { CertificatesPanes(STUDIO, navigator) }
         everywhere("Apple Development") { CreateCertificate(STUDIO, navigator::back) }
-        everywhere("Team Development") { ProfilesPanes(STUDIO, navigator) }
+        everywhere("Ad Hoc") { ProfilesPanes(STUDIO, navigator) }
         everywhere("iOS App Store") { CreateProfile(STUDIO, navigator::back) }
     }
 
@@ -154,6 +158,13 @@ class ScreensTest {
         everywhere("Amperia") { IdentifiersPanes(STUDIO, navigator) }
         everywhere("iPhone") { DevicesPanes(STUDIO, navigator) }
         everywhere("Choose file") { ImportDevices(STUDIO, navigator::back) }
+    }
+
+    @Test
+    fun analytics() {
+        everywhere("Discovery and engagement") { ReportsPanes(STUDIO, TRAILHEAD, navigator) }
+        everywhere("Daily") { ReportDetail(STUDIO, TRAILHEAD, "App Store Downloads", navigator, navigator::back) }
+        everywhere("No files") { ReportFiles(STUDIO, TRAILHEAD, "App Store Downloads", navigator::back) }
     }
 
     private companion object {

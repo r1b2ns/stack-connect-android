@@ -3,19 +3,27 @@ package one.zerosixteen.stackconnect.feature.appstoreteam
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import androidx.navigation.toRoute
+import one.zerosixteen.stackconnect.core.analytics.analytics
 import one.zerosixteen.stackconnect.core.model.AppPlatform
 import one.zerosixteen.stackconnect.core.model.BetaFeedbackKind
+import one.zerosixteen.stackconnect.core.navigation.AnalyticsReportsRoute
 import one.zerosixteen.stackconnect.core.navigation.AppStoreUsersRoute
+import one.zerosixteen.stackconnect.core.navigation.CertificateRoute
 import one.zerosixteen.stackconnect.core.navigation.CertificatesRoute
 import one.zerosixteen.stackconnect.core.navigation.DevicesRoute
 import one.zerosixteen.stackconnect.core.navigation.FeatureEntry
+import one.zerosixteen.stackconnect.core.navigation.FeedbackDetailRoute
 import one.zerosixteen.stackconnect.core.navigation.IdentifiersRoute
 import one.zerosixteen.stackconnect.core.navigation.Navigator
+import one.zerosixteen.stackconnect.core.navigation.ProfileRoute
 import one.zerosixteen.stackconnect.core.navigation.ProfilesRoute
 import one.zerosixteen.stackconnect.core.navigation.TestFlightRoute
 import one.zerosixteen.stackconnect.feature.appstoreteam.feedback.FeedbackDetail
 import one.zerosixteen.stackconnect.feature.appstoreteam.feedback.FeedbackPanes
 import one.zerosixteen.stackconnect.feature.appstoreteam.feedback.FeedbackSource
+import one.zerosixteen.stackconnect.feature.appstoreteam.reports.ReportDetail
+import one.zerosixteen.stackconnect.feature.appstoreteam.reports.ReportFiles
+import one.zerosixteen.stackconnect.feature.appstoreteam.reports.ReportsPanes
 import one.zerosixteen.stackconnect.feature.appstoreteam.signing.CertificateDetail
 import one.zerosixteen.stackconnect.feature.appstoreteam.signing.CertificatesPanes
 import one.zerosixteen.stackconnect.feature.appstoreteam.signing.CreateCertificate
@@ -70,6 +78,19 @@ internal class AppStoreTeamEntry : FeatureEntry {
             }
         }
         signing(navigator)
+        analytics(navigator)
+    }
+
+    private fun NavGraphBuilder.analytics(navigator: Navigator) {
+        composable<AnalyticsReportsRoute> { entry ->
+            entry.toRoute<AnalyticsReportsRoute>().let { ReportsPanes(it.accountId, it.appId, navigator) }
+        }
+        composable<ReportRoute> { entry ->
+            entry.toRoute<ReportRoute>().let { ReportDetail(it.accountId, it.appId, it.name, navigator, navigator::back) }
+        }
+        composable<ReportFilesRoute> { entry ->
+            entry.toRoute<ReportFilesRoute>().let { ReportFiles(it.accountId, it.appId, it.name, navigator::back) }
+        }
     }
 
     private fun NavGraphBuilder.signing(navigator: Navigator) {

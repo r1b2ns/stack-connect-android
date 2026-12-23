@@ -53,6 +53,7 @@ import one.zerosixteen.stackconnect.core.model.BetaFeedbackKind
 import one.zerosixteen.stackconnect.core.model.BetaFeedbackModel
 import one.zerosixteen.stackconnect.core.model.canDelete
 import one.zerosixteen.stackconnect.core.model.kind
+import one.zerosixteen.stackconnect.core.navigation.FeedbackDetailRoute
 import one.zerosixteen.stackconnect.core.navigation.Navigator
 import one.zerosixteen.stackconnect.core.resources.Res
 import one.zerosixteen.stackconnect.core.resources.android_deleting
@@ -77,7 +78,6 @@ import one.zerosixteen.stackconnect.core.resources.share_all_zip
 import one.zerosixteen.stackconnect.core.resources.share_logs_zip
 import one.zerosixteen.stackconnect.core.resources.this_feedback_will_be_deleted_from_app
 import one.zerosixteen.stackconnect.core.resources.yesterday
-import one.zerosixteen.stackconnect.feature.appstoreteam.FeedbackDetailRoute
 import one.zerosixteen.stackconnect.feature.appstoreteam.common.ActionRow
 import one.zerosixteen.stackconnect.feature.appstoreteam.common.ExportFiles
 import one.zerosixteen.stackconnect.feature.appstoreteam.common.LoadState

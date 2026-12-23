@@ -265,4 +265,17 @@
     <string name="android_platform_catalyst">Mac Catalyst</string>
     <string name="android_discard_wizard_text">O que você escolheu aqui será perdido.</string>
     <string name="android_search_to_filter">Filtrar esta lista</string>
+    <string name="android_daily_data">Dados diários</string>
+    <string name="android_files_not_deleted">Não foi possível excluir alguns arquivos</string>
+    <string name="android_files_not_prepared">Não foi possível preparar os arquivos</string>
+    <string name="android_live_activities">Atividades ao vivo</string>
+    <string name="android_monthly_data">Dados mensais</string>
+    <string name="android_report_chart_summary">%1$s de %2$s a %3$s, %4$s no total</string>
+    <string name="android_report_hidden">Relatório ocultado</string>
+    <string name="android_report_saved_copy">Não foi possível carregar o relatório. Esta é a cópia salva em %1$s.</string>
+    <string name="android_reports_enabled">Relatórios solicitados</string>
+    <string name="android_reports_pin_hint">Toque e segure um relatório e toque em Fixar para mantê-lo aqui.</string>
+    <string name="android_size_kb">%1$s KB</string>
+    <string name="android_size_mb">%1$s MB</string>
+    <string name="android_weekly_data">Dados semanais</string>
 </resources>

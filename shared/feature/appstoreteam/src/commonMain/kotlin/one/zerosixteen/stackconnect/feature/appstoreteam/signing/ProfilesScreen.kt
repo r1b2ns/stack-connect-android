@@ -38,6 +38,7 @@ import one.zerosixteen.stackconnect.core.model.ProvisioningProfileModel
 import one.zerosixteen.stackconnect.core.model.canDelete
 import one.zerosixteen.stackconnect.core.model.isExpired
 import one.zerosixteen.stackconnect.core.navigation.Navigator
+import one.zerosixteen.stackconnect.core.navigation.ProfileRoute
 import one.zerosixteen.stackconnect.core.resources.Res
 import one.zerosixteen.stackconnect.core.resources.asString
 import one.zerosixteen.stackconnect.core.resources.bundle_id
@@ -59,7 +60,6 @@ import one.zerosixteen.stackconnect.core.resources.this_action_cannot_be_undone
 import one.zerosixteen.stackconnect.core.resources.type
 import one.zerosixteen.stackconnect.core.resources.uuid
 import one.zerosixteen.stackconnect.feature.appstoreteam.CreateProfileRoute
-import one.zerosixteen.stackconnect.feature.appstoreteam.ProfileRoute
 import one.zerosixteen.stackconnect.feature.appstoreteam.common.LoadState
 import one.zerosixteen.stackconnect.feature.appstoreteam.common.LoadedList
 import one.zerosixteen.stackconnect.feature.appstoreteam.common.Panes
