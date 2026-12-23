@@ -36,6 +36,7 @@ room = "3.0.3"
 sqlite = "2.7.1"
 datastore = "1.3.0"
 ktor = "3.6.3"
+work = "2.12.0"
 firebase-bom = "35.3.0"
 google-services = "4.6.0"
 crashlytics-gradle = "3.0.8"
@@ -95,6 +96,8 @@ androidx-datastore-preferences = { module = "androidx.datastore:datastore-prefer
 androidx-room-runtime = { module = "androidx.room3:room3-runtime", version.ref = "room" }
 androidx-room-compiler = { module = "androidx.room3:room3-compiler", version.ref = "room" }
 androidx-sqlite-bundled = { module = "androidx.sqlite:sqlite-bundled", version.ref = "sqlite" }
+androidx-work-runtime = { module = "androidx.work:work-runtime", version.ref = "work" }
+androidx-work-testing = { module = "androidx.work:work-testing", version.ref = "work" }
 androidx-test-core = { module = "androidx.test:core", version.ref = "androidx-test-core" }
 androidx-test-runner = { module = "androidx.test:runner", version.ref = "androidx-test-runner" }
 

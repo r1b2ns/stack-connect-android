@@ -1,0 +1,73 @@
+package one.zerosixteen.stackconnect.core.sync
+
+import one.zerosixteen.stackconnect.core.common.ApplicationScope
+import one.zerosixteen.stackconnect.core.database.StackDatabase
+import one.zerosixteen.stackconnect.core.sync.appstore.AppStoreAccountSync
+import one.zerosixteen.stackconnect.core.sync.appstore.AppStoreSources
+import one.zerosixteen.stackconnect.core.sync.appstore.ConnectedAppStoreSources
+import one.zerosixteen.stackconnect.core.sync.appstore.SigningAssetsSync
+import one.zerosixteen.stackconnect.core.sync.data.AccountRepository
+import one.zerosixteen.stackconnect.core.sync.data.AppAnnotations
+import one.zerosixteen.stackconnect.core.sync.data.AppStoreAppRepository
+import one.zerosixteen.stackconnect.core.sync.data.CustomerReviewRepository
+import one.zerosixteen.stackconnect.core.sync.data.PlayAppDependencies
+import one.zerosixteen.stackconnect.core.sync.data.PlayAppRepository
+import one.zerosixteen.stackconnect.core.sync.data.PlayUserRepository
+import one.zerosixteen.stackconnect.core.sync.play.ConnectedPlaySources
+import one.zerosixteen.stackconnect.core.sync.play.PlayAccountSync
+import one.zerosixteen.stackconnect.core.sync.play.PlayAppList
+import one.zerosixteen.stackconnect.core.sync.play.PlayReleaseSummaries
+import one.zerosixteen.stackconnect.core.sync.play.PlayReleaseWriter
+import one.zerosixteen.stackconnect.core.sync.play.PlaySources
+import one.zerosixteen.stackconnect.core.sync.play.PlaySyncDependencies
+import org.koin.core.module.Module
+import org.koin.dsl.bind
+import org.koin.dsl.module
+
+/**
+ * The sync and the repositories. A feature takes part with a `single<PostSyncStep>` of its own, a service with a
+ * `single<AccountSync>`, and the notifications replace [NoSyncNotifications].
+ */
+val syncModule: Module = module {
+    single { AppAnnotations(get<StackDatabase>().recordAnnotationDao(), get()) }
+    single { AccountRecords(get<StackDatabase>().accountDao(), get<StackDatabase>().customerReviewDao(), get()) }
+
+    single<AppStoreSources> { ConnectedAppStoreSources(get()) }
+    single { SigningAssetsSync(get(), get()) }
+    single { AppStoreAccountSync(get(), get(), get(), get(), get(), get()) } bind AccountSync::class
+
+    single<PlaySources> { ConnectedPlaySources(get()) }
+    single { PlayAppList(get<StackDatabase>().playAppDao()) }
+    single { PlayReleaseSummaries(get(), get(), get(ApplicationScope)) }
+    single {
+        val dependencies = PlaySyncDependencies(get(), get(), get(), get<StackDatabase>().accountDao(), get(), get(), get(), get())
+        PlayAccountSync(dependencies)
+    } bind AccountSync::class
+    single { PlayReleaseWriter(get(), get(), get(), get()) }
+
+    single { AccountRepository(get<StackDatabase>().accountDao(), get()) }
+    single { AppStoreAppRepository(get<StackDatabase>().appStoreDao(), get(), get()) }
+    single {
+        PlayAppRepository(PlayAppDependencies(get<StackDatabase>().playAppDao(), get(), get(), get(), get(), get(), get(), get()))
+    }
+    single { PlayUserRepository(get(), get(), get()) }
+    single { CustomerReviewRepository(get<StackDatabase>().customerReviewDao(), get()) }
+
+    single<SyncNotifications> { NoSyncNotifications }
+    single<ExpiredSessions> { ExpiredAppleSessions(get(), get()) }
+    single { FirstAppsLoaded(get(), get()) }
+    single {
+        val dependencies = SyncDependencies(
+            accounts = get<StackDatabase>().accountDao(),
+            syncs = getAll(),
+            steps = getAll(),
+            notifications = get(),
+            expiredSessions = get(),
+            connectivity = get(),
+            analytics = get(),
+            firstAppsLoaded = get(),
+            clock = get(),
+        )
+        SyncService(dependencies, get(ApplicationScope))
+    }
+}
