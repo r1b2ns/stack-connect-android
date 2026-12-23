@@ -125,41 +125,59 @@ fun StackCardSection(
     }
 }
 
-/** A number that matters, with what it is above and how it changed below. */
+/** A number that matters, with what it is above and how it changed below. [onClick] opens where it comes from. */
 @Composable
-fun StackKpiTile(title: String, value: String, modifier: Modifier = Modifier, footnote: String? = null, tone: StatusTone? = null) {
+fun StackKpiTile(
+    title: String,
+    value: String,
+    modifier: Modifier = Modifier,
+    footnote: String? = null,
+    tone: StatusTone? = null,
+    onClick: (() -> Unit)? = null,
+) {
+    val colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHighest)
+    val content: @Composable ColumnScope.() -> Unit = { KpiContent(title, value, footnote, tone) }
+    if (onClick == null) {
+        Card(modifier.semantics(mergeDescendants = true) { }, colors = colors, content = content)
+    } else {
+        Card(onClick, modifier, colors = colors, content = content)
+    }
+}
+
+@Composable
+private fun KpiContent(title: String, value: String, footnote: String?, tone: StatusTone?) {
     val scheme = MaterialTheme.colorScheme
-    Card(
-        modifier.semantics(mergeDescendants = true) { },
-        colors = CardDefaults.cardColors(containerColor = scheme.surfaceContainerHighest),
-    ) {
-        Column(Modifier.fillMaxWidth().padding(Spacing.m), verticalArrangement = Arrangement.spacedBy(Spacing.xxs)) {
-            Text(title, style = MaterialTheme.typography.labelMedium, color = scheme.onSurfaceVariant)
-            Text(
-                value,
-                style = MaterialTheme.typography.titleLargeEmphasized.tabularNumbers(),
-                color =
-                    tone?.colors?.color ?: scheme.onSurface,
-            )
-            // The line stays empty without a footnote, so the numbers of a row are on one line.
-            Text(footnote.orEmpty(), style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
-        }
+    Column(Modifier.fillMaxWidth().padding(Spacing.m), verticalArrangement = Arrangement.spacedBy(Spacing.xxs)) {
+        Text(title, style = MaterialTheme.typography.labelMedium, color = scheme.onSurfaceVariant)
+        Text(
+            value,
+            style = MaterialTheme.typography.titleLargeEmphasized.tabularNumbers(),
+            color = tone?.colors?.color ?: scheme.onSurface,
+        )
+        // The line stays empty without a footnote, so the numbers of a row are on one line.
+        Text(footnote.orEmpty(), style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
     }
 }
 
 @Immutable
-data class Kpi(val title: String, val value: String, val footnote: String? = null, val tone: StatusTone? = null)
+data class Kpi(
+    val title: String,
+    val value: String,
+    val footnote: String? = null,
+    val tone: StatusTone? = null,
+    val onClick: (() -> Unit)? = null,
+)
 
 /** Tiles of one height side by side, one under the other with large text. */
 @Composable
 fun StackKpiRow(items: List<Kpi>, modifier: Modifier = Modifier) {
     if (isLargeText) {
         Column(modifier, verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
-            items.forEach { StackKpiTile(it.title, it.value, footnote = it.footnote, tone = it.tone) }
+            items.forEach { StackKpiTile(it.title, it.value, Modifier.fillMaxWidth(), it.footnote, it.tone, it.onClick) }
         }
     } else {
         Row(modifier.height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
-            items.forEach { StackKpiTile(it.title, it.value, Modifier.weight(1f).fillMaxHeight(), it.footnote, it.tone) }
+            items.forEach { StackKpiTile(it.title, it.value, Modifier.weight(1f).fillMaxHeight(), it.footnote, it.tone, it.onClick) }
         }
     }
 }

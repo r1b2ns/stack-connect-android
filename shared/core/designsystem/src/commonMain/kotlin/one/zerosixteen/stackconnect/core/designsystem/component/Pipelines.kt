@@ -145,6 +145,30 @@ fun StackStageStrip(stages: List<Stage>, progressLabel: String, modifier: Modifi
 
 private const val MAX_NAMED_STAGES = 4
 
+/**
+ * How the last runs ended, the oldest first. A failed one is taller, so the color is not alone. [label] says it in words.
+ */
+@Composable
+fun StackRunStrip(runs: List<RunState>, label: String, modifier: Modifier = Modifier) {
+    val scheme = MaterialTheme.colorScheme
+    Row(
+        modifier.height(RUN_STRIP_HEIGHT).clearAndSetSemantics { contentDescription = label },
+        horizontalArrangement = Arrangement.spacedBy(Spacing.xxs),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        runs.forEach { run ->
+            val isNeutral = run.tone == StatusTone.NEUTRAL
+            Box(
+                Modifier
+                    .size(width = 6.dp, height = if (run == RunState.FAILED) RUN_STRIP_HEIGHT else RUN_STRIP_HEIGHT / 2)
+                    .background(if (isNeutral) scheme.outlineVariant else run.tone.colors.color, CircleShape),
+            )
+        }
+    }
+}
+
+private val RUN_STRIP_HEIGHT = 16.dp
+
 /** A run that is going on. [elapsed] ticks: the caller gives the text of each second. */
 @Composable
 fun StackLiveRun(

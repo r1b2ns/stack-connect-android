@@ -30,6 +30,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.RoundRect
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
@@ -296,6 +297,27 @@ fun StackSparkline(values: List<Double>, modifier: Modifier = Modifier, color: C
             if (index == 0) path.moveTo(x, y) else path.lineTo(x, y)
         }
         drawPath(path, color, style = Stroke(2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
+    }
+}
+
+/** A bar for each value, side by side, in a card that opens the chart itself. [label] says the numbers in words. */
+@Composable
+fun StackMiniBars(values: List<Double>, label: String, modifier: Modifier = Modifier, color: Color = ChartColors.current.first()) {
+    val empty = MaterialTheme.colorScheme.outlineVariant
+    Canvas(modifier.fillMaxWidth().height(48.dp).clearAndSetSemantics { contentDescription = label }) {
+        val max = values.maxOrNull()?.takeIf { it > 0 } ?: 1.0
+        val gap = 2.dp.toPx()
+        val width = (size.width - gap * (values.size - 1)) / values.size.coerceAtLeast(1)
+        values.forEachIndexed { index, value ->
+            // A minute without anyone keeps its place.
+            val height = (size.height * (value / max).toFloat()).coerceAtLeast(gap)
+            drawRoundRect(
+                if (value > 0) color else empty,
+                topLeft = Offset(index * (width + gap), size.height - height),
+                size = Size(width.coerceAtLeast(1f), height),
+                cornerRadius = CornerRadius(gap),
+            )
+        }
     }
 }
 
