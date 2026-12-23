@@ -151,7 +151,11 @@ private fun supporting(text: String?, count: Int, limit: Int?): (@Composable () 
     }
 }
 
-/** A password, a token or a key: hidden until the user asks, never learned by the keyboard. */
+/**
+ * A password, a token or a key: hidden until the user asks, never learned by the keyboard.
+ *
+ * @param onToggleReveal the text was shown or hidden, for the analytics
+ */
 @Composable
 fun StackSecretField(
     state: TextFieldState,
@@ -162,6 +166,7 @@ fun StackSecretField(
     enabled: Boolean = true,
     imeAction: ImeAction = ImeAction.Default,
     onPaste: (() -> Unit)? = null,
+    onToggleReveal: () -> Unit = {},
     onImeAction: (() -> Unit)? = null,
 ) {
     var isRevealed by rememberSaveable { mutableStateOf(false) }
@@ -180,7 +185,10 @@ fun StackSecretField(
                     StackIconButton(
                         if (isRevealed) StackIcons.VisibilityOff else StackIcons.Visibility,
                         stringResource(if (isRevealed) Res.string.hide else Res.string.hide_item_action_show),
-                        onClick = { isRevealed = !isRevealed },
+                        onClick = {
+                            isRevealed = !isRevealed
+                            onToggleReveal()
+                        },
                     )
                 }
             },

@@ -19,7 +19,10 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
+import one.zerosixteen.stackconnect.core.analytics.AnalyticsEvent
+import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsButton
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsErrorCategory
+import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsScreen
 import one.zerosixteen.stackconnect.core.designsystem.component.GuideBlock
 import one.zerosixteen.stackconnect.core.designsystem.component.GuideStep
 import one.zerosixteen.stackconnect.core.designsystem.icon.generated.StackIcons
@@ -182,6 +185,20 @@ internal class WizardScreensTest {
         form(WizardKind.GOOGLE_PLAY, WizardMethod.SERVICE_ACCOUNT)
         form(WizardKind.FIREBASE, WizardMethod.SERVICE_ACCOUNT)
         form(WizardKind.FIREBASE, WizardMethod.GOOGLE, submit = "Continue with Google")
+    }
+
+    @Test
+    fun showingATokenIsCounted() = AccountsFixture(TestScope()).use { fixture ->
+        val wizard = fixture.wizard(ConnectAccountRoute.provider(ProviderType.GITHUB, ConnectSource.CODE))
+        wizard.choose(WizardMethod.ACCESS_TOKEN)
+        runSkikoComposeUiTest(size = Size(420f, 900f)) {
+            setContent { StackTheme { WizardScreen(wizard, onClose = {}) } }
+            waitForIdle()
+            onNodeWithContentDescription("Show").performScrollTo().performClick()
+            waitForIdle()
+        }
+        val screen = AnalyticsScreen.ACCOUNT_WIZARD_CREDENTIALS
+        assertTrue(AnalyticsEvent.buttonTap(AnalyticsButton.REVEAL_TOKEN, screen) in fixture.analytics.events)
     }
 
     @Test

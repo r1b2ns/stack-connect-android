@@ -297,6 +297,7 @@ private fun ColumnScope.TokenForm(state: WizardState, connector: TokenConnector,
             viewModel.tap(AnalyticsButton.PASTE_TOKEN)
             paste(connector.token)
         },
+        onToggleReveal = { viewModel.tap(AnalyticsButton.REVEAL_TOKEN) },
         onImeAction = viewModel::next,
     )
     StackCard(title = stringResource(Res.string.what_the_token_needs)) {
