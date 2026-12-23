@@ -63,6 +63,7 @@ class DeepLinkTest {
             "stackconnect://push-subscription",
             "stackconnect://push-subscription/other",
             "stackconnect://push-subscription/manage/now",
+            "stackconnect://reimport/" + "a".repeat(5_000),
         )
         invalid.forEach { assertNull(DeepLink.parse(it), it) }
     }

@@ -1,8 +1,6 @@
 package one.zerosixteen.stackconnect.android
 
-import android.content.ContentResolver
 import android.content.Intent
-import android.net.Uri
 import android.os.Bundle
 import android.view.KeyEvent
 import android.view.KeyboardShortcutGroup
@@ -11,12 +9,9 @@ import android.view.Menu
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.core.content.IntentCompat
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import kotlinx.coroutines.runBlocking
-import one.zerosixteen.stackconnect.core.analytics.generated.DeepLinkSource
 import one.zerosixteen.stackconnect.core.files.DocumentFile
-import one.zerosixteen.stackconnect.core.navigation.EXTRA_LINK_SOURCE
 import one.zerosixteen.stackconnect.core.providers.google.GoogleConsentPage
 import one.zerosixteen.stackconnect.core.resources.resolve
 import one.zerosixteen.stackconnect.core.security.AndroidOwnerAuthenticator
@@ -49,14 +44,20 @@ class MainActivity : ComponentActivity() {
         }
         // A link opens once, not again when the activity is made anew.
         if (savedInstanceState == null) open(intent)
+        forget()
         setContent { StackConnectApp() }
     }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        setIntent(intent)
         open(intent)
     }
+
+    /**
+     * The navigation library looks for a link, or for a list of screens, in the intent of the activity, and any app can
+     * start this one. [LinkInbox] is the only way in: it waits for the lock and knows every link.
+     */
+    private fun forget() = setIntent(Intent(this, MainActivity::class.java))
 
     /** The list that the keyboard shows for Meta and slash. */
     override fun onProvideKeyboardShortcuts(data: MutableList<KeyboardShortcutGroup>, menu: Menu?, deviceId: Int) {
@@ -71,10 +72,11 @@ class MainActivity : ComponentActivity() {
      * the user left, which may be waiting for it.
      */
     private fun moveToOwnTask(): Boolean {
-        if (isTaskRoot || fileOf(intent) == null || intent.hasExtra(EXTRA_MOVED)) return false
+        val incoming = IncomingIntent(this, intent)
+        if (isTaskRoot || incoming.file == null || incoming.wasMoved) return false
         val moved = Intent(intent)
             .setClass(this, MainActivity::class.java)
-            .putExtra(EXTRA_MOVED, true)
+            .putExtra(IncomingIntent.EXTRA_MOVED, true)
             .setFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_GRANT_READ_URI_PERMISSION)
         // First: on top of the other app, this one would get the intent itself.
         finish()
@@ -83,32 +85,17 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun open(intent: Intent) {
-        val file = fileOf(intent)
-        if (file == null) {
-            openLink(intent)
-        } else {
+        val incoming = IncomingIntent(this, intent)
+        val file = incoming.file
+        val link = incoming.link
+        if (file != null) {
             get<BackupInbox>().put(DocumentFile(applicationContext, file))
-            intent.data = null
-            intent.removeExtra(Intent.EXTRA_STREAM)
+        } else if (link != null) {
+            get<LinkInbox>().receive(link, incoming.linkSource)
         }
-    }
-
-    /** A backup that another app opens with this one, or shares with it. */
-    private fun fileOf(intent: Intent): Uri? = when (intent.action) {
-        Intent.ACTION_VIEW -> intent.data
-        Intent.ACTION_SEND -> IntentCompat.getParcelableExtra(intent, Intent.EXTRA_STREAM, Uri::class.java)
-        else -> null
-    }?.takeIf { it.scheme == ContentResolver.SCHEME_CONTENT }
-
-    private fun openLink(intent: Intent) {
-        val url = intent.dataString ?: return
-        val source = intent.getStringExtra(EXTRA_LINK_SOURCE)?.let { name -> DeepLinkSource.entries.firstOrNull { it.value == name } }
-        get<LinkInbox>().receive(url, source)
-        intent.data = null
     }
 
     companion object {
         private var isFollowingProcess = false
-        private const val EXTRA_MOVED = "one.zerosixteen.stackconnect.MOVED"
     }
 }

@@ -52,9 +52,12 @@ sealed class DeepLink(private val host: String, private vararg val segments: Str
     companion object {
         const val SCHEME = "stackconnect"
 
+        /** Far more than any link of the app. Another app may send a much longer one. */
+        private const val MAX_LENGTH = 4_096
+
         /** `null` for a link the app does not know: it opens the app and nothing else. */
         fun parse(url: String): DeepLink? {
-            if (!url.startsWith("$SCHEME://")) return null
+            if (url.length > MAX_LENGTH || !url.startsWith("$SCHEME://")) return null
             val path = url.removePrefix("$SCHEME://").substringBefore('#').substringBefore('?')
             val parts = path.split('/').filter { it.isNotEmpty() }
             val host = parts.firstOrNull() ?: return null
