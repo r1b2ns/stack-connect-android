@@ -44,6 +44,31 @@
     <string name="android_firebase_app_gone">Este app não está mais no projeto</string>
     <string name="android_firebase_uncertain">O Google não respondeu</string>
     <string name="android_firebase_saving">Salvando…</string>
+    <plurals name="android_rc_publish_title">
+        <item quantity="one">Publicar %1$d alteração?</item>
+        <item quantity="other">Publicar %1$d alterações?</item>
+    </plurals>
+    <string name="android_rc_publish_message">Seus apps recebem os novos valores na próxima vez que buscarem o Remote Config.</string>
+    <string name="android_rc_load_latest">Carregar versão mais recente</string>
+    <string name="android_rc_changed_title">O Remote Config mudou nesse meio-tempo</string>
+    <string name="android_rc_changed_message">Alguém publicou depois que você abriu. Carregue a versão mais recente: suas alterações são colocadas sobre ela, e você pode revisá-las antes de publicar.</string>
+    <string name="android_rc_unknown_message">Suas alterações podem já estar publicadas. Carregue a versão mais recente para descobrir. O que ainda faltar continua no seu rascunho.</string>
+    <string name="android_rc_unverified_title">Não é possível publicar com segurança</string>
+    <string name="android_rc_unverified_message">O Google não informou qual é esta versão, então publicar poderia apagar alterações de outra pessoa. Carregue a versão mais recente e tente de novo. Suas alterações são mantidas.</string>
+    <string name="android_rc_latest_loaded">Versão mais recente carregada. Suas alterações foram mantidas.</string>
+    <string name="android_rc_removed">%1$s removido</string>
+    <string name="android_rc_warning_number">Isto não é um número. O Google pode recusar.</string>
+    <string name="android_rc_warning_json">Este JSON não é válido. O Google pode recusar.</string>
+    <string name="android_rc_conditions_timing">Vale a primeira condição verdadeira. Mover, duplicar e excluir esperam até você publicar. O que você salva no editor é publicado na hora.</string>
+    <string name="android_rc_condition_unknown">A condição pode já estar publicada. Verifique a versão mais recente antes de salvar de novo.</string>
+    <string name="android_rc_check_again">Verificar de novo</string>
+    <string name="android_rc_condition_not_saved">A condição não foi publicada. Você pode salvar de novo.</string>
+    <string name="android_rc_expression_missing">Complete todas as regras ou escreva a expressão.</string>
+    <string name="android_rc_condition_gone">Esta condição não está mais no projeto</string>
+    <string name="android_rc_parameter_gone">Este parâmetro não está mais no projeto</string>
+    <string name="android_rc_search_zones">Buscar fusos horários</string>
+    <string name="android_rc_pick_date">Escolha uma data e hora</string>
+    <string name="android_rc_new_condition_value">Escolha uma condição</string>
     <!-- End of Firebase -->
     <string name="android_result_unknown">A alteração foi enviada, mas a resposta não chegou. Ela pode ter sido feita: atualize e confira antes de tentar de novo.</string>
     <string name="android_play_releases_hint">Use o menu de uma versão para promovê-la, ou para interromper, retomar ou concluir o lançamento. Abrir todas as faixas ou uma versão abre rapidamente uma edição no Play, como as seções de presença na loja abaixo.</string>

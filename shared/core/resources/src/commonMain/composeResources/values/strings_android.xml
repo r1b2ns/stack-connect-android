@@ -44,6 +44,31 @@
     <string name="android_firebase_app_gone">This app is no longer in the project</string>
     <string name="android_firebase_uncertain">No answer from Google</string>
     <string name="android_firebase_saving">Saving…</string>
+    <plurals name="android_rc_publish_title">
+        <item quantity="one">Publish %1$d change?</item>
+        <item quantity="other">Publish %1$d changes?</item>
+    </plurals>
+    <string name="android_rc_publish_message">Your apps get the new values the next time they fetch Remote Config.</string>
+    <string name="android_rc_load_latest">Load latest version</string>
+    <string name="android_rc_changed_title">Remote Config changed meanwhile</string>
+    <string name="android_rc_changed_message">Someone published after you opened it. Load the latest version: your changes are put on top of it, and you can review them before you publish.</string>
+    <string name="android_rc_unknown_message">Your changes may already be published. Load the latest version to find out. What is still missing stays in your draft.</string>
+    <string name="android_rc_unverified_title">Can't publish safely</string>
+    <string name="android_rc_unverified_message">Google didn't say which version this is, so publishing could erase someone else's changes. Load the latest version and try again. Your changes are kept.</string>
+    <string name="android_rc_latest_loaded">Latest version loaded. Your changes are kept.</string>
+    <string name="android_rc_removed">%1$s removed</string>
+    <string name="android_rc_warning_number">This isn't a number. Google may refuse it.</string>
+    <string name="android_rc_warning_json">This isn't valid JSON. Google may refuse it.</string>
+    <string name="android_rc_conditions_timing">The first condition that is true wins. Moving, duplicating and deleting wait until you publish. What you save in the editor is published at once.</string>
+    <string name="android_rc_condition_unknown">The condition may already be published. Check the latest version before you save it again.</string>
+    <string name="android_rc_check_again">Check again</string>
+    <string name="android_rc_condition_not_saved">The condition wasn't published. You can save it again.</string>
+    <string name="android_rc_expression_missing">Complete every rule, or write the expression.</string>
+    <string name="android_rc_condition_gone">This condition is no longer in the project</string>
+    <string name="android_rc_parameter_gone">This parameter is no longer in the project</string>
+    <string name="android_rc_search_zones">Search time zones</string>
+    <string name="android_rc_pick_date">Choose a date and time</string>
+    <string name="android_rc_new_condition_value">Choose a condition</string>
     <!-- End of Firebase -->
     <string name="android_result_unknown">The change was sent, but no answer came. It may have been made: refresh and check before you try again.</string>
     <string name="android_play_releases_hint">Use the menu of a release to promote it, or to halt, resume or complete its rollout. Opening all tracks or a release briefly opens a Play edit, like the store presence sections below.</string>
