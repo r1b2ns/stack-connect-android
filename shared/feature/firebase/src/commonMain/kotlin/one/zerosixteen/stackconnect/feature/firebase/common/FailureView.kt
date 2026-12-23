@@ -65,6 +65,7 @@ internal class FailureActions(
     val onGrant: () -> Unit = {},
     val onBack: (() -> Unit)? = null,
     val onTap: (AnalyticsButton) -> Unit = {},
+    val onAskAdmin: (AccessRequest) -> Unit = {},
     val grant: StateFlow<GrantState> = MutableStateFlow(GrantState()),
 )
 
@@ -83,6 +84,7 @@ internal fun failureActions(
     onGrant = viewModel::grantAccess,
     onBack = onBack,
     onTap = viewModel::tap,
+    onAskAdmin = { viewModel.tap(AnalyticsButton.SHARE_PERMISSION_REQUEST, details = it.details) },
     grant = viewModel.grant,
 )
 
@@ -194,7 +196,7 @@ private fun AccessWays(failure: FirebaseFailure.Refused, actions: FailureActions
     }
     failure.request?.let { request ->
         StackButton(stringResource(Res.string.ask_an_admin), {
-            actions.onTap(AnalyticsButton.SHARE_PERMISSION_REQUEST)
+            actions.onAskAdmin(request)
             scope.launch { request.compose().let { share(it.text, it.subject) } }
         }, emphasis = ButtonEmphasis.TEXT)
     }

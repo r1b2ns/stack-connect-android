@@ -56,14 +56,15 @@ class PermissionShareActivity :
         val message = intent.getStringExtra(NotificationIntents.EXTRA_REQUEST)
         if (message == null || savedInstanceState != null) return finish()
         val permission = StackJson.decodeFromString(PermissionMessage.serializer(), message)
-        val store = "https://play.google.com/store/apps/details?id=" + get<AppInfo>().applicationId.removeSuffix(".debug")
         val _ = get<CoroutineScope>(ApplicationScope).launch {
             val send = Intent(Intent.ACTION_SEND)
                 .setType("text/plain")
-                .putExtra(Intent.EXTRA_TEXT, permission.text(store))
+                .putExtra(Intent.EXTRA_TEXT, permission.text(get<AppInfo>().storePage))
                 .putExtra(Intent.EXTRA_SUBJECT, permission.subject.resolve())
             withContext(get<AppDispatchers>().main) {
-                get<AnalyticsTracker>().track(AnalyticsEvent.buttonTap(AnalyticsButton.SHARE_PERMISSION_REQUEST, AnalyticsScreen.HOME))
+                get<AnalyticsTracker>().track(
+                    AnalyticsEvent.buttonTap(AnalyticsButton.SHARE_PERMISSION_REQUEST, AnalyticsScreen.HOME, permission.details),
+                )
                 startActivity(Intent.createChooser(send, null))
                 finish()
             }

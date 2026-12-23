@@ -9,6 +9,7 @@ kotlin {
             implementation(projects.shared.core.flags)
             implementation(projects.shared.core.preferences)
             implementation(projects.shared.core.providers)
+            implementation(projects.shared.core.push)
             implementation(projects.shared.core.secrets)
             implementation(projects.shared.core.sync)
             implementation(libs.coil.compose)

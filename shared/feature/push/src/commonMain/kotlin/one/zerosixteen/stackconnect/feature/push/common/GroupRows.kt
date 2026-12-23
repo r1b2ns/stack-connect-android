@@ -34,7 +34,7 @@ class GroupRow(val key: String, val content: @Composable (RowPosition) -> Unit)
 fun LazyListScope.rowGroup(rows: List<GroupRow>) = stackGroup(rows, GroupRow::key) { row, position -> row.content(position) }
 
 /** What did not work in the row above, with what can be done about it. */
-fun problemRow(key: String, problem: RowProblem, onRetry: () -> Unit, onShare: () -> Unit) = GroupRow("$key.problem") { position ->
+fun problemRow(key: String, problem: RowProblem, onRetry: () -> Unit, onShare: (AdminRequest) -> Unit) = GroupRow("$key.problem") { position ->
     StackRow(
         position = position,
         leading = { StackIcon(StackIcons.WarningFilled, contentDescription = null, tint = StatusTone.WARNING.colors.color) },
@@ -53,13 +53,13 @@ fun problemRow(key: String, problem: RowProblem, onRetry: () -> Unit, onShare: (
 
 /** Sends the message to who can solve it. */
 @Composable
-fun ShareRequestButton(request: AdminRequest, onShare: () -> Unit, text: String = stringResource(Res.string.ask_an_admin)) {
+fun ShareRequestButton(request: AdminRequest, onShare: (AdminRequest) -> Unit, text: String = stringResource(Res.string.ask_an_admin)) {
     val share = rememberTextSharer()
     val scope = rememberCoroutineScope()
     StackButton(
         text,
         {
-            onShare()
+            onShare(request)
             val _ = scope.launch { share(request.text(), request.subject.resolve()) }
         },
         emphasis = ButtonEmphasis.TEXT,

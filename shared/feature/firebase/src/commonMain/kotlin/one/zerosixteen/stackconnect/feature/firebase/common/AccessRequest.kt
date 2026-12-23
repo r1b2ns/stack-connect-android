@@ -1,6 +1,10 @@
 package one.zerosixteen.stackconnect.feature.firebase.common
 
 import androidx.compose.runtime.Immutable
+import one.zerosixteen.stackconnect.core.analytics.AnalyticsValue
+import one.zerosixteen.stackconnect.core.analytics.analytics
+import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsParameterKey
+import one.zerosixteen.stackconnect.core.model.ProviderType
 import one.zerosixteen.stackconnect.core.resources.Res
 import one.zerosixteen.stackconnect.core.resources.account_e42c
 import one.zerosixteen.stackconnect.core.resources.choose_the_viewer_role_and_click_add
@@ -31,7 +35,17 @@ import org.jetbrains.compose.resources.getString
 /** A message that asks for access: what is needed, for whom and how to give it. It names the project, never the app's user. */
 @Immutable
 data class AccessRequest(val kind: Kind, val projectId: String, val email: String?) {
-    enum class Kind { REMOTE_CONFIG, MESSAGING, ANALYTICS, ANALYTICS_PROPERTY }
+    /** @param raw how the analytics calls it */
+    enum class Kind(val raw: String) {
+        REMOTE_CONFIG("firebase_remote_config_viewer"),
+        MESSAGING("firebase_messaging_access"),
+        ANALYTICS("firebase_analytics_viewer"),
+        ANALYTICS_PROPERTY("analytics_property_viewer"),
+    }
+
+    /** What the analytics learns when it is sent, and nothing of the project. */
+    val details: Map<String, AnalyticsValue>
+        get() = mapOf(AnalyticsParameterKey.KIND to ProviderType.FIREBASE.raw.analytics, AnalyticsParameterKey.PERMISSION to kind.raw.analytics)
 }
 
 internal class SharedText(val text: String, val subject: String)

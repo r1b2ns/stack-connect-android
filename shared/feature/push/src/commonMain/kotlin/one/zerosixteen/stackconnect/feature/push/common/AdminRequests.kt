@@ -1,5 +1,9 @@
 package one.zerosixteen.stackconnect.feature.push.common
 
+import one.zerosixteen.stackconnect.core.analytics.AnalyticsValue
+import one.zerosixteen.stackconnect.core.analytics.analytics
+import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsParameterKey
+import one.zerosixteen.stackconnect.core.model.ProviderType
 import one.zerosixteen.stackconnect.core.push.approval.PermissionMessage
 import one.zerosixteen.stackconnect.core.push.hooks.PushFailure
 import one.zerosixteen.stackconnect.core.resources.Res
@@ -28,6 +32,7 @@ import one.zerosixteen.stackconnect.core.resources.hi_could_you_give_a_service_a
 import one.zerosixteen.stackconnect.core.resources.hi_could_you_turn_on_the_cloud_pub_sub
 import one.zerosixteen.stackconnect.core.resources.ill_reconnect_the_account_in
 import one.zerosixteen.stackconnect.core.resources.in_app_store_connect_go_to_users_and
+import one.zerosixteen.stackconnect.core.resources.in_new_principals_enter
 import one.zerosixteen.stackconnect.core.resources.in_new_principals_enter_the_service
 import one.zerosixteen.stackconnect.core.resources.in_select_a_role_choose_pub_sub_admin
 import one.zerosixteen.stackconnect.core.resources.in_topic_name_paste
@@ -46,14 +51,19 @@ import one.zerosixteen.stackconnect.core.resources.project_ca0d
 import one.zerosixteen.stackconnect.core.resources.repeat_these_steps_for_each_app_above
 import one.zerosixteen.stackconnect.core.resources.resolve
 import one.zerosixteen.stackconnect.core.resources.send_me_the_issuer_id_shown_above_the
+import one.zerosixteen.stackconnect.core.resources.service_account_34d3
 import one.zerosixteen.stackconnect.core.resources.thanks
 import one.zerosixteen.stackconnect.core.resources.topic_name
 import one.zerosixteen.stackconnect.core.resources.turn_on_notifications_for_one_time
 import one.zerosixteen.stackconnect.core.resources.turn_on_real_time_developer
 import org.jetbrains.compose.resources.StringResource
 
-/** A message for who can give a permission or finish a step. It never names an account, a key or the push service. */
-class AdminRequest(val subject: UiText, private val content: suspend () -> String) {
+/**
+ * A message for who can give a permission or finish a step. It never names an account, a key or the push service.
+ *
+ * @param details what the analytics learns when it is sent: the provider and the step
+ */
+class AdminRequest(val subject: UiText, val details: Map<String, AnalyticsValue>, private val content: suspend () -> String) {
     suspend fun text(): String = content()
 }
 
@@ -61,11 +71,12 @@ class AdminRequest(val subject: UiText, private val content: suspend () -> Strin
 class AdminRequests(private val storeLink: String) {
     fun ofRepository(repositoryId: String): AdminRequest {
         val message = PermissionMessage(PermissionMessage.Permission.MANAGE_WEBHOOKS, repositoryId)
-        return AdminRequest(message.subject) { message.text(storeLink) }
+        return AdminRequest(message.subject, message.details) { message.text(storeLink) }
     }
 
     /** @param isRevenue the key cannot change the address of the server notifications; otherwise it cannot manage webhooks */
     fun ofAppStoreKey(isRevenue: Boolean): AdminRequest = steps(
+        if (isRevenue) Step.APP_STORE_REVENUE_KEY else Step.APP_STORE_WEBHOOKS_KEY,
         subject = UiText.of(Res.string.app_store_connect_api_key_request),
         greeting = if (isRevenue) {
             Res.string.hi_could_you_create_an_app_store_connect
@@ -86,21 +97,26 @@ class AdminRequests(private val storeLink: String) {
     fun ofGoogleCloud(failure: PushFailure): AdminRequest? {
         val projectId = failure.projectId ?: return null
         return when (failure.kind) {
-            PushFailure.Kind.PUB_SUB_ROLE -> role(projectId)
+            PushFailure.Kind.PUB_SUB_ROLE -> role(projectId, failure.serviceAccount)
             PushFailure.Kind.PUB_SUB_API -> api(projectId)
             PushFailure.Kind.PUB_SUB_POLICY -> policy(projectId)
             else -> null
         }
     }
 
-    private fun role(projectId: String) = steps(
+    private fun role(projectId: String, serviceAccount: String?) = steps(
+        Step.PUB_SUB_ROLE,
         subject = UiText.of(Res.string.google_cloud_access_request, projectId),
         greeting = Res.string.hi_could_you_give_a_service_account_the,
-        values = listOf(UiText.of(Res.string.project_ca0d, projectId)),
+        values = listOfNotNull(
+            UiText.of(Res.string.project_ca0d, projectId),
+            serviceAccount?.let { UiText.of(Res.string.service_account_34d3, it) },
+        ),
         steps = listOf(
             UiText.of(Res.string.open_iam_for_the_project, "$CLOUD/iam-admin/iam?project=$projectId"),
             UiText.of(Res.string.click_grant_access),
-            UiText.of(Res.string.in_new_principals_enter_the_service),
+            serviceAccount?.let { UiText.of(Res.string.in_new_principals_enter, it) }
+                ?: UiText.of(Res.string.in_new_principals_enter_the_service),
             UiText.of(Res.string.in_select_a_role_choose_pub_sub_admin),
             UiText.of(Res.string.click_save),
         ),
@@ -108,6 +124,7 @@ class AdminRequests(private val storeLink: String) {
     )
 
     private fun api(projectId: String) = steps(
+        Step.PUB_SUB_API,
         subject = UiText.of(Res.string.google_cloud_access_request, projectId),
         greeting = Res.string.hi_could_you_turn_on_the_cloud_pub_sub,
         values = listOf(UiText.of(Res.string.project_ca0d, projectId)),
@@ -126,6 +143,7 @@ class AdminRequests(private val storeLink: String) {
     )
 
     private fun policy(projectId: String) = steps(
+        Step.PUB_SUB_POLICY,
         subject = UiText.of(Res.string.google_cloud_organization_policy_request, projectId),
         greeting = Res.string.hi_could_you_allow_google_play_in_our,
         values = listOf(
@@ -149,6 +167,7 @@ class AdminRequests(private val storeLink: String) {
     )
 
     fun ofPlayConsole(topic: String, apps: List<String>): AdminRequest = steps(
+        Step.PLAY_CONSOLE,
         subject = UiText.of(Res.string.google_play_console_setup_request),
         greeting = Res.string.hi_could_you_finish_a_setting_in_google,
         values = listOfNotNull(
@@ -172,12 +191,13 @@ class AdminRequests(private val storeLink: String) {
     )
 
     private fun steps(
+        about: Step,
         subject: UiText,
         greeting: StringResource,
         steps: List<UiText>,
         closing: List<StringResource>,
         values: List<UiText> = emptyList(),
-    ) = AdminRequest(subject) {
+    ) = AdminRequest(subject, about.details) {
         listOf(
             UiText.of(greeting).resolve(),
             values.map { it.resolve() }.joinToString("\n"),
@@ -185,6 +205,20 @@ class AdminRequests(private val storeLink: String) {
             closing.map { UiText.of(it).resolve() }.joinToString("\n"),
             UiText.of(Res.string.download_stackconnect, storeLink).resolve(),
         ).filter { it.isNotEmpty() }.joinToString("\n\n")
+    }
+
+    /** @param raw how the analytics calls what is asked for */
+    private enum class Step(provider: ProviderType, raw: String) {
+        PUB_SUB_ROLE(ProviderType.GOOGLE_PLAY, "pubsub_admin"),
+        PUB_SUB_API(ProviderType.GOOGLE_PLAY, "enable_pubsub_api"),
+        PUB_SUB_POLICY(ProviderType.GOOGLE_PLAY, "allow_google_play_publisher"),
+        PLAY_CONSOLE(ProviderType.GOOGLE_PLAY, "play_console_notifications"),
+        APP_STORE_WEBHOOKS_KEY(ProviderType.APPLE, "asc_webhooks_key"),
+        APP_STORE_REVENUE_KEY(ProviderType.APPLE, "asc_server_notifications_key"),
+        ;
+
+        val details: Map<String, AnalyticsValue> =
+            mapOf(AnalyticsParameterKey.KIND to provider.raw.analytics, AnalyticsParameterKey.PERMISSION to raw.analytics)
     }
 
     companion object {

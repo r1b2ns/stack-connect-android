@@ -1,5 +1,6 @@
 package one.zerosixteen.stackconnect.core.push
 
+import one.zerosixteen.stackconnect.core.analytics.analytics
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsDeploymentReviewSource
 import one.zerosixteen.stackconnect.core.common.getOrThrow
 import one.zerosixteen.stackconnect.core.model.CodeDeploymentDecision
@@ -75,5 +76,18 @@ class ApprovalTest {
         assertTrue(listOf("northwind-labs", "trailhead-ios", "production", "https://example.com/app").all { it in text }, text)
         assertTrue(GITHUB !in text && "%" !in text)
         assertTrue("northwind-labs/trailhead-ios" in message.subject.resolve())
+    }
+
+    @Test
+    fun eachHostAndPermissionAsksForSomethingElse() = pushTest {
+        val hosts = listOf("github", "gitlab", "azureDevOps")
+        val needs = hosts.flatMap { host ->
+            PermissionMessage.Permission.entries.map { permission ->
+                val message = PermissionMessage(permission, "$host:northwind-labs/mobile/trailhead")
+                assertEquals(setOf(host.analytics, permission.raw.analytics), message.details.values.toSet())
+                message.text("").split("\n\n")[2]
+            }
+        }
+        assertEquals(needs.size, needs.toSet().size)
     }
 }

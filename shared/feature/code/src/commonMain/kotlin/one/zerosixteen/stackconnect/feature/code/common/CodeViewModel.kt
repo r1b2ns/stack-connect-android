@@ -32,6 +32,7 @@ import one.zerosixteen.stackconnect.core.model.CodeRepository
 import one.zerosixteen.stackconnect.core.providers.codehosts.CodeHostConnection
 import one.zerosixteen.stackconnect.core.providers.codehosts.CodeHostErrors.Operation
 import one.zerosixteen.stackconnect.core.providers.codehosts.CodeHostWrite
+import one.zerosixteen.stackconnect.core.push.approval.PermissionMessage
 import one.zerosixteen.stackconnect.core.resources.UiText
 import one.zerosixteen.stackconnect.core.sync.appstore.isAmbiguous
 import one.zerosixteen.stackconnect.feature.code.diff.change
@@ -40,15 +41,35 @@ import org.jetbrains.compose.resources.StringResource
 /** A snackbar. With an [actionText] it stays until the user answers. */
 class Notice(val text: UiText, val actionText: UiText? = null, val onAction: () -> Unit = {})
 
-/** The permission a token lacks, for the sheet that explains it. */
+/**
+ * The permission a token lacks, for the sheet that explains it.
+ *
+ * @param repositoryId where it lacks it, when the screen is about one repository
+ */
 @Immutable
-data class MissingPermission(val host: CodeHostKind, val write: CodeHostWrite)
+data class MissingPermission(val host: CodeHostKind, val write: CodeHostWrite, val repositoryId: String? = null) {
+    /** What to send to who can give it. `null` for what is only a choice of the token's owner. */
+    val request: PermissionMessage?
+        get() {
+            val permission = when (write) {
+                CodeHostWrite.PIPELINES -> PermissionMessage.Permission.RUN_PIPELINES
+                CodeHostWrite.REVIEWS -> PermissionMessage.Permission.REVIEW_PULL_REQUESTS
+                CodeHostWrite.MERGE -> PermissionMessage.Permission.MERGE_PULL_REQUESTS
+                CodeHostWrite.DEPLOYMENTS -> PermissionMessage.Permission.APPROVE_DEPLOYMENTS
+                else -> return null
+            }
+            return repositoryId?.let { PermissionMessage(permission, it) }
+        }
+}
 
 /**
  * What every screen of this area does: it tells results in a snackbar, failures in a dialog, explains a token that only
  * reads, and makes one change at a time.
  */
 abstract class CodeViewModel(protected val tracker: AnalyticsTracker, val screen: AnalyticsScreen, val accountId: String) : ViewModel() {
+    /** The repository of the screen, when there is one. */
+    protected open val repositoryId: String? = null
+
     private val queue = Channel<Notice>(Channel.BUFFERED)
     private val currentProblem = MutableStateFlow<Problem?>(null)
     private val missing = MutableStateFlow<MissingPermission?>(null)
@@ -111,7 +132,7 @@ abstract class CodeViewModel(protected val tracker: AnalyticsTracker, val screen
         title: StringResource? = null,
     ) {
         if (error.lacksPermission) {
-            missing.value = MissingPermission(host, write)
+            missing.value = MissingPermission(host, write, repositoryId)
         } else {
             val problem = error.toProblem(host, operation)
             show(if (title == null) problem else problem.copy(title = title))
@@ -149,6 +170,7 @@ abstract class RepositoryViewModel(
     val target: RepositoryRef,
 ) : CodeViewModel(tracker, screen, target.accountId) {
     val host: CodeHostKind get() = target.host
+    override val repositoryId: String get() = target.id
 
     protected suspend fun <T> ask(question: suspend CodeHostConnection.(CodeRepository) -> Outcome<T>): Outcome<T> =
         hosts.ask(target, question)

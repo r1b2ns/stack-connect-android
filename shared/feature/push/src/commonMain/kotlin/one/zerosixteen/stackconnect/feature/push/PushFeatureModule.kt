@@ -48,7 +48,7 @@ val pushFeatureModule: Module = module {
     single { PushAccess(get(), get(), get(), get()) }
     single { AlertSwitches(get(), get(), get(), get()) }
     single { NotificationPermission(get(), get(), get(), get()) }
-    single { AdminRequests(STORE_PAGE + get<AppInfo>().applicationId.removeSuffix(".debug")) }
+    single { AdminRequests(get<AppInfo>().storePage) }
     single { PushServices(get(), get(), get(), get(), get(), get()) }
     single { HubReader(get(), get(), get()) }
     single { AppStoreParts(get(), get(), get(), get(), get()) }
@@ -77,5 +77,3 @@ val pushFeatureModule: Module = module {
     viewModel { RemovalViewModel(get()) }
     viewModel { RestoredAlertsViewModel(get(), get()) }
 }
-
-private const val STORE_PAGE = "https://play.google.com/store/apps/details?id="

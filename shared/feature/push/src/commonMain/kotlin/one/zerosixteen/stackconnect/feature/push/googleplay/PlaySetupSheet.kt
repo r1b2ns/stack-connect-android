@@ -47,7 +47,7 @@ import org.jetbrains.compose.resources.stringResource
 class PlaySetupActions(
     val onCopy: (String) -> Unit = {},
     val onOpenConsole: () -> Unit = {},
-    val onShare: () -> Unit = {},
+    val onShare: (AdminRequest) -> Unit = {},
     val onRetry: () -> Unit = {},
     val onDismiss: () -> Unit = {},
 )
@@ -113,7 +113,7 @@ private fun previewSetup(test: PlaySetup.Test) = PlaySetup(
     "a",
     "Northwind Play",
     "projects/northwind-play/topics/stackconnect-play-rtdn",
-    AdminRequest(UiText.Plain("")) { "" },
+    AdminRequest(UiText.Plain(""), emptyMap()) { "" },
     test,
 )
 

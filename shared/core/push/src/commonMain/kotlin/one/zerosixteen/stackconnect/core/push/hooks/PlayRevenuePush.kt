@@ -182,9 +182,10 @@ class PlayRevenuePush(private val parts: PlayRevenueParts) {
             else -> throw pubSubFailure(AppError.Refused(AppError.Refused.Reason.MISSING_CREDENTIALS), projectId = "")
         }
         if (credentials.googleLoginId != null) throw StoreHookRefusals.serviceAccountRequired()
-        val projectId = ServiceAccountFile.parse(credentials.serviceAccountJson)?.projectId ?: throw StoreHookRefusals.missingProject()
+        val key = ServiceAccountFile.parse(credentials.serviceAccountJson)
+        val projectId = key?.projectId ?: throw StoreHookRefusals.missingProject()
         return try {
-            failing({ pubSubFailure(it, projectId) }) {
+            failing({ pubSubFailure(it, projectId, key.clientEmail) }) {
                 parts.factory.pubSub(credentials.serviceAccountJson).use { block(Cloud(projectId, it)) }
             }
         } catch (failure: PushFailure) {

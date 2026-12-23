@@ -81,7 +81,8 @@ abstract class FeatureViewModel(protected val tracker: AnalyticsTracker, val scr
     val isWriting: StateFlow<Boolean> = writing.asStateFlow()
 
     /** @param from the sheet or the dialog above the screen that has the button. */
-    fun tap(button: AnalyticsButton, from: AnalyticsScreen = screen) = tracker.track(AnalyticsEvent.buttonTap(button, from))
+    fun tap(button: AnalyticsButton, from: AnalyticsScreen = screen, details: Map<String, AnalyticsValue> = emptyMap()) =
+        tracker.track(AnalyticsEvent.buttonTap(button, from, details))
 
     fun closeProblem() {
         currentProblem.value = null

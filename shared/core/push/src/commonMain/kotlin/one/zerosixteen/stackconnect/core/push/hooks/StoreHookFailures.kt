@@ -117,7 +117,7 @@ internal fun appStoreFailure(error: AppError, isWebhookCall: Boolean = false): P
 }
 
 /** What Google Cloud answered while the notifications of [projectId] were set up. */
-internal fun pubSubFailure(error: AppError, projectId: String): PushFailure = when (error) {
+internal fun pubSubFailure(error: AppError, projectId: String, serviceAccount: String? = null): PushFailure = when (error) {
     is AppError.Offline, is AppError.Network -> {
         failure(Res.string.youre_offline_connect_to_the_internet, Category.NETWORK, Kind.OFFLINE, isRetryable = true, error)
     }
@@ -128,7 +128,7 @@ internal fun pubSubFailure(error: AppError, projectId: String): PushFailure = wh
 
     is AppError.Forbidden -> {
         val text = UiText.of(Res.string.the_service_account_cant_manage_pub_sub, projectId)
-        PushFailure(Kind.PUB_SUB_ROLE, text, Category.FORBIDDEN, cause = error, projectId = projectId)
+        PushFailure(Kind.PUB_SUB_ROLE, text, Category.FORBIDDEN, cause = error, projectId = projectId, serviceAccount = serviceAccount)
     }
 
     is AppError.Refused -> {

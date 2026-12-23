@@ -26,7 +26,6 @@
     <!-- End of the code repositories -->
 
     <!-- Code collaboration -->
-    <string name="android_code_permission_request">Hi, I need this permission on %1$s to make changes from StackConnect: %2$s. Could you grant it?</string>
     <string name="android_code_no_run">No run for this commit</string>
     <string name="android_code_review_needs_text">Write a summary or comment on a line first.</string>
     <string name="android_code_review_comment_empty">Write a comment first.</string>

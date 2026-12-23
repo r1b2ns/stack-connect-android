@@ -36,7 +36,7 @@ class ProviderActions(
     val onRefresh: () -> Unit = {},
     val onConnect: () -> Unit = {},
     val onRetry: (String) -> Unit = {},
-    val onShareRequest: () -> Unit = {},
+    val onShareRequest: (AdminRequest) -> Unit = {},
 )
 
 /** What the screen says when nothing of the provider is connected. */

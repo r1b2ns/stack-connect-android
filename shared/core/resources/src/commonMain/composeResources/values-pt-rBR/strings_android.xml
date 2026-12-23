@@ -26,7 +26,6 @@
     <!-- End of the code repositories -->
 
     <!-- Code collaboration -->
-    <string name="android_code_permission_request">Oi, preciso desta permissão no %1$s para fazer mudanças pelo StackConnect: %2$s. Você pode concedê-la?</string>
     <string name="android_code_no_run">Nenhuma execução para este commit</string>
     <string name="android_code_review_needs_text">Escreva um resumo ou comente uma linha primeiro.</string>
     <string name="android_code_review_comment_empty">Escreva um comentário primeiro.</string>

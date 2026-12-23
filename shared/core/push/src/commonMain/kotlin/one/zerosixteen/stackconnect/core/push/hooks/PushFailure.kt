@@ -20,6 +20,8 @@ class PushFailure(
     cause: Throwable? = null,
     /** The Google Cloud project somebody has to change. */
     val projectId: String? = null,
+    /** The service account that needs it. Personal data: for the message to an administrator only. */
+    val serviceAccount: String? = null,
 ) : Exception(category.value, cause) {
     /** What the screen can offer about it. */
     enum class Kind {

@@ -94,7 +94,7 @@ private fun providerActions(
             navigator.open(ConnectAccountRoute.provider(viewModel.target.provider, ConnectSource.PUSH_SETTINGS))
         },
         onRetry = viewModel::onRetry,
-        onShareRequest = { viewModel.tap(AnalyticsButton.SHARE_PERMISSION_REQUEST) },
+        onShareRequest = { viewModel.tap(AnalyticsButton.SHARE_PERMISSION_REQUEST, details = it.details) },
     )
 }
 
@@ -151,7 +151,7 @@ private fun SetupSheet(setup: PlaySetup, viewModel: PlayPushViewModel) {
                 viewModel.onOpenPlayConsole()
                 open(AdminRequests.PLAY_CONSOLE)
             },
-            onShare = { viewModel.tap(AnalyticsButton.SHARE_PERMISSION_REQUEST) },
+            onShare = { viewModel.tap(AnalyticsButton.SHARE_PERMISSION_REQUEST, details = it.details) },
             onRetry = viewModel::onRetryTest,
             onDismiss = viewModel::onCloseSetup,
         ),

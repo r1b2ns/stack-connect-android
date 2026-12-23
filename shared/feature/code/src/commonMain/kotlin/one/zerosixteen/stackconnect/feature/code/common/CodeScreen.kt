@@ -11,6 +11,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -22,6 +23,7 @@ import kotlinx.coroutines.launch
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsButton
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsErrorPresentation
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsScreen
+import one.zerosixteen.stackconnect.core.common.AppInfo
 import one.zerosixteen.stackconnect.core.designsystem.analytics.TrackErrorShown
 import one.zerosixteen.stackconnect.core.designsystem.analytics.TrackedScreen
 import one.zerosixteen.stackconnect.core.designsystem.component.ButtonEmphasis
@@ -42,20 +44,18 @@ import one.zerosixteen.stackconnect.core.navigation.ConnectAccountRoute
 import one.zerosixteen.stackconnect.core.navigation.ConnectSource
 import one.zerosixteen.stackconnect.core.navigation.Navigator
 import one.zerosixteen.stackconnect.core.providers.category
-import one.zerosixteen.stackconnect.core.providers.codehosts.CodeHostWrite
-import one.zerosixteen.stackconnect.core.providers.codehosts.displayName
+import one.zerosixteen.stackconnect.core.push.approval.PermissionMessage
 import one.zerosixteen.stackconnect.core.resources.Res
-import one.zerosixteen.stackconnect.core.resources.android_code_permission_request
 import one.zerosixteen.stackconnect.core.resources.asString
 import one.zerosixteen.stackconnect.core.resources.ask_an_admin
 import one.zerosixteen.stackconnect.core.resources.code_write_error_title
 import one.zerosixteen.stackconnect.core.resources.code_write_read_only_title
 import one.zerosixteen.stackconnect.core.resources.not_now
-import one.zerosixteen.stackconnect.core.resources.permission_request
 import one.zerosixteen.stackconnect.core.resources.resolve
 import one.zerosixteen.stackconnect.core.resources.update_token
 import one.zerosixteen.stackconnect.feature.code.list.host
 import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.koinInject
 import org.koin.core.module.dsl.viewModel
 
 /** Counts the screen and shows the snackbars, the failures and the missing permissions of its [viewModel]. */
@@ -92,6 +92,8 @@ private fun Refusals(viewModel: CodeViewModel, problem: Problem?, missing: Missi
             viewModel.tap(AnalyticsButton.UPDATE_TOKEN, AnalyticsScreen.CODE_READ_ONLY_TOKEN)
             viewModel.closeMissingPermission()
             navigator.updateToken(viewModel.accountId)
+        }, onAsk = { request ->
+            viewModel.tap(AnalyticsButton.SHARE_PERMISSION_REQUEST, AnalyticsScreen.CODE_READ_ONLY_TOKEN, request.details)
         }, onClose = viewModel::closeMissingPermission)
     }
 }
@@ -123,7 +125,12 @@ internal fun ProblemDialog(problem: Problem, onClose: () -> Unit) {
 
 /** Which permission is missing, and the way to a token that has it. */
 @Composable
-internal fun ReadOnlyTokenSheet(missing: MissingPermission, onUpdate: () -> Unit, onClose: () -> Unit) {
+internal fun ReadOnlyTokenSheet(
+    missing: MissingPermission,
+    onUpdate: () -> Unit,
+    onAsk: (PermissionMessage) -> Unit,
+    onClose: () -> Unit,
+) {
     val (message, permission) = missing.explanation()
     StackBottomSheet(onClose) {
         TrackedScreen(AnalyticsScreen.CODE_READ_ONLY_TOKEN) {
@@ -141,12 +148,7 @@ internal fun ReadOnlyTokenSheet(missing: MissingPermission, onUpdate: () -> Unit
                 StackTag(permission, isMonospaced = true)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
                     StackButton(stringResource(Res.string.update_token), onUpdate)
-                    if (missing.write in askable) {
-                        val text = stringResource(Res.string.android_code_permission_request, missing.host.displayName, permission)
-                        val subject = stringResource(Res.string.permission_request, permission)
-                        val share = rememberTextSharer()
-                        StackButton(stringResource(Res.string.ask_an_admin), { share(text, subject) }, emphasis = ButtonEmphasis.TONAL)
-                    }
+                    missing.request?.let { AskAdminButton(it, onAsk) }
                     StackButton(stringResource(Res.string.not_now), onClose, emphasis = ButtonEmphasis.TEXT)
                 }
             }
@@ -154,8 +156,21 @@ internal fun ReadOnlyTokenSheet(missing: MissingPermission, onUpdate: () -> Unit
     }
 }
 
-/** What someone else usually grants: the rest is a choice of the token's owner. */
-private val askable = setOf(CodeHostWrite.PIPELINES, CodeHostWrite.REVIEWS, CodeHostWrite.MERGE, CodeHostWrite.DEPLOYMENTS)
+/** Shares the message for who can give the permission. */
+@Composable
+private fun AskAdminButton(request: PermissionMessage, onAsk: (PermissionMessage) -> Unit) {
+    val share = rememberTextSharer()
+    val app = koinInject<AppInfo>()
+    val scope = rememberCoroutineScope()
+    StackButton(
+        stringResource(Res.string.ask_an_admin),
+        {
+            onAsk(request)
+            val _ = scope.launch { share(request.text(app.storePage), request.subject.resolve()) }
+        },
+        emphasis = ButtonEmphasis.TONAL,
+    )
+}
 
 /** A part that failed with nothing to show: the whole screen says so. */
 @Composable

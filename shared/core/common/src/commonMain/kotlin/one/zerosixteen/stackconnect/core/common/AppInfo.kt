@@ -7,7 +7,10 @@ data class AppInfo(
     val versionCode: Int,
     val isDebug: Boolean,
     val osVersion: String,
-)
+) {
+    /** The page of the app in the store. A debug build has none of its own. */
+    val storePage: String get() = "https://play.google.com/store/apps/details?id=" + applicationId.removeSuffix(".debug")
+}
 
 /**
  * Private values of the build (`local.properties`), `null` when the build has none: the feature that needs one

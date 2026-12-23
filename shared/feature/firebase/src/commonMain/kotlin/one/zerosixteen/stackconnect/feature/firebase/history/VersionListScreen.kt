@@ -348,7 +348,13 @@ internal fun VersionPicker(accountId: String, projectId: String, except: String,
             when {
                 failure != null -> FailureView(
                     failure,
-                    FailureActions(viewModel::refresh, onGrant = viewModel::grantAccess, onBack = onClose, onTap = viewModel::tap),
+                    FailureActions(
+                        viewModel::refresh,
+                        onGrant = viewModel::grantAccess,
+                        onBack = onClose,
+                        onTap = viewModel::tap,
+                        onAskAdmin = { viewModel.tap(AnalyticsButton.SHARE_PERMISSION_REQUEST, details = it.details) },
+                    ),
                     Modifier.padding(padding),
                 )
 
