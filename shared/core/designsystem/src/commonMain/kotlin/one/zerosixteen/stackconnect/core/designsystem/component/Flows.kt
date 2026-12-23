@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
@@ -226,26 +227,28 @@ fun StackIntroSheet(
     }
     CountsAsOpenWindow()
     ModalBottomSheet(onDismiss, modifier, sheet) {
-        Row(
-            Modifier.fillMaxWidth().padding(horizontal = screenMargin()),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                stringResource(Res.string.page_of, pager.currentPage + 1, pager.pageCount),
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+        OwnWindow {
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = screenMargin()),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    stringResource(Res.string.page_of, pager.currentPage + 1, pager.pageCount),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                StackButton(stringResource(Res.string.skip), { closeThen(onSkip) }, emphasis = ButtonEmphasis.TEXT)
+            }
+            StackPagedSteps(
+                pager,
+                finishText,
+                onFinish = { closeThen(onFinish) },
+                nextText = stringResource(Res.string.continue_text),
+                onNext = onNext,
+                page = page,
             )
-            StackButton(stringResource(Res.string.skip), { closeThen(onSkip) }, emphasis = ButtonEmphasis.TEXT)
         }
-        StackPagedSteps(
-            pager,
-            finishText,
-            onFinish = { closeThen(onFinish) },
-            nextText = stringResource(Res.string.continue_text),
-            onNext = onNext,
-            page = page,
-        )
     }
 }
 
@@ -299,9 +302,11 @@ fun StackIntroStage(isActive: Boolean, modifier: Modifier = Modifier, content: @
     Box(
         modifier
             .fillMaxWidth()
-            .height(200.dp)
+            // With large text the drawing is taller: it grows instead of losing its edges.
+            .heightIn(min = 200.dp)
             .clip(MaterialTheme.shapes.large)
             .background(MaterialTheme.colorScheme.surfaceContainer)
+            .padding(vertical = Spacing.l)
             .clearAndSetSemantics { },
         contentAlignment = Alignment.Center,
     ) { content(isShown) }

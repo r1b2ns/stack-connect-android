@@ -1,0 +1,257 @@
+package one.zerosixteen.stackconnect.core.designsystem
+
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material3.Text
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertHeightIsAtLeast
+import androidx.compose.ui.test.assertHeightIsEqualTo
+import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.pressKey
+import androidx.compose.ui.test.requestFocus
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.height
+import androidx.compose.ui.unit.width
+import one.zerosixteen.stackconnect.core.designsystem.chart.ChartSeries
+import one.zerosixteen.stackconnect.core.designsystem.chart.StackBarChart
+import one.zerosixteen.stackconnect.core.designsystem.component.RowPosition
+import one.zerosixteen.stackconnect.core.designsystem.component.StackAction
+import one.zerosixteen.stackconnect.core.designsystem.component.StackActionBar
+import one.zerosixteen.stackconnect.core.designsystem.component.StackButton
+import one.zerosixteen.stackconnect.core.designsystem.component.StackCopyableRow
+import one.zerosixteen.stackconnect.core.designsystem.component.StackDropdownField
+import one.zerosixteen.stackconnect.core.designsystem.component.StackFilterChips
+import one.zerosixteen.stackconnect.core.designsystem.component.StackFormDialog
+import one.zerosixteen.stackconnect.core.designsystem.component.StackIconButton
+import one.zerosixteen.stackconnect.core.designsystem.component.StackIntroStage
+import one.zerosixteen.stackconnect.core.designsystem.component.StackListRow
+import one.zerosixteen.stackconnect.core.designsystem.component.StackScaffold
+import one.zerosixteen.stackconnect.core.designsystem.component.StackSecretRow
+import one.zerosixteen.stackconnect.core.designsystem.component.StackSwipeRow
+import one.zerosixteen.stackconnect.core.designsystem.component.StackTopAppBar
+import one.zerosixteen.stackconnect.core.designsystem.icon.generated.StackIcons
+import one.zerosixteen.stackconnect.core.designsystem.icon.textColorOn
+import one.zerosixteen.stackconnect.core.designsystem.theme.RevenueColors
+import one.zerosixteen.stackconnect.core.designsystem.theme.StackTheme
+import java.util.Locale
+import kotlin.test.BeforeTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+
+/** Defects the accessibility review found. Each one was on several screens. */
+@OptIn(ExperimentalTestApi::class)
+class ComponentAccessibilityTest {
+    @BeforeTest
+    fun speakEnglish() = Locale.setDefault(Locale.US)
+
+    @Test
+    fun theActionsOfASwipeAreOnTheRowThatGetsTheFocus() = stackUiTest {
+        var hidden = 0
+        setContent {
+            StackTheme {
+                StackSwipeRow(
+                    endAction = StackAction("Hide", onClick = {
+                        hidden++
+                    }),
+                ) { StackListRow("Trailhead", onClick = {}, position = RowPosition(0, 1)) }
+            }
+        }
+        // TalkBack only reads the actions of the element itself, so the tree is not merged here.
+        val row = onNode(SemanticsMatcher.keyIsDefined(SemanticsActions.CustomActions), useUnmergedTree = true)
+        row.assert(SemanticsMatcher.keyIsDefined(SemanticsActions.OnClick))
+        val action = row.fetchSemanticsNode().config[SemanticsActions.CustomActions].single()
+        assertEquals("Hide", action.label)
+        assertTrue(action.action())
+        assertEquals(1, hidden)
+    }
+
+    @Test
+    fun anActionBarGrowsWithWhatItHolds() = stackUiTest {
+        setContent {
+            StackTheme {
+                StackActionBar(Modifier.testTag("low")) { StackButton("Publish", {}) }
+                StackActionBar(Modifier.testTag("tall")) { Box(Modifier.size(120.dp)) }
+            }
+        }
+        onNodeWithTag("low").assertHeightIsEqualTo(64.dp)
+        onNodeWithTag("tall").assertHeightIsAtLeast(120.dp)
+    }
+
+    @Test
+    fun twoButtonsAtTheEndOfARowHaveAWholeTargetEach() = stackUiTest {
+        setContent { StackTheme { StackSecretRow("API key", null, {}, {}) } }
+        // The distance between the two, not the target Compose stretches over the neighbor.
+        val left = onNodeWithContentDescription("Show, API key").getUnclippedBoundsInRoot()
+        val right = onNodeWithContentDescription("Copy, API key").getUnclippedBoundsInRoot()
+        assertTrue(right.left - left.left >= 48.dp, "${right.left - left.left}")
+    }
+
+    @Test
+    fun theSameButtonOfTwoRowsHasTwoNames() = stackUiTest {
+        setContent {
+            StackTheme {
+                StackCopyableRow("SKU", "1", {})
+                StackListRow("Trailhead", trailing = { StackIconButton(StackIcons.Add, "Pin", {}) })
+                StackListRow("Ledger", trailing = { StackIconButton(StackIcons.Add, "Pin Ledger", {}) })
+            }
+        }
+        listOf("Copy, SKU", "Pin, Trailhead", "Pin Ledger").forEach { onAllNodesWithContentDescription(it).assertCountEquals(1) }
+    }
+
+    @Test
+    fun aScreenAndAFormSayTheirNameWhenTheyOpen() = stackUiTest {
+        setContent {
+            StackTheme {
+                StackTopAppBar("Submissions")
+                StackFormDialog("New group", {}, "Save", {}, hasChanges = false) { Text("Fields") }
+            }
+        }
+        listOf("Submissions", "New group").forEach {
+            onNode(SemanticsMatcher.expectValue(SemanticsProperties.PaneTitle, it)).assertExists()
+        }
+    }
+
+    @Test
+    fun aFilterIsOneChoiceOfSeveral() = stackUiTest {
+        setContent { StackTheme { StackFilterChips(listOf("All", "Failed"), "All", { it }, {}) } }
+        onNodeWithText("Failed").assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.RadioButton))
+    }
+
+    @Test
+    fun theDrawingOfAnIntroductionIsNotCut() = stackUiTest {
+        setContent { StackTheme { StackIntroStage(isActive = false, Modifier.testTag("stage")) { Box(Modifier.size(300.dp)) } } }
+        onNodeWithTag("stage", useUnmergedTree = true).assertHeightIsAtLeast(300.dp)
+    }
+
+    @Test
+    fun aButtonInALineThatScrollsKeepsItsTextInOnePiece() = stackUiTest {
+        setContent { StackTheme { Row(Modifier.horizontalScroll(rememberScrollState())) { StackButton("trailhead-ios", {}) } } }
+        onNodeWithText("trailhead-ios").assertHeightIsEqualTo(40.dp)
+    }
+
+    @Test
+    fun aLongValueOfAListIsShownWhole() = stackUiTest(width = 200f) {
+        setContent {
+            CompositionLocalProvider(LocalDensity provides Density(1f, 2f)) {
+                StackTheme { StackDropdownField("Language", listOf("English (United States)"), "English (United States)", { it }, {}) }
+            }
+        }
+        assertTrue(onNode(hasText("English (United States)")).getUnclippedBoundsInRoot().height > 90.dp)
+    }
+
+    @Test
+    fun theArrowKeysMoveThroughAChart() = stackUiTest {
+        setContent {
+            StackTheme {
+                StackBarChart(
+                    listOf(ChartSeries("Users", listOf(1.0, 2.0))),
+                    listOf("Mon", "Tue"),
+                    { "$it" },
+                    "Users",
+                )
+            }
+        }
+        val chart = onNodeWithContentDescription("Users").requestFocus().assertIsFocused()
+        chart.performKeyInput { pressKey(Key.DirectionLeft) }
+        chart.assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "Mon · 1.0"))
+    }
+
+    @Test
+    fun aBadgeLeavesTheLineToTheTitleWhenTheTextIsLarge() {
+        fun gap(fontScale: Float): Float {
+            var result = 0f
+            stackUiTest {
+                setContent {
+                    CompositionLocalProvider(LocalDensity provides Density(1f, fontScale)) {
+                        StackTheme { StackListRow("avery-j", badge = { Text("Changes requested") }) }
+                    }
+                }
+                val title = onNodeWithText("avery-j", useUnmergedTree = true).getUnclippedBoundsInRoot()
+                val badge = onNodeWithText("Changes requested", useUnmergedTree = true).getUnclippedBoundsInRoot()
+                result = (badge.top - title.bottom).value
+            }
+            return result
+        }
+        assertTrue(gap(1f) < 0f)
+        assertTrue(gap(2f) >= 0f)
+    }
+
+    @Test
+    fun theSyncLineSpeaksWithoutCoveringTheBar() = stackUiTest {
+        setContent { StackTheme { StackScaffold({ StackTopAppBar("Accounts") }, syncLabel = "Syncing") { } } }
+        onNodeWithContentDescription("Syncing").assertHeightIsEqualTo(4.dp)
+    }
+
+    @Test
+    fun theDateUnderTheSmallTitleIsNotCut() = stackUiTest {
+        setContent {
+            CompositionLocalProvider(LocalDensity provides Density(1f, 2f)) {
+                StackTheme { StackTopAppBar("Now", Modifier.testTag("bar"), subtitle = "Wednesday, December 23") }
+            }
+        }
+        val bar = onNodeWithTag("bar").getUnclippedBoundsInRoot()
+        val date = onNodeWithText("Wednesday, December 23").getUnclippedBoundsInRoot()
+        assertTrue(date.bottom <= bar.bottom && onNodeWithText("Now").getUnclippedBoundsInRoot().top >= bar.top, "$date in $bar")
+    }
+
+    @Test
+    fun aRowIsNoWiderThanCanBeReadOnAWideWindow() {
+        fun width(window: Float, fillsWidth: Boolean = false): Float {
+            var result = 0f
+            stackUiTest(width = window) {
+                setContent {
+                    StackTheme {
+                        StackScaffold({ StackTopAppBar("Apps") }, fillsWidth = fillsWidth) { padding ->
+                            Column(Modifier.padding(padding)) { StackListRow("Trailhead", onClick = {}, position = RowPosition(0, 1)) }
+                        }
+                    }
+                }
+                result = onNode(hasClickAction()).getUnclippedBoundsInRoot().width.value
+            }
+            return result
+        }
+        assertEquals(840f, width(1280f), absoluteTolerance = 1f)
+        assertEquals(1280f - 48f, width(1280f, fillsWidth = true), absoluteTolerance = 1f)
+        assertEquals(700f - 48f, width(700f), absoluteTolerance = 1f)
+        assertEquals(412f - 32f, width(412f), absoluteTolerance = 1f)
+    }
+
+    @Test
+    fun smallTextOnAColorOfAUserCanBeRead() {
+        val colors = List(64) { Color(red = it / 16 * 85, green = it / 4 % 4 * 85, blue = it % 4 * 85) }
+        (colors + RevenueColors.appStore + RevenueColors.googlePlay).forEach { color ->
+            val text = textColorOn(color).luminance()
+            val levels = listOf(text, color.luminance()).sorted()
+            assertTrue((levels[1] + 0.05f) / (levels[0] + 0.05f) >= 4.49f, "$color")
+        }
+        assertEquals(Color.White, textColorOn(RevenueColors.appStore))
+    }
+}

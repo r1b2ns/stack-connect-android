@@ -19,15 +19,15 @@ import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
-import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
 import kotlinx.coroutines.launch
 import one.zerosixteen.stackconnect.core.designsystem.icon.StackIcon
@@ -45,7 +45,7 @@ fun StackPullToRefresh(
 }
 
 /**
- * A row that can be swiped, one action per direction. The same actions must be reachable without the gesture: the
+ * A [StackRow] that can be swiped, one action per direction. The same actions must be reachable without the gesture: the
  * row gives them to TalkBack, and the screen shows them in a [StackOverflowMenu] or in the detail.
  *
  * The row comes back after the swipe: a destructive action asks or offers Undo.
@@ -71,21 +71,33 @@ fun StackSwipeRow(
                 SwipeToDismissBoxValue.Settled -> Unit
             }
         },
-        modifier = modifier.semantics {
-            customActions = actions.map { action ->
-                CustomAccessibilityAction(action.label) {
-                    action.onClick()
-                    true
-                }
-            }
-        },
+        modifier = modifier,
         enableDismissFromStartToEnd = startAction?.isEnabled == true,
         enableDismissFromEndToStart = endAction?.isEnabled == true,
         onDismiss = { direction ->
             scope.launch { state.reset() }
             if (direction == SwipeToDismissBoxValue.StartToEnd) startAction?.onClick?.invoke() else endAction?.onClick?.invoke()
         },
-    ) { content() }
+    ) { CompositionLocalProvider(LocalSwipeActions provides actions, content = content) }
+}
+
+/**
+ * The actions of the swipe around a row, for the row to give to TalkBack. They have to be on the element that gets the
+ * focus, and the box that is swiped is not one: https://developer.android.com/develop/ui/compose/accessibility/semantics
+ */
+internal val LocalSwipeActions = compositionLocalOf { emptyList<StackAction>() }
+
+internal fun Modifier.swipeActions(actions: List<StackAction>): Modifier = if (actions.isEmpty()) {
+    this
+} else {
+    semantics {
+        customActions = actions.map { action ->
+            CustomAccessibilityAction(action.label) {
+                action.onClick()
+                true
+            }
+        }
+    }
 }
 
 @Composable

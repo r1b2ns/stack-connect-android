@@ -45,6 +45,7 @@ import androidx.compose.material3.TimePickerDialog
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -127,7 +128,7 @@ fun StackTextField(
         label = { Text(label) },
         placeholder = placeholder?.let { { Text(it, style = style) } },
         leadingIcon = leading,
-        trailingIcon = trailing,
+        trailingIcon = trailing?.let { { CompositionLocalProvider(LocalItemName provides label, content = it) } },
         supportingText = supporting(errorText ?: supportingText, state.text.length, limit),
         isError = errorText != null || isTooLong,
         keyboardOptions = keyboardOptions,
@@ -206,8 +207,8 @@ fun <T> StackDropdownField(
     mark: (@Composable (T) -> Unit)? = null,
 ) {
     var isOpen by rememberSaveable { mutableStateOf(false) }
-    val value = rememberTextFieldState()
     val shown = selected?.let(text).orEmpty()
+    val value = rememberTextFieldState(shown)
     LaunchedEffect(shown) { value.setTextAndPlaceCursorAtEnd(shown) }
     ExposedDropdownMenuBox(isOpen, onExpandedChange = { isOpen = it && enabled }, modifier) {
         TextField(
@@ -220,7 +221,8 @@ fun <T> StackDropdownField(
             trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(isOpen) },
             supportingText = (errorText ?: supportingText)?.let { { Text(it) } },
             isError = errorText != null,
-            lineLimits = TextFieldLineLimits.SingleLine,
+            // A field on one line scrolls sideways: a long value would be cut without a sign of it.
+            lineLimits = TextFieldLineLimits.MultiLine(maxHeightInLines = 3),
         )
         ExposedDropdownMenu(isOpen, onDismissRequest = { isOpen = false }) {
             options.forEach { option ->

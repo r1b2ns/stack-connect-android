@@ -1,6 +1,7 @@
 package one.zerosixteen.stackconnect.core.designsystem.theme
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import one.zerosixteen.stackconnect.core.designsystem.adaptive.WidthClass
@@ -29,10 +30,16 @@ object Sizes {
 
     /** Forms and texts do not get wider than this. */
     val maxContentWidth = 600.dp
+
+    /** Lists and cards do not get wider than this in a pane alone on a wide window: a row reads from one end to the other. */
+    val maxListWidth = 840.dp
     val maxDialogWidth = 560.dp
     val maxDialogHeight = 640.dp
 }
 
-/** The side margin of a screen: 16 dp on compact width, 24 dp from medium. */
+/** What a screen leaves at each side when it is wider than its content, `null` in a window of its own such as a dialog. */
+internal val LocalWideMargin = compositionLocalOf<Dp?> { null }
+
+/** The side margin of a screen: 16 dp on compact width, 24 dp from medium, more when [Sizes.maxListWidth] leaves room. */
 @Composable
-fun screenMargin(): Dp = if (currentWidthClass() == WidthClass.COMPACT) Spacing.l else Spacing.xl
+fun screenMargin(): Dp = LocalWideMargin.current ?: if (currentWidthClass() == WidthClass.COMPACT) Spacing.l else Spacing.xl

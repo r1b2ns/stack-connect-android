@@ -5,10 +5,13 @@ package one.zerosixteen.stackconnect.core.designsystem.component
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -41,18 +44,24 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.onClick
-import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
+import one.zerosixteen.stackconnect.core.designsystem.adaptive.WidthClass
+import one.zerosixteen.stackconnect.core.designsystem.adaptive.currentWidthClass
 import one.zerosixteen.stackconnect.core.designsystem.icon.StackIcon
+import one.zerosixteen.stackconnect.core.designsystem.theme.LocalWideMargin
 import one.zerosixteen.stackconnect.core.designsystem.theme.Sizes
 import one.zerosixteen.stackconnect.core.designsystem.theme.Spacing
+import one.zerosixteen.stackconnect.core.designsystem.theme.isLargeText
 import one.zerosixteen.stackconnect.core.designsystem.theme.screenMargin
 import org.jetbrains.compose.resources.DrawableResource
 
@@ -63,6 +72,7 @@ import org.jetbrains.compose.resources.DrawableResource
  *
  * @param topBar gets the scroll behavior its kind of bar needs, see [ScreenKind].
  * @param syncLabel what is syncing, `null` when nothing is: a thin line under the bar.
+ * @param fillsWidth for content that uses a wide window: columns, panes, code. A list keeps to [Sizes.maxListWidth].
  */
 @Composable
 fun StackScaffold(
@@ -73,6 +83,7 @@ fun StackScaffold(
     syncLabel: String? = null,
     bottomBar: @Composable () -> Unit = {},
     floatingActionButton: @Composable () -> Unit = {},
+    fillsWidth: Boolean = false,
     content: @Composable (PaddingValues) -> Unit,
 ) {
     val scrollBehavior = when (kind) {
@@ -87,7 +98,13 @@ fun StackScaffold(
                 // The line keeps its height, so the content does not jump when a sync starts.
                 Box(Modifier.fillMaxWidth().height(SYNC_LINE)) {
                     if (syncLabel != null) {
-                        LinearProgressIndicator(Modifier.fillMaxWidth().semantics { contentDescription = syncLabel })
+                        // The indicator would tell TalkBack it is taller than it is, over the buttons of the bar.
+                        Box(
+                            Modifier.clearAndSetSemantics {
+                                contentDescription = syncLabel
+                                progressBarRangeInfo = ProgressBarRangeInfo.Indeterminate
+                            },
+                        ) { LinearProgressIndicator(Modifier.fillMaxWidth()) }
                     }
                 }
             }
@@ -96,8 +113,14 @@ fun StackScaffold(
         snackbarHost = { SnackbarHost(snackbar.host) },
         floatingActionButton = floatingActionButton,
         contentWindowInsets = WindowInsets.safeDrawing,
-        content = content,
-    )
+    ) { padding ->
+        BoxWithConstraints(propagateMinConstraints = true) {
+            val direction = LocalLayoutDirection.current
+            val width = maxWidth - padding.calculateStartPadding(direction) - padding.calculateEndPadding(direction)
+            val margin = (width - Sizes.maxListWidth) / 2
+            CompositionLocalProvider(LocalWideMargin provides margin.takeIf { !fillsWidth && it > Spacing.xl }) { content(padding) }
+        }
+    }
 }
 
 /**
@@ -153,7 +176,10 @@ fun rememberStackSnackbarState(): StackSnackbarState = remember { StackSnackbarS
 @Composable
 fun StackSnackbarHost(state: StackSnackbarState, modifier: Modifier = Modifier) = SnackbarHost(state.host, modifier)
 
-/** The one creation action of a screen. Not for a screen whose main action is in a bar. */
+/**
+ * The one creation action of a screen. Not for a screen whose main action is in a bar. With large text on a phone its
+ * name would cover half of a row: only the plus stays, see https://m3.material.io/components/extended-fab/guidelines
+ */
 @Composable
 fun StackFab(text: String, icon: DrawableResource, onClick: () -> Unit, modifier: Modifier = Modifier, isExtended: Boolean = true) {
     ExtendedFloatingActionButton(
@@ -162,7 +188,7 @@ fun StackFab(text: String, icon: DrawableResource, onClick: () -> Unit, modifier
         icon = { StackIcon(icon, contentDescription = text) },
         onClick = onClick,
         modifier = modifier,
-        expanded = isExtended,
+        expanded = isExtended && !(isLargeText && currentWidthClass() == WidthClass.COMPACT),
     )
 }
 

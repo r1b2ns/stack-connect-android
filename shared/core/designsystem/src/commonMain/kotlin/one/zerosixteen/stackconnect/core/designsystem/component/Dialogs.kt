@@ -63,8 +63,10 @@ import one.zerosixteen.stackconnect.core.designsystem.adaptive.WidthClass
 import one.zerosixteen.stackconnect.core.designsystem.adaptive.currentWidthClass
 import one.zerosixteen.stackconnect.core.designsystem.icon.StackIcon
 import one.zerosixteen.stackconnect.core.designsystem.icon.generated.StackIcons
+import one.zerosixteen.stackconnect.core.designsystem.theme.LocalWideMargin
 import one.zerosixteen.stackconnect.core.designsystem.theme.Sizes
 import one.zerosixteen.stackconnect.core.designsystem.theme.Spacing
+import one.zerosixteen.stackconnect.core.designsystem.theme.isLargeText
 import one.zerosixteen.stackconnect.core.resources.Res
 import one.zerosixteen.stackconnect.core.resources.android_discard_changes_message
 import one.zerosixteen.stackconnect.core.resources.back
@@ -307,12 +309,13 @@ fun StackFormDialog(
                 .clip(MaterialTheme.shapes.extraLarge)
         }
         val background = MaterialTheme.colorScheme.run { if (isCompact) surface else surfaceContainerHigh }
-        Surface(frame, color = background) {
+        Surface(frame.namesPane(title), color = background) {
             val insets = if (isCompact) WindowInsets.safeDrawing else noInsets
             Scaffold(
                 topBar = {
                     TopAppBar(
-                        title = { Text(title, Modifier.semantics { heading() }) },
+                        title = { BarTitle(title, maxLines = if (isLargeText) 1 else 2) },
+                        expandedHeight = smallBarHeight(hasSubtitle = false),
                         navigationIcon = {
                             StackIconButton(
                                 if (isNested) StackIcons.ArrowBack else StackIcons.Close,
@@ -333,11 +336,15 @@ fun StackFormDialog(
                 containerColor = Color.Transparent,
                 contentWindowInsets = insets,
             ) { padding ->
-                CompositionLocalProvider(LocalRowContainer provides Color.Transparent) { content(padding) }
+                CompositionLocalProvider(LocalRowContainer provides Color.Transparent, LocalWideMargin provides null) { content(padding) }
             }
         }
     }
 }
+
+/** The content of a window over the screen: the margin of the screen under it says nothing about it. */
+@Composable
+internal fun OwnWindow(content: @Composable () -> Unit) = CompositionLocalProvider(LocalWideMargin provides null, content)
 
 /** Fills the window, above everything that was open before it: a camera, the lock of the app. Back calls [onBack]. */
 @Composable
@@ -345,7 +352,7 @@ fun StackCover(onBack: () -> Unit, modifier: Modifier = Modifier, content: @Comp
     CountsAsOpenWindow()
     Dialog(onBack, fullScreenDialogProperties()) {
         FullScreenDialogSystemBars()
-        Surface(modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface, content = content)
+        Surface(modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) { OwnWindow(content) }
     }
 }
 
@@ -372,7 +379,7 @@ fun StackBottomSheet(
                 style = MaterialTheme.typography.titleLarge,
             )
         }
-        CompositionLocalProvider(LocalRowContainer provides Color.Transparent) {
+        CompositionLocalProvider(LocalRowContainer provides Color.Transparent, LocalWideMargin provides null) {
             Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(bottom = Spacing.l), content = content)
         }
     }
@@ -394,7 +401,7 @@ fun StackNoticeSheet(
 ) {
     CountsAsOpenWindow()
     val body = @Composable {
-        CompositionLocalProvider(LocalRowContainer provides Color.Transparent) {
+        CompositionLocalProvider(LocalRowContainer provides Color.Transparent, LocalWideMargin provides null) {
             Column {
                 Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()), content = content)
                 footer()

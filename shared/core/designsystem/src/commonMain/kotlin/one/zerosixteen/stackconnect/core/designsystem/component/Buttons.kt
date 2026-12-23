@@ -81,8 +81,10 @@ fun StackButton(
 ) {
     val busyLabel = stringResource(Res.string.loading)
     val isOn = enabled && !isBusy
+    val item = LocalItemName.current
     val sized = modifier
         .heightIn(min = size.height)
+        .then(if (item == null) Modifier else Modifier.semantics { contentDescription = describe(text, item) })
         .then(if (isBusy) Modifier.semantics { stateDescription = busyLabel } else Modifier)
     val padding = ButtonDefaults.contentPaddingFor(size.height, hasStartIcon = icon != null || isBusy)
     val shapes = ButtonDefaults.shapesFor(size.height)
@@ -136,7 +138,7 @@ fun StackButton(
 }
 
 @Composable
-private fun RowScope.ButtonLabel(text: String, icon: DrawableResource?, isBusy: Boolean, height: Dp) {
+private fun ButtonLabel(text: String, icon: DrawableResource?, isBusy: Boolean, height: Dp) {
     val iconSize = ButtonDefaults.iconSizeFor(height)
     when {
         isBusy -> CircularProgressIndicator(
@@ -149,10 +151,13 @@ private fun RowScope.ButtonLabel(text: String, icon: DrawableResource?, isBusy: 
         icon != null -> StackIcon(icon, contentDescription = null, size = iconSize)
     }
     if (isBusy || icon != null) Spacer(Modifier.width(ButtonDefaults.iconSpacingFor(height)))
-    Text(text, Modifier.weight(1f, fill = false), style = ButtonDefaults.textStyleFor(height), textAlign = TextAlign.Center)
+    // No weight: in a line that scrolls the button would get its smallest width, and the text would break.
+    Text(text, style = ButtonDefaults.textStyleFor(height), textAlign = TextAlign.Center)
 }
 
 enum class IconButtonEmphasis { STANDARD, TONAL, FILLED }
+
+private fun describe(label: String, item: String?): String = if (item == null || item in label) label else "$label, $item"
 
 /** An icon alone always says what it does: to TalkBack and, on a long press or under the mouse, in a tooltip. */
 @Composable
@@ -165,8 +170,9 @@ fun StackIconButton(
     enabled: Boolean = true,
     tint: Color = Color.Unspecified,
 ) {
+    val item = LocalItemName.current
     val content = @Composable {
-        StackIcon(icon, label, tint = if (tint == Color.Unspecified) LocalContentColor.current else tint)
+        StackIcon(icon, describe(label, item), tint = if (tint == Color.Unspecified) LocalContentColor.current else tint)
     }
     StackTooltip(label, modifier) {
         when (emphasis) {

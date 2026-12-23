@@ -8,13 +8,18 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.selection.selectable
@@ -35,7 +40,12 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.SubcomposeLayout
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -47,8 +57,11 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
+import one.zerosixteen.stackconnect.core.designsystem.adaptive.WidthClass
+import one.zerosixteen.stackconnect.core.designsystem.adaptive.currentWidthClass
 import one.zerosixteen.stackconnect.core.designsystem.icon.StackIcon
 import one.zerosixteen.stackconnect.core.designsystem.icon.contentColorOn
 import one.zerosixteen.stackconnect.core.designsystem.icon.generated.StackIcons
@@ -77,13 +90,17 @@ fun <T> StackSegmentedChoice(
         }
         return
     }
-    Row(modifier.fillMaxWidth().selectableGroup(), Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween)) {
+    // The buttons are as tall as the one whose text needs two lines.
+    Row(
+        modifier.fillMaxWidth().height(IntrinsicSize.Min).selectableGroup(),
+        Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
+    ) {
         options.forEachIndexed { index, option ->
             val isSelected = option == selected
             ToggleButton(
                 checked = isSelected,
                 onCheckedChange = { onSelect(option) },
-                modifier = Modifier.weight(1f).semantics { role = Role.RadioButton },
+                modifier = Modifier.weight(1f).fillMaxHeight().semantics { role = Role.RadioButton },
                 enabled = enabled,
                 icon = if (isSelected) ({ StackIcon(StackIcons.Check, contentDescription = null, size = Sizes.iconSmall) }) else null,
                 shapes = when (index) {
@@ -115,7 +132,7 @@ fun StackFilterChip(
     )
 }
 
-/** One filter of several, on a line that scrolls. */
+/** One filter of several, on a line that scrolls. Beside another pane its cut end fades: there no window edge explains it. */
 @Composable
 fun <T> StackFilterChips(
     options: List<T>,
@@ -124,16 +141,37 @@ fun <T> StackFilterChips(
     onSelect: (T) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val list = rememberLazyListState()
+    val isBesideAPane = currentWidthClass() != WidthClass.COMPACT
     LazyRow(
-        modifier.fillMaxWidth().selectableGroup(),
+        modifier.fillMaxWidth().then(if (isBesideAPane) Modifier.fadingEnd(list) else Modifier).selectableGroup(),
+        list,
         contentPadding = PaddingValues(horizontal = screenMargin()),
         horizontalArrangement = Arrangement.spacedBy(Spacing.s),
     ) {
         items(options.size) { index ->
-            StackFilterChip(text(options[index]), options[index] == selected, onClick = { onSelect(options[index]) })
+            StackFilterChip(
+                text(options[index]),
+                options[index] == selected,
+                onClick = { onSelect(options[index]) },
+                Modifier.semantics { role = Role.RadioButton },
+            )
         }
     }
 }
+
+private fun Modifier.fadingEnd(list: LazyListState): Modifier = graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+    .drawWithContent {
+        drawContent()
+        if (list.canScrollForward) {
+            val isLtr = layoutDirection == LayoutDirection.Ltr
+            val from = if (isLtr) size.width else 0f
+            val to = if (isLtr) size.width - FADE.toPx() else FADE.toPx()
+            drawRect(Brush.horizontalGradient(listOf(Color.Transparent, Color.Black), from, to), blendMode = BlendMode.DstIn)
+        }
+    }
+
+private val FADE = 32.dp
 
 /** The same on as many lines as it takes, for a form. */
 @Composable

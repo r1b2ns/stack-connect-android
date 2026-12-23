@@ -4,20 +4,27 @@ package one.zerosixteen.stackconnect.core.designsystem.component
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.add
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
+import androidx.compose.material3.BottomAppBarDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FlexibleBottomAppBar
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MediumFlexibleTopAppBar
 import androidx.compose.material3.MenuDefaults
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
@@ -30,18 +37,25 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import one.zerosixteen.stackconnect.core.designsystem.icon.StackIcon
 import one.zerosixteen.stackconnect.core.designsystem.icon.generated.StackIcons
 import one.zerosixteen.stackconnect.core.designsystem.theme.Spacing
+import one.zerosixteen.stackconnect.core.designsystem.theme.isLargeText
 import one.zerosixteen.stackconnect.core.designsystem.theme.screenMargin
 import one.zerosixteen.stackconnect.core.resources.Res
 import one.zerosixteen.stackconnect.core.resources.back
@@ -81,10 +95,11 @@ fun StackTopAppBar(
     scrollBehavior: TopAppBarScrollBehavior? = null,
     isClose: Boolean = false,
 ) {
+    val hasOneLine = subtitle != null || isLargeText
     TopAppBar(
-        title = { Text(title, Modifier.semantics { heading() }) },
-        subtitle = { if (subtitle != null) Text(subtitle) },
-        modifier = modifier,
+        title = { BarTitle(title, maxLines = if (hasOneLine) 1 else 2) },
+        subtitle = { if (subtitle != null) Text(subtitle, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+        modifier = modifier.namesPane(title),
         navigationIcon = {
             if (onBack != null) {
                 if (isClose) {
@@ -95,6 +110,7 @@ fun StackTopAppBar(
             }
         },
         actions = { BarActions(actions, menu) },
+        expandedHeight = smallBarHeight(subtitle != null),
         windowInsets = barInsets(),
         scrollBehavior = scrollBehavior,
     )
@@ -111,16 +127,62 @@ fun StackLargeTopAppBar(
     actions: List<StackAction> = emptyList(),
     menu: List<List<StackAction>> = emptyList(),
 ) {
+    val collapsedHeight = smallBarHeight(subtitle != null)
     MediumFlexibleTopAppBar(
-        title = { Text(title, Modifier.semantics { heading() }) },
-        modifier = modifier,
+        title = { BarTitle(title, maxLines = 1) },
+        modifier = modifier.namesPane(title),
         subtitle = subtitle?.let { { Text(it, maxLines = 1, overflow = TextOverflow.Ellipsis) } },
         navigationIcon = { if (onBack != null) BackButton(onBack) },
         actions = { BarActions(actions, menu) },
+        collapsedHeight = collapsedHeight,
+        expandedHeight = collapsedHeight + largeTitleHeight(subtitle != null),
         windowInsets = barInsets(),
         scrollBehavior = scrollBehavior,
     )
 }
+
+/** On its last line it gets smaller before it is cut: a word at twice the size may not fit beside the buttons. */
+@Composable
+internal fun BarTitle(title: String, maxLines: Int) {
+    val size = LocalTextStyle.current.fontSize
+    Text(
+        title,
+        Modifier.semantics { heading() },
+        autoSize = if (maxLines == 1) TextAutoSize.StepBased(MIN_TITLE_SIZE, maxOf(size, MIN_TITLE_SIZE, compareBy { it.value })) else null,
+        overflow = TextOverflow.Ellipsis,
+        maxLines = maxLines,
+    )
+}
+
+private val MIN_TITLE_SIZE = 16.sp
+
+/** The bars of Material have a fixed height, which cuts the second line of large text. */
+@Composable
+internal fun smallBarHeight(hasSubtitle: Boolean): Dp {
+    val lines = MaterialTheme.typography.run { listOfNotNull(titleLarge, labelMedium.takeIf { hasSubtitle }) }
+    return maxOf(TopAppBarDefaults.MediumAppBarCollapsedHeight, heightOf(lines) + Spacing.s)
+}
+
+@Composable
+private fun largeTitleHeight(hasSubtitle: Boolean): Dp {
+    val default = TopAppBarDefaults.run {
+        val expanded = if (hasSubtitle) {
+            MediumFlexibleAppBarWithSubtitleExpandedHeight
+        } else {
+            MediumFlexibleAppBarWithoutSubtitleExpandedHeight
+        }
+        expanded - MediumAppBarCollapsedHeight
+    }
+    return maxOf(
+        default,
+        heightOf(MaterialTheme.typography.run { listOfNotNull(headlineMedium, labelLarge.takeIf { hasSubtitle }) }) + Spacing.s,
+    )
+}
+
+@Composable
+private fun heightOf(
+    lines: List<TextStyle>,
+): Dp = with(LocalDensity.current) { lines.fold(0.dp) { sum, line -> sum + line.lineHeight.toDp() } }
 
 /** Replaces the app bar while items are selected. Back leaves the selection first: see [StackBackHandler]. */
 @Composable
@@ -140,6 +202,9 @@ fun StackSelectionTopAppBar(
         colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
     )
 }
+
+/** A screen is a part of one window: without this TalkBack says nothing when another one takes its place. */
+internal fun Modifier.namesPane(title: String): Modifier = semantics { paneTitle = title }
 
 /** On a wide window the content has a wider margin: the bar moves in as much, so the title stays above it. */
 @Composable
@@ -221,8 +286,25 @@ private fun MenuItem(action: StackAction, onClick: () -> Unit) {
     )
 }
 
-/** The actions of a detail screen, docked at the bottom. Never on a screen that shows the navigation bar. */
+/**
+ * The actions of a detail screen, docked at the bottom. Never on a screen that shows the navigation bar.
+ *
+ * A docked toolbar of Material, except that it grows: `FlexibleBottomAppBar` has a fixed height and cuts large text and a
+ * second line of buttons.
+ */
 @Composable
 fun StackActionBar(modifier: Modifier = Modifier, content: @Composable RowScope.() -> Unit) {
-    FlexibleBottomAppBar(modifier, horizontalArrangement = Arrangement.spacedBy(Spacing.s, Alignment.End), content = content)
+    Surface(modifier, color = BottomAppBarDefaults.containerColor) {
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .windowInsetsPadding(BottomAppBarDefaults.windowInsets)
+                .heightIn(min = BottomAppBarDefaults.FlexibleBottomAppBarHeight)
+                .padding(BottomAppBarDefaults.FlexibleContentPadding)
+                .padding(vertical = Spacing.s),
+            horizontalArrangement = Arrangement.spacedBy(Spacing.s, Alignment.End),
+            verticalAlignment = Alignment.CenterVertically,
+            content = content,
+        )
+    }
 }

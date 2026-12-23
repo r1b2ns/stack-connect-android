@@ -103,7 +103,7 @@ private fun CardHeader(title: String, subtitle: String?, icon: DrawableResource?
             Text(title, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleMedium)
             if (subtitle != null) Text(subtitle, style = MaterialTheme.typography.bodySmall, color = variant)
         }
-        accessory?.invoke()
+        if (accessory != null) CompositionLocalProvider(LocalItemName provides title, content = accessory)
     }
 }
 

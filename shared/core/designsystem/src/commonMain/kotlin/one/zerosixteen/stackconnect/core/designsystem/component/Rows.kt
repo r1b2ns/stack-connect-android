@@ -6,21 +6,26 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Alignment
@@ -40,6 +45,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import one.zerosixteen.stackconnect.core.designsystem.adaptive.WidthClass
+import one.zerosixteen.stackconnect.core.designsystem.adaptive.currentWidthClass
 import one.zerosixteen.stackconnect.core.designsystem.icon.StackAvatar
 import one.zerosixteen.stackconnect.core.designsystem.icon.StackIcon
 import one.zerosixteen.stackconnect.core.designsystem.icon.generated.StackIcons
@@ -90,6 +97,9 @@ sealed interface RowAction {
  * The row every other row is made of. It is one stop for TalkBack.
  *
  * @param position set when the row belongs to a block, see [RowPosition].
+ * @param badge a word or a button with one, at the end of the row. With large text it goes below: beside the title it
+ * would leave no room for it.
+ * @param name what the buttons of the row are about, see [LocalItemName]. Rows with a plain title set it on their own.
  */
 @Composable
 fun StackRow(
@@ -103,6 +113,8 @@ fun StackRow(
     supporting: (@Composable () -> Unit)? = null,
     onLongClick: (() -> Unit)? = null,
     onLongClickLabel: String? = null,
+    badge: (@Composable () -> Unit)? = null,
+    name: String? = null,
     title: @Composable () -> Unit,
 ) {
     val scheme = MaterialTheme.colorScheme
@@ -115,6 +127,15 @@ fun StackRow(
             disabledContainerColor = scheme.surfaceContainerLow,
         )
     }
+    val isBadgeBelow = badge != null && isLargeText
+    val end = named(name, if (isBadgeBelow) listOf(trailing) else listOf(badge, trailing)) { parts ->
+        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s), verticalAlignment = Alignment.CenterVertically) {
+            parts.forEach { it() }
+        }
+    }
+    val below = named(name, if (isBadgeBelow) listOf(supporting, badge) else listOf(supporting)) { parts ->
+        Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) { parts.forEach { it() } }
+    }
     val shapes = if (position == null) ListItemDefaults.shapes() else ListItemDefaults.segmentedShapes(position.index, position.count)
     val placed = if (position == null) {
         modifier
@@ -123,15 +144,15 @@ fun StackRow(
             .padding(horizontal = LocalGroupMargin.current ?: screenMargin())
             .padding(bottom = if (position.isLast) 0.dp else ListItemDefaults.SegmentedGap)
     }
-    val filled = placed.fillMaxWidth()
+    val filled = placed.fillMaxWidth().swipeActions(LocalSwipeActions.current)
     when (action) {
         RowAction.None -> ListItem(
             modifier = filled.semantics(mergeDescendants = true) { },
             enabled = enabled,
             leadingContent = leading,
-            trailingContent = trailing,
+            trailingContent = end,
             overlineContent = overline,
-            supportingContent = supporting,
+            supportingContent = below,
             shapes = shapes,
             colors = colors,
             content = title,
@@ -144,9 +165,9 @@ fun StackRow(
                 modifier = filled,
                 enabled = enabled,
                 leadingContent = leading,
-                trailingContent = trailing,
+                trailingContent = end,
                 overlineContent = overline,
-                supportingContent = supporting,
+                supportingContent = below,
                 onLongClick = onLongClick,
                 onLongClickLabel = onLongClickLabel,
                 shapes = shapes,
@@ -159,9 +180,9 @@ fun StackRow(
                 modifier = filled,
                 enabled = enabled,
                 leadingContent = leading,
-                trailingContent = trailing,
+                trailingContent = end,
                 overlineContent = overline,
-                supportingContent = supporting,
+                supportingContent = below,
                 onLongClick = onLongClick,
                 onLongClickLabel = onLongClickLabel,
                 shapes = shapes,
@@ -176,9 +197,9 @@ fun StackRow(
             modifier = filled.semantics { role = Role.RadioButton },
             enabled = enabled,
             leadingContent = leading,
-            trailingContent = trailing,
+            trailingContent = end,
             overlineContent = overline,
-            supportingContent = supporting,
+            supportingContent = below,
             shapes = shapes,
             colors = colors,
             content = title,
@@ -190,11 +211,11 @@ fun StackRow(
             modifier = filled.semantics { role = action.role },
             enabled = enabled,
             leadingContent = leading,
-            trailingContent = trailing,
+            trailingContent = end,
             overlineContent = overline,
-            supportingContent = supporting,
-            shapes = shapes,
-            // A switch or a checkbox shows its state on its own: the row keeps its color.
+            supportingContent = below,
+            // A switch or a checkbox shows its state on its own: the row keeps its shape in the block and its color.
+            shapes = shapes.copy(selectedShape = shapes.shape),
             colors = colors.copy(
                 selectedContainerColor = colors.containerColor,
                 selectedContentColor = colors.contentColor,
@@ -206,6 +227,17 @@ fun StackRow(
             content = title,
         )
     }
+}
+
+/** The parts of a slot that are there, `null` when none is. */
+private fun named(
+    name: String?,
+    parts: List<(@Composable () -> Unit)?>,
+    several: @Composable (List<@Composable () -> Unit>) -> Unit,
+): (@Composable () -> Unit)? {
+    val present = parts.filterNotNull()
+    if (present.isEmpty()) return null
+    return { CompositionLocalProvider(LocalItemName provides name) { if (present.size == 1) present.first()() else several(present) } }
 }
 
 /**
@@ -227,6 +259,7 @@ fun StackListRow(
     isNew: Boolean = false,
     enabled: Boolean = true,
     position: RowPosition? = null,
+    badge: (@Composable () -> Unit)? = null,
 ) {
     val isValueBelow = value != null && isLargeText
     StackRow(
@@ -247,7 +280,15 @@ fun StackListRow(
                         if (value != null && !isValueBelow) {
                             Text(
                                 value,
-                                Modifier.widthIn(max = MAX_VALUE_WIDTH),
+                                Modifier.widthIn(
+                                    max = if (currentWidthClass() ==
+                                        WidthClass.COMPACT
+                                    ) {
+                                        MAX_VALUE_WIDTH
+                                    } else {
+                                        MAX_VALUE_WIDTH * 2
+                                    },
+                                ),
                                 style = MaterialTheme.typography.bodyMedium,
                                 textAlign = TextAlign.End,
                             )
@@ -271,6 +312,8 @@ fun StackListRow(
             )
         },
         onLongClick = onLongClick,
+        badge = badge,
+        name = title,
     ) {
         Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s), verticalAlignment = Alignment.CenterVertically) {
             Text(title, Modifier.weight(1f, fill = false))
@@ -280,6 +323,23 @@ fun StackListRow(
 }
 
 private val MAX_VALUE_WIDTH = 160.dp
+
+/**
+ * Two or more buttons at the end of a row. Material makes the target of a button there smaller, because the padding of
+ * the row adds to it: that only holds for a button alone.
+ */
+@Composable
+fun StackRowButtons(content: @Composable RowScope.() -> Unit) {
+    CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides Sizes.minTarget) {
+        Row(verticalAlignment = Alignment.CenterVertically, content = content)
+    }
+}
+
+/**
+ * What a button is about, when several on the screen do the same. TalkBack reads it after the label of the button: "Pin,
+ * Harbor". See https://developer.android.com/guide/topics/ui/accessibility/principles#unique-descriptions
+ */
+val LocalItemName = compositionLocalOf<String?> { null }
 
 /** The whole row turns the switch. It works at once: there is no Save. */
 @Composable
@@ -380,7 +440,8 @@ fun StackCheckRow(
                 leading?.invoke()
             }
         },
-        trailing = trailing ?: note?.let { { Text(it, style = MaterialTheme.typography.bodySmall) } },
+        trailing = trailing,
+        badge = if (note != null && trailing == null) ({ Text(note, style = MaterialTheme.typography.bodySmall) }) else null,
         supporting = subtitle?.let { { Text(it) } },
     ) { Text(title) }
 }
@@ -496,6 +557,7 @@ fun StackCopyableRow(
         position = position,
         trailing = { StackCopyButton(onCopy) },
         overline = { Text(label) },
+        name = label,
     ) { Text(value, style = MaterialTheme.typography.bodyLarge.let { if (isMonospaced) it.monospace() else it }) }
 }
 
@@ -515,7 +577,7 @@ fun StackSecretRow(
         modifier = modifier,
         position = position,
         trailing = {
-            Row {
+            StackRowButtons {
                 if (isBusy) {
                     Box(Modifier.size(Sizes.minTarget), contentAlignment = Alignment.Center) { StackProgress(label) }
                 } else {
@@ -529,6 +591,7 @@ fun StackSecretRow(
             }
         },
         overline = { Text(label) },
+        name = label,
     ) {
         if (revealedValue == null) {
             Text(MASK, Modifier.clearAndSetSemantics { })
@@ -586,7 +649,7 @@ fun StackPersonRow(
         modifier = modifier,
         subtitle = subtitle,
         leading = { StackAvatar(initials, imageUrl = imageUrl) },
-        trailing = badge,
+        badge = badge,
         onClick = onClick,
         isSelected = isSelected,
         position = position,
@@ -603,7 +666,7 @@ fun StackPersonHeader(
     badge: (@Composable () -> Unit)? = null,
 ) {
     Column(
-        modifier.fillMaxWidth().padding(screenMargin()).semantics(mergeDescendants = true) { },
+        modifier.fillMaxWidth().padding(horizontal = screenMargin(), vertical = Spacing.l).semantics(mergeDescendants = true) { },
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(Spacing.s),
     ) {
@@ -639,10 +702,8 @@ fun StackTipRow(
         modifier = modifier,
         subtitle = subtitle,
         leading = { Text(emoji, Modifier.clearAndSetSemantics { }, style = MaterialTheme.typography.headlineSmall) },
-        trailing = {
-            if (price != null) {
-                StackButton(price, onBuy, emphasis = ButtonEmphasis.TONAL, enabled = enabled, isBusy = isPurchasing)
-            }
+        badge = price?.let {
+            { StackButton(it, onBuy, emphasis = ButtonEmphasis.TONAL, enabled = enabled, isBusy = isPurchasing) }
         },
         position = position,
     )
@@ -651,7 +712,7 @@ fun StackTipRow(
 @StackPreview
 @Composable
 private fun RowsPreview() = PreviewTheme {
-    Column(Modifier.padding(vertical = Spacing.l), verticalArrangement = Arrangement.spacedBy(Spacing.l)) {
+    Column(Modifier.verticalScroll(rememberScrollState()).padding(vertical = Spacing.l), Arrangement.spacedBy(Spacing.l)) {
         Column {
             StackListRow("Northwind", subtitle = "Admin", value = "12 apps", onClick = {}, position = RowPosition(0, 3))
             StackToggleRow("Group by account", isOn = true, onChange = {}, position = RowPosition(1, 3))
