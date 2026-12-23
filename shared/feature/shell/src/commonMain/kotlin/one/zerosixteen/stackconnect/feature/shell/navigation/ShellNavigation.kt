@@ -6,8 +6,11 @@ import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffo
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
 import androidx.compose.material3.adaptive.navigationsuite.rememberNavigationSuiteScaffoldState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
 import androidx.window.core.layout.WindowSizeClass
 import one.zerosixteen.stackconnect.core.designsystem.adaptive.WidthClass
 import one.zerosixteen.stackconnect.core.designsystem.adaptive.widthClass
@@ -57,7 +60,7 @@ internal fun ShellNavigation(
                     selected = isSelected,
                     onClick = { onSelect(tab) },
                     icon = { StackIcon(if (isSelected) tab.selectedIcon else tab.icon, contentDescription = null) },
-                    label = { Text(tab.title()) },
+                    label = { NavigationLabel(tab.title(), isBesideIcon = type == NavigationSuiteType.WideNavigationRailExpanded) },
                     navigationSuiteType = type,
                     enabled = isVisible,
                 )
@@ -69,6 +72,21 @@ internal fun ShellNavigation(
         content = content,
     )
 }
+
+/**
+ * Four labels share the width of a phone: under an icon they grow to 130% only, as the bar of the platform does. More
+ * would break or cut a word. The title of the screen tells the same at the full size.
+ */
+@Composable
+private fun NavigationLabel(text: String, isBesideIcon: Boolean) {
+    val density = LocalDensity.current
+    val limit = if (isBesideIcon) density.fontScale else minOf(density.fontScale, MAX_LABEL_SCALE)
+    CompositionLocalProvider(LocalDensity provides Density(density.density, limit)) {
+        Text(text, softWrap = false, maxLines = 1)
+    }
+}
+
+private const val MAX_LABEL_SCALE = 1.3f
 
 /** The name of the board, the same in every language. */
 private const val NOW = "Now"
