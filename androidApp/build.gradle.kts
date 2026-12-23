@@ -46,6 +46,7 @@ android {
 
 dependencies {
     implementation(projects.shared.core.analytics)
+    implementation(projects.shared.core.appstoreui)
     implementation(projects.shared.core.backup)
     implementation(projects.shared.core.common)
     implementation(projects.shared.core.database)

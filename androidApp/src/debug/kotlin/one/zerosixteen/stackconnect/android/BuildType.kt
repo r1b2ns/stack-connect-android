@@ -7,6 +7,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import one.zerosixteen.stackconnect.core.analytics.AnalyticsSender
 import one.zerosixteen.stackconnect.core.analytics.LogAnalyticsSender
+import one.zerosixteen.stackconnect.core.appstoreui.HttpRemoteFiles
+import one.zerosixteen.stackconnect.core.appstoreui.RemoteFiles
 import one.zerosixteen.stackconnect.core.common.ApplicationScope
 import one.zerosixteen.stackconnect.core.common.Outcome
 import one.zerosixteen.stackconnect.core.fakedata.FAKE_APPLE_ID
