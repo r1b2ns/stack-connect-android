@@ -75,6 +75,14 @@
                 android:resource="@xml/widget_stability" />
         </receiver>
 
+        <receiver
+            android:name=".homescreen.AppUpdateReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+
         <!-- The launcher opens it. It looks at the widget it is given: another app can do nothing with it. -->
         <activity
             android:name=".homescreen.WidgetSettingsActivity"

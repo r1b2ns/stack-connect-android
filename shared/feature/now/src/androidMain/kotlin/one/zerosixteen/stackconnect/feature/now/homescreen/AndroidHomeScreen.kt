@@ -17,7 +17,8 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
-import one.zerosixteen.stackconnect.core.common.AppInfo
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import one.zerosixteen.stackconnect.core.common.StackLog
 import one.zerosixteen.stackconnect.core.model.NowWidgetTarget
 import one.zerosixteen.stackconnect.core.now.pinsFirebaseProject
@@ -35,11 +36,11 @@ internal class AndroidHomeScreen(
     private val context: Context,
     private val cards: HomeScreenCards,
     private val preferences: PreferenceStore,
-    private val appInfo: AppInfo,
     options: HomeScreenOptions,
 ) : HomeScreen {
     private val manager = GlanceAppWidgetManager(context)
     private val icons = WidgetIcons(context)
+    private val previews = Mutex()
     private val shortcuts = ShortcutPublisher(context, icons, options)
     private val widgets: Map<HomeScreenWidget, KClass<out HomeScreenWidgetReceiver>> = mapOf(
         InReviewWidget() to InReviewReceiver::class,
@@ -99,10 +100,14 @@ internal class AndroidHomeScreen(
         }
     }
 
-    /** Once for each version and language: Android takes two an hour. */
-    override suspend fun publishPreviews() {
+    /**
+     * Once for each installation and language: Android takes two an hour. It keeps them with the numbers of their icons, which
+     * are others after an update, even to the same version.
+     */
+    override suspend fun publishPreviews(): Unit = previews.withLock {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM) return
-        val current = "${appInfo.versionCode}/${Locale.getDefault().toLanguageTag()}"
+        val installedAt = context.packageManager.getPackageInfo(context.packageName, 0).lastUpdateTime
+        val current = "$installedAt/${Locale.getDefault().toLanguageTag()}"
         if (preferences.get(PreferenceKeys.widgetPreviews) == current) return
         val results = widgets.values.map { manager.setWidgetPreviews(it) }
         if (results.all { it == GlanceAppWidgetManager.SET_WIDGET_PREVIEWS_RESULT_SUCCESS }) {
@@ -115,5 +120,5 @@ internal class AndroidHomeScreen(
 
 val homeScreenModule: Module = module {
     single { HomeScreenOptions() }
-    single<HomeScreen> { AndroidHomeScreen(androidContext(), get(), get(), get(), get()) }
+    single<HomeScreen> { AndroidHomeScreen(androidContext(), get(), get(), get()) }
 }

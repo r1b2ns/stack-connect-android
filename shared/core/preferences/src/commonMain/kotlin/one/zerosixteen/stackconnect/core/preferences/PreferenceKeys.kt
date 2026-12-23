@@ -25,7 +25,7 @@ object PreferenceKeys {
     /** `NowWidgetLayout`, JSON. */
     val nowWidgetLayout = PreferenceKey.string("now.widgetLayout")
 
-    /** The version and the language that the previews in the widget picker of Android were made for. */
+    /** The installation and the language that the previews in the widget picker of Android were made for. */
     val widgetPreviews = PreferenceKey.string("homeScreen.widgetPreviews")
     val collapsedAccountGroupIds = PreferenceKey.stringSet("accountsList.collapsedGroupIds")
 
