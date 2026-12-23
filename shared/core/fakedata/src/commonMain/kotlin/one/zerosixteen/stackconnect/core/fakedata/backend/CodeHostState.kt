@@ -50,8 +50,23 @@ internal class CodeHostState(val host: CodeHostKind, val user: CodeHostUser, val
     /** Numbers and ids of what is created in the demo. */
     fun nextNumber(): Long = ++lastNumber
 
+    /** Repositories of other people that were opened, by external id. */
+    private val visited = mutableMapOf<String, CodeRepositoryState>()
+
+    /** Makes what a repository of somebody else shows, when it is opened. */
+    var visit: (CodeDiscoveredRepository) -> CodeRepositoryState = { CodeRepositoryState(it.repository) }
+
     fun repository(record: CodeHostRepository): CodeRepositoryState =
-        repositories.firstOrNull { it.record.externalId == record.externalId } ?: throw CodeHostException.NotFound()
+        repositories.firstOrNull { it.record.externalId == record.externalId }
+            ?: visited[record.externalId]
+            ?: community.firstOrNull { it.repository.externalId == record.externalId }?.let(visit)?.also { visited[record.externalId] = it }
+            ?: throw CodeHostException.NotFound()
+
+    /** Only the repositories of the account take changes. */
+    fun ownRepository(record: CodeHostRepository): CodeRepositoryState {
+        if (community.any { it.repository.externalId == record.externalId }) throw CodeHostException.MissingScope()
+        return repository(record)
+    }
 
     private companion object {
         const val FIRST_NUMBER = 900L
@@ -90,6 +105,9 @@ internal class CodeRepositoryState(var record: CodeHostRepository) {
     var settings: CodeRepositorySettings? = null
     val rules = mutableMapOf<String, CodeBranchRules>()
     val webhooks = mutableListOf<CodeWebhook>()
+
+    /** Whether somebody asked if this fork is ready. */
+    var wasAsked = false
 
     val defaultBranch: String get() = record.defaultBranch ?: "main"
 

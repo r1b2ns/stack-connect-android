@@ -8,6 +8,7 @@ import io.github.r1b2ns.stackcore.CodeComment
 import io.github.r1b2ns.stackcore.CodeCommit
 import io.github.r1b2ns.stackcore.CodeContributor
 import io.github.r1b2ns.stackcore.CodeHostKind
+import io.github.r1b2ns.stackcore.CodeHostRepository
 import io.github.r1b2ns.stackcore.CodeHostSettings
 import io.github.r1b2ns.stackcore.CodeHostUser
 import io.github.r1b2ns.stackcore.CodeIssue
@@ -69,19 +70,26 @@ import one.zerosixteen.stackconnect.core.model.CodeComment as StoredComment
 /** The repositories of the catalogue with what only their own screens show: code, history, reviews, issues, releases. */
 internal fun codeHostState(catalog: CodeHostCatalog, clock: FakeClock): CodeHostState {
     val user = catalog.user.toCore()
-    val content = catalog.repositories.map { CodeRepositoryContent(it, user, clock).build() }
+    val content = catalog.repositories.map { CodeRepositoryContent(it.repository.toCore(), it, user, clock).build() }
     val host = catalog.host.toCore()
     return CodeHostState(host, user, content.toMutableList()).apply {
         if (host != CodeHostKind.AZURE_DEV_OPS) community += communityRepositories(host, clock)
+        visit = { found -> CodeRepositoryContent(found.repository, null, user, clock).build().apply { extras = found.extras } }
         inbox += inboxOf(content, clock, canMarkRead = host != CodeHostKind.AZURE_DEV_OPS)
         if (host != CodeHostKind.AZURE_DEV_OPS) feed += feedOf(content, clock)
     }
 }
 
-/** Fills one repository. */
+/** Fills one repository. Without a [seed] it belongs to somebody else and has code and history only. */
 @Suppress("TooManyFunctions")
-internal class CodeRepositoryContent(private val seed: FakeRepository, private val user: CodeHostUser, private val clock: FakeClock) {
-    private val record = seed.repository.toCore()
+internal class CodeRepositoryContent(
+    private val record: CodeHostRepository,
+    private val seed: FakeRepository?,
+    private val user: CodeHostUser,
+    private val clock: FakeClock,
+) {
+    private val seededRuns = seed?.runs.orEmpty()
+    private val seededPullRequests = seed?.pullRequests.orEmpty()
     private val host = record.host
     private val path = record.fullPath
     private val web = record.webUrl.orEmpty()
@@ -90,21 +98,27 @@ internal class CodeRepositoryContent(private val seed: FakeRepository, private v
     private val texts = CodeHostTexts.of(path)
 
     fun build(): CodeRepositoryState = CodeRepositoryState(record).apply {
-        runs += seed.runs.map { it.toCore() }
-        jobs += seed.jobs.mapValues { (_, jobs) -> jobs.map { it.toCore() } }
-        logs += seed.excerpts
-        comments += seed.comments.map { it.toCore() }
-        events += seed.events.map { it.toCore() }
+        if (seed != null) {
+            runs += seededRuns.map { it.toCore() }
+            jobs += seed.jobs.mapValues { (_, jobs) -> jobs.map { it.toCore() } }
+            logs += seed.excerpts
+            comments += seed.comments.map { it.toCore() }
+            events += seed.events.map { it.toCore() }
+        }
         files += texts.files.mapValues { (_, text) -> text.encodeToByteArray() } + (texts.imagePath to CodeHostTexts.pixel)
         addHistory()
         addDeliveries()
         addPullRequests()
         addIssues()
         extras = extras()
-        contributors += people
-            .mapIndexed { index, name ->
-                CodeContributor(name, azureNames[name], (random.int(20..90) * (3 - index)).toUInt(), null, null)
-            }.sortedByDescending { it.contributions }
+        contributors += people.mapIndexed { index, name ->
+            CodeContributor(name, azureNames[name], (random.int(200..290) * (3 - index)).toUInt(), null, "$web/people/$name")
+        }
+        // Enough people for a long list.
+        contributors += contributorNames.flatMap { name -> (1..CONTRIBUTORS_PER_NAME).map { "$name-$it" } }.map { name ->
+            CodeContributor(name, null, random.int(1..190).toUInt(), null, "$web/people/$name")
+        }
+        contributors.sortByDescending { it.contributions }
         if (host == CodeHostKind.GIT_HUB) addSettings()
         webhooks += CodeWebhook("hook-1", "https://ci.fakedata.example/hooks", listOf("push"), isActive = true)
     }
@@ -127,14 +141,14 @@ internal class CodeRepositoryContent(private val seed: FakeRepository, private v
 
     private fun CodeRepositoryState.addHistory() {
         val main = defaultBranch
-        val head = seed.latestRun?.takeIf { it.branch == main }?.commitSha ?: fakeSha("$path#0")
-        val titles = listOfNotNull(seed.latestRun?.takeIf { it.branch == main }?.title) + commitTitles
+        val head = seed?.latestRun?.takeIf { it.branch == main }?.commitSha ?: fakeSha("$path#0")
+        val titles = listOfNotNull(seed?.latestRun?.takeIf { it.branch == main }?.title) + commitTitles
         commits[main] = List(MAIN_COMMITS) { index ->
             val sha = if (index == 0) head else fakeSha("$path#$index")
             commit(sha, titles[index % titles.size], people[index % people.size], clock.hoursAgo(4.0 + index * HOURS_BETWEEN_COMMITS))
         }
         branches += branch(main, commits.getValue(main).first(), isDefault = true)
-        for (pull in seed.pullRequests) {
+        for (pull in seededPullRequests) {
             val name = pull.sourceBranch ?: continue
             val own = commit(headOf(pull.number), pull.title, pull.author.orEmpty(), pull.createdAt ?: clock.now)
             commits[name] = listOf(own) + commits.getValue(main)
@@ -160,7 +174,12 @@ internal class CodeRepositoryContent(private val seed: FakeRepository, private v
     }
 
     private fun CodeRepositoryState.addTags() {
-        tags += seed.tags.map { tag ->
+        if (seed == null) {
+            tags += commits.getValue(defaultBranch).filterIndexed { index, _ -> index in listOf(2, 9, 21) }.mapIndexed { index, commit ->
+                CodeTag("v2.${3 - index}.0", commit.sha, commit.dateMs, commit.title, commit.author, null, true, "$web/releases/tag/v2.${3 - index}.0")
+            }
+        }
+        tags += seed?.tags.orEmpty().map { tag ->
             val tagged = commits.values.flatten().firstOrNull { it.sha == tag.commitSha }
             CodeTag(
                 name = tag.name,
@@ -255,7 +274,7 @@ internal class CodeRepositoryContent(private val seed: FakeRepository, private v
     // Pull requests
 
     private fun CodeRepositoryState.addPullRequests() {
-        for ((index, seeded) in seed.pullRequests.withIndex()) {
+        for ((index, seeded) in seededPullRequests.withIndex()) {
             val summary = seeded.toCore().copy(headSha = headOf(seeded.number))
             val blocks = when {
                 seeded.isDraft -> listOf(CodeMergeBlock.Draft)
@@ -265,7 +284,7 @@ internal class CodeRepositoryContent(private val seed: FakeRepository, private v
             pullRequests += pullState(summary, blocks).apply { fill(index) }
         }
         pullRequests += List(CLOSED_PULL_REQUESTS) { index ->
-            val number = seed.pullRequests.size.let { if (it == 0) 40L else 40L - index }
+            val number = seededPullRequests.size.let { if (it == 0) 40L else 40L - index }
             val at = clock.daysAgo(3.0 + index * 4).toEpochMilliseconds()
             val summary = CodePullRequest(
                 number = number,
@@ -339,15 +358,15 @@ internal class CodeRepositoryContent(private val seed: FakeRepository, private v
         threads += thread("line-1", CodeReviewThreadKind.LINE, position, comment("lc-1", other, "Can this be a constant?", at))
         threads += thread("review-1", CodeReviewThreadKind.REVIEW, null, comment("rv-1", other, "Nice work overall.", at, reviewers.last().verdict))
             .copy(canReply = false)
-        threads += seed.comments.filter { it.pullRequestNumber.toLong() == detail.number }.map { stored ->
+        threads += seed?.comments.orEmpty().filter { it.pullRequestNumber.toLong() == detail.number }.map { stored ->
             val place = stored.filePath?.let { CodeReviewLinePosition(it, null, null, stored.line?.toUInt(), CodeReviewLineSide.NEW) }
             val kind = if (place == null) CodeReviewThreadKind.GENERAL else CodeReviewThreadKind.LINE
             val written = comment(stored.id, stored.author.orEmpty(), stored.body, stored.createdAt.toEpochMilliseconds())
             thread(stored.id, kind, place, written).copy(canReply = place != null || host != CodeHostKind.GIT_HUB)
         }
         threads.sortBy { it.comments.first().createdAtMs }
-        runs += seed.runs.filter { it.branch == detail.sourceBranch }.map { it.toCore() }.ifEmpty {
-            seed.runs.takeLast(1).map { it.toCore().copy(id = "${it.id}-pr${detail.number}", branch = detail.sourceBranch, commitSha = detail.headSha) }
+        runs += seededRuns.filter { it.branch == detail.sourceBranch }.map { it.toCore() }.ifEmpty {
+            seededRuns.takeLast(1).map { it.toCore().copy(id = "${it.id}-pr${detail.number}", branch = detail.sourceBranch, commitSha = detail.headSha) }
         }
     }
 
@@ -449,7 +468,9 @@ internal class CodeRepositoryContent(private val seed: FakeRepository, private v
     }
 
     private companion object {
-        const val MAIN_COMMITS = 38
+        const val MAIN_COMMITS = 74
+        const val CONTRIBUTORS_PER_NAME = 6
+        val contributorNames = listOf("amelie", "bruno", "chiara", "deepa", "emil", "farah", "goran")
         const val HOURS_BETWEEN_COMMITS = 11
         const val CLOSED_PULL_REQUESTS = 3
         const val OPEN_ISSUES = 4

@@ -12,6 +12,7 @@ import io.github.r1b2ns.stackcore.CodeInboxReason
 import io.github.r1b2ns.stackcore.CodeInboxSubjectKind
 import io.github.r1b2ns.stackcore.CodePipelineStatus
 import io.github.r1b2ns.stackcore.CodePullRequestState
+import io.github.r1b2ns.stackcore.CodePushReference
 import io.github.r1b2ns.stackcore.CodeRepositoryExtras
 import io.github.r1b2ns.stackcore.CodeRepositoryVisibility
 import one.zerosixteen.stackconnect.core.fakedata.FakeClock
@@ -124,8 +125,30 @@ internal fun feedOf(repositories: List<CodeRepositoryState>, clock: FakeClock): 
             clock.hoursAgo(7.0).toEpochMilliseconds(),
             CodeFeedTarget.Repository(state.record.fullPath),
         )
-        pulls + releases + star
+        val commits = state.commits.getValue(state.defaultBranch)
+        val push = CodePushReference(
+            branch = state.defaultBranch,
+            beforeSha = commits.getOrNull(PUSHED)?.sha,
+            headSha = commits.first().sha,
+            pushId = null,
+            actor = commits.first().author,
+            dateMs = commits.first().dateMs,
+            commitCount = PUSHED.toUInt(),
+        )
+        val pushed = event(
+            state,
+            "push",
+            CodeFeedEventKind.PUSH,
+            push.actor,
+            push.branch,
+            commits.first().title,
+            push.dateMs,
+            CodeFeedTarget.Push(push),
+        )
+        pulls + releases + star + pushed
     }.sortedByDescending { it.dateMs }
+
+private const val PUSHED = 3
 
 private fun event(
     state: CodeRepositoryState,
@@ -142,6 +165,7 @@ private fun event(
     category = when (kind) {
         CodeFeedEventKind.STAR, CodeFeedEventKind.FORK -> CodeFeedCategory.STARS_AND_FORKS
         CodeFeedEventKind.RELEASE_PUBLISHED -> CodeFeedCategory.RELEASES
+        CodeFeedEventKind.PUSH -> CodeFeedCategory.OTHER
         else -> CodeFeedCategory.PULL_REQUESTS
     },
     actor = actor,

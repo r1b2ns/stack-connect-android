@@ -9,6 +9,12 @@ internal class CodeHostTexts(val language: String, private val source: String, p
     val sourcePath = "$source/MapScreen.$extension"
     val imagePath = "docs/images/banner.png"
 
+    private val code: String get() = when (extension) {
+        "swift" -> SWIFT
+        "kt" -> KOTLIN
+        else -> TYPESCRIPT
+    }
+
     /** Lazy: the companion makes the instances before its texts below exist. */
     val files: Map<String, String> by lazy {
         mapOf(
@@ -21,6 +27,8 @@ internal class CodeHostTexts(val language: String, private val source: String, p
             "$source/TileCache.$extension" to "// Tiles by region, the oldest region goes first.\n",
             "$source/route/Route.$extension" to "// A route and its points.\n",
             "$source/route/RouteReader.$extension" to "// Reads GPX files.\n",
+            "$source/TileStore.$extension" to code,
+            REGIONS_PATH to regions,
         )
     }
 
@@ -63,6 +71,26 @@ internal class CodeHostTexts(val language: String, private val source: String, p
              route = nil
             """.trimIndent()
 
+        private const val REGIONS_PATH = "Resources/regions.json"
+        private const val REGIONS = 480
+        private const val PATCHED_REGIONS = 420
+
+        private fun region(index: Int, zoom: Int) =
+            listOf("  {", "    \"id\": \"region-$index\",", "    \"name\": \"Region $index\",", "    \"zoom\": $zoom,", "    \"isOffline\": ${index % 3 == 0}", "  },")
+
+        /** Longer than what is coloured. */
+        private val regions = (listOf("[") + (1..REGIONS).flatMap { region(it, 14) } + "  {}" + "]").joinToString("\n", postfix = "\n")
+
+        private fun added(text: String) = text.trimEnd().lines().let { lines -> "@@ -0,0 +1,${lines.size} @@\n" + lines.joinToString("\n") { "+$it" } }
+
+        /** One long hunk, to see that a long diff stays smooth. */
+        private val longPatch = (1..PATCHED_REGIONS)
+            .flatMap { index ->
+                val new = region(index, 14).map { " $it" }.toMutableList()
+                new[3] = "+" + new[3].drop(1)
+                new.apply { add(3, "-" + region(index, 12)[3]) }
+            }.joinToString("\n", prefix = "@@ -2,${PATCHED_REGIONS * 6} +2,${PATCHED_REGIONS * 6} @@\n")
+
         /** One change of each kind: modified, added, renamed, deleted, binary and too large to show. */
         fun changes(texts: CodeHostTexts): List<CodeFileChange> = listOf(
             change(texts.sourcePath, CodeFileChangeKind.MODIFIED, patch),
@@ -70,6 +98,8 @@ internal class CodeHostTexts(val language: String, private val source: String, p
             change("docs/architecture.md", CodeFileChangeKind.RENAMED, null).copy(previousPath = "docs/design.md"),
             change("docs/todo.md", CodeFileChangeKind.DELETED, "@@ -1,2 +0,0 @@\n-# To do\n-Evict tiles by region"),
             change(texts.imagePath, CodeFileChangeKind.MODIFIED, null).copy(isBinary = true),
+            change(texts.sourcePath.replace("MapScreen", "TileStore"), CodeFileChangeKind.ADDED, added(texts.code)),
+            change(REGIONS_PATH, CodeFileChangeKind.MODIFIED, longPatch),
             change("Resources/translations.json", CodeFileChangeKind.MODIFIED, null).copy(additions = 4_210u, deletions = 3_987u, isTooLarge = true),
         )
 
@@ -121,6 +151,92 @@ internal class CodeHostTexts(val language: String, private val source: String, p
             |---|---|
             | iOS | 17 |
             | Android | 8 |
+            """.trimIndent() + "\n"
+
+        private val SWIFT =
+            """
+            import Foundation
+
+            /// Keeps the tiles of the downloaded regions.
+            actor TileStore {
+                private let folder: URL
+                private var sizes: [String: Int] = [:]
+                private let limit = 250_000_000 // bytes
+
+                init(folder: URL) {
+                    self.folder = folder
+                }
+
+                func tile(_ key: TileKey) async throws -> Data? {
+                    let file = folder.appending(path: "\(key.region)/\(key.zoom)-\(key.x)-\(key.y).png")
+                    guard FileManager.default.fileExists(atPath: file.path) else { return nil }
+                    return try Data(contentsOf: file)
+                }
+
+                /* The region that was used last stays. */
+                func evict(keeping region: String) throws {
+                    var total = sizes.values.reduce(0, +)
+                    for (name, size) in sizes where name != region && total > limit {
+                        try FileManager.default.removeItem(at: folder.appending(path: name))
+                        sizes[name] = nil
+                        total -= size
+                    }
+                }
+            }
+            """.trimIndent() + "\n"
+
+        private val KOTLIN =
+            """
+            package example.trailhead.map
+
+            import java.io.File
+
+            /** Keeps the tiles of the downloaded regions. */
+            class TileStore(private val folder: File, private val limit: Long = 250_000_000) {
+                private val sizes = mutableMapOf<String, Long>()
+
+                suspend fun tile(key: TileKey): ByteArray? {
+                    val file = File(folder, "${'$'}{key.region}/${'$'}{key.zoom}-${'$'}{key.x}-${'$'}{key.y}.png")
+                    return if (file.exists()) file.readBytes() else null
+                }
+
+                /* The region that was used last stays. */
+                fun evict(keeping: String) {
+                    var total = sizes.values.sum()
+                    for ((name, size) in sizes.toMap()) {
+                        if (name == keeping || total <= limit) continue
+                        File(folder, name).deleteRecursively()
+                        sizes -= name
+                        total -= size // bytes
+                    }
+                }
+            }
+            """.trimIndent() + "\n"
+
+        private val TYPESCRIPT =
+            """
+            import { createServer } from "node:http";
+
+            /** Answers the tiles of a region. */
+            export interface TileKey {
+              region: string;
+              zoom: number;
+            }
+
+            const LIMIT = 250_000_000; // bytes
+
+            export async function tile(key: TileKey): Promise<Uint8Array | null> {
+              const answer = await fetch(`/tiles/${'$'}{key.region}/${'$'}{key.zoom}`);
+              if (!answer.ok) {
+                return null;
+              }
+              return new Uint8Array(await answer.arrayBuffer());
+            }
+
+            export const server = createServer((request, response) => {
+              response.writeHead(200, { "content-type": "application/json" });
+              response.end(JSON.stringify({ limit: LIMIT, path: request.url }));
+            });
             """.trimIndent() + "\n"
 
         const val RELEASE_NOTES = "## What's new\n\n- Offline tiles are evicted by region\n- Faster cold start\n\n**Thanks** to everyone who reported issues."

@@ -1,14 +1,28 @@
 package one.zerosixteen.stackconnect.core.fakedata
 
+import androidx.datastore.preferences.core.edit
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.test.runTest
+import one.zerosixteen.stackconnect.core.catalog.activity
+import one.zerosixteen.stackconnect.core.catalog.body
+import one.zerosixteen.stackconnect.core.catalog.text
 import one.zerosixteen.stackconnect.core.common.AppError
 import one.zerosixteen.stackconnect.core.common.AppError.Refused.Reason
 import one.zerosixteen.stackconnect.core.common.Outcome
 import one.zerosixteen.stackconnect.core.common.errorOrNull
+import one.zerosixteen.stackconnect.core.common.map
+import one.zerosixteen.stackconnect.core.fakedata.backend.find
+import one.zerosixteen.stackconnect.core.fakedata.backend.refusal
 import one.zerosixteen.stackconnect.core.model.CodeBranchRules
 import one.zerosixteen.stackconnect.core.model.CodeDeploymentDecision
 import one.zerosixteen.stackconnect.core.model.CodeFileBody
 import one.zerosixteen.stackconnect.core.model.CodeFileChangeKind
+import one.zerosixteen.stackconnect.core.model.CodeForkDestinationKind
+import one.zerosixteen.stackconnect.core.model.CodeForkReadiness
 import one.zerosixteen.stackconnect.core.model.CodeForkRequest
 import one.zerosixteen.stackconnect.core.model.CodeHostCredentials
 import one.zerosixteen.stackconnect.core.model.CodeHostKind
@@ -38,11 +52,14 @@ import one.zerosixteen.stackconnect.core.model.CodeSettingChange
 import one.zerosixteen.stackconnect.core.model.CodeSettingFlag
 import one.zerosixteen.stackconnect.core.model.CodeTagDraft
 import one.zerosixteen.stackconnect.core.model.CodeWebhookConfig
+import one.zerosixteen.stackconnect.core.model.codeHost
+import one.zerosixteen.stackconnect.core.model.id
 import one.zerosixteen.stackconnect.core.model.isLive
 import one.zerosixteen.stackconnect.core.model.pipelineStatus
 import one.zerosixteen.stackconnect.core.providers.codehosts.CodeHostCapability
 import one.zerosixteen.stackconnect.core.providers.codehosts.CodeHostConnection
 import one.zerosixteen.stackconnect.core.providers.codehosts.CodeHostWrite
+import one.zerosixteen.stackconnect.core.providers.codehosts.capabilities
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
@@ -180,14 +197,14 @@ class FakeCodeHostTest {
         val repository = connection.repository("trailhead-ios")
         val main = CodeRef("main", CodeRefKind.BRANCH)
         assertEquals(
-            listOf("docs", "Trailhead", ".gitignore", "LICENSE", "README.md"),
+            listOf("docs", "Resources", "Trailhead", ".gitignore", "LICENSE", "README.md"),
             connection.contents
                 .directory(repository, "", main)
                 .value
                 .map { it.name },
         )
         assertEquals(
-            listOf("route", "MapScreen.swift", "TileCache.swift"),
+            listOf("route", "MapScreen.swift", "TileCache.swift", "TileStore.swift"),
             connection.contents
                 .directory(repository, "Trailhead/Map", main)
                 .value
@@ -208,14 +225,47 @@ class FakeCodeHostTest {
     }
 
     @Test
+    fun aRepositoryOfSomebodyElseOpensAndTakesNoTag() = runTest {
+        val connection = open(CodeHostKind.GITHUB)
+        val other = connection.repositories.find("contoso/map-kit").value
+        val branch = connection.history
+            .branches(other)
+            .value
+            .first()
+        assertTrue(
+            connection.contents
+                .directory(other, "", CodeRef(branch.name, CodeRefKind.BRANCH))
+                .value
+                .isNotEmpty(),
+        )
+        assertIs<AppError.Forbidden>(connection.history.createTag(other, CodeTagDraft("v9.0.0", branch.commitSha.orEmpty())).errorOrNull())
+    }
+
+    @Test
+    fun aForkInAzureGoesToAnotherProject() = runTest {
+        val connection = open(CodeHostKind.AZURE_DEV_OPS)
+        val source = connection.repositories
+            .list()
+            .value
+            .first()
+        val places = connection.repositories.forkDestinations(source).value
+        assertTrue(places.all { it.kind == CodeForkDestinationKind.PROJECT } && places.count { it.isSource } == 1)
+        val fork = connection.repositories.fork(source, CodeForkRequest(places.last().id, "copy", defaultBranchOnly = false)).value
+        assertEquals("northwind/${places.last().id}/copy", fork.fullPath)
+        assertEquals(CodeForkReadiness.Creating, connection.repositories.forkReadiness(fork).value)
+        assertIs<CodeForkReadiness.Ready>(connection.repositories.forkReadiness(fork).value)
+    }
+
+    @Test
     fun commitsComeInPagesAndStartAtATag() = runTest {
         val connection = open(CodeHostKind.GITHUB)
         val repository = connection.repository("trailhead-ios")
         val main = CodeRef("main", CodeRefKind.BRANCH)
         val first = connection.history.commits(repository, main).value
         val second = connection.history.commits(repository, main, assertNotNull(first.nextPageToken)).value
-        assertEquals(30 to null, first.items.size to second.nextPageToken)
-        assertEquals(38, (first.items + second.items).distinctBy { it.sha }.size)
+        val third = connection.history.commits(repository, main, assertNotNull(second.nextPageToken)).value
+        assertEquals(30 to null, first.items.size to third.nextPageToken)
+        assertEquals(74, (first.items + second.items + third.items).distinctBy { it.sha }.size)
 
         val tag = connection.history
             .tags(repository, withDetails = true)

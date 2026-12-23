@@ -126,7 +126,10 @@ internal class FakeCodeRepositories(private val store: FakeStore<CodeHostState>,
     }
 
     override suspend fun writeAccess(repository: CodeHostRepository): CodeHostWriteAccess =
-        if (access == FakeTokenAccess.WRITE) CodeHostWriteAccess.CAN_WRITE else CodeHostWriteAccess.READ_ONLY
+        store.reading(access) {
+            val isMine = repositories.any { it.record.externalId == repository.externalId }
+            if (access == FakeTokenAccess.WRITE && isMine) CodeHostWriteAccess.CAN_WRITE else CodeHostWriteAccess.READ_ONLY
+        }
 
     override suspend fun extras(repository: CodeHostRepository): CodeRepositoryExtras = store.reading(access) {
         require(CodeHostCapability.REPOSITORY_EXTRAS, *gitHubAndGitLab)
@@ -188,20 +191,18 @@ internal class FakeCodeRepositories(private val store: FakeStore<CodeHostState>,
 
     override suspend fun contributors(repository: CodeHostRepository): List<CodeContributor> = store.reading(access) {
         require(CodeHostCapability.CONTRIBUTORS, *gitHubAndGitLab)
-        repositories
-            .firstOrNull { it.record.externalId == repository.externalId }
-            ?.contributors
-            .orEmpty()
-            .toList()
+        repository(repository).contributors.toList()
     }
 
     override suspend fun forkDestinations(repository: CodeHostRepository): List<CodeForkDestination> = store.reading(access) {
         val owner = repository.fullPath.substringBefore('/')
-        val shared = when (host) {
-            CodeHostKind.GIT_HUB -> CodeForkDestinationKind.ORGANIZATION
-            CodeHostKind.GIT_LAB -> CodeForkDestinationKind.GROUP
-            CodeHostKind.AZURE_DEV_OPS -> CodeForkDestinationKind.PROJECT
+        if (host == CodeHostKind.AZURE_DEV_OPS) {
+            val project = repository.fullPath.split('/')[1]
+            return@reading listOf(project, "Web", "Research").distinct().map {
+                CodeForkDestination(it, it, CodeForkDestinationKind.PROJECT, isDisabled = false, isSource = it == project)
+            }
         }
+        val shared = if (host == CodeHostKind.GIT_HUB) CodeForkDestinationKind.ORGANIZATION else CodeForkDestinationKind.GROUP
         listOf(
             CodeForkDestination(user.login, user.displayName ?: user.login, CodeForkDestinationKind.PERSONAL, owner == user.login, owner == user.login),
             CodeForkDestination("trail-guild", "Trail Guild", shared, isDisabled = false, isSource = false),
@@ -210,25 +211,33 @@ internal class FakeCodeRepositories(private val store: FakeStore<CodeHostState>,
 
     override suspend fun fork(repository: CodeHostRepository, request: CodeForkRequest): CodeHostRepository = store.writing(access) {
         val name = request.name?.ifBlank { null } ?: repository.name
-        val parents = if (host == CodeHostKind.AZURE_DEV_OPS) "/Mobile" else ""
-        val path = "${request.namespace ?: user.login}$parents/$name"
+        val path = if (host == CodeHostKind.AZURE_DEV_OPS) {
+            val (organization, project) = repository.fullPath.split('/')
+            "$organization/${request.namespace ?: project}/$name"
+        } else {
+            "${request.namespace ?: user.login}/$name"
+        }
         if (repositories.any { it.record.fullPath == path }) throw CodeHostException.AlreadyExists()
         val record = repository.copy(externalId = "fork-${nextNumber()}", fullPath = path, name = name, lastActivityAtMs = store.nowMs)
-        val source = repositories.firstOrNull { it.record.externalId == repository.externalId }
+        val source = repository(repository)
         repositories += CodeRepositoryState(record).apply {
-            source?.let {
-                branches += it.branches
-                commits += it.commits
-                files += it.files
-                tags += it.tags
-                extras = it.extras
-            }
+            branches += source.branches
+            commits += source.commits
+            files += source.files
+            tags += source.tags
+            contributors += source.contributors
+            extras = source.extras
             extras = extras.copy(forkedFrom = repository.fullPath, parent = repository, isStarred = false)
         }
         record
     }
 
-    override suspend fun forkReadiness(fork: CodeHostRepository): CodeForkReadiness = CodeForkReadiness.Ready(waitForFork(fork))
+    /** The first answer is that the host is still copying, as it is for a repository of any size. */
+    override suspend fun forkReadiness(fork: CodeHostRepository): CodeForkReadiness = store.reading(access) {
+        if (repository(fork).wasAsked) return@reading CodeForkReadiness.Ready(repository(fork).record)
+        repository(fork).wasAsked = true
+        CodeForkReadiness.Creating
+    }
 
     override suspend fun waitForFork(fork: CodeHostRepository): CodeHostRepository = store.reading(access) { repository(fork).record }
 
@@ -283,7 +292,7 @@ internal class FakeCodeHistory(private val store: FakeStore<CodeHostState>, priv
     }
 
     override suspend fun createTag(repository: CodeHostRepository, draft: CodeTagDraft): CodeTag = store.writing(access) {
-        repository(repository).addTag(draft.name, draft.commitSha, draft.message)
+        ownRepository(repository).addTag(draft.name, draft.commitSha, draft.message)
     }
 
     override fun close() = Unit
@@ -343,10 +352,8 @@ internal class FakeCodeContents(private val store: FakeStore<CodeHostState>, pri
     }
 
     override suspend fun readme(repository: CodeHostRepository, reference: CodeRef?): CodeReadme? = store.reading(access) {
-        repositories
-            .firstOrNull { it.record.externalId == repository.externalId }
-            ?.files
-            ?.get("README.md")
+        repository(repository)
+            .files["README.md"]
             ?.let { CodeReadme("README.md", it.decodeToString(), "${repository.webUrl}#readme") }
     }
 
