@@ -34,6 +34,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -354,8 +355,9 @@ fun StackBlockingTask(
                         Text(counterText, Modifier.padding(top = Spacing.s), style = MaterialTheme.typography.labelMedium.tabularNumbers())
                     }
                     Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
-                        extra?.invoke()
                         steps.forEach { StackProgressStepRow(it.title, it.state, it.stateLabel, detail = it.detail) }
+                        // The margin is around everything here.
+                        extra?.let { CompositionLocalProvider(LocalGroupMargin provides 0.dp, it) }
                     }
                     Text(footer, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }

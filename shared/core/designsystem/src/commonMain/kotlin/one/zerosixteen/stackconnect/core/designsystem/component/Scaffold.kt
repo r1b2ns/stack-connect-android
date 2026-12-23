@@ -22,11 +22,13 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
@@ -88,7 +90,8 @@ fun StackScaffold(
                 }
             }
         },
-        bottomBar = bottomBar,
+        // The content scrolls behind it.
+        bottomBar = { Surface(color = MaterialTheme.colorScheme.surface, content = bottomBar) },
         snackbarHost = { SnackbarHost(snackbar.host) },
         floatingActionButton = floatingActionButton,
         contentWindowInsets = WindowInsets.safeDrawing,
