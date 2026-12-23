@@ -1,6 +1,9 @@
 package one.zerosixteen.stackconnect.android
 
 import android.content.Intent
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import one.zerosixteen.stackconnect.core.analytics.AnalyticsSender
 import one.zerosixteen.stackconnect.core.analytics.LogAnalyticsSender
@@ -34,6 +37,7 @@ import one.zerosixteen.stackconnect.core.security.AppLockOptions
 import one.zerosixteen.stackconnect.core.security.OwnerAuthenticator
 import one.zerosixteen.stackconnect.core.security.OwnerCheck
 import one.zerosixteen.stackconnect.core.security.allowCapturesOfProtectedWindows
+import one.zerosixteen.stackconnect.core.sync.SyncService
 import one.zerosixteen.stackconnect.feature.appstore.common.HttpRemoteFiles
 import one.zerosixteen.stackconnect.feature.appstore.common.RemoteFiles
 import org.koin.core.Koin
@@ -130,7 +134,11 @@ fun readLaunchOptions(intent: Intent, koin: Koin) {
         if (options.fakeAppLock != null) runBlocking { koin.get<PreferenceStore>().set(PreferenceKeys.appLockEnabled, isLocked) }
     }
     if (options.fakeData.isEnabled && intent.getStringExtra("StackFakeAppleIdExpired") != null) {
-        runBlocking { koin.get<PreferenceStore>().update(PreferenceKeys.expiredAppleIds) { it + FAKE_APPLE_ID } }
+        // After the first sync: the demo answers it, and an answer means that the session works.
+        koin.get<CoroutineScope>(ApplicationScope).launch {
+            koin.get<SyncService>().state.first { !it.isSyncing && it.lastRun != null }
+            koin.get<PreferenceStore>().update(PreferenceKeys.expiredAppleIds) { it + FAKE_APPLE_ID }
+        }
     }
     val flags = FeatureFlag.entries
         .map { it to "featureFlag.${it.key}" }
