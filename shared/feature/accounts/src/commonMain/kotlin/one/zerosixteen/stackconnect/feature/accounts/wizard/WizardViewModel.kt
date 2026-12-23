@@ -148,6 +148,8 @@ internal class WizardDependencies(
     val inbox: AccountFileInbox,
     /** For what is left to do when the wizard is gone. */
     val scope: CoroutineScope,
+    /** For the user's audit: that a file was read, never what it says. */
+    val onKeyFileRead: (name: String, size: Long) -> Unit,
     /** Something was added or works again: read it now. */
     val sync: () -> Unit,
 )
@@ -595,7 +597,9 @@ internal class WizardViewModel(
                 handle(problem(UiText.of(Res.string.failed_to_read_file), field, AnalyticsErrorCategory.INVALID_FILE))
             } else {
                 change { it.copy(problem = null, keyHint = null) }
-                use(file.name(), content.decodeToString())
+                val name = file.name()
+                dependencies.onKeyFileRead(name, content.size.toLong())
+                use(name, content.decodeToString())
             }
         }
     }

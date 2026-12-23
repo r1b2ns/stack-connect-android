@@ -43,6 +43,7 @@ import one.zerosixteen.stackconnect.core.model.kind
 import one.zerosixteen.stackconnect.core.navigation.AccountFileInbox
 import one.zerosixteen.stackconnect.core.navigation.ConnectAccountRoute
 import one.zerosixteen.stackconnect.core.navigation.ConnectSource
+import one.zerosixteen.stackconnect.core.networkaudit.AuditEventKind
 import one.zerosixteen.stackconnect.core.preferences.PreferenceKeys
 import one.zerosixteen.stackconnect.core.preferences.get
 import one.zerosixteen.stackconnect.core.providers.appstore.ApplePasswordStore
@@ -290,6 +291,20 @@ internal class WizardViewModelTest {
                 .single()
                 .googlePlayDeveloperId,
         )
+    }
+
+    @Test
+    fun aKeyFileIsWrittenInTheAuditWithoutItsName() = accountsTest { fixture ->
+        val wizard = fixture.wizard(ConnectAccountRoute.provider(ProviderType.FIREBASE, ConnectSource.HOME))
+        wizard.importServiceAccount(TextFile("northwind-key.json", "{}".toByteArray()))
+        val event = fixture.audit.events.single()
+        assertEquals(AuditEventKind.FILE_IMPORT, event.kind)
+        assertEquals(2, event.bytesReceived)
+        assertFalse("northwind" in event.path)
+
+        fixture.flags[FeatureFlag.NETWORK_AUDIT] = false
+        wizard.importServiceAccount(TextFile("other.json", "{}".toByteArray()))
+        assertEquals(1, fixture.audit.events.size)
     }
 
     @Test

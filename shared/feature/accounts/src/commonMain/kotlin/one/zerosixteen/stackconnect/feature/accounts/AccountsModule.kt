@@ -1,10 +1,13 @@
 package one.zerosixteen.stackconnect.feature.accounts
 
 import one.zerosixteen.stackconnect.core.common.ApplicationScope
+import one.zerosixteen.stackconnect.core.flags.FeatureFlag
+import one.zerosixteen.stackconnect.core.flags.FeatureFlags
 import one.zerosixteen.stackconnect.core.navigation.AppOverlay
 import one.zerosixteen.stackconnect.core.navigation.ConnectAccountRoute
 import one.zerosixteen.stackconnect.core.navigation.FeatureEntry
 import one.zerosixteen.stackconnect.core.navigation.LaunchNotice
+import one.zerosixteen.stackconnect.core.networkaudit.AuditRecorder
 import one.zerosixteen.stackconnect.core.providers.ConnectionFactory
 import one.zerosixteen.stackconnect.core.providers.appstore.AppleAutoSignIn
 import one.zerosixteen.stackconnect.core.security.securityModule
@@ -55,7 +58,19 @@ val accountsModule: Module = module {
     factory { wizardConnectors() }
     factory {
         val sync = get<SyncService>()
-        WizardDependencies(get(), get(), get(), get(), get(), get(), get(), get(ApplicationScope)) { sync.syncAgain() }
+        val flags = get<FeatureFlags>()
+        val audit = get<AuditRecorder>()
+        WizardDependencies(
+            get(),
+            get(),
+            get(),
+            get(),
+            get(),
+            get(),
+            get(),
+            get(ApplicationScope),
+            onKeyFileRead = { name, size -> if (flags.isEnabled(FeatureFlag.NETWORK_AUDIT)) audit.recordFileImport(name, size) },
+        ) { sync.syncAgain() }
     }
 
     viewModel { (reimportAccountId: String?) -> AccountsViewModel(reimportAccountId, get(), get(), get(), get(), get()) }

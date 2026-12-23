@@ -52,8 +52,10 @@ import one.zerosixteen.stackconnect.core.navigation.AppRestart
 import one.zerosixteen.stackconnect.core.navigation.ConnectAccountRoute
 import one.zerosixteen.stackconnect.core.network.AppStoreRatings
 import one.zerosixteen.stackconnect.core.networkaudit.AuditAppIdentity
+import one.zerosixteen.stackconnect.core.networkaudit.AuditEvent
+import one.zerosixteen.stackconnect.core.networkaudit.AuditEventSummary
+import one.zerosixteen.stackconnect.core.networkaudit.AuditStorageStats
 import one.zerosixteen.stackconnect.core.networkaudit.AuditStore
-import one.zerosixteen.stackconnect.core.networkaudit.FileAuditStore
 import one.zerosixteen.stackconnect.core.preferences.PreferenceStore
 import one.zerosixteen.stackconnect.core.providers.CoreConnector
 import one.zerosixteen.stackconnect.core.providers.appstore.AppleAutoSignInHost
@@ -90,6 +92,7 @@ import java.security.spec.ECGenParameterSpec
 import java.util.Base64
 import kotlin.time.Clock
 import kotlin.time.Duration
+import kotlin.time.Instant
 
 /** The real module on the demo services, an empty database and stores in memory. */
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -103,6 +106,7 @@ internal class AccountsFixture(private val test: TestScope, mode: FakeDataMode =
     val clipboard = RecordingClipboard()
     val analytics = RecordingAnalytics()
     val google = ScriptedGoogle()
+    val audit = RecordingAudit()
 
     /** Before the first sign-in. */
     var appleSignIn: AppleSignInFactory = FakeAppleSignIn.factory
@@ -129,7 +133,7 @@ internal class AccountsFixture(private val test: TestScope, mode: FakeDataMode =
         single<SyncScheduler> { NoSyncScheduler }
         single { AppRestart() }
         single { AccountFileInbox() }
-        single<AuditStore> { FileAuditStore({ error("No audit here") }, dispatcher) }
+        single<AuditStore> { audit }
         single { AuditAppIdentity(applicationIds = emptyList()) }
         single { ProjectPhotoStore({ error("No photos here") }, dispatcher) }
         single<CoreConnector> { FakeCoreConnector(FakeCatalog(mode, FakeClock(clock.now())), mode, clock) }
@@ -177,6 +181,28 @@ internal class SwitchedFlags : FeatureFlags {
 
     operator fun set(flag: FeatureFlag, isOn: Boolean) =
         changes.update { FlagSnapshot(it.flags + (flag to ResolvedFlag(isOn, FlagSource.DEFAULT))) }
+}
+
+/** What was written in the audit of the user. */
+internal class RecordingAudit : AuditStore {
+    val events = mutableListOf<AuditEvent>()
+    override val revision = MutableStateFlow(0L)
+
+    override suspend fun append(event: AuditEvent) {
+        events += event
+    }
+
+    override suspend fun summaries(since: Instant) = events.map { it.summary }
+
+    override suspend fun event(summary: AuditEventSummary) = events.find { it.id == summary.id }
+
+    override suspend fun count(before: Instant) = 0
+
+    override suspend fun purge(before: Instant) = 0
+
+    override suspend fun deleteAll() = events.clear()
+
+    override suspend fun stats() = AuditStorageStats()
 }
 
 internal class ScriptedOwner(override var isAvailable: Boolean = true, var answer: OwnerCheck = OwnerCheck.SUCCESS) : OwnerAuthenticator {
