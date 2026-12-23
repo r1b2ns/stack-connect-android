@@ -44,7 +44,6 @@ import one.zerosixteen.stackconnect.core.designsystem.component.StackPullToRefre
 import one.zerosixteen.stackconnect.core.designsystem.component.StackScaffold
 import one.zerosixteen.stackconnect.core.designsystem.component.StackSectionFooter
 import one.zerosixteen.stackconnect.core.designsystem.component.StackSectionHeader
-import one.zerosixteen.stackconnect.core.designsystem.component.StackSelectionTopAppBar
 import one.zerosixteen.stackconnect.core.designsystem.component.StackSkeletonRows
 import one.zerosixteen.stackconnect.core.designsystem.component.StackSnackbarState
 import one.zerosixteen.stackconnect.core.designsystem.component.StackTopAppBar
@@ -77,6 +76,7 @@ import one.zerosixteen.stackconnect.core.resources.remote_config_history_retenti
 import one.zerosixteen.stackconnect.core.resources.remote_config_history_service_account
 import one.zerosixteen.stackconnect.core.resources.remote_config_history_title
 import one.zerosixteen.stackconnect.core.resources.remote_config_history_view_contents
+import one.zerosixteen.stackconnect.core.resources.selected
 import one.zerosixteen.stackconnect.core.resources.syncing_8a04
 import one.zerosixteen.stackconnect.feature.firebase.RemoteConfigComparisonRoute
 import one.zerosixteen.stackconnect.feature.firebase.RemoteConfigContentsRoute
@@ -180,7 +180,16 @@ internal fun VersionListScreen(
     StackScaffold(
         topBar = { behavior ->
             if (picked != null) {
-                StackSelectionTopAppBar(picked.size, actions.onStopPicking)
+                StackTopAppBar(
+                    if (picked.isEmpty()) {
+                        stringResource(Res.string.remote_config_compare_choose_two)
+                    } else {
+                        stringResource(Res.string.selected, picked.size)
+                    },
+                    onBack = actions.onStopPicking,
+                    scrollBehavior = behavior,
+                    isClose = true,
+                )
             } else {
                 val compare = StackAction(stringResource(Res.string.remote_config_compare_action), StackIcons.CompareArrows) {
                     actions.onStartPicking(null)
@@ -262,6 +271,9 @@ private fun OnlyVersion(version: VersionItem, actions: VersionListActions, modif
 private fun Versions(state: VersionListState, actions: VersionListActions, padding: PaddingValues, selected: String?) {
     val list = rememberLazyListState()
     LoadMoreNearTheEnd(list, state, actions.onLoadMore)
+    val isPicking = state.picked != null
+    // The hint comes above the first row: who was at the top stays there.
+    LaunchedEffect(isPicking) { if (isPicking && list.firstVisibleItemIndex <= 1) list.scrollToItem(0) }
     LazyColumn(Modifier.fillMaxSize(), list, padding.withExtra(bottom = Spacing.xl)) {
         if (state.picked != null) item(key = "hint") { StackSectionFooter(stringResource(Res.string.remote_config_compare_hint)) }
         state.days.orEmpty().forEach { day ->
