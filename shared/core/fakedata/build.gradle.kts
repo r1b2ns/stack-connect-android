@@ -5,6 +5,7 @@ plugins {
 kotlin {
     sourceSets {
         commonMain.dependencies {
+            api(projects.shared.core.billing)
             api(projects.shared.core.common)
             api(projects.shared.core.database)
             api(projects.shared.core.model)
