@@ -2,12 +2,16 @@ package one.zerosixteen.stackconnect.core.push
 
 import kotlinx.serialization.json.jsonObject
 import one.zerosixteen.stackconnect.core.model.CodeDeploymentDecision
+import one.zerosixteen.stackconnect.core.model.CodePipelineJob
+import one.zerosixteen.stackconnect.core.model.CodePipelineRun
+import one.zerosixteen.stackconnect.core.model.CodePipelineState
 import one.zerosixteen.stackconnect.core.model.PushHookApp
 import one.zerosixteen.stackconnect.core.model.StackJson
 import one.zerosixteen.stackconnect.core.push.hooks.AppStorePush
 import one.zerosixteen.stackconnect.core.push.live.LiveIcon
 import one.zerosixteen.stackconnect.core.push.live.LiveNotifications
 import one.zerosixteen.stackconnect.core.push.live.LiveTone
+import one.zerosixteen.stackconnect.core.push.live.RunJobsReporter
 import one.zerosixteen.stackconnect.core.push.messages.PushInbox
 import one.zerosixteen.stackconnect.core.resources.resolve
 import kotlin.test.Test
@@ -173,6 +177,23 @@ class LiveTest {
         assertEquals(listOf(false, false, false, true), notifier.live.map { it.isFinal })
         assertEquals(1.0, notifier.live.last().progress)
         assertTrue(notifier.live.zipWithNext().all { (a, b) -> (a.progress ?: 0.0) < (b.progress ?: 0.0) })
+    }
+
+    @Test
+    fun theJobsOfAFollowedRunReachThePushServiceOnce() = pushTest {
+        val jobs =
+            listOf(CodePipelineJob(id = "9", runId = "1", name = "Test", state = CodePipelineState.RUNNING, rawStatus = "in_progress"))
+        val pipeline = CodePipelineRun(id = "1", state = CodePipelineState.RUNNING, rawStatus = "in_progress")
+        val reporter = koin.get<RunJobsReporter>()
+        reporter.report(KEY, pipeline, jobs)
+        assertTrue(relay.paths.none { "jobs" in it }, "nobody follows it")
+        send(10)
+        repeat(2) { reporter.report(KEY, pipeline, jobs) }
+        val sent = relay.requests
+            .single { "jobs" in it.path }
+            .body!!
+            .decodeToString()
+        assertTrue(""""state":"running"""" in sent && """"name":"Test"""" in sent, sent)
     }
 
     @Test

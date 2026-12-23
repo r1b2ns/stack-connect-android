@@ -10,10 +10,12 @@ import one.zerosixteen.stackconnect.core.push.approval.DeploymentApproval
 import one.zerosixteen.stackconnect.core.push.entitlement.PushEntitlements
 import one.zerosixteen.stackconnect.core.push.live.LiveNotifications
 import one.zerosixteen.stackconnect.core.push.live.RunJobsReporter
+import one.zerosixteen.stackconnect.core.push.local.AccountExpiryNotifications
 import one.zerosixteen.stackconnect.core.push.local.LocalNotifications
 import one.zerosixteen.stackconnect.core.push.messages.AlertReader
 import one.zerosixteen.stackconnect.core.push.messages.InboxActions
 import one.zerosixteen.stackconnect.core.push.messages.PushInbox
+import one.zerosixteen.stackconnect.core.sync.PostSyncStep
 import one.zerosixteen.stackconnect.core.sync.SyncNotifications
 import one.zerosixteen.stackconnect.core.sync.SyncScheduler
 import one.zerosixteen.stackconnect.core.sync.code.RunJobsListener
@@ -31,6 +33,7 @@ internal val notifyModule: Module = module {
     single { DeploymentApproval(get(), get<StackDatabase>().codeRepositoryDao(), get(), get()) }
     single { ApprovalPerformer(get(), get(), get()) }
     single { LocalNotifications(get(), get(), get()) } binds arrayOf(SyncNotifications::class, DeliveryNotifier::class)
+    single { AccountExpiryNotifications(get<StackDatabase>().accountDao(), get(), get(), get()) } bind PostSyncStep::class
     single { RunJobsReporter(get(), get(), get(ApplicationScope), get()) } bind RunJobsListener::class
 }
 

@@ -60,6 +60,12 @@ object PreferenceKeys {
     val pushUpdatePromptShown = PreferenceKey.boolean("pushUpdatePrompt.shown")
     val pushLapsePromptShownAt = PreferenceKey.long("pushSettings.lapsePromptShownAt")
     val accountExpiryWarnedExpiringSoon = PreferenceKey.stringSet("accountExpiry.warnedExpiringSoon")
+
+    /** The ends of shared accounts a notification told of. */
+    val accountExpiryNotified = PreferenceKey.stringSet("accountExpiry.notified")
+
+    /** Android shows its question twice at most and does not say whether it did: afterwards only the settings help. */
+    val notificationPermissionAsked = PreferenceKey.boolean("notifications.permissionAsked")
     val analyticsFirstAppsLoadedSent = PreferenceKey.boolean("analytics.firstAppsLoadedSent")
     val tipJarHasTipped = PreferenceKey.boolean("tipJarPrompt.hasTipped")
     val tipJarHasRetiredCard = PreferenceKey.boolean("tipJarPrompt.hasRetiredCard")
@@ -108,6 +114,7 @@ object PreferenceKeys {
         submissionsIntroSeen,
         connectionGuideShownAutomatically,
         pushUpdatePromptShown,
+        notificationPermissionAsked,
         analyticsFirstAppsLoadedSent,
         tipJarHasTipped,
         tipJarHasRetiredCard,

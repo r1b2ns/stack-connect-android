@@ -22,7 +22,7 @@ import kotlin.time.Instant
 internal actual val platformPushModule: Module = module {
     single<DeviceKeys> { NoDeviceKeys }
     single { IntegrityTokens { throw IntegrityUnavailable(isTransient = false) } }
-    single<PushTokens> { NoPushTokens }
+    single<PushTokens>(OfThisDevice) { NoPushTokens }
     single { RefreshLater {} }
     single { NoNotifier } binds arrayOf(Notifier::class, LiveNotifier::class)
     single<NotificationAccess> { NoNotificationAccess }

@@ -19,6 +19,8 @@ import one.zerosixteen.stackconnect.core.push.relay.RelayParts
 import one.zerosixteen.stackconnect.core.push.relay.RelayStore
 import one.zerosixteen.stackconnect.core.push.relay.RelayTransport
 import org.koin.core.module.Module
+import org.koin.core.qualifier.Qualifier
+import org.koin.core.qualifier.named
 import org.koin.core.scope.Scope
 import org.koin.dsl.bind
 import org.koin.dsl.binds
@@ -31,10 +33,15 @@ class RelayAccess(
     val address: String? = null,
 )
 
+/** What the demo puts something else in front of: the push service, the token of Firebase and the store of this device. */
+val OfThisDevice: Qualifier = named("push.ofThisDevice")
+
 val pushModule: Module = module {
     includes(platformPushModule, hooksModule, notifyModule)
     // Without Firebase no message could arrive: then there is nothing to turn on either.
-    single { RelayAccess(if (get<PushTokens>().isAvailable) ktorTransport() else null, get<PrivateConfig>().pushRelayUrl) }
+    single(OfThisDevice) { RelayAccess(if (get<PushTokens>().isAvailable) ktorTransport() else null, get<PrivateConfig>().pushRelayUrl) }
+    single { get<RelayAccess>(OfThisDevice) }
+    single { get<PushTokens>(OfThisDevice) }
     single { RelayStore(get(), get()) }
     single {
         RelayClient(
@@ -48,7 +55,8 @@ val pushModule: Module = module {
             ),
         )
     } binds arrayOf(PushRelay::class, RelayHooks::class)
-    single<PushStore> { NoPushStore }
+    single<PushStore>(OfThisDevice) { NoPushStore }
+    single { get<PushStore>(OfThisDevice) }
     single { RelayPushEntitlements(get(), get(), get(), get(), get(ApplicationScope), get()) } bind PushEntitlements::class
 }
 

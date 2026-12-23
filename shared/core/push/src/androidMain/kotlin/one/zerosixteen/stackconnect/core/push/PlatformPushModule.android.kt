@@ -29,5 +29,5 @@ internal actual val platformPushModule: Module = module {
         val work = get<PushWork>()
         SystemNotifier(androidContext(), NotificationImages(androidContext(), getOrNull()), work::stale)
     } binds arrayOf(Notifier::class, LiveNotifier::class)
-    single<PushTokens> { firebasePushTokens(androidContext()) }
+    single<PushTokens>(OfThisDevice) { firebasePushTokens(androidContext()) }
 }
