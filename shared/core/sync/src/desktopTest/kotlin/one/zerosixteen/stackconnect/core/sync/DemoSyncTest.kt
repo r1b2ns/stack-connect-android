@@ -7,7 +7,9 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.job
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import kotlinx.serialization.serializer
 import one.zerosixteen.stackconnect.core.analytics.AnalyticsTracker
 import one.zerosixteen.stackconnect.core.common.AppError
@@ -70,6 +72,7 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Clock
+import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
 /** The whole data layer as the app wires it, on the services of the demo. */
@@ -126,6 +129,8 @@ class DemoSyncTest {
     @AfterTest
     fun close() {
         scope.cancel()
+        // SQLite crashes the whole process when the database closes under a statement that still runs.
+        runBlocking { withTimeout(20.seconds) { scope.coroutineContext.job.join() } }
         koin.get<StackDatabase>().close()
         // A module keeps its instances: without this the next test would get the closed database.
         koin.close()

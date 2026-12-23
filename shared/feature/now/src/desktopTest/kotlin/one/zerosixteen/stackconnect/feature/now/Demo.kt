@@ -2,6 +2,7 @@ package one.zerosixteen.stackconnect.feature.now
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelStore
+import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -12,6 +13,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.job
+import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
@@ -95,6 +98,7 @@ internal class TestFlags(var enabled: Set<FeatureFlag> = FeatureFlag.entries.toS
 internal class Demo(mode: FakeDataMode) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val models = ViewModelStore()
+    private val kept = mutableListOf<ViewModel>()
     private val clock = FakeClock(Clock.System.now())
     val connectivity = FakeConnectivity()
     val issues = MutableStateFlow<Map<String, AccountIssue>>(emptyMap())
@@ -164,11 +168,17 @@ internal class Demo(mode: FakeDataMode) {
 
     suspend fun seed(mode: FakeDataMode) = FakeDataSeeder(koin.get(), koin.get(), mode, koin.get()).seed()
 
-    fun <T : ViewModel> keep(model: T): T = model.also { models.put(it.toString(), it) }
+    fun <T : ViewModel> keep(model: T): T = model.also {
+        kept += it
+        models.put(it.toString(), it)
+    }
 
     fun close() {
+        val work = kept.map { it.viewModelScope.coroutineContext.job } + scope.coroutineContext.job
         models.clear()
         scope.cancel()
+        // SQLite crashes the whole process when the database closes under a statement that still runs.
+        runBlocking { withTimeout(20.seconds) { work.joinAll() } }
         koin.get<StackDatabase>().close()
         koin.close()
     }

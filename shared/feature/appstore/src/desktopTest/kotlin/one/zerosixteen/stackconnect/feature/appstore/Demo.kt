@@ -2,6 +2,7 @@ package one.zerosixteen.stackconnect.feature.appstore
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelStore
+import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -11,6 +12,8 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.job
+import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
@@ -98,6 +101,7 @@ class Demo(mode: FakeDataMode) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val connectivity = FakeConnectivity()
     private val models = ViewModelStore()
+    private val kept = mutableListOf<ViewModel>()
     val tracker = RecordingTracker()
 
     val application = koinApplication {
@@ -158,7 +162,10 @@ class Demo(mode: FakeDataMode) {
         koin.get<SyncService>().sync().join()
     }
 
-    fun <T : ViewModel> keep(model: T): T = model.also { models.put(it.toString(), it) }
+    fun <T : ViewModel> keep(model: T): T = model.also {
+        kept += it
+        models.put(it.toString(), it)
+    }
 
     /** Every version of an app, as stored. */
     suspend fun versions(appId: String) = koin.get<AppStoreAppRepository>().observeVersions(STUDIO, appId).first()
@@ -171,8 +178,11 @@ class Demo(mode: FakeDataMode) {
     }
 
     fun close() {
+        val work = kept.map { it.viewModelScope.coroutineContext.job } + scope.coroutineContext.job
         models.clear()
         scope.cancel()
+        // SQLite crashes the whole process when the database closes under a statement that still runs.
+        runBlocking { withTimeout(20.seconds) { work.joinAll() } }
         koin.get<StackDatabase>().close()
         koin.close()
     }
