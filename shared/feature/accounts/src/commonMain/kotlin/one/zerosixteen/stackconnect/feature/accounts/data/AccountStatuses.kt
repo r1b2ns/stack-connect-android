@@ -57,6 +57,10 @@ internal class AccountStatuses(
         .map { statuses -> statuses.filter { it.issue != null && it.issue != AccountIssue.RECONNECTING }.map { it.account.id }.toSet() }
         .distinctUntilChanged()
 
+    override val issues: Flow<Map<String, AccountIssue>> = all
+        .map { statuses -> statuses.mapNotNull { status -> status.issue?.let { status.account.id to it } }.toMap() }
+        .distinctUntilChanged()
+
     private suspend fun session(
         account: AccountModel,
         expiredAppleIds: Set<String>,

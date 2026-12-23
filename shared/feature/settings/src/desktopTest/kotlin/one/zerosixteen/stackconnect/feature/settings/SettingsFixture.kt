@@ -8,6 +8,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.plus
 import kotlinx.coroutines.test.TestScope
@@ -60,6 +61,7 @@ import one.zerosixteen.stackconnect.core.networkaudit.AuditHeader
 import one.zerosixteen.stackconnect.core.networkaudit.AuditStore
 import one.zerosixteen.stackconnect.core.networkaudit.FileAuditStore
 import one.zerosixteen.stackconnect.core.preferences.PreferenceStore
+import one.zerosixteen.stackconnect.core.providers.AccountIssue
 import one.zerosixteen.stackconnect.core.providers.CoreConnector
 import one.zerosixteen.stackconnect.core.providers.appstore.AppleAutoSignInHost
 import one.zerosixteen.stackconnect.core.providers.appstore.AppleSignInFactory
@@ -135,6 +137,7 @@ internal class SettingsFixture(test: TestScope) : AutoCloseable {
         single<AccountAttention> {
             object : AccountAttention {
                 override val accountIds = attention
+                override val issues = flowOf(emptyMap<String, AccountIssue>())
             }
         }
         single<AuditStore> { FileAuditStore({ auditFolder }, dispatcher) }
