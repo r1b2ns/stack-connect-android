@@ -19,7 +19,9 @@ import one.zerosixteen.stackconnect.core.model.CodeRepositorySummary
 import one.zerosixteen.stackconnect.core.model.DeliveryAppDistributionReleases
 import one.zerosixteen.stackconnect.core.model.DeliveryMemory
 import one.zerosixteen.stackconnect.core.model.DeliveryTestFlightBuilds
+import one.zerosixteen.stackconnect.core.model.FirebaseAppsCache
 import one.zerosixteen.stackconnect.core.model.FirebaseProjectMenuOrder
+import one.zerosixteen.stackconnect.core.model.FirebaseProjectsCache
 import one.zerosixteen.stackconnect.core.model.GooglePlayAppDetailsCache
 import one.zerosixteen.stackconnect.core.model.GooglePlayQuotaCooldown
 import one.zerosixteen.stackconnect.core.model.GooglePlayReleaseSummariesCache
@@ -54,6 +56,8 @@ object CacheTypes {
     val playQuotaCooldown = type<GooglePlayQuotaCooldown>("GooglePlayQuotaCooldown")
     val playReviewRotation = type<GooglePlayReviewRotation>("GooglePlayReviewRotation")
     val firebaseMenuOrder = type<FirebaseProjectMenuOrder>("FirebaseProjectMenuOrder")
+    val firebaseProjects = type<FirebaseProjectsCache>("FirebaseProjectsCache")
+    val firebaseApps = type<FirebaseAppsCache>("FirebaseAppsCache")
     val codeRepositoryList = type<CodeRepositoryListState>("CodeRepositoryListState")
     val codeRepositorySummaries = type<Map<String, CodeRepositorySummary>>("CodeRepositorySummaries")
     val codeHostAccount = type<CodeHostAccountSnapshot>("CodeHostAccountSnapshot")
@@ -102,6 +106,10 @@ object CacheIds {
     fun playReviewRotation(accountId: String) = "googleplay-review-rotation.$accountId"
 
     fun firebaseMenuOrder(projectId: String) = "firebase-menu-order.$projectId"
+
+    fun firebaseProjects(accountId: String) = "firebase-projects.$accountId"
+
+    fun firebaseApps(accountId: String, projectId: String) = "firebase-apps.$accountId.$projectId"
 
     fun codeRepositorySummaries(accountId: String) = "coderepos.$accountId"
 

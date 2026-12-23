@@ -9,6 +9,55 @@ data class FirebaseProjectMenuOrder(
     val orderedItems: List<String> = emptyList(),
 )
 
+/** What the app keeps of a Firebase project, to show it before Google answers and without a connection. */
+@Serializable
+data class FirebaseProjectModel(
+    val projectId: String,
+    val displayName: String,
+    val state: FirebaseProjectStatus = FirebaseProjectStatus.UNKNOWN,
+    val projectNumber: String? = null,
+    val locationId: String? = null,
+    val storageBucket: String? = null,
+)
+
+@Serializable(with = FirebaseProjectStatus.Serializer::class)
+enum class FirebaseProjectStatus(override val raw: String) : RawValued {
+    ACTIVE("ACTIVE"),
+    DELETED("DELETED"),
+    UNKNOWN("unknown"),
+    ;
+
+    internal object Serializer : RawEnumSerializer<FirebaseProjectStatus>("FirebaseProjectStatus", entries, UNKNOWN)
+}
+
+/** The projects of an account as last read, whatever the account may see of them. */
+@Serializable
+data class FirebaseProjectsCache(val projects: List<FirebaseProjectModel> = emptyList())
+
+/** @param identifier the bundle id or the package name; the web has none. */
+@Serializable
+data class FirebaseAppModel(
+    val appId: String,
+    val platform: FirebaseAppPlatform,
+    val displayName: String,
+    val identifier: String? = null,
+)
+
+/** In the order they are shown. */
+@Serializable(with = FirebaseAppPlatform.Serializer::class)
+enum class FirebaseAppPlatform(override val raw: String) : RawValued {
+    IOS("ios"),
+    ANDROID("android"),
+    WEB("web"),
+    UNKNOWN("unknown"),
+    ;
+
+    internal object Serializer : RawEnumSerializer<FirebaseAppPlatform>("FirebaseAppPlatform", entries, UNKNOWN)
+}
+
+@Serializable
+data class FirebaseAppsCache(val apps: List<FirebaseAppModel> = emptyList())
+
 @Serializable(with = CampaignTarget.Serializer::class)
 enum class CampaignTarget(override val raw: String) : RawValued {
     TOPIC("Topic"),

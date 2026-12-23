@@ -158,6 +158,10 @@ data class RevenueRoute(val accountId: String, val appId: String) : Route
 @Serializable
 data class FirebaseProjectsRoute(val accountId: String) : Route
 
+/** One project and the way to each of its services. */
+@Serializable
+data class FirebaseProjectRoute(val accountId: String, val projectId: String) : Route
+
 @Serializable
 data class RemoteConfigRoute(val accountId: String, val projectId: String) : Route
 
