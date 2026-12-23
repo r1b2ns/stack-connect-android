@@ -132,6 +132,7 @@ import one.zerosixteen.stackconnect.core.resources.team_api_key
 import one.zerosixteen.stackconnect.core.resources.team_api_key_14e1
 import one.zerosixteen.stackconnect.core.resources.theyre_already_in_the_group_of_your
 import one.zerosixteen.stackconnect.core.resources.theyre_ready_to_use_tap_ok_to_continue
+import one.zerosixteen.stackconnect.core.resources.teams_already_added_with_this_apple_id
 import one.zerosixteen.stackconnect.core.resources.this_token_doesnt_reach_any_repository_3b17
 import one.zerosixteen.stackconnect.core.resources.use_a_service_account_key
 import one.zerosixteen.stackconnect.core.resources.view_in_list
@@ -284,12 +285,28 @@ private val WizardMethod.cardMessage: StringResource
     }
 
 @Composable
-internal fun ItemsStep(state: WizardState, onToggle: (WizardItem) -> Unit, onToggleAll: () -> Unit, padding: PaddingValues) {
+internal fun ItemsStep(
+    state: WizardState,
+    showsRenewal: Boolean,
+    onToggle: (WizardItem) -> Unit,
+    onToggleAll: () -> Unit,
+    padding: PaddingValues,
+) {
     val list = rememberLazyListState()
     // The problem is below the last item.
     LaunchedEffect(state.problem) { if (state.problem != null) list.animateScrollToItem(list.layoutInfo.totalItemsCount - 1) }
     LazyColumn(Modifier.fillMaxSize(), list, contentPadding = padding) {
         item(key = "header") { Centered { StepHeader(state, Modifier.padding(horizontal = screenMargin())) } }
+        if (showsRenewal) {
+            item(key = "renewal") {
+                Centered {
+                    StackMessageCard(
+                        stringResource(Res.string.teams_already_added_with_this_apple_id),
+                        Modifier.padding(horizontal = screenMargin(), vertical = Spacing.s),
+                    )
+                }
+            }
+        }
         item(key = "title") {
             Centered {
                 StackSectionHeader(

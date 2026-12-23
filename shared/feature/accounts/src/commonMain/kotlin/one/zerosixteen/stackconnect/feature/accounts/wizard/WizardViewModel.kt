@@ -373,6 +373,9 @@ internal class WizardViewModel(
 
             is StepResult.Refused -> {
                 report.onProblem(current.value, result.problem)
+                // The sign-in is over: there is no code to type any more.
+                val isAtCode = current.value.step == WizardStep.CODE
+                if (isAtCode && result.problem.field == WizardField.APPLE_ATTENTION) go(WizardStep.CREDENTIALS)
                 change { it.copy(problem = result.problem) }
             }
 

@@ -20,6 +20,9 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsErrorCategory
+import one.zerosixteen.stackconnect.core.designsystem.component.GuideBlock
+import one.zerosixteen.stackconnect.core.designsystem.component.GuideStep
+import one.zerosixteen.stackconnect.core.designsystem.icon.generated.StackIcons
 import one.zerosixteen.stackconnect.core.designsystem.theme.StackTheme
 import one.zerosixteen.stackconnect.core.fakedata.FakeAppleSignIn
 import one.zerosixteen.stackconnect.core.flags.FeatureFlag
@@ -35,16 +38,19 @@ import one.zerosixteen.stackconnect.feature.accounts.guide.guidePages
 import one.zerosixteen.stackconnect.feature.accounts.list.AccountGroup
 import one.zerosixteen.stackconnect.feature.accounts.wizard.AppleIdConnector
 import one.zerosixteen.stackconnect.feature.accounts.wizard.DoneStep
+import one.zerosixteen.stackconnect.feature.accounts.wizard.ItemsStep
 import one.zerosixteen.stackconnect.feature.accounts.wizard.PasswordUsage
 import one.zerosixteen.stackconnect.feature.accounts.wizard.StepForm
 import one.zerosixteen.stackconnect.feature.accounts.wizard.WizardDone
 import one.zerosixteen.stackconnect.feature.accounts.wizard.WizardField
+import one.zerosixteen.stackconnect.feature.accounts.wizard.WizardItem
 import one.zerosixteen.stackconnect.feature.accounts.wizard.WizardKind
 import one.zerosixteen.stackconnect.feature.accounts.wizard.WizardMethod
 import one.zerosixteen.stackconnect.feature.accounts.wizard.WizardProblem
 import one.zerosixteen.stackconnect.feature.accounts.wizard.WizardScreen
 import one.zerosixteen.stackconnect.feature.accounts.wizard.WizardState
 import one.zerosixteen.stackconnect.feature.accounts.wizard.WizardStep
+import one.zerosixteen.stackconnect.feature.accounts.wizard.shareText
 import java.util.Locale
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -119,6 +125,33 @@ internal class WizardScreensTest {
             )
             onNodeWithContentDescription("Verification code").assertIsFocused()
         }
+    }
+
+    @Test
+    fun teamsThatAreHereAlreadyAreExplained() = runSkikoComposeUiTest(size = Size(420f, 900f)) {
+        val teams = listOf(WizardItem("1", "Jordan Avery", null, isAlreadyAdded = true), WizardItem("2", "Lighthouse Labs", null))
+        setContent {
+            StackTheme {
+                ItemsStep(
+                    WizardState(kind = WizardKind.APP_STORE_CONNECT, method = WizardMethod.APPLE_ID, items = teams),
+                    showsRenewal = true,
+                    onToggle = {},
+                    onToggleAll = {},
+                    PaddingValues(),
+                )
+            }
+        }
+        waitForIdle()
+        onNodeWithText("Saving also renews their sign-in.", substring = true).assertIsDisplayed()
+    }
+
+    @Test
+    fun theImportHelpCanBeSentToTheOtherDevice() {
+        val blocks = listOf(
+            GuideBlock("There", StackIcons.UploadFile, listOf(GuideStep("Open the app"), GuideStep("Export", "Not with Google"))),
+            GuideBlock("Here", StackIcons.Download, listOf(GuideStep("Import"))),
+        )
+        assertEquals("How\n\nThere\n\n1. Open the app\n2. Export — Not with Google\n\nHere\n\n1. Import", shareText("How", blocks))
     }
 
     @Test

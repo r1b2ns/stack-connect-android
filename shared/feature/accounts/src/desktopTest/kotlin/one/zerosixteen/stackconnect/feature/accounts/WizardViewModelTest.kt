@@ -8,6 +8,9 @@ import androidx.compose.runtime.key
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.lifecycle.SavedStateHandle
+import io.github.r1b2ns.stackcore.AppleCodeMethod
+import io.github.r1b2ns.stackcore.AppleIdSignInInterface
+import io.github.r1b2ns.stackcore.AppleSignInStep
 import io.ktor.client.call.save
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.cancel
@@ -43,6 +46,7 @@ import one.zerosixteen.stackconnect.core.navigation.ConnectSource
 import one.zerosixteen.stackconnect.core.preferences.PreferenceKeys
 import one.zerosixteen.stackconnect.core.preferences.get
 import one.zerosixteen.stackconnect.core.providers.appstore.ApplePasswordStore
+import one.zerosixteen.stackconnect.core.providers.appstore.AppleSignInFactory
 import one.zerosixteen.stackconnect.core.providers.category
 import one.zerosixteen.stackconnect.core.resources.Res
 import one.zerosixteen.stackconnect.core.resources.UiText
@@ -196,6 +200,31 @@ internal class WizardViewModelTest {
         val account = fixture.accounts.all().single()
         assertEquals(AccountAuthMethod.APPLE_ID_SIGN_IN to "Lighthouse Labs", account.authMethod to account.name)
         assertEquals("any password", ApplePasswordStore(fixture.secrets).read("dana@example.com"))
+    }
+
+    @Test
+    fun whatAppleWantsToBeAcceptedEndsTheSignInWithItsReason() = accountsTest { fixture ->
+        fixture.flags[FeatureFlag.APPLE_ID_SIGN_IN] = true
+        fixture.appleSignIn = AppleSignInFactory { AttentionAfterTheCode(FakeAppleSignIn()) }
+        val wizard = fixture.wizard(ConnectAccountRoute.provider(ProviderType.APPLE, ConnectSource.NOW))
+        wizard.choose(WizardMethod.APPLE_ID)
+        val appleId = wizard.connector as AppleIdConnector
+        appleId.email.setTextAndPlaceCursorAtEnd("dana@example.com")
+        appleId.password.setTextAndPlaceCursorAtEnd("any password")
+        wizard.next()
+        advanceUntilIdle()
+        assertEquals(WizardStep.CODE, wizard.now.step)
+        appleId.code.setTextAndPlaceCursorAtEnd("123456")
+        wizard.next()
+        advanceUntilIdle()
+        // The way out, to the page of Apple, is on the step before.
+        assertEquals(WizardStep.CREDENTIALS, wizard.now.step)
+        assertTrue(appleId.state.value.needsAttention)
+        assertEquals(WizardField.APPLE_ATTENTION, wizard.now.problem?.field)
+    }
+
+    private class AttentionAfterTheCode(demo: FakeAppleSignIn) : AppleIdSignInInterface by demo {
+        override suspend fun submitCode(code: String, method: AppleCodeMethod): AppleSignInStep = AppleSignInStep.NeedsAcknowledgement
     }
 
     @Test

@@ -51,6 +51,11 @@ private class AndroidActions(private val context: Context) : SystemActions {
 
     override fun copy(text: String) = clipboard.setPrimaryClip(ClipData.newPlainText(null, text))
 
+    override fun share(text: String) {
+        val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
+        context.startActivity(Intent.createChooser(send, null))
+    }
+
     override suspend fun pasted(): String? = clipboard.primaryClip
         ?.takeIf { it.itemCount > 0 }
         ?.getItemAt(0)

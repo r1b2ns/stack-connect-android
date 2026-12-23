@@ -325,7 +325,11 @@ internal class AppleIdConnector(private val dependencies: AppleIdDependencies, p
             release()
             current.update { it.copy(needsAttention = true, code = null) }
             StepResult.Refused(
-                WizardProblem(UiText.of(Res.string.this_apple_id_needs_your_attention), AnalyticsErrorCategory.FORBIDDEN),
+                WizardProblem(
+                    UiText.of(Res.string.this_apple_id_needs_your_attention),
+                    AnalyticsErrorCategory.FORBIDDEN,
+                    WizardField.APPLE_ATTENTION,
+                ),
             )
         }
 

@@ -12,6 +12,9 @@ internal interface SystemActions {
     /** For what is no secret. */
     fun copy(text: String)
 
+    /** Offers a text to other apps. On a computer it goes to the clipboard. */
+    fun share(text: String)
+
     /** `null` when there is no text to paste. */
     suspend fun pasted(): String?
 }

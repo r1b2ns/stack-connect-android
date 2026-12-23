@@ -28,6 +28,9 @@ internal enum class WizardField(val analytics: String? = null) {
     APPLE_ID,
     APPLE_PASSWORD,
     CODE,
+
+    /** Not a field: a card over the form says it, with the way out. */
+    APPLE_ATTENTION,
     ITEMS,
     NAME,
     DEVELOPER_ID,

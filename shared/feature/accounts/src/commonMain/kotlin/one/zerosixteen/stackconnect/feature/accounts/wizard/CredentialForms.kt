@@ -79,6 +79,7 @@ import one.zerosixteen.stackconnect.core.resources.grant_access
 import one.zerosixteen.stackconnect.core.resources.how_it_works
 import one.zerosixteen.stackconnect.core.resources.how_stackconnect_handles_your
 import one.zerosixteen.stackconnect.core.resources.how_to_import
+import one.zerosixteen.stackconnect.core.resources.how_to_import_an_account_into
 import one.zerosixteen.stackconnect.core.resources.import_json_file
 import one.zerosixteen.stackconnect.core.resources.import_p8_file
 import one.zerosixteen.stackconnect.core.resources.in_settings_accounts_open_the_account
@@ -100,6 +101,7 @@ import one.zerosixteen.stackconnect.core.resources.private_key_id
 import one.zerosixteen.stackconnect.core.resources.private_key_p8
 import one.zerosixteen.stackconnect.core.resources.select_the_scexport_file_and_enter_the
 import one.zerosixteen.stackconnect.core.resources.service_account_key_json
+import one.zerosixteen.stackconnect.core.resources.share
 import one.zerosixteen.stackconnect.core.resources.share_the_generated_scexport_file
 import one.zerosixteen.stackconnect.core.resources.sign_in_with_the_google_account_you_use
 import one.zerosixteen.stackconnect.core.resources.sign_in_with_the_google_account_you_use_6df4
@@ -384,33 +386,51 @@ private fun ImportHelp(
     onDismiss: () -> Unit,
     onChoose: () -> Unit,
 ) = StackBottomSheet(onDismiss, title = stringResource(Res.string.how_to_import)) {
-    StackGuide(
-        listOf(
-            GuideBlock(
-                stringResource(Res.string.on_the_source_device),
-                StackIcons.UploadFile,
-                listOf(
-                    GuideStep(stringResource(Res.string.open_stackconnect_on_the_source_device)),
-                    GuideStep(
-                        stringResource(Res.string.in_settings_accounts_open_the_account),
-                        stringResource(Res.string.accounts_added_with_sign_in_with_google),
-                    ),
-                    GuideStep(stringResource(Res.string.share_the_generated_scexport_file)),
-                ),
-            ),
-            GuideBlock(
-                stringResource(Res.string.on_the_target_device),
-                StackIcons.Download,
-                listOf(
-                    GuideStep(stringResource(Res.string.android_open_on_target_device)),
-                    GuideStep(stringResource(Res.string.go_to_settings_accounts_and_tap_import)),
-                    GuideStep(
-                        stringResource(Res.string.select_the_scexport_file_and_enter_the),
-                        action = GuideAction(stringResource(Res.string.choose_file), isExternal = false, onChoose),
-                    ),
-                ),
-            ),
-        ),
-        Modifier.padding(horizontal = screenMargin()).padding(bottom = Spacing.l),
+    val system = rememberSystemActions()
+    val blocks = importHelp(onChoose)
+    val title = stringResource(Res.string.how_to_import_an_account_into)
+    StackGuide(blocks, Modifier.padding(horizontal = screenMargin()))
+    StackButton(
+        stringResource(Res.string.share),
+        { system.share(shareText(title, blocks)) },
+        Modifier.padding(horizontal = screenMargin(), vertical = Spacing.s),
+        ButtonEmphasis.OUTLINED,
+        icon = StackIcons.Share,
     )
 }
+
+/** The steps as a text, for the person at the other device. */
+internal fun shareText(title: String, blocks: List<GuideBlock>): String = (
+    listOf(title) + blocks.map { block ->
+        val steps = block.steps.mapIndexed { index, step -> "${index + 1}. " + listOfNotNull(step.text, step.detail).joinToString(" — ") }
+        block.title + "\n\n" + steps.joinToString("\n")
+    }
+).joinToString("\n\n")
+
+@Composable
+private fun importHelp(onChoose: () -> Unit): List<GuideBlock> = listOf(
+    GuideBlock(
+        stringResource(Res.string.on_the_source_device),
+        StackIcons.UploadFile,
+        listOf(
+            GuideStep(stringResource(Res.string.open_stackconnect_on_the_source_device)),
+            GuideStep(
+                stringResource(Res.string.in_settings_accounts_open_the_account),
+                stringResource(Res.string.accounts_added_with_sign_in_with_google),
+            ),
+            GuideStep(stringResource(Res.string.share_the_generated_scexport_file)),
+        ),
+    ),
+    GuideBlock(
+        stringResource(Res.string.on_the_target_device),
+        StackIcons.Download,
+        listOf(
+            GuideStep(stringResource(Res.string.android_open_on_target_device)),
+            GuideStep(stringResource(Res.string.go_to_settings_accounts_and_tap_import)),
+            GuideStep(
+                stringResource(Res.string.select_the_scexport_file_and_enter_the),
+                action = GuideAction(stringResource(Res.string.choose_file), isExternal = false, onChoose),
+            ),
+        ),
+    ),
+)

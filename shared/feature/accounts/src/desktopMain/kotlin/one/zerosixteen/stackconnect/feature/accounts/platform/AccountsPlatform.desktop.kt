@@ -25,6 +25,8 @@ private object DesktopActions : SystemActions {
 
     override fun copy(text: String) = Toolkit.getDefaultToolkit().systemClipboard.setContents(StringSelection(text), null)
 
+    override fun share(text: String) = copy(text)
+
     override suspend fun pasted(): String? = withContext(Dispatchers.IO) {
         val clipboard = Toolkit.getDefaultToolkit().systemClipboard
         if (clipboard.isDataFlavorAvailable(DataFlavor.stringFlavor)) clipboard.getData(DataFlavor.stringFlavor) as? String else null

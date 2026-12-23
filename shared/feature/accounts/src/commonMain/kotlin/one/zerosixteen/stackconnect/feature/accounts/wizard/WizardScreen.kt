@@ -264,7 +264,13 @@ private fun StepContent(state: WizardState, viewModel: WizardViewModel, padding:
             WizardStep.METHOD -> MethodStep(state, viewModel::choose, padding)
             WizardStep.CREDENTIALS -> StepForm(state, padding) { Credentials(state, viewModel) }
             WizardStep.CODE -> StepForm(state, padding) { CodeStep(state, viewModel) }
-            WizardStep.ITEMS -> ItemsStep(state, viewModel::toggle, viewModel::toggleAll, padding)
+            WizardStep.ITEMS -> ItemsStep(
+                state,
+                showsRenewal = (viewModel.connector as? AppleIdConnector)?.renewsOthers == true,
+                viewModel::toggle,
+                viewModel::toggleAll,
+                padding,
+            )
             WizardStep.REVIEW -> StepForm(state, padding) { ReviewStep(state, viewModel) }
             WizardStep.DONE -> state.done?.let { DoneStep(it, viewModel::finish, viewModel::addAnother, padding) }
         }
