@@ -48,6 +48,7 @@ import one.zerosixteen.stackconnect.core.resources.build_number
 import one.zerosixteen.stackconnect.core.resources.empty
 import one.zerosixteen.stackconnect.core.resources.expire_build
 import one.zerosixteen.stackconnect.core.resources.expired
+import one.zerosixteen.stackconnect.core.resources.expired_builds_cannot_be_installed_by
 import one.zerosixteen.stackconnect.core.resources.expires
 import one.zerosixteen.stackconnect.core.resources.expiring_a_build_immediately_prevents
 import one.zerosixteen.stackconnect.core.resources.external
@@ -87,7 +88,7 @@ internal fun BuildDetail(accountId: String, appId: String, buildId: String, onBa
     val snackbar = rememberStackSnackbarState()
     FeatureScreen(viewModel, snackbar) {
         BuildDetailScreen(state, snackbar, onBack, viewModel::refresh, { state.detail?.build?.let(viewModel::askToExpire) })
-        ExpiryDialog(viewModel)
+        ExpiryDialog(viewModel, stringResource(Res.string.expired_builds_cannot_be_installed_by))
     }
 }
 

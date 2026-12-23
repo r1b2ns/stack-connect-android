@@ -10,6 +10,9 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SkikoComposeUiTest
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onLast
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runSkikoComposeUiTest
 import androidx.compose.ui.test.waitUntilAtLeastOneExists
 import androidx.compose.ui.unit.Density
@@ -53,6 +56,7 @@ import one.zerosixteen.stackconnect.feature.appstoreteam.signing.previewCertific
 import one.zerosixteen.stackconnect.feature.appstoreteam.signing.previewProfileState
 import one.zerosixteen.stackconnect.feature.appstoreteam.signing.previewProfiles
 import one.zerosixteen.stackconnect.feature.appstoreteam.testflight.BetaGroup
+import one.zerosixteen.stackconnect.feature.appstoreteam.testflight.BuildDetail
 import one.zerosixteen.stackconnect.feature.appstoreteam.testflight.BuildsPanes
 import one.zerosixteen.stackconnect.feature.appstoreteam.testflight.TestFlightPanes
 import one.zerosixteen.stackconnect.feature.appstoreteam.testflight.TestInformationEditor
@@ -154,6 +158,15 @@ class ScreensTest {
             FeedbackDetail(FeedbackSource(STUDIO, TRAILHEAD, BetaFeedbackKind.SCREENSHOT), "screenshot-trailhead-0", navigator::back)
         }
         everywhere("feedback") { FeedbackPanes(FeedbackSource(STUDIO, TRAILHEAD, BetaFeedbackKind.SCREENSHOT), navigator) }
+    }
+
+    @Test
+    fun theDetailOfABuildSaysThatOnlyAppleCanRestoreIt() {
+        screen(Size(400f, 3000f), content = { BuildDetail(STUDIO, TRAILHEAD, "build-trailhead-ios-4210", navigator::back) }) {
+            waitFor("Expire build")
+            onAllNodesWithText("Expire build").onLast().performClick()
+            waitFor("only Apple support can restore")
+        }
     }
 
     @Test

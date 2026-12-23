@@ -98,16 +98,17 @@ internal fun StatusLabelLine(
     detail: String? = null,
 ) = StackStatusLine(label.text.asString(), label.tone, detail = detail)
 
+/** @param message what the question says instead of the short text of the lists */
 @Composable
-internal fun ExpiryDialog(viewModel: ExpiringViewModel) {
+internal fun ExpiryDialog(viewModel: ExpiringViewModel, message: String? = null) {
     val expiry by viewModel.expiry.collectAsStateWithLifecycle()
-    expiry.prompt?.let { ExpireDialog(it, viewModel::confirmExpiry, viewModel::closeExpiry) }
+    expiry.prompt?.let { ExpireDialog(it, viewModel::confirmExpiry, viewModel::closeExpiry, message) }
 }
 
 @Composable
-internal fun ExpireDialog(build: BuildModel, onConfirm: () -> Unit, onClose: () -> Unit) = StackConfirmDialog(
+internal fun ExpireDialog(build: BuildModel, onConfirm: () -> Unit, onClose: () -> Unit, message: String? = null) = StackConfirmDialog(
     title = stringResource(Res.string.expire_build),
-    message = stringResource(Res.string.expire_build_testers_will_no_longer_be, build.displayVersion),
+    message = message ?: stringResource(Res.string.expire_build_testers_will_no_longer_be, build.displayVersion),
     confirmText = stringResource(Res.string.expire),
     onConfirm = onConfirm,
     onDismiss = onClose,
