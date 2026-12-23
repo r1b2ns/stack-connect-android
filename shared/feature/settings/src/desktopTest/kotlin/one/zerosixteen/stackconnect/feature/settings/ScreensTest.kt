@@ -14,6 +14,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.v2.runSkikoComposeUiTest
 import androidx.compose.ui.unit.Density
+import kotlinx.coroutines.runBlocking
 import one.zerosixteen.stackconnect.core.backup.BackupImportSelection
 import one.zerosixteen.stackconnect.core.backup.ConflictChoice
 import one.zerosixteen.stackconnect.core.designsystem.theme.StackTheme
@@ -35,7 +36,10 @@ import one.zerosixteen.stackconnect.feature.settings.backup.BackupPasswordFields
 import one.zerosixteen.stackconnect.feature.settings.backup.BackupPreviewActions
 import one.zerosixteen.stackconnect.feature.settings.backup.BackupPreviewScreen
 import one.zerosixteen.stackconnect.feature.settings.backup.previewContents
+import one.zerosixteen.stackconnect.feature.settings.license.LibraryLicenses
+import one.zerosixteen.stackconnect.feature.settings.license.LicenseLinks
 import one.zerosixteen.stackconnect.feature.settings.license.LicenseScreen
+import one.zerosixteen.stackconnect.feature.settings.license.OpenSourceScreen
 import one.zerosixteen.stackconnect.feature.settings.platform.SystemPages
 import one.zerosixteen.stackconnect.feature.settings.root.SettingsActions
 import one.zerosixteen.stackconnect.feature.settings.root.SettingsPlace
@@ -156,6 +160,31 @@ class ScreensTest {
 
     @Test
     fun theLicense() = everywhere("MIT License") { LicenseScreen("MIT License", onBack = {}) }
+
+    @Test
+    fun aLibraryOpensItsLicense() {
+        val opened = mutableListOf<Pair<String, String>>()
+        val libraries = mapOf("MIT License" to listOf("tokio", "slab"), "ISC License" to listOf("untrusted"))
+        screen(phone, 1f, { OpenSourceScreen(libraries, onOpen = { name, license -> opened += name to license }, onBack = {}) }) {
+            onNodeWithText("slab").performClick()
+        }
+        assertEquals(listOf("slab" to "MIT License"), opened)
+    }
+
+    @Test
+    fun theLicenseOfALibrary() {
+        val page = runBlocking { LibraryLicenses.page("slab", "MIT License") }
+        everywhere("slab", "MIT License", "Copyright (c) 2019 Carl Lerche") {
+            LicenseScreen("slab", "MIT License", page.texts, page.links, onOpenLink = {}, onBack = {})
+        }
+        val links = mutableListOf<String>()
+        val terms = LicenseLinks(terms = "Terms" to "https://example.com/terms", source = "https://example.com/source")
+        screen(phone, 2f, { LicenseScreen("library", "Terms", emptyList(), terms, links::add, onBack = {}) }) {
+            onNodeWithText("Terms").performClick()
+            onNodeWithText("Source code").performClick()
+        }
+        assertEquals(listOf("https://example.com/terms", "https://example.com/source"), links)
+    }
 
     private companion object {
         const val TIMEOUT = 10_000L

@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
-"""Writes the list behind Settings > Open-source licenses.
+"""Writes the list behind Settings > Open-source licenses, and the license files of its libraries.
 
     ./gradlew -q :androidApp:dependencies --configuration releaseRuntimeClasspath > dependencies.txt
     tools/licenses/generate.py dependencies.txt ../stack-connect-core
 
 The licenses come from the POM files, in the Gradle cache or in the public Maven repositories, and from the metadata of
-Cargo. It stops at a library whose
-license it cannot tell, so that none is left out.
+Cargo. The texts come from the files that ship with each library, and from its official repository where it ships none
+(upstream.py). It stops at a library whose license or copyright notice it cannot find, so that none is left out. A
+library under the Apache License without any file gets the standard text and is printed as such.
 """
 import collections
 import glob
@@ -19,15 +20,20 @@ import urllib.error
 import urllib.request
 import xml.etree.ElementTree as ElementTree
 
+import texts
+import upstream
+
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 TARGET = (
     ROOT + "/shared/feature/settings/src/commonMain/kotlin/one/zerosixteen/stackconnect/feature/settings/license/generated/"
     "OpenSourceLibraries.kt"
 )
+TEXTS = ROOT + "/shared/feature/settings/src/commonMain/composeResources/files/licenses"
 CACHE = os.path.expanduser("~/.gradle/caches/modules-2/files-2.1")
 REPOSITORIES = ["https://dl.google.com/android/maven2", "https://repo.maven.apache.org/maven2"]
 OWN_GROUP = "io.github.r1b2ns.stackconnect"
 ANDROID_TARGET = "aarch64-linux-android"
+PLATFORMS = ["android", "jvm", "desktop"]
 
 # How the POM files and Cargo call the same license.
 NAMES = [
@@ -102,12 +108,12 @@ def gradle_libraries(path):
         if artifact.endswith("-bom") or artifact == "bom" or group == OWN_GROUP:
             continue
         if f"{group}:{artifact}" in CHOICES:
-            yield f"{group}:{artifact}", CHOICES[f"{group}:{artifact}"]
+            yield group, artifact, version, CHOICES[f"{group}:{artifact}"]
             continue
         names = {readable(name) for name in pom_licenses(group, artifact, version)}
         if not names or None in names:
             sys.exit(f"No known license: {group}:{artifact}:{version} {pom_licenses(group, artifact, version)}")
-        yield f"{group}:{artifact}", " and ".join(sorted(names))
+        yield group, artifact, version, " and ".join(sorted(names))
 
 
 def crate_license(expression):
@@ -135,20 +141,51 @@ def crates(folder):
             if is_linked and dependency["pkg"] not in seen:
                 seen.add(dependency["pkg"])
                 waiting.append(dependency["pkg"])
-    for identifier in seen:
+    for identifier in sorted(seen):
         package = packages[identifier]
         if package["source"] is not None:
-            yield package["name"], crate_license(package["license"] or "")
+            yield package
+
+
+def rust_version(folder):
+    with open(folder + "/rust-toolchain.toml", encoding="utf-8") as file:
+        return re.search(r'channel = "([^"]+)"', file.read()).group(1)
 
 
 def main():
     libraries = collections.defaultdict(set)
-    for name, license_name in [*gradle_libraries(sys.argv[1]), *crates(sys.argv[2])]:
+    found = texts.Texts()
+    gradle = list(gradle_libraries(sys.argv[1]))
+    names = {f"{group}:{artifact}" for group, artifact, _, _ in gradle}
+    for group, artifact, version, license_name in gradle:
+        name = f"{group}:{artifact}"
         libraries[license_name].add(name)
+        own = list(texts.library_files(CACHE, group, artifact, version))
+        # The code and its files are in the library for the platform.
+        if own or not names & {f"{name}-{platform}" for platform in PLATFORMS}:
+            found.collect(name, version, license_name, own, name in CHOICES)
+    for package in crates(sys.argv[2]):
+        name, expression = package["name"], package["license"] or ""
+        license_name = crate_license(expression)
+        libraries[license_name].add(name)
+        own = texts.crate_files(os.path.dirname(package["manifest_path"]))
+        has_choice = " OR " in expression or "/" in expression
+        found.collect(name, package["version"], license_name, own, has_choice)
+        # This license asks to say where the source is.
+        if license_name == "Mozilla Public License 2.0":
+            found.sources[name] = package["repository"]
+    for name, license_name, paths in upstream.EXTRA:
+        libraries[license_name].add(name)
+        urls = [upstream.address(path, rust_version(sys.argv[2])) for path in paths]
+        found.add(name, [texts.Text(texts.download(url), None) for url in urls])
+    found.add_from_google()
     for names in libraries.values():
         # The same library for one platform.
-        names -= {name for name in names if re.sub(r"-(android|jvm|desktop)$", "", name) in names - {name}}
-    libraries["Apache License 2.0"].add("Material Symbols")
+        for name in sorted(names):
+            base = re.sub(rf"-({'|'.join(PLATFORMS)})$", "", name)
+            if base != name and base in names:
+                found.merge(name, base)
+                names.remove(name)
     lines = [
         "package one.zerosixteen.stackconnect.feature.settings.license.generated",
         "",
@@ -165,7 +202,11 @@ def main():
     os.makedirs(os.path.dirname(TARGET), exist_ok=True)
     with open(TARGET, "w", encoding="utf-8") as file:
         file.write("\n".join(lines))
+    count, size = found.write(TEXTS)
     print({name: len(items) for name, items in libraries.items()})
+    print(f"{count} texts, {size} bytes")
+    print("No copyright line, neither upstream:", ", ".join(sorted(upstream.WITHOUT_COPYRIGHT & found.of.keys())))
+    print("Unresolved, with the standard text only:", ", ".join(found.standard) or "none")
 
 
 if __name__ == "__main__":

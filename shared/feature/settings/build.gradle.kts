@@ -3,6 +3,11 @@ plugins {
 }
 
 kotlin {
+    android {
+        // Compose resources travel as Android assets.
+        androidResources { enable = true }
+    }
+
     sourceSets {
         commonMain.dependencies {
             implementation(projects.shared.core.backup)
@@ -23,4 +28,10 @@ kotlin {
             implementation(projects.shared.core.providers)
         }
     }
+}
+
+compose.resources {
+    publicResClass = false
+    packageOfResClass = "one.zerosixteen.stackconnect.feature.settings.resources"
+    generateResClass = always
 }

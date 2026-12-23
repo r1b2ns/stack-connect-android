@@ -57,6 +57,7 @@ internal val openSourceLibraries: Map<String, List<String>> = mapOf(
         "androidx.core:core",
         "androidx.core:core-backported-fixes",
         "androidx.core:core-ktx",
+        "androidx.core:core-remoteviews",
         "androidx.core:core-splashscreen",
         "androidx.core:core-viewtree",
         "androidx.cursoradapter:cursoradapter",
@@ -75,6 +76,10 @@ internal val openSourceLibraries: Map<String, List<String>> = mapOf(
         "androidx.exifinterface:exifinterface",
         "androidx.fragment:fragment",
         "androidx.fragment:fragment-ktx",
+        "androidx.glance:glance",
+        "androidx.glance:glance-appwidget",
+        "androidx.glance:glance-appwidget-proto",
+        "androidx.glance:glance-material3",
         "androidx.graphics:graphics-path",
         "androidx.graphics:graphics-shapes",
         "androidx.interpolator:interpolator",
@@ -126,6 +131,7 @@ internal val openSourceLibraries: Map<String, List<String>> = mapOf(
         "androidx.window:window",
         "androidx.window:window-core",
         "androidx.work:work-runtime",
+        "androidx.work:work-runtime-ktx",
         "anyhow",
         "askama",
         "askama_derive",
@@ -325,6 +331,7 @@ internal val openSourceLibraries: Map<String, List<String>> = mapOf(
         "rand_chacha",
         "rand_core",
         "reqwest",
+        "Rust standard library",
         "rustc-hash",
         "rustix",
         "rustls",
@@ -469,14 +476,19 @@ internal val openSourceLibraries: Map<String, List<String>> = mapOf(
         "com.google.mlkit:vision-common",
         "com.google.mlkit:vision-interfaces",
     ),
+    "BSD 3-Clause License" to listOf(
+        "androidx.datastore:datastore-preferences-external-protobuf",
+        "androidx.glance:glance-appwidget-external-protobuf",
+        "subtle",
+    ),
     "ISC License" to listOf(
         "rustls-webpki",
         "simple_asn1",
         "untrusted",
     ),
-    "BSD 3-Clause License" to listOf(
-        "androidx.datastore:datastore-preferences-external-protobuf",
-        "subtle",
+    "Play Core Software Development Kit Terms of Service" to listOf(
+        "com.google.android.play:core-common",
+        "com.google.android.play:review",
     ),
     "Apache License 2.0 and BSD 3-Clause License" to listOf(
         "androidx.camera:camera-core",
@@ -492,9 +504,6 @@ internal val openSourceLibraries: Map<String, List<String>> = mapOf(
     ),
     "CDLA Permissive 2.0" to listOf(
         "webpki-roots",
-    ),
-    "Play Core Software Development Kit Terms of Service" to listOf(
-        "com.google.android.play:core-common",
     ),
     "Play Integrity API Terms of Service" to listOf(
         "com.google.android.play:integrity",

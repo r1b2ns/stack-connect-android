@@ -17,9 +17,13 @@ import one.zerosixteen.stackconnect.core.resources.android_open_source_licenses
 import one.zerosixteen.stackconnect.core.resources.android_open_source_message
 import org.jetbrains.compose.resources.stringResource
 
-/** What the app is built with. A name opens the text of its license. */
+/** What the app is built with. A name opens its license and its copyright notice. */
 @Composable
-internal fun OpenSourceScreen(libraries: Map<String, List<String>>, onOpen: (license: String) -> Unit, onBack: () -> Unit) = StackScaffold(
+internal fun OpenSourceScreen(
+    libraries: Map<String, List<String>>,
+    onOpen: (name: String, license: String) -> Unit,
+    onBack: () -> Unit,
+) = StackScaffold(
     topBar = { StackTopAppBar(stringResource(Res.string.android_open_source_licenses), onBack = onBack, scrollBehavior = it) },
 ) { padding ->
     LazyColumn(Modifier.fillMaxSize(), contentPadding = padding) {
@@ -27,25 +31,16 @@ internal fun OpenSourceScreen(libraries: Map<String, List<String>>, onOpen: (lic
         libraries.forEach { (license, names) ->
             item("h-$license") { StackSectionHeader(license) }
             stackGroup(names, key = { "$license-$it" }) { name, position ->
-                StackListRow(name, onClick = { onOpen(license) }, position = position)
+                StackListRow(name, onClick = { onOpen(name, license) }, position = position)
             }
         }
     }
 }
 
-/** The pages with the texts. A library under two licenses opens the first. */
-internal fun licenseUrl(name: String): String? = licenseUrls[name.substringBefore(" and ")]
+/** Terms that are only a web page. Every other license has its text in the app. */
+internal fun termsUrl(license: String): String? = termsUrls[license]
 
-private val licenseUrls = mapOf(
-    "Apache License 2.0" to "https://www.apache.org/licenses/LICENSE-2.0",
-    "MIT License" to "https://opensource.org/license/mit",
-    "Mozilla Public License 2.0" to "https://www.mozilla.org/MPL/2.0/",
-    "BSD 3-Clause License" to "https://opensource.org/license/bsd-3-clause",
-    "BSD 2-Clause License" to "https://opensource.org/license/bsd-2-clause",
-    "ISC License" to "https://opensource.org/license/isc-license-txt",
-    "Unicode License 3.0" to "https://www.unicode.org/license.txt",
-    "zlib License" to "https://opensource.org/license/zlib",
-    "CDLA Permissive 2.0" to "https://cdla.dev/permissive-2-0/",
+private val termsUrls = mapOf(
     "Android Software Development Kit License" to "https://developer.android.com/studio/terms.html",
     "ML Kit Terms of Service" to "https://developers.google.com/ml-kit/terms",
     "Play Integrity API Terms of Service" to "https://developer.android.com/google/play/integrity/overview#tos",
@@ -56,5 +51,5 @@ private val licenseUrls = mapOf(
 @Composable
 private fun OpenSourcePreview() = PreviewTheme {
     val libraries = mapOf("MIT License" to listOf("example-parser", "example-http"), "ISC License" to listOf("example-crypto"))
-    OpenSourceScreen(libraries, onOpen = {}, onBack = {})
+    OpenSourceScreen(libraries, onOpen = { _, _ -> }, onBack = {})
 }
