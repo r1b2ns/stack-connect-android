@@ -13,6 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.tooling.preview.Preview
 import one.zerosixteen.stackconnect.core.designsystem.component.ButtonEmphasis
 import one.zerosixteen.stackconnect.core.designsystem.component.StackBackHandler
@@ -45,6 +46,7 @@ import one.zerosixteen.stackconnect.core.model.CodeVersionBump
 import one.zerosixteen.stackconnect.core.model.CodeVersionSuggestion
 import one.zerosixteen.stackconnect.core.model.CodeVersionSuggestions
 import one.zerosixteen.stackconnect.core.resources.Res
+import one.zerosixteen.stackconnect.core.resources.android_step_of
 import one.zerosixteen.stackconnect.core.resources.code_new_release_azure_button
 import one.zerosixteen.stackconnect.core.resources.code_new_release_azure_footer
 import one.zerosixteen.stackconnect.core.resources.code_new_release_azure_message
@@ -61,10 +63,8 @@ import one.zerosixteen.stackconnect.core.resources.code_new_release_publish
 import one.zerosixteen.stackconnect.core.resources.code_new_release_read_only_github
 import one.zerosixteen.stackconnect.core.resources.code_new_release_read_only_gitlab
 import one.zerosixteen.stackconnect.core.resources.code_new_release_save_draft
-import one.zerosixteen.stackconnect.core.resources.code_new_release_step_label
 import one.zerosixteen.stackconnect.core.resources.code_new_release_step_notes
 import one.zerosixteen.stackconnect.core.resources.code_new_release_step_options
-import one.zerosixteen.stackconnect.core.resources.code_new_release_step_progress
 import one.zerosixteen.stackconnect.core.resources.code_new_release_step_review
 import one.zerosixteen.stackconnect.core.resources.code_new_release_step_tag
 import one.zerosixteen.stackconnect.core.resources.code_new_release_title
@@ -182,9 +182,11 @@ private fun Progress(step: ReleaseStep) = Column(
     verticalArrangement = Arrangement.spacedBy(Spacing.xs),
 ) {
     val number = step.ordinal + 1
-    StackStepProgress(number, ReleaseStep.entries.size, stringResource(Res.string.code_new_release_step_progress, number.toString()))
+    val label = stringResource(Res.string.android_step_of, number, ReleaseStep.entries.size, stringResource(step.title))
+    StackStepProgress(number, ReleaseStep.entries.size, label)
     Text(
-        stringResource(Res.string.code_new_release_step_label, number.toString(), stringResource(step.title)),
+        label,
+        Modifier.clearAndSetSemantics { },
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         style = MaterialTheme.typography.labelMedium,
     )

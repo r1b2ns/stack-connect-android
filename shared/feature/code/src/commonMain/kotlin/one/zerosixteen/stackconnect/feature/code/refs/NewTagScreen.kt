@@ -16,10 +16,10 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import kotlinx.coroutines.flow.first
 import one.zerosixteen.stackconnect.core.catalog.tone
 import one.zerosixteen.stackconnect.core.designsystem.component.ButtonEmphasis
-import one.zerosixteen.stackconnect.core.designsystem.component.ButtonSize
 import one.zerosixteen.stackconnect.core.designsystem.component.RowPosition
 import one.zerosixteen.stackconnect.core.designsystem.component.StackButton
 import one.zerosixteen.stackconnect.core.designsystem.component.StackDoneState
+import one.zerosixteen.stackconnect.core.designsystem.component.StackFilterChip
 import one.zerosixteen.stackconnect.core.designsystem.component.StackFormColumn
 import one.zerosixteen.stackconnect.core.designsystem.component.StackFormDialog
 import one.zerosixteen.stackconnect.core.designsystem.component.StackInlineError
@@ -183,11 +183,10 @@ internal fun TagNameField(
     )
     FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
         suggestions.suggestions.forEach { suggestion ->
-            StackButton(
+            StackFilterChip(
                 stringResource(suggestion.bump.title, suggestion.name),
+                name.text.toString() == suggestion.name,
                 { onSuggest(suggestion) },
-                emphasis = if (name.text.toString() == suggestion.name) ButtonEmphasis.TONAL else ButtonEmphasis.OUTLINED,
-                size = ButtonSize.EXTRA_SMALL,
                 enabled = isEnabled,
             )
         }
