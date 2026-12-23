@@ -33,8 +33,11 @@ import one.zerosixteen.stackconnect.core.secrets.SecretAuthenticatorRepository
 import one.zerosixteen.stackconnect.core.secrets.SecretStore
 import one.zerosixteen.stackconnect.core.secrets.createAndroidSecretStore
 import one.zerosixteen.stackconnect.core.sync.deletion.InterruptedDeletion
+import one.zerosixteen.stackconnect.feature.accounts.platform.SharedExports
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.module.Module
+import org.koin.core.qualifier.named
+import org.koin.dsl.bind
 import org.koin.dsl.binds
 import org.koin.dsl.module
 
@@ -91,6 +94,8 @@ val appModule: Module = module {
         AnalyticsService(get(), get(), get(ApplicationScope), get(), get<AppForeground>().isActive)
     } binds arrayOf(AnalyticsTracker::class, UserPropertySetter::class, CrashReporter::class)
 
+    // Files another app was given. Android does not say when it has read them.
+    single(named("oldExports")) { StartupTask { get<SharedExports>().deleteOld() } } bind StartupTask::class
     single {
         // Created with the app, not with the first event: until it has read the user's choice, Firebase collects nothing.
         get<AnalyticsService>()
