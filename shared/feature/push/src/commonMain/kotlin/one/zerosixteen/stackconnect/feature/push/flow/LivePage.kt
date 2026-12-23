@@ -35,7 +35,6 @@ import one.zerosixteen.stackconnect.core.resources.Res
 import one.zerosixteen.stackconnect.core.resources.android_push_example_alert
 import one.zerosixteen.stackconnect.core.resources.android_push_example_live_review
 import one.zerosixteen.stackconnect.core.resources.android_push_example_live_run
-import one.zerosixteen.stackconnect.core.resources.push_onb_eyebrow
 import one.zerosixteen.stackconnect.core.resources.push_onb_live_ci_all_passed
 import one.zerosixteen.stackconnect.core.resources.push_onb_live_ci_running
 import one.zerosixteen.stackconnect.core.resources.push_onb_live_ci_started
@@ -64,7 +63,7 @@ internal fun LivePage(audience: FlowAudience) = FlowPage {
     val intro = audience.intro
     StackStepHeader(
         stringResource(intro.title),
-        eyebrow = stringResource(Res.string.push_onb_eyebrow, 1),
+        eyebrow = stepLabel(FlowStep.LIVE),
         message = stringResource(intro.body),
     )
     Drawing(intro)

@@ -47,7 +47,6 @@ import one.zerosixteen.stackconnect.core.resources.push_isnt_configured_in_this_
 import one.zerosixteen.stackconnect.core.resources.push_onb_alerts_foot
 import one.zerosixteen.stackconnect.core.resources.push_onb_alerts_message
 import one.zerosixteen.stackconnect.core.resources.push_onb_alerts_title
-import one.zerosixteen.stackconnect.core.resources.push_onb_eyebrow
 import one.zerosixteen.stackconnect.core.resources.push_onb_now
 import one.zerosixteen.stackconnect.core.resources.push_onb_owned_eyebrow
 import one.zerosixteen.stackconnect.core.resources.push_onb_owned_plan
@@ -69,9 +68,15 @@ import one.zerosixteen.stackconnect.core.resources.push_onb_privacy_message
 import one.zerosixteen.stackconnect.core.resources.push_onb_privacy_remove
 import one.zerosixteen.stackconnect.core.resources.push_onb_privacy_remove_body
 import one.zerosixteen.stackconnect.core.resources.push_onb_privacy_title
+import one.zerosixteen.stackconnect.core.resources.push_onb_progress
 import one.zerosixteen.stackconnect.core.resources.reject
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
+
+/** "StackConnect Push, step 1 of 4": the text of the page and what TalkBack says of the bar above it. */
+@Composable
+internal fun stepLabel(step: FlowStep): String =
+    stringResource(Res.string.push_onb_progress, step.progress ?: FlowStep.PROGRESS_STEPS, FlowStep.PROGRESS_STEPS)
 
 /** A page scrolls when the text is large. */
 @Composable
@@ -85,7 +90,7 @@ internal fun FlowPage(modifier: Modifier = Modifier, content: @Composable Column
 internal fun AlertsPage(audience: FlowAudience) = FlowPage {
     StackStepHeader(
         stringResource(Res.string.push_onb_alerts_title),
-        eyebrow = stringResource(Res.string.push_onb_eyebrow, 2),
+        eyebrow = stepLabel(FlowStep.ALERTS),
         message = stringResource(Res.string.push_onb_alerts_message),
     )
     audience.examples.forEach { ExampleNotification(it) }
@@ -115,7 +120,7 @@ internal fun Footnote(text: StringResource) =
 internal fun PrivacyPage() = FlowPage {
     StackStepHeader(
         stringResource(Res.string.push_onb_privacy_title),
-        eyebrow = stringResource(Res.string.push_onb_eyebrow, 3),
+        eyebrow = stepLabel(FlowStep.PRIVACY),
         message = stringResource(Res.string.push_onb_privacy_message),
     )
     val facts = listOf(

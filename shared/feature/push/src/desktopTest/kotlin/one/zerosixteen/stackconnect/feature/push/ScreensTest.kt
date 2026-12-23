@@ -151,7 +151,9 @@ class ScreensTest {
     @Test
     fun withoutASubscriptionThePagesOpenInThePlaceOfTheScreen() =
         screen(plan = FakePushPlan.NONE, content = { GatedProvider(PushTarget("github"), navigator) }) {
-            see("StackConnect Push · 1 of 3")
+            see("StackConnect Push, step 1 of 4")
+            // The bar above it says the same.
+            onNodeWithContentDescription("StackConnect Push, step 1 of 4").assertExists()
             onNodeWithText("Continue").performClick()
             see("Know the moment it happens")
             onNodeWithText("Continue").performClick()
@@ -179,7 +181,7 @@ class ScreensTest {
                 PushSubscription(navigator)
             },
         ) {
-            see("StackConnect Push · 1 of 3")
+            see("StackConnect Push, step 1 of 4")
             onNodeWithText("Continue").performClick()
             see("Know the moment it happens")
             val sources = opened
@@ -224,7 +226,7 @@ class ScreensTest {
     fun theOfferOfASupportSheetIsTheSamePages() {
         var result: OnboardingPushResult? = null
         screen(plan = FakePushPlan.NONE, content = { it.koin.get<PushSubscriptionPages>().Content(navigator) { end -> result = end } }) {
-            see("1 of 3")
+            see("step 1 of 4")
             onNodeWithContentDescription("Close").performClick()
             waitUntil(timeoutMillis = WAIT) { result != null }
         }
@@ -313,7 +315,7 @@ class ScreensTest {
 
     @Test
     fun thePagesFitTheLargestText() = screen(fontScale = 2f, plan = FakePushPlan.NONE, content = { PushSubscription(navigator) }) {
-        see("1 of 3")
+        see("step 1 of 4")
         waitUntilAtLeastOneExists(hasContentDescription("Example", substring = true), WAIT)
         onNodeWithText("Continue").performClick()
         see("Know the moment it happens")

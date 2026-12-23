@@ -43,7 +43,6 @@ import one.zerosixteen.stackconnect.core.resources.close
 import one.zerosixteen.stackconnect.core.resources.continue_text
 import one.zerosixteen.stackconnect.core.resources.done
 import one.zerosixteen.stackconnect.core.resources.push_onb_permission_allow
-import one.zerosixteen.stackconnect.core.resources.push_onb_progress
 import one.zerosixteen.stackconnect.core.resources.push_onb_see_plans
 import org.jetbrains.compose.resources.stringResource
 
@@ -132,8 +131,7 @@ private fun FlowBar(state: FlowState, actions: FlowActions) = Row(
     if (progress == null) {
         Spacer(Modifier.weight(1f))
     } else {
-        val total = FlowStep.PROGRESS_STEPS
-        StackStepProgress(progress, total, stringResource(Res.string.push_onb_progress, progress, total), Modifier.weight(1f))
+        StackStepProgress(progress, FlowStep.PROGRESS_STEPS, stepLabel(state.step), Modifier.weight(1f))
     }
     if (state.canClose) {
         StackIconButton(StackIcons.Close, stringResource(Res.string.close), actions.onClose, enabled = !state.isAsking)
