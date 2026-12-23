@@ -17,7 +17,9 @@ import one.zerosixteen.stackconnect.core.sync.deletion.AccountDeleter
 import one.zerosixteen.stackconnect.core.sync.deletion.AccountDeletionDependencies
 import one.zerosixteen.stackconnect.core.sync.deletion.FactoryReset
 import one.zerosixteen.stackconnect.core.sync.deletion.GoogleSignOut
+import one.zerosixteen.stackconnect.core.sync.deletion.LocalFilesReset
 import one.zerosixteen.stackconnect.core.sync.deletion.LocalGoogleSignOut
+import one.zerosixteen.stackconnect.core.sync.deletion.ResetStep
 import one.zerosixteen.stackconnect.core.sync.play.ConnectedPlaySources
 import one.zerosixteen.stackconnect.core.sync.play.PlayAccountSync
 import one.zerosixteen.stackconnect.core.sync.play.PlayAppList
@@ -30,8 +32,8 @@ import org.koin.dsl.bind
 import org.koin.dsl.module
 
 /**
- * The sync and the repositories. A feature takes part with a `single<PostSyncStep>` of its own, a service with a
- * `single<AccountSync>`, and the notifications replace [NoSyncNotifications].
+ * The sync, the repositories and the deletion. Features take part by binding a [PostSyncStep], an [AccountSync], an
+ * `AccountHooks` or a `ResetStep`, and the notifications replace [NoSyncNotifications]. The app gives a `ProjectPhotoStore`.
  */
 val syncModule: Module = module {
     single { AppAnnotations(get<StackDatabase>().recordAnnotationDao(), get()) }
@@ -66,6 +68,7 @@ val syncModule: Module = module {
         AccountDeleter(dependencies)
     }
     single { FactoryReset(get(), get(), get(), get(), getAll()) }
+    single { LocalFilesReset(get(), get()) } bind ResetStep::class
 
     single<SyncNotifications> { NoSyncNotifications }
     single<ExpiredSessions> { ExpiredAppleSessions(get(), get()) }

@@ -42,11 +42,8 @@ class SyncWorker(
 /** Creates the workers of this module. Set it in the app's `Configuration.Provider`. */
 class SyncWorkerFactory(private val service: () -> SyncService, private val isAppVisible: () -> Boolean) : WorkerFactory() {
     override fun createWorker(appContext: Context, workerClassName: String, workerParameters: WorkerParameters): ListenableWorker? =
-        if (workerClassName ==
-            SyncWorker::class.java.name
-        ) {
-            SyncWorker(appContext, workerParameters, service()::sync, isAppVisible)
-        } else {
-            null
+        when (workerClassName) {
+            SyncWorker::class.java.name -> SyncWorker(appContext, workerParameters, { service().sync(it) }, isAppVisible)
+            else -> null
         }
 }
