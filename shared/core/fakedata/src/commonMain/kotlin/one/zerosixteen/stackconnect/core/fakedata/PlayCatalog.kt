@@ -51,10 +51,12 @@ data class FakePlayApp(
     val tracks: GooglePlayTracksCache,
     val summaries: GooglePlayReleaseSummariesCache,
     val reviews: List<CustomerReviewModel>,
+    /** Every version code uploaded, on a track or not, newest first. */
+    val bundles: List<String>,
 )
 
 /** One Google Play developer account. */
-internal class PlayCatalog(private val accountId: String, private val clock: FakeClock) {
+internal class PlayCatalog(private val accountId: String, val clock: FakeClock) {
     val apps: List<FakePlayApp> = listOf(playTrailhead, playLedger, playMosaic, playHarbor).map(::app)
 
     private fun app(seed: PlayAppSeed) = FakePlayApp(
@@ -85,6 +87,9 @@ internal class PlayCatalog(private val accountId: String, private val clock: Fak
             tracksDiscoveredAt = clock.daysAgo(1.0),
         ),
         reviews = seed.reviews.mapIndexed { index, review -> review(seed, index, review) },
+        bundles = (seed.tracks.flatMap { track -> track.releases.flatMap { it.versionCodes } } + seed.unreleasedBundles)
+            .distinct()
+            .sortedByDescending { it.toLong() },
     )
 
     private fun summaries(app: PlayAppSeed, track: GooglePlayTrackModel) = track.releases.map { release ->
