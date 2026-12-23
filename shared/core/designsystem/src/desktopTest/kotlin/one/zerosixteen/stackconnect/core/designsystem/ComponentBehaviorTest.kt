@@ -1,6 +1,7 @@
 package one.zerosixteen.stackconnect.core.designsystem
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.input.rememberTextFieldState
@@ -40,11 +41,13 @@ import one.zerosixteen.stackconnect.core.designsystem.analytics.TrackedScreen
 import one.zerosixteen.stackconnect.core.designsystem.chart.ChartSeries
 import one.zerosixteen.stackconnect.core.designsystem.chart.StackLineChart
 import one.zerosixteen.stackconnect.core.designsystem.component.BottomBarSlot
+import one.zerosixteen.stackconnect.core.designsystem.component.RowAction
 import one.zerosixteen.stackconnect.core.designsystem.component.StackButton
 import one.zerosixteen.stackconnect.core.designsystem.component.StackCodeField
 import one.zerosixteen.stackconnect.core.designsystem.component.StackFab
 import one.zerosixteen.stackconnect.core.designsystem.component.StackIconButton
 import one.zerosixteen.stackconnect.core.designsystem.component.StackNameDialog
+import one.zerosixteen.stackconnect.core.designsystem.component.StackRow
 import one.zerosixteen.stackconnect.core.designsystem.component.StackSegmentedChoice
 import one.zerosixteen.stackconnect.core.designsystem.component.rememberGuardedClose
 import one.zerosixteen.stackconnect.core.designsystem.icon.generated.StackIcons
@@ -72,6 +75,32 @@ class ComponentBehaviorTest {
     fun aSmallButtonHasALargeTarget() = stackUiTest {
         setContent { StackTheme { StackIconButton(StackIcons.Close, "Close", {}) } }
         onNodeWithContentDescription("Close").assertHeightIsAtLeast(40.dp)
+    }
+
+    @Test
+    fun aRowThatLosesALineGetsLowerAgain() = stackUiTest {
+        var hasState by mutableStateOf(true)
+        setContent {
+            StackTheme {
+                StackRow(
+                    Modifier.testTag("row"),
+                    action = RowAction.Click {},
+                    supporting = {
+                        Column {
+                            Text("main")
+                            if (hasState) Text("Running")
+                        }
+                    },
+                ) { Text("trailhead-ios") }
+            }
+        }
+        onNodeWithTag("row").assertHeightIsEqualTo(88.dp)
+        hasState = false
+        waitForIdle()
+        onNodeWithTag("row").assertHeightIsEqualTo(72.dp)
+        hasState = true
+        waitForIdle()
+        onNodeWithTag("row").assertHeightIsEqualTo(88.dp)
     }
 
     @Test

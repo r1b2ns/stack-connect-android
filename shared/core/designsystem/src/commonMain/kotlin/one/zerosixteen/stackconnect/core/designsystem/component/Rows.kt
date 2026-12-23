@@ -33,6 +33,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.takeOrElse
+import androidx.compose.ui.layout.AlignmentLine
+import androidx.compose.ui.layout.FirstBaseline
+import androidx.compose.ui.layout.LastBaseline
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -134,9 +138,10 @@ fun StackRow(
             parts.forEach { it() }
         }
     }
-    val below = named(name, if (isBadgeBelow) listOf(supporting, badge) else listOf(supporting)) { parts ->
+    val supportingParts = if (isBadgeBelow) listOf(supporting, badge) else listOf(supporting)
+    val below = named(name, supportingParts) { parts ->
         Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) { parts.forEach { it() } }
-    }
+    }?.let { lines -> (@Composable { FreshBaselines(lines) }) }
     val shapes = if (position == null) ListItemDefaults.shapes() else ListItemDefaults.segmentedShapes(position.index, position.count)
     val placed = if (position == null) {
         modifier
@@ -228,6 +233,23 @@ fun StackRow(
             content = title,
         )
     }
+}
+
+/**
+ * Compose keeps the last baseline of a column whose last line went away. A row would take it for a line that is still
+ * there and stay as high as with three lines.
+ */
+@Composable
+private fun FreshBaselines(content: @Composable () -> Unit) = Layout(content) { measurables, constraints ->
+    val placeables = measurables.map { it.measure(constraints) }
+    val height = placeables.maxOfOrNull { it.height } ?: 0
+    val first = placeables.firstOrNull()?.get(FirstBaseline) ?: AlignmentLine.Unspecified
+    val last = placeables.firstOrNull()?.get(LastBaseline) ?: AlignmentLine.Unspecified
+    layout(
+        placeables.maxOfOrNull { it.width } ?: 0,
+        height,
+        if (last > height) mapOf(LastBaseline to first) else emptyMap(),
+    ) { placeables.forEach { it.placeRelative(0, 0) } }
 }
 
 /** The parts of a slot that are there, `null` when none is. */
