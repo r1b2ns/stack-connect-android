@@ -28,6 +28,8 @@ import one.zerosixteen.stackconnect.core.providers.codehosts.CodeHostRules
 import one.zerosixteen.stackconnect.core.providers.codehosts.StoredCodeHostConnections
 import one.zerosixteen.stackconnect.core.providers.codehosts.core.CoreCodeHostRules
 import one.zerosixteen.stackconnect.core.providers.google.GoogleAccessTokens
+import one.zerosixteen.stackconnect.core.providers.google.GoogleAccountSignIn
+import one.zerosixteen.stackconnect.core.providers.google.GoogleSignInNotConfigured
 import one.zerosixteen.stackconnect.core.providers.google.NoGoogleSignIn
 import one.zerosixteen.stackconnect.core.providers.reviews.CustomerReviewsProvider
 import one.zerosixteen.stackconnect.core.resources.resolve
@@ -62,10 +64,11 @@ val providersModule: Module = module {
     single { AppleSessionStatus(get()) }
     single { ApplePasswordStore(get()) }
     single { AppleSessionReferences(get(), get(), get(), get()) }
-    single<AppleSignInFactory> { CoreAppleSignInFactory(coreAudit()) }
+    single { CoreAppleSignInFactory(coreAudit()) } bind AppleSignInFactory::class
     single { AppleSessionRenewal(get(), get(), get(), get()) }
     single { AppleAutoSignIn(get(), get(), get(), get(), get(), get(), get(ApplicationScope)) }
     single<GoogleAccessTokens> { NoGoogleSignIn }
+    single<GoogleAccountSignIn> { GoogleSignInNotConfigured }
 
     single { CoreConnectionDependencies(get(), get(), get(), get(), get(), get<AppDispatchers>().io) }
     single<ConnectionFactory> { CoreConnectionFactory(get()) }
