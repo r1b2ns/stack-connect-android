@@ -64,6 +64,8 @@ internal class CodeHostState(val host: CodeHostKind, val user: CodeHostUser, val
 
     fun repository(record: CodeHostRepository): CodeRepositoryState =
         repositories.firstOrNull { it.record.externalId == record.externalId }
+            // Who knows only the path, as the webhooks, leaves the id out.
+            ?: repositories.firstOrNull { record.externalId.isEmpty() && it.record.fullPath == record.fullPath }
             ?: visited[record.externalId]
             ?: community.firstOrNull { it.repository.externalId == record.externalId }?.let(visit)?.also { visited[record.externalId] = it }
             ?: throw CodeHostException.NotFound()

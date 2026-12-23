@@ -10,6 +10,7 @@ kotlin {
             api(projects.shared.core.model)
             api(projects.shared.core.network)
             api(projects.shared.core.providers)
+            api(projects.shared.core.push)
             api(projects.shared.core.secrets)
             implementation(projects.shared.core.catalog)
         }
