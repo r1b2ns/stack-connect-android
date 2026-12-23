@@ -131,6 +131,10 @@ class StackSnackbarState internal constructor(internal val host: SnackbarHostSta
 @Composable
 fun rememberStackSnackbarState(): StackSnackbarState = remember { StackSnackbarState(SnackbarHostState()) }
 
+/** For a bottom sheet: the snackbars of the screen are behind it. */
+@Composable
+fun StackSnackbarHost(state: StackSnackbarState, modifier: Modifier = Modifier) = SnackbarHost(state.host, modifier)
+
 /** The one creation action of a screen. Not for a screen whose main action is in a bar. */
 @Composable
 fun StackFab(text: String, icon: DrawableResource, onClick: () -> Unit, modifier: Modifier = Modifier, isExtended: Boolean = true) {
