@@ -1,12 +1,12 @@
 package one.zerosixteen.stackconnect.feature.appstoreteam.signing
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.flow.first
@@ -150,9 +150,10 @@ private fun CertificateItem(certificate: CertificateModel, now: Instant, action:
     position = position,
     leading = { StackIcon(StackIcons.ShieldLock, contentDescription = null) },
     supporting = {
-        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s), verticalAlignment = Alignment.CenterVertically) {
-            certificate.platform?.let { StackTag(Platforms.signingName(it).asString()) }
-            Expiry(certificate.expirationDate, certificate.isExpired(now))
+        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
+            // On one baseline: `ListItem` takes two for two lines, and gives the row the height of three.
+            certificate.platform?.let { StackTag(Platforms.signingName(it).asString(), Modifier.alignByBaseline()) }
+            Box(Modifier.alignByBaseline()) { Expiry(certificate.expirationDate, certificate.isExpired(now)) }
         }
     },
 ) { Text(certificate.displayName) }
