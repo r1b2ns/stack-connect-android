@@ -132,7 +132,8 @@ SQLite and the core load on the desktop JVM only, so tests that need them go to 
 ## Not there yet
 
 - Code hosts: only GitHub connects (core 1.8.0). GitLab and Azure DevOps need a newer core and no change in the features. Core
-  1.8.0 has no model for their repository settings, so in the demo these fail with an error.
+  1.8.0 has no types for their repository settings either: the demo answers with those of `core/model` through
+  `OwnRepositorySettings`, which goes away with the core that has the three hosts.
 - CI runs are not reported to the push service, and no `CodeRepositoryHooks` is bound: both belong to push.
 - "Sign in with Google": `NoGoogleSignIn` stands in for it, so only service accounts connect.
 - Push, notifications, widgets and deliveries: only the extension points above. Push settings of an imported backup
