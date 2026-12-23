@@ -102,7 +102,8 @@ private fun Codes(navigator: Navigator, onOpen: (String) -> Unit, selectedId: St
             state,
             { live.value },
             CodesActions(
-                onOpen = onOpen,
+                // Between two steps of the flow no window covers the list for a moment.
+                onOpen = { if (adding.state.value.current == null) onOpen(it) },
                 onCopy = viewModel::copy,
                 onRename = viewModel::rename,
                 onDelete = viewModel::delete,

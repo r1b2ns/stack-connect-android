@@ -403,20 +403,27 @@ private fun CodeListRow(
             onLongClick = { isMenuOpen = true },
             onLongClickLabel = stringResource(Res.string.android_more_options),
         ) { Text(row.name) }
-        StackMenu(
-            isMenuOpen,
-            onDismiss = { isMenuOpen = false },
-            listOf(
+        // Under the text of the row, not at the edge of the window.
+        Box(Modifier.align(Alignment.BottomStart).padding(start = screenMargin() + Spacing.l)) {
+            StackMenu(
+                isMenuOpen,
+                onDismiss = { isMenuOpen = false },
                 listOf(
-                    StackAction(stringResource(Res.string.copy_code), StackIcons.ContentCopy) { actions.onCopy(row.id) },
-                    StackAction(stringResource(Res.string.details), StackIcons.Info) { actions.onOpen(row.id) },
-                    StackAction(stringResource(Res.string.rename), StackIcons.Edit) { options.onRename(row.id) },
+                    listOf(
+                        StackAction(stringResource(Res.string.copy_code), StackIcons.ContentCopy) { actions.onCopy(row.id) },
+                        StackAction(stringResource(Res.string.details), StackIcons.Info) { actions.onOpen(row.id) },
+                        StackAction(stringResource(Res.string.rename), StackIcons.Edit) { options.onRename(row.id) },
+                    ),
+                    listOf(
+                        StackAction(
+                            stringResource(Res.string.delete),
+                            StackIcons.Delete,
+                            isDestructive = true,
+                        ) { options.onDelete(row.id) },
+                    ),
                 ),
-                listOf(
-                    StackAction(stringResource(Res.string.delete), StackIcons.Delete, isDestructive = true) { options.onDelete(row.id) },
-                ),
-            ),
-        )
+            )
+        }
     }
 }
 

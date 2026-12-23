@@ -211,7 +211,10 @@ private fun ScanMessage(state: ScannerState) {
 
 @Composable
 private fun OtherWays(state: ScannerState, actions: ScannerActions) {
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.s, Alignment.CenterHorizontally)) {
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(Spacing.s, Alignment.CenterHorizontally),
+        verticalArrangement = Arrangement.spacedBy(Spacing.s),
+    ) {
         if (!state.isImport) {
             StackButton(
                 stringResource(Res.string.enter_key_instead),

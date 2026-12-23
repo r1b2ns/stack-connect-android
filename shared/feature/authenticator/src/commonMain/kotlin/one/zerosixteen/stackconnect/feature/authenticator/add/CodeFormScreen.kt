@@ -163,12 +163,13 @@ private fun FormContent(mode: FormMode, state: CodeFormState, fields: CodeFormFi
             )
         }
         val none = stringResource(Res.string.none)
+        val names = state.accounts.associate { it.id to "${it.name} · ${it.provider.style.name}" }
         StackDropdownField(
             stringResource(Res.string.link_to_an_account),
-            listOf<LinkableAccount?>(null) + state.accounts,
-            state.linkedAccount,
-            text = { account -> account?.let { "${it.name} · ${it.provider.style.name}" } ?: none },
-            onSelect = { actions.onLink(it?.id) },
+            listOf(NO_LINK) + names.keys,
+            state.linkedAccount?.id ?: NO_LINK,
+            text = { names[it] ?: none },
+            onSelect = { id -> actions.onLink(id.takeIf { it != NO_LINK }) },
             supportingText = stringResource(Res.string.optional_shows_which_connected_account),
         )
         when (mode) {
@@ -180,6 +181,7 @@ private fun FormContent(mode: FormMode, state: CodeFormState, fields: CodeFormFi
 }
 
 private const val KEY_LINES = 3
+private const val NO_LINK = ""
 
 @Composable
 private fun AdvancedChoices(state: CodeFormState, actions: CodeFormActions) {

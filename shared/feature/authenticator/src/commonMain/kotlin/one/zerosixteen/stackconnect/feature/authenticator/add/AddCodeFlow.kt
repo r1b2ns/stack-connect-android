@@ -12,6 +12,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import androidx.lifecycle.viewmodel.compose.rememberViewModelStoreOwner
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsScreen
+import one.zerosixteen.stackconnect.core.designsystem.adaptive.WidthClass
+import one.zerosixteen.stackconnect.core.designsystem.adaptive.currentWidthClass
 import one.zerosixteen.stackconnect.core.designsystem.analytics.TrackedScreen
 import one.zerosixteen.stackconnect.core.designsystem.component.StackCover
 import one.zerosixteen.stackconnect.core.resources.asString
@@ -33,6 +35,10 @@ internal fun AddCodeFlow(viewModel: AddCodeViewModel, isLocked: Boolean, onImpor
     val pickPicture = rememberPicturePicker(viewModel::onPicturePicked)
     val pickExport = rememberExportPicker(viewModel::onBitwardenFilePicked)
     val step = state.current ?: return
+    // Every other step fills a phone with a window of its own. This one stays under them, so the list does not show between two steps.
+    if (step !is AddStep.Options && currentWidthClass() == WidthClass.COMPACT) {
+        StackCover(viewModel::back) { ProtectedWindow() }
+    }
     // Each step starts over: what it holds goes away with it.
     key(state.steps.size, step::class) {
         when (step) {

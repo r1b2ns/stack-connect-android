@@ -87,6 +87,7 @@ class AuthenticatorScreensTest {
         onNodeWithText("Northwind ID").performClick()
         onAllNodesWithContentDescription("Copy code").onFirst().performClick()
         onNodeWithContentDescription("1 2 3 4 5 6", useUnmergedTree = true).assertExists()
+        onNodeWithContentDescription("Add code").assertExists()
 
         assertEquals(listOf("open 1", "copy 1"), calls)
     }
@@ -144,6 +145,8 @@ class AuthenticatorScreensTest {
         val fields = CodeFormFields(key = TextFieldState("ABCD"))
         uiTest({ CodeFormScreen(FormMode.Typed, CodeFormState(), fields, CodeFormActions(onSave = { calls += "save" })) }) {
             onNodeWithText("ABCD").assertExists()
+            // No linked account: the field says so, it is not blank.
+            onNodeWithText("None").assertExists()
             onNodeWithText("SHA-256").assertDoesNotExist()
             onNodeWithText("Advanced").performScrollTo().performClick()
             onNodeWithText("SHA-256").performScrollTo().assertIsDisplayed()
