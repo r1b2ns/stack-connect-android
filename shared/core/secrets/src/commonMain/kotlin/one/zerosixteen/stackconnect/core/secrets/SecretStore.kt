@@ -1,5 +1,6 @@
 package one.zerosixteen.stackconnect.core.secrets
 
+import kotlinx.coroutines.flow.Flow
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.serializer
@@ -16,6 +17,12 @@ interface SecretStore {
 
     /** The stored names that start with [prefix]; reading them needs no key. */
     suspend fun keys(prefix: String = ""): Set<String>
+
+    /**
+     * The stored names that start with [prefix], now and after each change, with a number that is another one when the
+     * value was written again. It says what to read anew without opening anything.
+     */
+    fun versions(prefix: String = ""): Flow<Map<String, Int>>
 
     /** Deletes everything whose name [keep] refuses. */
     suspend fun clear(keep: (String) -> Boolean = { false })

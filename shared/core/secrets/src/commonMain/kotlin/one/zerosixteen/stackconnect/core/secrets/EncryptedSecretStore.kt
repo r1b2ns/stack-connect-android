@@ -5,7 +5,11 @@ import androidx.datastore.core.IOException
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 import one.zerosixteen.stackconnect.core.common.AppError
 import one.zerosixteen.stackconnect.core.common.StackLog
@@ -77,6 +81,17 @@ class EncryptedSecretStore(
             .map { it.name }
             .filterTo(mutableSetOf()) { it.startsWith(prefix) }
     }
+
+    override fun versions(prefix: String): Flow<Map<String, Int>> = dataStore.data
+        .map { stored ->
+            // Of the sealed value, which differs each time it is written.
+            stored
+                .asMap()
+                .entries
+                .filter { it.key.name.startsWith(prefix) }
+                .associate { it.key.name to it.value.hashCode() }
+        }.distinctUntilChanged()
+        .flowOn(context)
 
     override suspend fun clear(keep: (String) -> Boolean) {
         withContext(context) {

@@ -43,6 +43,18 @@ class EncryptedSecretStoreTest {
     }
 
     @Test
+    fun theVersionOfAValueChangesWhenItIsWrittenAgain() = runTest {
+        val store = EncryptedSecretStore(file(), EmptyCoroutineContext) { cipher }
+        store.write("otp.a", "one")
+        store.write("credentials.a", "v")
+        val before = store.versions("otp.").first()
+        store.write("otp.a", "two")
+
+        assertEquals(setOf("otp.a"), before.keys)
+        assertFalse(before == store.versions("otp.").first())
+    }
+
+    @Test
     fun aLockedDeviceIsNotAMissingValue() = runTest {
         val store = EncryptedSecretStore(file(), EmptyCoroutineContext) { cipher }
         store.write("applePassword.x", "pw", SecretProtection.WHEN_UNLOCKED)

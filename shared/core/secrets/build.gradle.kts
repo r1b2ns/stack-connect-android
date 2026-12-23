@@ -14,6 +14,9 @@ kotlin {
             implementation(projects.shared.core.common)
             implementation(libs.androidx.datastore.preferences)
         }
+        commonTest.dependencies {
+            implementation(libs.turbine)
+        }
         getByName("androidDeviceTest").dependencies {
             implementation(kotlin("test"))
             implementation(libs.kotlinx.coroutines.test)
