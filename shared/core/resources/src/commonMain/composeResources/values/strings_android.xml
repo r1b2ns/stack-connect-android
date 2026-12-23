@@ -13,4 +13,12 @@
     <string name="android_status_success">Success</string>
     <string name="android_status_warning">Warning</string>
     <string name="android_clear_text">Clear text</string>
+    <string name="android_no_screen_lock_message">This device has no screen lock anymore. Set one to unlock StackConnect.</string>
+    <string name="android_reorder_codes">Reorder codes</string>
+    <string name="android_move_item">Move %1$s</string>
+    <string name="android_export_on_this_phone">If Google Authenticator is on this phone, take a screenshot of the code if that app allows it, or open the code on another device.</string>
+    <string name="android_delete_export_file">%1$s. Delete the export file: it holds your setup keys without encryption.</string>
+    <string name="android_not_on_this_computer">Not available on this computer yet</string>
+    <string name="android_on">On</string>
+    <string name="android_off">Off</string>
 </resources>

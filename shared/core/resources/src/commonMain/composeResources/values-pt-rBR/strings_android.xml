@@ -13,4 +13,12 @@
     <string name="android_status_success">Sucesso</string>
     <string name="android_status_warning">Aviso</string>
     <string name="android_clear_text">Limpar texto</string>
+    <string name="android_no_screen_lock_message">Este aparelho não tem mais bloqueio de tela. Configure um para desbloquear o StackConnect.</string>
+    <string name="android_reorder_codes">Reordenar códigos</string>
+    <string name="android_move_item">Mover %1$s</string>
+    <string name="android_export_on_this_phone">Se o Google Authenticator estiver neste celular, tire uma captura de tela do código, se o app permitir, ou abra o código em outro aparelho.</string>
+    <string name="android_delete_export_file">%1$s. Apague o arquivo exportado: ele guarda suas chaves de configuração sem criptografia.</string>
+    <string name="android_not_on_this_computer">Ainda não disponível neste computador</string>
+    <string name="android_on">Ligada</string>
+    <string name="android_off">Desligada</string>
 </resources>

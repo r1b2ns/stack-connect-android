@@ -13,7 +13,7 @@ object PreferenceKeys {
     /** Seconds in the background before the app locks: 0, 60, 300, 900 or 3600. */
     val appLockInterval = PreferenceKey.int("appLock.interval")
     val authenticatorHideCodes = PreferenceKey.boolean("authenticator.hideCodes")
-    val authenticatorGroupByLinkedAccount = PreferenceKey.boolean("authenticator.groupByLinkedAccount")
+    val authenticatorGroupByLinkedAccount = PreferenceKey.boolean("authenticator.groupByLinkedAccount", default = true)
 
     /** 7, 15 or 30. */
     val networkAuditRetentionDays = PreferenceKey.int("networkAudit.retentionDays", default = 15)
