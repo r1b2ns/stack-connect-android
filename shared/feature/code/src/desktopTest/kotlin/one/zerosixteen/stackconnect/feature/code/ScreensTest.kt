@@ -36,6 +36,8 @@ import one.zerosixteen.stackconnect.core.fakedata.FakeDataMode
 import one.zerosixteen.stackconnect.core.model.CodePushReference
 import one.zerosixteen.stackconnect.core.model.CodeRef
 import one.zerosixteen.stackconnect.core.model.CodeRefKind
+import one.zerosixteen.stackconnect.core.model.CodeRunFilter
+import one.zerosixteen.stackconnect.core.model.isLive
 import one.zerosixteen.stackconnect.core.navigation.LinkTarget
 import one.zerosixteen.stackconnect.core.navigation.Navigator
 import one.zerosixteen.stackconnect.core.navigation.Route
@@ -68,6 +70,9 @@ import one.zerosixteen.stackconnect.feature.code.releases.Release
 import one.zerosixteen.stackconnect.feature.code.releases.ReleasePanes
 import one.zerosixteen.stackconnect.feature.code.review.PullFilePanes
 import one.zerosixteen.stackconnect.feature.code.review.Review
+import one.zerosixteen.stackconnect.feature.code.runs.Run
+import one.zerosixteen.stackconnect.feature.code.runs.RunPanes
+import one.zerosixteen.stackconnect.feature.code.runs.RunScope
 import one.zerosixteen.stackconnect.feature.code.settings.RepositorySettings
 import org.koin.compose.KoinIsolatedContext
 import org.koin.compose.koinInject
@@ -257,6 +262,37 @@ class ScreensTest {
     }
 
     @Test
+    fun theRuns() {
+        everywhere("Running") { RunPanes(gitHub, RunScope(), onlyFailed = false, navigator) }
+        everywhere("Nothing matches this filter.") { RunPanes(gitLab, RunScope(main, "8db10b9c2f"), onlyFailed = false, navigator) }
+        everywhere("Failed") { RunPanes(azure, RunScope(), onlyFailed = true, navigator) }
+        for (target in listOf(gitHub, gitLab, azure)) {
+            everywhere("Restart all") { WithFirstRun(target) { Run(target, it, null, navigator, navigator::back) } }
+        }
+    }
+
+    @Test
+    fun aRunIsStartedFromItsForm() = screen(content = { RunPanes(gitHub, RunScope(), onlyFailed = false, navigator) }) {
+        waitFor("Release")
+        onNodeWithText("Run", useUnmergedTree = true).performClick()
+        waitFor("Run on main")
+        onNodeWithText("Run on main").performClick()
+        waitFor("Fill this in to run.")
+        onNodeWithText("version *").performTextInput("3.3.0")
+        onNodeWithText("Run on main").performClick()
+        waitFor("queued")
+    }
+
+    @Test
+    fun aRunAsksBeforeItIsRestarted() = screen(content = { WithFirstRun(gitHub) { Run(gitHub, it, null, navigator, navigator::back) } }) {
+        waitFor("Restart all")
+        onNodeWithText("Restart all").performClick()
+        waitFor("Restart every job?")
+        onNodeWithText("Restart all jobs").performClick()
+        waitFor("Cancel run")
+    }
+
+    @Test
     fun theFilesOfAPullRequestAndTheReview() {
         everywhere("viewed") { PullFilePanes(gitHub, 42, navigator) }
         everywhere("Verdict") { Review(gitHub, 42, navigator) { } }
@@ -349,6 +385,21 @@ class ScreensTest {
                 ?.tagName
         }
         tag?.let { content(it) }
+    }
+
+    /** The first one that is over. */
+    @Composable
+    private fun WithFirstRun(target: RepositoryRef, content: @Composable (String) -> Unit) {
+        val hosts = koinInject<CodeHosts>()
+        val id by produceState<String?>(null) {
+            value = hosts
+                .ask(target) { pipelines.runs(it, CodeRunFilter()) }
+                .getOrNull()
+                ?.items
+                ?.first { !it.isLive }
+                ?.id
+        }
+        id?.let { content(it) }
     }
 
     private companion object {

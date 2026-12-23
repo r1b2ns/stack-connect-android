@@ -24,6 +24,7 @@ import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsParameterK
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsScreen
 import one.zerosixteen.stackconnect.core.common.AppError
 import one.zerosixteen.stackconnect.core.common.Outcome
+import one.zerosixteen.stackconnect.core.common.getOrNull
 import one.zerosixteen.stackconnect.core.common.onFailure
 import one.zerosixteen.stackconnect.core.common.onSuccess
 import one.zerosixteen.stackconnect.core.model.CodeHostKind
@@ -151,6 +152,19 @@ abstract class RepositoryViewModel(
 
     protected suspend fun <T> ask(question: suspend CodeHostConnection.(CodeRepository) -> Outcome<T>): Outcome<T> =
         hosts.ask(target, question)
+
+    /** Goes on with [then], unless the host already refused such a change: the sheet that explains it shows at once. */
+    protected fun ifAllowed(write: CodeHostWrite, then: () -> Unit) {
+        viewModelScope.launch {
+            val denied = hosts
+                .connection(accountId)
+                .getOrNull()
+                ?.deniedWrites
+                ?.value
+                .orEmpty()
+            if (write in denied) showRefusal(AppError.Forbidden(), host, write, Operation.READ) else then()
+        }
+    }
 
     /**
      * Makes a change on the host. When it already refused one of the same kind for the lack of a permission, it is not asked

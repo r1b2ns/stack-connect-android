@@ -57,6 +57,11 @@ import one.zerosixteen.stackconnect.feature.code.review.ComposerViewModel
 import one.zerosixteen.stackconnect.feature.code.review.PullFileViewModel
 import one.zerosixteen.stackconnect.feature.code.review.PullFilesViewModel
 import one.zerosixteen.stackconnect.feature.code.review.ReviewViewModel
+import one.zerosixteen.stackconnect.feature.code.runs.RunScope
+import one.zerosixteen.stackconnect.feature.code.runs.RunStore
+import one.zerosixteen.stackconnect.feature.code.runs.RunViewModel
+import one.zerosixteen.stackconnect.feature.code.runs.RunWorkflowViewModel
+import one.zerosixteen.stackconnect.feature.code.runs.RunsViewModel
 import one.zerosixteen.stackconnect.feature.code.settings.SettingsViewModel
 import org.koin.core.module.Module
 import org.koin.core.module.dsl.viewModel
@@ -117,6 +122,14 @@ val codeModule: Module = module {
         ReleaseViewModel(target, tag.ifEmpty { null }, id.ifEmpty { null }, get(), get(), get())
     }
     viewModel { (target: RepositoryRef, tag: String) -> NewReleaseViewModel(target, tag.ifEmpty { null }, get(), get(), get(), get()) }
+    single { RunStore() }
+    viewModel { (target: RepositoryRef, scope: RunScope, onlyFailed: Boolean) ->
+        RunsViewModel(target, scope, onlyFailed, get(), get(), get(), get())
+    }
+    viewModel { (target: RepositoryRef, id: String, job: String) ->
+        RunViewModel(target, id, job.ifEmpty { null }, get(), get(), get(), get())
+    }
+    viewModel { (target: RepositoryRef, reference: CodeRef) -> RunWorkflowViewModel(target, reference, get(), get(), get(), get()) }
     single { FeedTargets(get()) }
     single { FeedDependencies(get(), get(), get(), get()) }
     viewModel { (accountId: String) -> FeedViewModel(accountId, get(), get()) }

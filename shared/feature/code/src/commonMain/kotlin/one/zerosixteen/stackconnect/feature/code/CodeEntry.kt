@@ -10,6 +10,8 @@ import one.zerosixteen.stackconnect.core.navigation.IssueRoute
 import one.zerosixteen.stackconnect.core.navigation.IssuesRoute
 import one.zerosixteen.stackconnect.core.navigation.Navigator
 import one.zerosixteen.stackconnect.core.navigation.NewReleaseRoute
+import one.zerosixteen.stackconnect.core.navigation.PipelineRunRoute
+import one.zerosixteen.stackconnect.core.navigation.PipelineRunsRoute
 import one.zerosixteen.stackconnect.core.navigation.PullRequestRoute
 import one.zerosixteen.stackconnect.core.navigation.PullRequestsRoute
 import one.zerosixteen.stackconnect.core.navigation.ReleaseRoute
@@ -42,6 +44,9 @@ import one.zerosixteen.stackconnect.feature.code.releases.Release
 import one.zerosixteen.stackconnect.feature.code.releases.ReleasePanes
 import one.zerosixteen.stackconnect.feature.code.review.PullFile
 import one.zerosixteen.stackconnect.feature.code.review.PullFilePanes
+import one.zerosixteen.stackconnect.feature.code.runs.Run
+import one.zerosixteen.stackconnect.feature.code.runs.RunPanes
+import one.zerosixteen.stackconnect.feature.code.runs.RunScope
 import one.zerosixteen.stackconnect.feature.code.settings.RepositorySettings
 
 /** The screens of the code hosts. */
@@ -85,6 +90,21 @@ internal class CodeEntry : FeatureEntry {
         pullRequests(navigator)
         issues(navigator)
         releases(navigator)
+        runs(navigator)
+    }
+
+    private fun NavGraphBuilder.runs(navigator: Navigator) {
+        composable<PipelineRunsRoute> { entry ->
+            entry.toRoute<PipelineRunsRoute>().let { route ->
+                val scope = RunScope(route.refName?.let { codeRef(it, route.refIsTag) }, route.commitSha)
+                RunPanes(RepositoryRef(route.accountId, route.repositoryId), scope, route.onlyFailed, navigator)
+            }
+        }
+        composable<PipelineRunRoute> { entry ->
+            entry.toRoute<PipelineRunRoute>().let {
+                Run(RepositoryRef(it.accountId, it.repositoryId), it.runId, it.jobId, navigator, navigator::back)
+            }
+        }
     }
 
     private fun NavGraphBuilder.releases(navigator: Navigator) {

@@ -103,6 +103,27 @@ class Pager<T>(
         }
     }
 
+    /**
+     * Reads the first page again without a sign of it. What it has replaces what was shown, and the later pages stay. It
+     * gives way to any other read, and says nothing when it fails.
+     */
+    fun renew() {
+        val before = current.value
+        if (before.items == null || before.isLoading || before.isLoadingMore) return
+        job = scope.launch {
+            val page = (load(null) as? Outcome.Success)?.value ?: return@launch
+            val fresh = page.items.distinctBy(key)
+            val keys = fresh.map(key).toSet()
+            val shown = current.value.items.orEmpty()
+            val last = shown.indexOfLast { key(it) in keys }
+            // Without anything in common there may be runs in between: the next pages are read again.
+            val later = if (last < 0) emptyList() else shown.drop(last + 1).takeIf { shown.size > page.items.size }.orEmpty()
+            if (later.isEmpty()) next = page.nextPageToken
+            current.update { it.copy(items = fresh + later, problem = null, hasMore = next != null) }
+            onPage(page.items)
+        }
+    }
+
     fun change(change: (List<T>) -> List<T>) = current.update { it.copy(items = it.items?.let(change)) }
 }
 

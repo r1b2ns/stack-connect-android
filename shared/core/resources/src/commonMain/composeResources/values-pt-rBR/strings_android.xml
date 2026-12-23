@@ -46,6 +46,19 @@
     <string name="android_code_release_notes_replaced">Notas substituídas</string>
     <string name="android_code_release_choose_tag">Escolha uma tag</string>
     <string name="android_code_release_time">Horário</string>
+    <string name="android_code_run_gone">Esta execução não está mais no %1$s.</string>
+    <string name="android_code_deploy_to">Deploy em %1$s</string>
+    <string name="android_code_deploy_not_reviewer">Só um revisor deste ambiente pode responder.</string>
+    <string name="android_code_deploy_approve_title">Aprovar este deploy?</string>
+    <string name="android_code_deploy_approve_text">%1$s continua e faz o deploy em %2$s.</string>
+    <string name="android_code_deploy_reject_title">Rejeitar este deploy?</string>
+    <string name="android_code_deploy_reject_text">%1$s para antes do deploy em %2$s.</string>
+    <string name="android_code_deploy_rejected">Deploy rejeitado</string>
+    <string name="android_code_deploy_azure">O Azure DevOps só identifica uma aprovação na notificação dela. Responda por lá ou na web.</string>
+    <string name="android_code_job_run">Executar job</string>
+    <string name="android_code_job_run_title">Executar este job?</string>
+    <string name="android_code_job_run_text">%1$s começa agora.</string>
+    <string name="android_code_job_started">%1$s iniciado</string>
     <!-- End of code collaboration -->
 
     <!-- Projects -->
