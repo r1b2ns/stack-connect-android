@@ -26,6 +26,11 @@ playApps.refreshApps(account).onFailure { error -> show(PlayErrors.text(error, â
 | `AppStoreAppRepository` | apps, versions, builds, phased releases |
 | `AppStoreMetadataRepository` | texts of a version and information of an app (stored); screenshots, categories, accessibility, review contact (read each time) |
 | `AppStoreSubmissionRepository`, `AppStoreBuildRepository` | App Review submissions and builds, read each time |
+| `AppStoreUserRepository` | users and invitations of a team, kept in memory only: they are personal data |
+| `AppStoreTestFlightRepository` | beta groups, testers, builds, test information, kept in memory only |
+| `AppStoreFeedbackRepository` | crashes and screenshots of testers, kept in memory only |
+| `AppStoreProvisioningRepository` | certificates, identifiers, devices and profiles, kept in memory; a change also updates the signing snapshot in the cache |
+| `AppStoreReportsRepository` | analytics reports: the request, the periods and the files kept on the device (`AnalyticsReportStore`), which an offline reader gets with their date |
 | `AppRatingRepository` | the public rating of an App Store app, for a day |
 | `ReplyTemplateRepository` | saved replies to reviews |
 | `PlayAppRepository` | apps, details, listings, tracks, release summaries |
