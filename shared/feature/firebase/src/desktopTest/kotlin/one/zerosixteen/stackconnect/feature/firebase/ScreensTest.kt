@@ -157,7 +157,7 @@ class ScreensTest {
         everywhere("1 · iOS users") { VersionContents(NORTHWIND, TRAILHEAD, "46", parameter = null, navigator) }
         everywhere("Regions a user can keep offline") { VersionContents(NORTHWIND, TRAILHEAD, "46", "max_offline_regions", navigator) }
         everywhere("Premium") { ComparisonPanes(NORTHWIND, TRAILHEAD, "44", "47", navigator) }
-        everywhere("shadeOpacity") {
+        everywhere("contourInterval") {
             ValueDetail(NORTHWIND, TRAILHEAD, "46", "47", ValueKey("map_style_config"), navigator)
         }
     }
