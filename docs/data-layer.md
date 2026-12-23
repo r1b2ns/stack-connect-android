@@ -96,8 +96,9 @@ do not close it, and ask `CodeHostConnections` each time instead of keeping it. 
 ## Sync
 
 `SyncService.state` drives progress. `sync()` starts a run or joins the one in progress. `syncAgain()` is for after a
-change the current run may have missed, such as a new account. Android also syncs each time the app comes to the front,
-and with WorkManager (`SyncWorker`) while it is not visible. The desktop has no background sync.
+change the current run may have missed, such as a new account. Android also syncs when the app comes to the front,
+at most once every five minutes (`syncOnForeground`), and with WorkManager (`SyncWorker`) while it is not visible. The
+desktop has no background sync.
 
 Bind these in the Koin module of a feature to take part:
 
