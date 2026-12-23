@@ -1,5 +1,6 @@
 package one.zerosixteen.stackconnect.feature.appstore.version
 
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.semantics.error
@@ -32,6 +33,7 @@ import one.zerosixteen.stackconnect.core.common.errorOrNull
 import one.zerosixteen.stackconnect.core.common.getOrThrow
 import one.zerosixteen.stackconnect.core.common.onFailure
 import one.zerosixteen.stackconnect.core.common.outcomeOf
+import one.zerosixteen.stackconnect.core.designsystem.draft.FormTexts
 import one.zerosixteen.stackconnect.core.model.AccountModel
 import one.zerosixteen.stackconnect.core.model.AccountRuleResource
 import one.zerosixteen.stackconnect.core.model.AppStoreLocalizationModel
@@ -112,6 +114,32 @@ sealed interface VersionSheet {
 
     data object ReviewContact : VersionSheet
 }
+
+/** For when Android ends the app while the user types. The review contact keeps its own texts. */
+internal val sheetTexts = FormTexts<VersionSheet>(
+    id = { sheet ->
+        when (sheet) {
+            is VersionSheet.Text -> "${sheet.editor.text.name}/${sheet.editor.localization.id}"
+            VersionSheet.ReviewContact -> REVIEW_CONTACT
+            else -> ""
+        }
+    },
+    read = { sheet ->
+        when (sheet) {
+            is VersionSheet.Text -> listOf(sheet.editor.field.text).takeIf { sheet.editor.field.isChanged }
+            VersionSheet.ReviewContact -> emptyList()
+            else -> null
+        }
+    },
+    write = { sheet, texts ->
+        if (sheet is VersionSheet.Text) {
+            sheet.editor.field.state
+                .setTextAndPlaceCursorAtEnd(texts.first())
+        }
+    },
+)
+
+private const val REVIEW_CONTACT = "contact"
 
 @Immutable
 data class ReleaseOptions(
@@ -268,6 +296,15 @@ class VersionDetailViewModel(
 
     private fun edit(text: VersionText, localization: AppStoreLocalizationModel) {
         openSheet.value = VersionSheet.Text(TextEditor(text, localization, isReadOnly = !state.value.isEditable))
+    }
+
+    /** @param id of [sheetTexts] */
+    fun reopen(id: String) {
+        if (id == REVIEW_CONTACT) openSheet.value = VersionSheet.ReviewContact
+        val text = VersionText.entries.find { id.startsWith("${it.name}/") } ?: return
+        state.value.texts
+            .find { it.id == id.substringAfter('/') }
+            ?.let { edit(text, it) }
     }
 
     fun saveText(editor: TextEditor) {

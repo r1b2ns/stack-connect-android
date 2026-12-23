@@ -1,6 +1,7 @@
 package one.zerosixteen.stackconnect.feature.firebase.messaging
 
 import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
@@ -8,6 +9,7 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.mutableStateSetOf
 import androidx.compose.runtime.setValue
+import one.zerosixteen.stackconnect.core.designsystem.draft.FormTexts
 import one.zerosixteen.stackconnect.core.model.CampaignTarget
 import one.zerosixteen.stackconnect.core.model.FirebaseAppModel
 import one.zerosixteen.stackconnect.core.resources.Res
@@ -86,4 +88,28 @@ class CampaignForm {
     }
 
     private val TextFieldState.trimmed: String get() = text.trim().toString()
+
+    private val fields get() = listOf(title, body, imageUrl, topic, condition, label)
+
+    companion object {
+        /** For when Android ends the app while the user types. */
+        val texts = FormTexts<CampaignForm>(
+            id = { "" },
+            read = { form ->
+                (listOf(form.target.raw) + (form.fields + form.data.flatMap { listOf(it.key, it.value) }).map { it.text.toString() })
+                    .takeIf { form.hasChanges }
+            },
+            write = { form, texts ->
+                form.target = CampaignTarget.fromRaw(texts.first())
+                val typed = texts.drop(1)
+                form.fields.zip(typed).forEach { (field, text) -> field.setTextAndPlaceCursorAtEnd(text) }
+                typed.drop(form.fields.size).chunked(2).forEach { (key, value) ->
+                    form.data += DataField().also {
+                        it.key.setTextAndPlaceCursorAtEnd(key)
+                        it.value.setTextAndPlaceCursorAtEnd(value)
+                    }
+                }
+            },
+        )
+    }
 }

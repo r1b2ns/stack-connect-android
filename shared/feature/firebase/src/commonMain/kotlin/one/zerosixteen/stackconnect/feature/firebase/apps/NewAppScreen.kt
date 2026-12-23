@@ -29,6 +29,7 @@ import one.zerosixteen.stackconnect.core.designsystem.component.StackTextField
 import one.zerosixteen.stackconnect.core.designsystem.component.StackTopAppBar
 import one.zerosixteen.stackconnect.core.designsystem.component.rememberGuardedClose
 import one.zerosixteen.stackconnect.core.designsystem.component.rememberStackSnackbarState
+import one.zerosixteen.stackconnect.core.designsystem.draft.KeepsText
 import one.zerosixteen.stackconnect.core.designsystem.theme.PreviewTheme
 import one.zerosixteen.stackconnect.core.designsystem.theme.StackScreenPreview
 import one.zerosixteen.stackconnect.core.model.FirebaseAppPlatform
@@ -63,6 +64,7 @@ import org.koin.core.parameter.parametersOf
 internal fun NewApp(accountId: String, projectId: String, onClose: () -> Unit) {
     val viewModel = koinViewModel<NewAppViewModel> { parametersOf(accountId, projectId) }
     val state by viewModel.state.collectAsStateWithLifecycle()
+    KeepsText(viewModel.identifier, viewModel.nickname, viewModel.appStoreId)
     val isWriting by viewModel.isWriting.collectAsStateWithLifecycle()
     val snackbar = rememberStackSnackbarState()
     LaunchedEffect(state.isSent) { if (state.isSent) onClose() }

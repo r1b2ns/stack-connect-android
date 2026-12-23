@@ -24,6 +24,8 @@ import one.zerosixteen.stackconnect.feature.appstore.version.BuildPickerViewMode
 import one.zerosixteen.stackconnect.feature.appstore.version.ReviewContactViewModel
 import one.zerosixteen.stackconnect.feature.appstore.version.VersionDetailViewModel
 import one.zerosixteen.stackconnect.feature.appstore.version.VersionSheet
+import one.zerosixteen.stackconnect.feature.appstore.version.VersionText
+import one.zerosixteen.stackconnect.feature.appstore.version.sheetTexts
 import org.koin.core.parameter.parametersOf
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -92,6 +94,29 @@ class VersionDetailViewModelTest {
         assertNull(detail.form.failure)
         detail.state.until { state -> state.version?.copyright == "2026 Northwind" && state.texts.any { it.keywords == "trail,map" } }
         assertFalse(detail.form.hasChanges)
+    }
+
+    @Test
+    fun aTextBeingEditedOpensAgainAfterTheProcessEnded() = demoTest {
+        val version = newVersion()
+        val before = detail(TRAILHEAD, version.id)
+        before.state.until { it.isEditable && it.texts.isNotEmpty() && !it.isRefreshing }
+        before.openText(VersionText.DESCRIPTION)
+        val languages = before.state.value.texts
+        (before.sheet.value as? VersionSheet.Languages)?.let { val _ = before.onLanguagePicked(it.target, languages.last()) }
+        val typed = assertIs<VersionSheet.Text>(before.sheet.value)
+        assertNull(sheetTexts.read(typed))
+        typed.editor.field.state
+            .setTextAndPlaceCursorAtEnd("Walk further")
+        val kept = assertNotNull(sheetTexts.read(typed))
+
+        val after = detail(TRAILHEAD, version.id)
+        after.state.until { it.texts.isNotEmpty() }
+        after.reopen(sheetTexts.id(typed))
+        val back = assertIs<VersionSheet.Text>(after.sheet.value)
+        assertEquals(sheetTexts.id(typed), sheetTexts.id(back))
+        sheetTexts.write(back, kept)
+        assertEquals("Walk further", back.editor.field.change)
     }
 
     @Test

@@ -2,12 +2,15 @@ package one.zerosixteen.stackconnect.feature.appstore.version
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsButton
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsScreen
 import one.zerosixteen.stackconnect.core.appstoreui.FeatureScreen
+import one.zerosixteen.stackconnect.core.appstoreui.KeepsDrafts
 import one.zerosixteen.stackconnect.core.designsystem.analytics.TrackedScreen
 import one.zerosixteen.stackconnect.core.designsystem.component.rememberStackSnackbarState
+import one.zerosixteen.stackconnect.core.designsystem.draft.KeepsForm
 import one.zerosixteen.stackconnect.core.model.AppStoreLocalizationModel
 import one.zerosixteen.stackconnect.core.navigation.Navigator
 import one.zerosixteen.stackconnect.core.navigation.SubmissionsRoute
@@ -25,6 +28,11 @@ internal fun VersionDetail(accountId: String, appId: String, versionId: String, 
     val state by viewModel.state.collectAsStateWithLifecycle()
     val isWriting by viewModel.isWriting.collectAsStateWithLifecycle()
     val snackbar = rememberStackSnackbarState()
+
+    val sheet by viewModel.sheet.collectAsStateWithLifecycle()
+    KeepsDrafts(viewModel.form.version, viewModel.form.copyright)
+    viewModel.form.languages.forEach { key(it.id) { KeepsDrafts(it.keywords, it.supportUrl, it.marketingUrl) } }
+    KeepsForm(viewModel, sheet, sheetTexts, isReady = state.texts.isNotEmpty(), viewModel::reopen)
 
     fun openScreenshots(localization: AppStoreLocalizationModel) =
         navigator.open(ScreenshotsRoute(accountId, appId, versionId, localization.id))

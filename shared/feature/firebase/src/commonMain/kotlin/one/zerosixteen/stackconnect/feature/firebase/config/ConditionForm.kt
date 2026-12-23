@@ -10,6 +10,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import io.github.r1b2ns.stackcore.RemoteConfigConditionInfo
 import io.github.r1b2ns.stackcore.RemoteConfigTagColor
+import one.zerosixteen.stackconnect.core.designsystem.draft.FormTexts
 import one.zerosixteen.stackconnect.core.providers.firebase.RemoteConfigRule
 import one.zerosixteen.stackconnect.core.providers.firebase.RemoteConfigRuleOperator
 import one.zerosixteen.stackconnect.core.providers.firebase.RemoteConfigRuleType
@@ -152,4 +153,25 @@ class ConditionForm(private val original: RemoteConfigConditionInfo?) {
     )
 
     val hasChanges: Boolean get() = contents() != first
+
+    companion object {
+        /** For when Android ends the app while the user types. A rule that was not complete yet is left out. */
+        val texts = FormTexts<ConditionForm>(
+            id = { it.original?.name.orEmpty() },
+            read = { form ->
+                listOf(form.name.text.toString(), form.description.text.toString(), form.isManual.toString(), form.expression.orEmpty())
+                    .takeIf { form.hasChanges }
+            },
+            write = { form, texts ->
+                val (isManual, expression) = texts.drop(2)
+                form.name.setTextAndPlaceCursorAtEnd(texts[0])
+                form.description.setTextAndPlaceCursorAtEnd(texts[1])
+                if (expression.isNotEmpty()) {
+                    form.manual.setTextAndPlaceCursorAtEnd(expression)
+                    form.editManually(isOn = false)
+                }
+                if (isManual.toBoolean()) form.editManually(isOn = true)
+            },
+        )
+    }
 }

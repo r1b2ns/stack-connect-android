@@ -1,5 +1,6 @@
 package one.zerosixteen.stackconnect.feature.appstore.info
 
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -15,6 +16,7 @@ import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsScreen
 import one.zerosixteen.stackconnect.core.appstoreui.DraftField
 import one.zerosixteen.stackconnect.core.appstoreui.languageName
 import one.zerosixteen.stackconnect.core.common.onFailure
+import one.zerosixteen.stackconnect.core.designsystem.draft.FormTexts
 import one.zerosixteen.stackconnect.core.model.AppInfoLocalizationModel
 import one.zerosixteen.stackconnect.core.providers.errors.AppStoreErrors
 import one.zerosixteen.stackconnect.core.resources.Res
@@ -48,6 +50,17 @@ class LocalizationForm(val localization: AppInfoLocalizationModel?) {
 
     companion object {
         const val LIMIT = 30
+
+        /** For when Android ends the app while the user types. */
+        internal val texts = FormTexts<LocalizationForm>(
+            id = { it.localization?.id.orEmpty() },
+            read = { form -> listOf(form.name.text, form.subtitle.text, form.locale.orEmpty()).takeIf { form.hasChanges } },
+            write = { form, (name, subtitle, locale) ->
+                form.name.state.setTextAndPlaceCursorAtEnd(name)
+                form.subtitle.state.setTextAndPlaceCursorAtEnd(subtitle)
+                form.locale = locale.ifEmpty { null }
+            },
+        )
     }
 }
 
@@ -77,6 +90,11 @@ class LocalizationsViewModel(accountId: String, appId: String, dependencies: Inf
     fun add() {
         tap(AnalyticsButton.ADD)
         openForm.value = LocalizationForm(null)
+    }
+
+    fun reopen(id: String) {
+        val localization = state.value.localizations.find { it.id == id }
+        if (localization != null || id.isEmpty()) openForm.value = LocalizationForm(localization)
     }
 
     fun closeForm() {

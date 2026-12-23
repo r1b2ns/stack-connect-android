@@ -51,6 +51,7 @@ import one.zerosixteen.stackconnect.core.designsystem.component.StackTopAppBar
 import one.zerosixteen.stackconnect.core.designsystem.component.rememberStackSnackbarState
 import one.zerosixteen.stackconnect.core.designsystem.component.stackGroup
 import one.zerosixteen.stackconnect.core.designsystem.component.withExtra
+import one.zerosixteen.stackconnect.core.designsystem.draft.KeepsForm
 import one.zerosixteen.stackconnect.core.designsystem.icon.generated.StackIcons
 import one.zerosixteen.stackconnect.core.designsystem.icon.style
 import one.zerosixteen.stackconnect.core.designsystem.search.StackSearch
@@ -95,6 +96,7 @@ internal fun Localizations(accountId: String, appId: String, navigator: Navigato
     val viewModel = koinViewModel<LocalizationsViewModel> { parametersOf(accountId, appId) }
     val state by viewModel.state.collectAsStateWithLifecycle()
     val form by viewModel.form.collectAsStateWithLifecycle()
+    KeepsForm(viewModel, form, LocalizationForm.texts, isReady = state.information != null, viewModel::reopen)
     val removing by viewModel.removing.collectAsStateWithLifecycle()
     val isWriting by viewModel.isWriting.collectAsStateWithLifecycle()
     val snackbar = rememberStackSnackbarState()

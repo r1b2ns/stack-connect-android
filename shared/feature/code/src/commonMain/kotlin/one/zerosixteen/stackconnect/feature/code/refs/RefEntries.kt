@@ -9,6 +9,7 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsButton
 import one.zerosixteen.stackconnect.core.designsystem.component.rememberStackSnackbarState
+import one.zerosixteen.stackconnect.core.designsystem.draft.KeepsText
 import one.zerosixteen.stackconnect.core.navigation.CommitsRoute
 import one.zerosixteen.stackconnect.core.navigation.Navigator
 import one.zerosixteen.stackconnect.core.navigation.NewReleaseRoute
@@ -100,6 +101,7 @@ private fun refsActions(viewModel: RefsViewModel, target: RepositoryRef, navigat
 private fun NewTag(target: RepositoryRef, navigator: Navigator, onClose: (isCreated: Boolean) -> Unit) {
     val viewModel = koinViewModel<NewTagViewModel> { parametersOf(target) }
     val state by viewModel.state.collectAsStateWithLifecycle()
+    KeepsText(viewModel.name, viewModel.message)
     val isCreated = state.phase is NewTagPhase.Created
     CodeScreen(viewModel, rememberStackSnackbarState(), navigator) {
         NewTagScreen(

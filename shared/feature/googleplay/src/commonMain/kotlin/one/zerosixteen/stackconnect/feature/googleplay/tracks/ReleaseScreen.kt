@@ -29,6 +29,7 @@ import kotlinx.coroutines.flow.first
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsButton
 import one.zerosixteen.stackconnect.core.appstoreui.DraftField
 import one.zerosixteen.stackconnect.core.appstoreui.FeatureScreen
+import one.zerosixteen.stackconnect.core.appstoreui.KeepsDrafts
 import one.zerosixteen.stackconnect.core.appstoreui.MISSING
 import one.zerosixteen.stackconnect.core.appstoreui.languageName
 import one.zerosixteen.stackconnect.core.appstoreui.rememberCopy
@@ -131,6 +132,8 @@ import org.koin.core.parameter.parametersOf
 internal fun Release(route: GooglePlayReleaseRoute, navigator: Navigator) {
     val viewModel = koinViewModel<ReleaseViewModel> { parametersOf(route) }
     val state by viewModel.state.collectAsStateWithLifecycle()
+    KeepsDrafts(viewModel.name)
+    state.notes.forEach { key(it.language) { KeepsDrafts(it.field) } }
     val snackbar = rememberStackSnackbarState()
     val writes = rememberReleaseWriteHost()
     val openPage = rememberPageOpener(snackbar)

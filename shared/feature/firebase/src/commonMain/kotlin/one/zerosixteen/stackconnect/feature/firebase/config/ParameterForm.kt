@@ -1,6 +1,7 @@
 package one.zerosixteen.stackconnect.feature.firebase.config
 
 import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
@@ -11,6 +12,7 @@ import io.github.r1b2ns.stackcore.RemoteConfigValueContent
 import io.github.r1b2ns.stackcore.RemoteConfigValueInfo
 import io.github.r1b2ns.stackcore.RemoteConfigValueType
 import io.github.r1b2ns.stackcore.formatJson
+import one.zerosixteen.stackconnect.core.designsystem.draft.FormTexts
 import one.zerosixteen.stackconnect.core.resources.Res
 import one.zerosixteen.stackconnect.core.resources.UiText
 import one.zerosixteen.stackconnect.core.resources.android_rc_warning_json
@@ -101,8 +103,34 @@ class ParameterForm(private val original: RemoteConfigParameterInfo?) {
 
     val hasChanges: Boolean get() = build() != (original ?: NEW)
 
-    private companion object {
-        val emptyText = RemoteConfigValueInfo(RemoteConfigValueContent.Text(""))
-        val NEW = ParameterForm(null).build()
+    private fun read(): List<String> = listOf(name.text.toString(), description.text.toString(), types.indexOf(type).toString()) +
+        (listOf(default) + values).flatMap { listOf(it.condition.orEmpty(), it.usesAppDefault.toString(), it.text.text.toString()) }
+
+    private fun write(texts: List<String>) {
+        name.setTextAndPlaceCursorAtEnd(texts[0])
+        description.setTextAndPlaceCursorAtEnd(texts[1])
+        type = types.getOrNull(texts[2].toInt())
+        val kept = texts.drop(3).chunked(3)
+        values.removeAll { field -> kept.drop(1).none { it.first() == field.condition } }
+        kept.forEachIndexed { index, (condition, usesAppDefault, text) ->
+            val field = when {
+                index == 0 -> default
+                else -> values.find { it.condition == condition } ?: ValueField(condition, null).also(values::add)
+            }
+            field.usesAppDefault = usesAppDefault.toBoolean()
+            field.text.setTextAndPlaceCursorAtEnd(text)
+        }
+    }
+
+    companion object {
+        /** For when Android ends the app while the user types. */
+        val texts = FormTexts<ParameterForm>(
+            id = { it.original?.name.orEmpty() },
+            read = { form -> form.read().takeIf { form.hasChanges } },
+            write = ParameterForm::write,
+        )
+
+        private val emptyText = RemoteConfigValueInfo(RemoteConfigValueContent.Text(""))
+        private val NEW = ParameterForm(null).build()
     }
 }

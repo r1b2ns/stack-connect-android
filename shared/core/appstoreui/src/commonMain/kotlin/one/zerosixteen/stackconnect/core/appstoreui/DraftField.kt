@@ -2,10 +2,13 @@ package one.zerosixteen.stackconnect.core.appstoreui
 
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import one.zerosixteen.stackconnect.core.designsystem.draft.KeepsText
 import one.zerosixteen.stackconnect.core.resources.Res
 import one.zerosixteen.stackconnect.core.resources.UiText
 import one.zerosixteen.stackconnect.core.resources.android_clear_on_web
@@ -48,4 +51,10 @@ class DraftField(saved: String? = null) {
         error = UiText.of(Res.string.android_clear_on_web).takeIf { text.isBlank() && saved.isNotBlank() }
         return error == null
     }
+}
+
+/** Keeps what the user changed and did not send, see [KeepsText]. Never for a password. */
+@Composable
+fun KeepsDrafts(vararg fields: DraftField) = fields.forEachIndexed { index, field ->
+    key(index) { KeepsText(field.state) { field.isChanged } }
 }

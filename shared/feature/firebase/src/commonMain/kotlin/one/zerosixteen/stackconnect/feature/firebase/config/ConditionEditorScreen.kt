@@ -40,6 +40,7 @@ import one.zerosixteen.stackconnect.core.designsystem.component.StackSnackbarSta
 import one.zerosixteen.stackconnect.core.designsystem.component.StackTextField
 import one.zerosixteen.stackconnect.core.designsystem.component.StackToggleRow
 import one.zerosixteen.stackconnect.core.designsystem.component.rememberStackSnackbarState
+import one.zerosixteen.stackconnect.core.designsystem.draft.KeepsForm
 import one.zerosixteen.stackconnect.core.designsystem.icon.generated.StackIcons
 import one.zerosixteen.stackconnect.core.designsystem.theme.PreviewTheme
 import one.zerosixteen.stackconnect.core.designsystem.theme.Spacing
@@ -103,6 +104,7 @@ internal fun ConditionEditor(
 ) {
     val viewModel = koinViewModel<ConditionEditorViewModel> { parametersOf(accountId, projectId, name) }
     val state by viewModel.state.collectAsStateWithLifecycle()
+    KeepsForm(viewModel, state.form, ConditionForm.texts)
     val isSaving by viewModel.isWriting.collectAsStateWithLifecycle()
     val snackbar = rememberStackSnackbarState()
     val cancel = {

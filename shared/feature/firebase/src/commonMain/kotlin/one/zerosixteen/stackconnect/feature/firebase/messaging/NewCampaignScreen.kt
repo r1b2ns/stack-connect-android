@@ -36,6 +36,7 @@ import one.zerosixteen.stackconnect.core.designsystem.component.StackSegmentedCh
 import one.zerosixteen.stackconnect.core.designsystem.component.StackSnackbarState
 import one.zerosixteen.stackconnect.core.designsystem.component.StackTextField
 import one.zerosixteen.stackconnect.core.designsystem.component.rememberStackSnackbarState
+import one.zerosixteen.stackconnect.core.designsystem.draft.KeepsForm
 import one.zerosixteen.stackconnect.core.designsystem.icon.generated.StackIcons
 import one.zerosixteen.stackconnect.core.designsystem.theme.PreviewTheme
 import one.zerosixteen.stackconnect.core.designsystem.theme.Spacing
@@ -104,6 +105,7 @@ internal class NewCampaignActions(
 internal fun NewCampaign(accountId: String, projectId: String, onClose: (SendResult?) -> Unit) {
     val viewModel = koinViewModel<NewCampaignViewModel> { parametersOf(accountId, projectId) }
     val state by viewModel.state.collectAsStateWithLifecycle()
+    KeepsForm(viewModel, viewModel.form, CampaignForm.texts)
     val snackbar = rememberStackSnackbarState()
     LaunchedEffect(state.isDone) { if (state.isDone) onClose(state.result) }
     FeatureScreen(viewModel, snackbar) {

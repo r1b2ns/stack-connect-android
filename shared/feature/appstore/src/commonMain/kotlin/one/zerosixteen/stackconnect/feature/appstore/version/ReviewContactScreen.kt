@@ -20,6 +20,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsButton
 import one.zerosixteen.stackconnect.core.appstoreui.DraftField
+import one.zerosixteen.stackconnect.core.appstoreui.KeepsDrafts
 import one.zerosixteen.stackconnect.core.appstoreui.ScreenScope
 import one.zerosixteen.stackconnect.core.appstoreui.rememberCopy
 import one.zerosixteen.stackconnect.core.designsystem.analytics.TrackedScreen
@@ -64,6 +65,8 @@ internal fun ReviewContact(accountId: String, versionId: String, onSaved: () -> 
     val state by viewModel.state.collectAsStateWithLifecycle()
     val isWriting by viewModel.isWriting.collectAsStateWithLifecycle()
     val copy = rememberCopy()
+    // Not the password.
+    viewModel.form.run { KeepsDrafts(demoName, firstName, lastName, email, phone, notes) }
     LaunchedEffect(state.isSaved) { if (state.isSaved) onSaved() }
     TrackedScreen(viewModel.screen) {
         ReviewContactDialog(state, viewModel.form, isWriting, viewModel::save, viewModel::load, onClose) {

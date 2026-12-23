@@ -15,6 +15,7 @@ import one.zerosixteen.stackconnect.core.designsystem.adaptive.StackListDetail
 import one.zerosixteen.stackconnect.core.designsystem.adaptive.WidthClass
 import one.zerosixteen.stackconnect.core.designsystem.adaptive.currentWidthClass
 import one.zerosixteen.stackconnect.core.designsystem.component.rememberStackSnackbarState
+import one.zerosixteen.stackconnect.core.designsystem.draft.KeepsText
 import one.zerosixteen.stackconnect.core.navigation.Navigator
 import one.zerosixteen.stackconnect.core.navigation.PullRequestRoute
 import one.zerosixteen.stackconnect.feature.code.PullFileRoute
@@ -90,6 +91,7 @@ internal fun Pull(
     var reply by rememberSaveable(stateSaver = composerSaver) { mutableStateOf<ComposerRequest?>(null) }
     val viewModel = koinViewModel<PullDetailViewModel> { parametersOf(target, number) }
     val state by viewModel.state.collectAsStateWithLifecycle()
+    KeepsText(viewModel.comment)
     val isSending by viewModel.isWriting.collectAsStateWithLifecycle()
     val snackbar = rememberStackSnackbarState()
     val browser = LocalUriHandler.current

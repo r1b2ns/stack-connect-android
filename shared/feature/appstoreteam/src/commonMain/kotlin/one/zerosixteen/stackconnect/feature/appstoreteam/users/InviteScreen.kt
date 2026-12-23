@@ -17,6 +17,7 @@ import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsButton
 import one.zerosixteen.stackconnect.core.appstoreui.ChoiceError
 import one.zerosixteen.stackconnect.core.appstoreui.DraftField
 import one.zerosixteen.stackconnect.core.appstoreui.FeatureScreen
+import one.zerosixteen.stackconnect.core.appstoreui.KeepsDrafts
 import one.zerosixteen.stackconnect.core.catalog.UserRoles
 import one.zerosixteen.stackconnect.core.designsystem.component.LocalGroupMargin
 import one.zerosixteen.stackconnect.core.designsystem.component.RowPosition
@@ -55,6 +56,7 @@ import org.koin.core.parameter.parametersOf
 internal fun InviteUser(accountId: String, onClose: (Boolean) -> Unit) {
     val viewModel = koinViewModel<InviteViewModel> { parametersOf(accountId) }
     val state by viewModel.state.collectAsStateWithLifecycle()
+    KeepsDrafts(viewModel.email, viewModel.firstName, viewModel.lastName)
     val isSending by viewModel.isWriting.collectAsStateWithLifecycle()
     val snackbar = rememberStackSnackbarState()
     LaunchedEffect(state.isDone) { if (state.isDone) onClose(true) }

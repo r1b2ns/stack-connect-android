@@ -48,6 +48,7 @@ import one.zerosixteen.stackconnect.core.designsystem.component.StackSnackbarHos
 import one.zerosixteen.stackconnect.core.designsystem.component.StackSnackbarState
 import one.zerosixteen.stackconnect.core.designsystem.component.StackTextField
 import one.zerosixteen.stackconnect.core.designsystem.component.rememberStackSnackbarState
+import one.zerosixteen.stackconnect.core.designsystem.draft.KeepsForm
 import one.zerosixteen.stackconnect.core.designsystem.icon.generated.StackIcons
 import one.zerosixteen.stackconnect.core.designsystem.icon.style
 import one.zerosixteen.stackconnect.core.designsystem.search.StackSearch
@@ -83,6 +84,7 @@ internal fun ReplyTemplates(accountId: String, onPick: (ReplyTemplateModel) -> U
     val viewModel = koinViewModel<ReplyTemplatesViewModel> { parametersOf(accountId) }
     val state by viewModel.state.collectAsStateWithLifecycle()
     val form by viewModel.form.collectAsStateWithLifecycle()
+    KeepsForm(viewModel, form, TemplateForm.texts, isReady = !state.isLoading, viewModel::reopen)
     val isWriting by viewModel.isWriting.collectAsStateWithLifecycle()
     val snackbar = rememberStackSnackbarState()
     FeatureScreen(viewModel, snackbar) {

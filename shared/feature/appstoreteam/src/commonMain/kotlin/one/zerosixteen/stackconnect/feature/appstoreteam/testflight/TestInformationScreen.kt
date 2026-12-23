@@ -17,6 +17,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsButton
 import one.zerosixteen.stackconnect.core.appstoreui.FeatureScreen
+import one.zerosixteen.stackconnect.core.appstoreui.KeepsDrafts
 import one.zerosixteen.stackconnect.core.appstoreui.rememberCopy
 import one.zerosixteen.stackconnect.core.designsystem.component.StackCopyButton
 import one.zerosixteen.stackconnect.core.designsystem.component.StackErrorState
@@ -69,6 +70,8 @@ import org.koin.core.parameter.parametersOf
 internal fun TestInformationEditor(accountId: String, appId: String, onBack: () -> Unit) {
     val viewModel = koinViewModel<TestInformationViewModel> { parametersOf(accountId, appId) }
     val state by viewModel.state.collectAsStateWithLifecycle()
+    // Not the password.
+    viewModel.form.run { KeepsDrafts(description, feedbackEmail, firstName, lastName, phone, email, userName) }
     val isSaving by viewModel.isWriting.collectAsStateWithLifecycle()
     val snackbar = rememberStackSnackbarState()
     val copy = rememberCopy()

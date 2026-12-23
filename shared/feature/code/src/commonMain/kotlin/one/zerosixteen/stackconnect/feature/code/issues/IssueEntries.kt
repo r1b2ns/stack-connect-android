@@ -13,6 +13,7 @@ import one.zerosixteen.stackconnect.core.designsystem.adaptive.StackListDetail
 import one.zerosixteen.stackconnect.core.designsystem.adaptive.WidthClass
 import one.zerosixteen.stackconnect.core.designsystem.adaptive.currentWidthClass
 import one.zerosixteen.stackconnect.core.designsystem.component.rememberStackSnackbarState
+import one.zerosixteen.stackconnect.core.designsystem.draft.KeepsText
 import one.zerosixteen.stackconnect.core.navigation.IssueRoute
 import one.zerosixteen.stackconnect.core.navigation.Navigator
 import one.zerosixteen.stackconnect.feature.code.common.CodeScreen
@@ -81,6 +82,7 @@ private fun Issues(target: RepositoryRef, navigator: Navigator, onOpen: (Int) ->
 private fun NewIssue(target: RepositoryRef, navigator: Navigator, onClose: () -> Unit, onOpen: (Int) -> Unit) = ScreenScope {
     val viewModel = koinViewModel<NewIssueViewModel> { parametersOf(target) }
     val state by viewModel.state.collectAsStateWithLifecycle()
+    KeepsText(viewModel.title, viewModel.body)
     CodeScreen(viewModel, rememberStackSnackbarState(), navigator) {
         NewIssueScreen(
             state,
@@ -113,6 +115,7 @@ private fun NewIssue(target: RepositoryRef, navigator: Navigator, onClose: () ->
 internal fun Issue(target: RepositoryRef, number: Int, navigator: Navigator, onBack: (() -> Unit)?) {
     val viewModel = koinViewModel<IssueViewModel> { parametersOf(target, number) }
     val state by viewModel.state.collectAsStateWithLifecycle()
+    KeepsText(viewModel.comment)
     val isWriting by viewModel.isWriting.collectAsStateWithLifecycle()
     val snackbar = rememberStackSnackbarState()
     val browser = LocalUriHandler.current

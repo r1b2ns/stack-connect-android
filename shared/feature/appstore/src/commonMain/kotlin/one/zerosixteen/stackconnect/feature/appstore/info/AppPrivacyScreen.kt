@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
@@ -51,6 +52,8 @@ import one.zerosixteen.stackconnect.core.designsystem.component.StackTopAppBar
 import one.zerosixteen.stackconnect.core.designsystem.component.rememberStackSnackbarState
 import one.zerosixteen.stackconnect.core.designsystem.component.stackGroup
 import one.zerosixteen.stackconnect.core.designsystem.component.withExtra
+import one.zerosixteen.stackconnect.core.designsystem.draft.FormTexts
+import one.zerosixteen.stackconnect.core.designsystem.draft.KeepsForm
 import one.zerosixteen.stackconnect.core.designsystem.icon.StackIcon
 import one.zerosixteen.stackconnect.core.designsystem.icon.generated.StackIcons
 import one.zerosixteen.stackconnect.core.designsystem.theme.PreviewTheme
@@ -101,9 +104,19 @@ class PrivacyForm(val localization: AppInfoLocalizationModel) {
     var failure: UiText? by mutableStateOf(null)
         internal set
 
-    val hasChanges: Boolean get() = listOf(policyUrl, choicesUrl, policyText).any { it.isChanged }
+    private val fields get() = listOf(policyUrl, choicesUrl, policyText)
+    val hasChanges: Boolean get() = fields.any { it.isChanged }
 
     fun check(): Boolean = listOf(policyUrl.checkUrl(), choicesUrl.checkUrl()).all { it }
+
+    companion object {
+        /** For when Android ends the app while the user types. */
+        internal val texts = FormTexts<PrivacyForm>(
+            id = { it.localization.id },
+            read = { form -> form.fields.map { it.text }.takeIf { form.hasChanges } },
+            write = { form, texts -> form.fields.zip(texts).forEach { (field, text) -> field.state.setTextAndPlaceCursorAtEnd(text) } },
+        )
+    }
 
     private fun DraftField.checkUrl(): Boolean {
         val address = text.trim().lowercase()
@@ -122,6 +135,12 @@ class AppPrivacyViewModel(accountId: String, appId: String, dependencies: Inform
     fun edit(localization: AppInfoLocalizationModel) {
         tap(AnalyticsButton.LOCALIZATION)
         openForm.value = PrivacyForm(localization)
+    }
+
+    fun reopen(id: String) {
+        openForm.value = state.value.localizations
+            .find { it.id == id }
+            ?.let(::PrivacyForm)
     }
 
     fun closeForm() {
@@ -165,6 +184,7 @@ internal fun AppPrivacy(accountId: String, appId: String, navigator: Navigator) 
     val viewModel = koinViewModel<AppPrivacyViewModel> { parametersOf(accountId, appId) }
     val state by viewModel.state.collectAsStateWithLifecycle()
     val form by viewModel.form.collectAsStateWithLifecycle()
+    KeepsForm(viewModel, form, PrivacyForm.texts, isReady = state.information != null, viewModel::reopen)
     val isWriting by viewModel.isWriting.collectAsStateWithLifecycle()
     val snackbar = rememberStackSnackbarState()
     val browser = LocalUriHandler.current

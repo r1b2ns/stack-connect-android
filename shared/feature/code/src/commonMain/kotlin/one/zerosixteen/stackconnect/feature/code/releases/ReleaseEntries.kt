@@ -11,6 +11,7 @@ import one.zerosixteen.stackconnect.core.designsystem.adaptive.StackListDetail
 import one.zerosixteen.stackconnect.core.designsystem.adaptive.WidthClass
 import one.zerosixteen.stackconnect.core.designsystem.adaptive.currentWidthClass
 import one.zerosixteen.stackconnect.core.designsystem.component.rememberStackSnackbarState
+import one.zerosixteen.stackconnect.core.designsystem.draft.KeepsText
 import one.zerosixteen.stackconnect.core.model.CodeHostKind
 import one.zerosixteen.stackconnect.core.model.CodeRelease
 import one.zerosixteen.stackconnect.core.navigation.CommitsRoute
@@ -132,6 +133,7 @@ internal fun Release(target: RepositoryRef, tag: String?, releaseId: String?, na
 internal fun NewRelease(target: RepositoryRef, tag: String?, navigator: Navigator) {
     val viewModel = koinViewModel<NewReleaseViewModel> { parametersOf(target, tag.orEmpty()) }
     val state by viewModel.state.collectAsStateWithLifecycle()
+    KeepsText(viewModel.name, viewModel.message, viewModel.title, viewModel.notes)
     val snackbar = rememberStackSnackbarState()
     val browser = LocalUriHandler.current
     LaunchedEffect(state.step) { viewModel.stepShown(state.step) }

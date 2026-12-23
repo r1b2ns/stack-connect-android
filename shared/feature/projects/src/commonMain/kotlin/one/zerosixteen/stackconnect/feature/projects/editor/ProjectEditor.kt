@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -40,6 +41,8 @@ import one.zerosixteen.stackconnect.core.designsystem.component.StackLoading
 import one.zerosixteen.stackconnect.core.designsystem.component.StackSectionFooter
 import one.zerosixteen.stackconnect.core.designsystem.component.StackSectionHeader
 import one.zerosixteen.stackconnect.core.designsystem.component.StackTextField
+import one.zerosixteen.stackconnect.core.designsystem.draft.FormTexts
+import one.zerosixteen.stackconnect.core.designsystem.draft.KeepsForm
 import one.zerosixteen.stackconnect.core.designsystem.icon.ProjectTile
 import one.zerosixteen.stackconnect.core.designsystem.icon.StackIconTile
 import one.zerosixteen.stackconnect.core.designsystem.icon.StackProjectTile
@@ -91,6 +94,16 @@ internal class EditorActions(
     val onProblemClosed: () -> Unit = {},
 )
 
+/** For when Android ends the app while the user types. */
+private val editorTexts = FormTexts<EditorViewModel>(
+    id = { "" },
+    read = { model -> listOf(model.name.text.toString(), model.description.text.toString()).takeIf { model.state.value.hasChanges } },
+    write = { model, (name, description) ->
+        model.name.setTextAndPlaceCursorAtEnd(name)
+        model.description.setTextAndPlaceCursorAtEnd(description)
+    },
+)
+
 /** @param session another one starts anew */
 @Composable
 internal fun ProjectEditor(mode: EditorMode, session: String, onClose: () -> Unit, onSaved: (String) -> Unit) {
@@ -99,6 +112,7 @@ internal fun ProjectEditor(mode: EditorMode, session: String, onClose: () -> Uni
     // It lives with the screen below: the draft is still there after an account was added or the push alerts were changed.
     val viewModel = koinViewModel<EditorViewModel>(key = "editor.$session") { parametersOf(mode) }
     val state by viewModel.state.collectAsStateWithLifecycle()
+    KeepsForm(viewModel, viewModel.takeIf { !state.isLoading }, editorTexts)
     LaunchedEffect(state.savedId) { state.savedId?.let(onSaved) }
     if (state.savedId != null) return
     TrackedScreen(viewModel.screen) {

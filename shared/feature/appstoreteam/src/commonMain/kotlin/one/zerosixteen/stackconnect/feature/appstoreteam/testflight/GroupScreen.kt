@@ -35,6 +35,8 @@ import one.zerosixteen.stackconnect.core.designsystem.component.StackSnackbarSta
 import one.zerosixteen.stackconnect.core.designsystem.component.StackTopAppBar
 import one.zerosixteen.stackconnect.core.designsystem.component.rememberStackSnackbarState
 import one.zerosixteen.stackconnect.core.designsystem.component.stackGroup
+import one.zerosixteen.stackconnect.core.designsystem.draft.FormTexts
+import one.zerosixteen.stackconnect.core.designsystem.draft.KeepsForm
 import one.zerosixteen.stackconnect.core.designsystem.icon.generated.StackIcons
 import one.zerosixteen.stackconnect.core.designsystem.theme.PreviewTheme
 import one.zerosixteen.stackconnect.core.designsystem.theme.Spacing
@@ -135,8 +137,16 @@ internal fun BetaGroup(accountId: String, appId: String, groupId: String, naviga
     }
 }
 
+/** Only that it was open: the text is kept with the dialog. */
+private val submitTexts = FormTexts<GroupSheet>(
+    id = { (it as? GroupSheet.Submit)?.build?.id.orEmpty() },
+    read = { sheet -> emptyList<String>().takeIf { sheet is GroupSheet.Submit } },
+    write = { _, _ -> },
+)
+
 @Composable
 private fun GroupSheets(viewModel: GroupViewModel, state: GroupState, accountId: String, appId: String, onOpenInformation: () -> Unit) {
+    KeepsForm(viewModel, state.sheet, submitTexts, isReady = state.builds.isNotEmpty(), viewModel::resubmit)
     val group = state.group ?: return
     when (val sheet = state.sheet) {
         null -> Unit

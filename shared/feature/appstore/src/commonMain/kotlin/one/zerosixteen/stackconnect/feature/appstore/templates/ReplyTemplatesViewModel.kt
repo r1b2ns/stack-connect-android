@@ -1,5 +1,6 @@
 package one.zerosixteen.stackconnect.feature.appstore.templates
 
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
@@ -24,6 +25,7 @@ import one.zerosixteen.stackconnect.core.appstoreui.FeatureViewModel
 import one.zerosixteen.stackconnect.core.catalog.body
 import one.zerosixteen.stackconnect.core.common.Outcome
 import one.zerosixteen.stackconnect.core.common.onFailure
+import one.zerosixteen.stackconnect.core.designsystem.draft.FormTexts
 import one.zerosixteen.stackconnect.core.model.ReplyTemplateModel
 import one.zerosixteen.stackconnect.core.resources.Res
 import one.zerosixteen.stackconnect.core.resources.UiText
@@ -57,6 +59,18 @@ class TemplateForm(val template: ReplyTemplateModel?) {
         body.error = UiText.of(Res.string.android_template_message_missing).takeIf { body.text.isBlank() }
         return title.error == null && body.error == null
     }
+
+    companion object {
+        /** For when Android ends the app while the user types. */
+        internal val texts = FormTexts<TemplateForm>(
+            id = { it.template?.id.orEmpty() },
+            read = { form -> listOf(form.title.text, form.body.text).takeIf { form.hasChanges } },
+            write = { form, (title, body) ->
+                form.title.state.setTextAndPlaceCursorAtEnd(title)
+                form.body.state.setTextAndPlaceCursorAtEnd(body)
+            },
+        )
+    }
 }
 
 /** The saved replies of one account. They never leave the device. */
@@ -82,6 +96,11 @@ class ReplyTemplatesViewModel(private val accountId: String, private val reposit
     fun edit(template: ReplyTemplateModel) {
         tap(AnalyticsButton.EDIT)
         openForm.value = TemplateForm(template)
+    }
+
+    fun reopen(id: String) {
+        val template = state.value.templates.find { it.id == id }
+        if (template != null || id.isEmpty()) openForm.value = TemplateForm(template)
     }
 
     fun closeForm() {

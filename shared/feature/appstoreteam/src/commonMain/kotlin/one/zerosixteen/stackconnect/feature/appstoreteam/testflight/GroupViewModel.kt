@@ -166,6 +166,12 @@ class GroupViewModel(
         content.update { it.copy(sheet = GroupSheet.Submit(build)) }
     }
 
+    /** Opened when Android ended the app: what to test was being typed. */
+    fun resubmit(buildId: String) {
+        val build = state.value.builds.find { it.id == buildId } ?: return
+        content.update { it.copy(sheet = GroupSheet.Submit(build)) }
+    }
+
     fun onSubmitted() {
         content.update { it.copy(sheet = null) }
         tell(Res.string.submitted_for_review)

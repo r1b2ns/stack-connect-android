@@ -24,6 +24,7 @@ import one.zerosixteen.stackconnect.core.designsystem.component.StackFormDialog
 import one.zerosixteen.stackconnect.core.designsystem.component.StackLoading
 import one.zerosixteen.stackconnect.core.designsystem.component.rememberGuardedClose
 import one.zerosixteen.stackconnect.core.designsystem.component.rememberStackSnackbarState
+import one.zerosixteen.stackconnect.core.designsystem.draft.KeepsForm
 import one.zerosixteen.stackconnect.core.navigation.Navigator
 import one.zerosixteen.stackconnect.core.resources.Res
 import one.zerosixteen.stackconnect.core.resources.create
@@ -137,6 +138,7 @@ internal fun ParameterDetail(
 ) {
     val viewModel = koinViewModel<ParameterViewModel> { parametersOf(accountId, projectId, name) }
     val state by viewModel.state.collectAsStateWithLifecycle()
+    KeepsForm(viewModel, state.form, ParameterForm.texts)
     val snackbar = rememberStackSnackbarState()
     val hasChanges = state.form?.hasChanges == true
     LaunchedEffect(hasChanges) { guard?.hasChanges = hasChanges }
@@ -169,6 +171,7 @@ internal fun ParameterDetail(
 private fun NewParameter(accountId: String, projectId: String, onClose: () -> Unit) {
     val viewModel = koinViewModel<ParameterViewModel> { parametersOf(accountId, projectId, null) }
     val state by viewModel.state.collectAsStateWithLifecycle()
+    KeepsForm(viewModel, state.form, ParameterForm.texts)
     val snackbar = rememberStackSnackbarState()
     LaunchedEffect(state.isDone) { if (state.isDone) onClose() }
     FeatureScreen(viewModel, snackbar) {

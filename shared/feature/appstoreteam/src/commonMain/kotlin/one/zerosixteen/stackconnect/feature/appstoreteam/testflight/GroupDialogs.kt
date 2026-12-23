@@ -24,6 +24,7 @@ import one.zerosixteen.stackconnect.core.appstoreui.AvailableBuilds
 import one.zerosixteen.stackconnect.core.appstoreui.BuildPickerDialog
 import one.zerosixteen.stackconnect.core.appstoreui.DraftField
 import one.zerosixteen.stackconnect.core.appstoreui.FeatureScreen
+import one.zerosixteen.stackconnect.core.appstoreui.KeepsDrafts
 import one.zerosixteen.stackconnect.core.appstoreui.languageName
 import one.zerosixteen.stackconnect.core.designsystem.component.LocalGroupMargin
 import one.zerosixteen.stackconnect.core.designsystem.component.RowPosition
@@ -250,6 +251,7 @@ internal fun GroupBuildPicker(accountId: String, appId: String, groupId: String,
 internal fun SubmitBuild(accountId: String, build: BuildModel, onSubmitted: () -> Unit, onClose: () -> Unit) {
     val viewModel = koinViewModel<SubmitBuildViewModel> { parametersOf(accountId, build.id) }
     val state by viewModel.state.collectAsStateWithLifecycle()
+    KeepsDrafts(viewModel.text)
     val isSending by viewModel.isWriting.collectAsStateWithLifecycle()
     val snackbar = rememberStackSnackbarState()
     LaunchedEffect(state.isDone) { if (state.isDone) onSubmitted() }

@@ -45,6 +45,7 @@ import one.zerosixteen.stackconnect.core.designsystem.component.StackNoticeRow
 import one.zerosixteen.stackconnect.core.designsystem.component.StackSectionFooter
 import one.zerosixteen.stackconnect.core.designsystem.component.StackSectionHeader
 import one.zerosixteen.stackconnect.core.designsystem.component.StackTextField
+import one.zerosixteen.stackconnect.core.designsystem.draft.KeepsText
 import one.zerosixteen.stackconnect.core.designsystem.icon.generated.StackIcons
 import one.zerosixteen.stackconnect.core.designsystem.theme.PreviewTheme
 import one.zerosixteen.stackconnect.core.designsystem.theme.StackScreenPreview
@@ -207,6 +208,7 @@ internal class InviteViewModel(accountId: String, private val dependencies: User
 internal fun Invite(accountId: String, onDone: (UiText) -> Unit, onClose: () -> Unit) = ScreenScope {
     val viewModel = koinViewModel<InviteViewModel> { parametersOf(accountId) }
     val state by viewModel.state.collectAsStateWithLifecycle()
+    KeepsText(viewModel.email)
     val isSending by viewModel.isWriting.collectAsStateWithLifecycle()
     var grant by remember { mutableStateOf<GrantRequest?>(null) }
     LaunchedEffect(state.done) {
