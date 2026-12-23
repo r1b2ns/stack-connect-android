@@ -65,6 +65,8 @@ dependencies {
     implementation(projects.shared.feature.appstoreteam)
     implementation(projects.shared.feature.authenticator)
     implementation(projects.shared.feature.code)
+    implementation(projects.shared.feature.onboarding)
+    implementation(projects.shared.feature.settings)
     implementation(projects.shared.feature.shell)
     debugImplementation(projects.shared.core.fakedata)
     debugImplementation(projects.shared.core.designsystem)

@@ -44,6 +44,20 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="stackconnect" />
             </intent-filter>
+            <!-- A `.scbackup` file. Apps that do not know the ending call it a file of bytes. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="content" />
+                <data android:mimeType="application/x-stackconnect-backup" />
+                <data android:mimeType="application/octet-stream" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="application/x-stackconnect-backup" />
+                <data android:mimeType="application/octet-stream" />
+            </intent-filter>
         </activity>
 
         <!-- The app starts WorkManager itself, with its own workers. -->

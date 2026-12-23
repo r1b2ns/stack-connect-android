@@ -40,8 +40,8 @@ import one.zerosixteen.stackconnect.core.security.OwnerAuthenticator
 import one.zerosixteen.stackconnect.core.security.OwnerCheck
 import one.zerosixteen.stackconnect.core.security.allowCapturesOfProtectedWindows
 import one.zerosixteen.stackconnect.core.sync.SyncService
-import one.zerosixteen.stackconnect.feature.appstore.common.HttpRemoteFiles
-import one.zerosixteen.stackconnect.feature.appstore.common.RemoteFiles
+import one.zerosixteen.stackconnect.feature.onboarding.notices.NoticeOptions
+import one.zerosixteen.stackconnect.feature.onboarding.support.SupportKind
 import org.koin.core.Koin
 import org.koin.core.module.Module
 import org.koin.dsl.bind
@@ -54,6 +54,9 @@ class LaunchOptions {
 
     /** `YES`: the lock is on. `available`: it is off. Both with a check that always passes, in the fake data mode only. */
     var fakeAppLock: String? = null
+
+    /** Shows this support sheet at once, in the demo only. Without it the demo asks for nothing. */
+    var supportSheet: SupportKind? = null
 }
 
 /** The owner is always there, so that the lock can be shown and tried without a screen lock on the emulator. */
@@ -85,6 +88,10 @@ val buildTypeModules: List<Module> = listOf(
         single { StoredFlagOverrides(get(), get(ApplicationScope)) }
         single { DebugFlagOverrides(get<StoredFlagOverrides>().values, get(ApplicationScope)) } bind FlagOverrides::class
         single<AnalyticsSender> { LogAnalyticsSender() }
+        single {
+            val options = get<LaunchOptions>()
+            NoticeOptions(isDemo = options.fakeData.isEnabled, forcedSupportSheet = options.supportSheet)
+        }
         single { FakeCatalog(get<LaunchOptions>().fakeData, FakeClock(get<Clock>().now())) }
         single<CoreConnector> {
             val mode = get<LaunchOptions>().fakeData
@@ -122,17 +129,24 @@ val buildTypeModules: List<Module> = listOf(
     },
 )
 
-/** `--es StackFakeData YES`, `--es StackFakeAppLock YES`, `--es StackAllowCaptures YES`, `--ez featureFlag.codeFeed false`. */
+/**
+ * `--es StackFakeData YES`, with it `--es StackFakeShowOnboarding YES`, `--es StackFakeSupportSheet tipJar`,
+ * `--es StackFakeAppLock YES`, `--es StackAllowCaptures YES`, and always `--ez featureFlag.codeFeed false`.
+ */
 fun readLaunchOptions(intent: Intent, koin: Koin) {
     val switches = FakeDataMode.switches.mapNotNull { name -> intent.getStringExtra(name)?.let { name to it } }
     val options = koin.get<LaunchOptions>()
     options.fakeData = FakeDataMode.parse(switches.toMap())
     if (options.fakeData.isEnabled) {
         showFakeImages()
+        // The onboarding covers the demo only when it is asked for, or when there is nothing else to see.
+        val showsOnboarding = intent.getStringExtra("StackFakeShowOnboarding")?.isYes() ?: options.fakeData.startsEmpty
+        runBlocking { koin.get<PreferenceStore>().set(PreferenceKeys.hasSeenWelcome, !showsOnboarding) }
+        options.supportSheet = intent.getStringExtra("StackFakeSupportSheet")?.let { name -> SupportKind.entries.find { it.raw == name } }
         if (intent.getStringExtra("StackAllowCaptures") != null) allowCapturesOfProtectedWindows()
         options.fakeAppLock = intent.getStringExtra("StackFakeAppLock")
         // Before the lock reads it: the app has to start locked.
-        val isLocked = options.fakeAppLock?.lowercase() in setOf("yes", "true", "1")
+        val isLocked = options.fakeAppLock?.isYes() == true
         if (options.fakeAppLock != null) runBlocking { koin.get<PreferenceStore>().set(PreferenceKeys.appLockEnabled, isLocked) }
     }
     if (options.fakeData.isEnabled && intent.getStringExtra("StackFakeAppleIdExpired") != null) {
@@ -148,3 +162,5 @@ fun readLaunchOptions(intent: Intent, koin: Koin) {
         .associate { (flag, name) -> flag to intent.getBooleanExtra(name, false) }
     if (flags.isNotEmpty()) koin.get<DebugFlagOverrides>().setForThisLaunch(flags)
 }
+
+private fun String.isYes() = lowercase() in setOf("yes", "true", "1")

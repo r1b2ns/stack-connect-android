@@ -2,6 +2,7 @@ package one.zerosixteen.stackconnect.android
 
 import android.app.Application
 import android.os.Build
+import kotlinx.coroutines.flow.Flow
 import one.zerosixteen.stackconnect.core.analytics.AnalyticsSender
 import one.zerosixteen.stackconnect.core.analytics.AnalyticsService
 import one.zerosixteen.stackconnect.core.analytics.AnalyticsTracker
@@ -9,6 +10,7 @@ import one.zerosixteen.stackconnect.core.analytics.CrashReporter
 import one.zerosixteen.stackconnect.core.analytics.NoOpAnalyticsSender
 import one.zerosixteen.stackconnect.core.analytics.UserPropertySetter
 import one.zerosixteen.stackconnect.core.analytics.createFirebaseAnalyticsSender
+import one.zerosixteen.stackconnect.core.common.AppActive
 import one.zerosixteen.stackconnect.core.common.AppDispatchers
 import one.zerosixteen.stackconnect.core.common.AppInfo
 import one.zerosixteen.stackconnect.core.common.ApplicationScope
@@ -19,6 +21,7 @@ import one.zerosixteen.stackconnect.core.database.StackDatabase
 import one.zerosixteen.stackconnect.core.database.createAndroidDatabase
 import one.zerosixteen.stackconnect.core.files.SharedFiles
 import one.zerosixteen.stackconnect.core.flags.DefaultFeatureFlags
+import one.zerosixteen.stackconnect.core.flags.FeatureFlag
 import one.zerosixteen.stackconnect.core.flags.FeatureFlags
 import one.zerosixteen.stackconnect.core.flags.FlagOverrides
 import one.zerosixteen.stackconnect.core.flags.NoFlagOverrides
@@ -28,6 +31,7 @@ import one.zerosixteen.stackconnect.core.flags.createFirebaseRemoteFlags
 import one.zerosixteen.stackconnect.core.preferences.DataStorePreferenceStore
 import one.zerosixteen.stackconnect.core.preferences.PreferenceStore
 import one.zerosixteen.stackconnect.core.preferences.createPreferencesDataStore
+import one.zerosixteen.stackconnect.core.providers.AuditedAnalyticsSender
 import one.zerosixteen.stackconnect.core.secrets.AuthenticatorRepository
 import one.zerosixteen.stackconnect.core.secrets.InMemorySecretStore
 import one.zerosixteen.stackconnect.core.secrets.SecretAuthenticatorRepository
@@ -90,7 +94,13 @@ val appModule: Module = module {
     }
 
     single(createdAtStart = true) { AppForeground().also(get<Application>()::registerActivityLifecycleCallbacks) }
-    single<AnalyticsSender> { createFirebaseAnalyticsSender(androidContext()) ?: NoOpAnalyticsSender }
+    single<Flow<Boolean>>(AppActive) { get<AppForeground>().isActive }
+    single<AnalyticsSender> {
+        val flags = get<FeatureFlags>()
+        createFirebaseAnalyticsSender(androidContext())
+            ?.let { AuditedAnalyticsSender(it, get()) { flags.isEnabled(FeatureFlag.NETWORK_AUDIT) } }
+            ?: NoOpAnalyticsSender
+    }
     single {
         AnalyticsService(get(), get(), get(ApplicationScope), get(), get<AppForeground>().isActive)
     } binds arrayOf(AnalyticsTracker::class, UserPropertySetter::class, CrashReporter::class)

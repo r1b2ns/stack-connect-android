@@ -1,5 +1,6 @@
 package one.zerosixteen.stackconnect.desktop
 
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
 import one.zerosixteen.stackconnect.core.analytics.AnalyticsService
@@ -8,6 +9,7 @@ import one.zerosixteen.stackconnect.core.analytics.NoOpAnalyticsSender
 import one.zerosixteen.stackconnect.core.analytics.UserPropertySetter
 import one.zerosixteen.stackconnect.core.backup.BackupHost
 import one.zerosixteen.stackconnect.core.backup.backupModule
+import one.zerosixteen.stackconnect.core.common.AppActive
 import one.zerosixteen.stackconnect.core.common.AppDispatchers
 import one.zerosixteen.stackconnect.core.common.AppInfo
 import one.zerosixteen.stackconnect.core.common.ApplicationScope
@@ -44,6 +46,8 @@ import one.zerosixteen.stackconnect.feature.appstore.appStoreModule
 import one.zerosixteen.stackconnect.feature.appstoreteam.appStoreTeamModule
 import one.zerosixteen.stackconnect.feature.authenticator.authenticatorModule
 import one.zerosixteen.stackconnect.feature.code.codeModule
+import one.zerosixteen.stackconnect.feature.onboarding.onboardingModule
+import one.zerosixteen.stackconnect.feature.settings.settingsModule
 import one.zerosixteen.stackconnect.feature.shell.shellModule
 import org.koin.core.module.Module
 import org.koin.dsl.binds
@@ -53,7 +57,7 @@ import java.nio.file.Files
 
 val desktopModules: List<Module>
     get() = listOf(commonModule, providersModule, syncModule, backupModule, desktopModule, shellModule) +
-        listOf(accountsModule, appStoreModule, appStoreTeamModule, authenticatorModule, codeModule)
+        listOf(accountsModule, appStoreModule, appStoreTeamModule, authenticatorModule, codeModule, onboardingModule, settingsModule)
 
 private val desktopModule: Module = module {
     single {
@@ -77,6 +81,7 @@ private val desktopModule: Module = module {
         }
         DataStorePreferenceStore(createPreferencesDataStore(get(ApplicationScope)) { file.path })
     }
+    single<Flow<Boolean>>(AppActive) { flowOf(true) }
     single<Connectivity> {
         object : Connectivity {
             override val isOnline = MutableStateFlow(true)
