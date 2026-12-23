@@ -1,0 +1,175 @@
+package one.zerosixteen.stackconnect.feature.appstore
+
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
+import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsAction
+import one.zerosixteen.stackconnect.core.catalog.ReleaseType
+import one.zerosixteen.stackconnect.core.common.getOrThrow
+import one.zerosixteen.stackconnect.core.model.AppPlatform
+import one.zerosixteen.stackconnect.core.model.AppStoreState
+import one.zerosixteen.stackconnect.core.model.AppStoreVersionModel
+import one.zerosixteen.stackconnect.core.model.PhasedReleaseStatus
+import one.zerosixteen.stackconnect.core.resources.Res
+import one.zerosixteen.stackconnect.core.resources.UiText
+import one.zerosixteen.stackconnect.core.resources.build_selection
+import one.zerosixteen.stackconnect.core.sync.appstore.AppStoreVersionWriter
+import one.zerosixteen.stackconnect.core.sync.data.AccountRepository
+import one.zerosixteen.stackconnect.feature.appstore.submit.MissingPiece
+import one.zerosixteen.stackconnect.feature.appstore.submit.VersionAction
+import one.zerosixteen.stackconnect.feature.appstore.submit.VersionPrompt
+import one.zerosixteen.stackconnect.feature.appstore.version.BuildPickerViewModel
+import one.zerosixteen.stackconnect.feature.appstore.version.ReviewContactViewModel
+import one.zerosixteen.stackconnect.feature.appstore.version.VersionDetailViewModel
+import one.zerosixteen.stackconnect.feature.appstore.version.VersionSheet
+import org.koin.core.parameter.parametersOf
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertIs
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+import kotlin.time.Clock
+import kotlin.time.Duration.Companion.hours
+
+class VersionDetailViewModelTest {
+    private fun Demo.detail(appId: String, versionId: String) =
+        keep(koin.get<VersionDetailViewModel> { parametersOf(STUDIO, appId, versionId) })
+
+    private suspend fun Demo.newVersion(): AppStoreVersionModel {
+        val account = checkNotNull(koin.get<AccountRepository>().find(STUDIO))
+        return koin.get<AppStoreVersionWriter>().create(account, TRAILHEAD, AppPlatform.IOS, "9.0.0").getOrThrow()
+    }
+
+    @Test
+    fun aVersionThatIsOutCanOnlyBeRead() = demoTest {
+        val detail = detail(TRAILHEAD, version(TRAILHEAD, AppStoreState.READY_FOR_SALE).id)
+        val state = detail.state.until { it.phased != null && it.texts.isNotEmpty() && it.build != null }
+        assertFalse(state.isEditable)
+        assertTrue(state.showsPhasedRelease)
+        assertFalse(state.canRemovePhasedRelease)
+        assertEquals(listOf(VersionAction.PAUSE, VersionAction.RELEASE_TO_ALL), state.actions)
+
+        detail.openBuild()
+        assertNull(detail.sheet.value)
+        assertEquals(UiText.of(Res.string.build_selection), detail.problem.value?.title)
+    }
+
+    @Test
+    fun aPhasedReleaseIsPausedAndResumedWithoutAQuestion() = demoTest {
+        val version = version(TRAILHEAD, AppStoreState.READY_FOR_SALE)
+        val detail = detail(TRAILHEAD, version.id)
+        detail.state.until { it.phased?.state == PhasedReleaseStatus.ACTIVE && !it.isRefreshing }
+        detail.ask(VersionAction.PAUSE, version)
+        assertNull(detail.prompt.value)
+        val paused = detail.state.until { it.phased?.state == PhasedReleaseStatus.PAUSED }
+        assertEquals(listOf(VersionAction.RESUME, VersionAction.RELEASE_TO_ALL), paused.actions)
+        detail.isWriting.until { !it }
+        detail.ask(VersionAction.RESUME, version)
+        detail.state.until { it.phased?.state == PhasedReleaseStatus.ACTIVE }
+    }
+
+    @Test
+    fun onlyWhatChangedIsSavedAndTypingSurvivesARefresh() = demoTest {
+        val version = newVersion()
+        val detail = detail(TRAILHEAD, version.id)
+        detail.state.until { it.isEditable && it.texts.isNotEmpty() && !it.isRefreshing }
+        val language = detail.form.languages.first()
+        language.keywords.state.setTextAndPlaceCursorAtEnd("trail,map")
+        detail.form.copyright.state
+            .setTextAndPlaceCursorAtEnd("2026 Northwind")
+        detail.refresh()
+        detail.state.until { !it.isRefreshing }
+        assertEquals("trail,map", language.keywords.text)
+        assertTrue(detail.form.hasChanges)
+
+        detail.saveMetadata()
+
+        detail.isWriting.until { !it }
+        assertNull(detail.form.failure)
+        detail.state.until { state -> state.version?.copyright == "2026 Northwind" && state.texts.any { it.keywords == "trail,map" } }
+        assertFalse(detail.form.hasChanges)
+    }
+
+    @Test
+    fun whatAppleRefusesIsMarkedOnTheField() = demoTest {
+        val detail = detail(TRAILHEAD, newVersion().id)
+        detail.state.until { it.isEditable && it.texts.isNotEmpty() && !it.isRefreshing }
+        detail.form.languages
+            .first()
+            .keywords.state
+            .setTextAndPlaceCursorAtEnd("a".repeat(101))
+        detail.saveMetadata()
+        assertTrue(
+            detail.form.languages
+                .first()
+                .hasError,
+        )
+        assertFalse(detail.isWriting.value)
+    }
+
+    @Test
+    fun aVersionWithoutItsPiecesIsNotSubmitted() = demoTest {
+        val version = newVersion()
+        val detail = detail(TRAILHEAD, version.id)
+        detail.state.until { it.version != null && !it.isRefreshing }
+        detail.ask(VersionAction.SUBMIT, version)
+        val prompt = detail.prompt.until { it != null && it != VersionPrompt.Checking }
+        assertTrue(MissingPiece.BUILD in assertIs<VersionPrompt.Missing>(prompt).pieces)
+        assertEquals(AppStoreState.PREPARE_FOR_SUBMISSION, versions(TRAILHEAD).first { it.id == version.id }.appStoreState)
+    }
+
+    @Test
+    fun aScheduledReleaseHasToBeInTheFuture() = demoTest {
+        val detail = detail(TRAILHEAD, newVersion().id)
+        detail.state.until { it.isEditable && !it.isRefreshing }
+        detail.openRelease()
+        detail.choose(ReleaseType.SCHEDULED)
+        detail.choose(Clock.System.now() - 1.hours)
+        detail.saveRelease()
+        assertTrue(assertIs<VersionSheet.Release>(detail.sheet.value).options.isDateInPast)
+        detail.choose(Clock.System.now() + 48.hours)
+        detail.saveRelease()
+        detail.sheet.until { it == null }
+        assertEquals(ReleaseType.SCHEDULED, detail.state.until { it.release == ReleaseType.SCHEDULED }.release)
+    }
+
+    @Test
+    fun aPhasedReleaseIsTakenBackBeforeTheVersionIsOut() = demoTest {
+        val detail = detail(TRAILHEAD, newVersion().id)
+        detail.state.until { it.isEditable && !it.isRefreshing }
+        detail.usePhasedRelease(true)
+        assertTrue(detail.state.until { it.phased != null }.canRemovePhasedRelease)
+        detail.isWriting.until { !it }
+        detail.usePhasedRelease(false)
+        detail.state.until { it.phased == null }
+    }
+
+    @Test
+    fun aBuildIsChosenOnce() = demoTest {
+        val version = version(MOSAIC, AppStoreState.REJECTED)
+        val picker = keep(koin.get<BuildPickerViewModel> { parametersOf(STUDIO, version) })
+        val builds = picker.state.until { !it.isLoading }.builds
+        assertTrue(builds.isNotEmpty() && builds.all { it.platform == null || AppPlatform.fromRaw(it.platform) == version.platform })
+        val build = builds.first { it.processingState == "VALID" }
+        picker.pick(build)
+        picker.pick(build)
+        assertEquals(build.id, picker.state.until { it.pickedId != null || picker.problem.value != null }.pickedId)
+        assertEquals(1, tracker.count(AnalyticsAction.SELECT_BUILD))
+    }
+
+    @Test
+    fun theContactOfAppReviewIsCheckedAndSaved() = demoTest {
+        val version = version(MOSAIC, AppStoreState.REJECTED)
+        val contact = keep(koin.get<ReviewContactViewModel> { parametersOf(STUDIO, version.id) })
+        contact.state.until { !it.isLoading }
+        contact.form.phone.state
+            .setTextAndPlaceCursorAtEnd("555")
+        contact.save()
+        assertNotNull(contact.form.phone.error)
+        contact.form.phone.state
+            .setTextAndPlaceCursorAtEnd("+1 555 0100")
+        contact.form.isDemoRequired = false
+        contact.save()
+        assertTrue(contact.state.until { it.isSaved || it.failure != null }.isSaved)
+    }
+}
