@@ -4,6 +4,7 @@ import androidx.room3.Dao
 import androidx.room3.Insert
 import androidx.room3.OnConflictStrategy
 import androidx.room3.Query
+import androidx.room3.Transaction
 import androidx.room3.Upsert
 import kotlinx.coroutines.flow.Flow
 
@@ -49,9 +50,26 @@ interface RevenueEventDao {
     @Query("SELECT * FROM revenue_event WHERE date >= :since ORDER BY date DESC, id")
     fun observeSince(since: Long): Flow<List<RevenueEventEntity>>
 
+    @Query("SELECT * FROM revenue_event WHERE account_id = :accountId AND app_id = :appId AND date >= :since ORDER BY date DESC, id")
+    fun observeOfApp(accountId: String, appId: String, since: Long): Flow<List<RevenueEventEntity>>
+
     /** The same alert can arrive twice: the first one stays. */
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun add(events: List<RevenueEventEntity>)
+
+    @Query("DELETE FROM revenue_event WHERE date < :since")
+    suspend fun deleteBefore(since: Long)
+
+    @Query("DELETE FROM revenue_event WHERE id NOT IN (SELECT id FROM revenue_event ORDER BY date DESC, id LIMIT :count)")
+    suspend fun deleteAllBut(count: Int)
+
+    /** Adds the events and drops what is older than [since] or beyond the newest [limit]. */
+    @Transaction
+    suspend fun record(events: List<RevenueEventEntity>, since: Long, limit: Int) {
+        add(events)
+        deleteBefore(since)
+        deleteAllBut(limit)
+    }
 
     @Query("DELETE FROM revenue_event WHERE account_id = :accountId")
     suspend fun deleteOfAccount(accountId: String)
