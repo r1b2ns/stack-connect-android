@@ -41,6 +41,8 @@ import kotlin.coroutines.CoroutineContext
 abstract class StackDatabase : RoomDatabase() {
     abstract fun accountDao(): AccountDao
 
+    abstract fun accountCleanupDao(): AccountCleanupDao
+
     abstract fun replyTemplateDao(): ReplyTemplateDao
 
     abstract fun appStoreDao(): AppStoreDao

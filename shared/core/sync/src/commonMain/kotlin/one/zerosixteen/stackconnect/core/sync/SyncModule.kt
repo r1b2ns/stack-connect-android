@@ -13,6 +13,11 @@ import one.zerosixteen.stackconnect.core.sync.data.CustomerReviewRepository
 import one.zerosixteen.stackconnect.core.sync.data.PlayAppDependencies
 import one.zerosixteen.stackconnect.core.sync.data.PlayAppRepository
 import one.zerosixteen.stackconnect.core.sync.data.PlayUserRepository
+import one.zerosixteen.stackconnect.core.sync.deletion.AccountDeleter
+import one.zerosixteen.stackconnect.core.sync.deletion.AccountDeletionDependencies
+import one.zerosixteen.stackconnect.core.sync.deletion.FactoryReset
+import one.zerosixteen.stackconnect.core.sync.deletion.GoogleSignOut
+import one.zerosixteen.stackconnect.core.sync.deletion.LocalGoogleSignOut
 import one.zerosixteen.stackconnect.core.sync.play.ConnectedPlaySources
 import one.zerosixteen.stackconnect.core.sync.play.PlayAccountSync
 import one.zerosixteen.stackconnect.core.sync.play.PlayAppList
@@ -52,6 +57,15 @@ val syncModule: Module = module {
     }
     single { PlayUserRepository(get(), get(), get()) }
     single { CustomerReviewRepository(get<StackDatabase>().customerReviewDao(), get()) }
+
+    single<GoogleSignOut> { LocalGoogleSignOut(get()) }
+    single {
+        val database: StackDatabase = get()
+        val dependencies =
+            AccountDeletionDependencies(database.accountDao(), database.accountCleanupDao(), get(), get(), get(), getAll())
+        AccountDeleter(dependencies)
+    }
+    single { FactoryReset(get(), get(), get(), get(), getAll()) }
 
     single<SyncNotifications> { NoSyncNotifications }
     single<ExpiredSessions> { ExpiredAppleSessions(get(), get()) }
