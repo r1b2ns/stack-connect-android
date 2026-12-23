@@ -3386,7 +3386,7 @@
     <string name="not_required">Не требуется</string>
     <string name="not_rolled_out_yet">Ещё не развёрнут</string>
     <string name="not_sent_for_review">%1$s: %2$s не отправлен на проверку</string>
-    <string name="not_sent_for_review_4ceb">Не отправлен на проверку</string>
+    <string name="not_sent_for_review_4ceb">Не отправлен</string>
     <string name="not_set">Не задано</string>
     <string name="notes">Примечания</string>
     <string name="notes_for_reviewer">Примечания для проверяющего</string>

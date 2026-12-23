@@ -755,6 +755,7 @@
   "no_credentials_were_found_in_the": "Für diesen Account wurden keine Anmeldedaten im sicheren Speicher gefunden.",
   "no_items_yet_your_accounts_are_still": "Noch keine Elemente. Deine Accounts werden noch synchronisiert oder enthalten keine Apps, Projekte oder Repositorys.",
   "no_matching_items_found_across_your": "In deinen Accounts wurden keine passenden Elemente gefunden. Erstelle das Projekt selbst: In den nächsten Schritten wählst du seine Elemente aus.",
+  "not_sent_for_review_4ceb": "Nicht eingereicht",
   "nothing_of_it_is_left_on_this_iphone": "Auf diesem Smartphone bleibt nichts davon zurück. Dein Account bei %1$s wird nicht verändert.",
   "onboarding_app_lock_message_face_id": "StackConnect wird gesperrt, wenn du die App verlässt, und mit deinem Fingerabdruck oder Gesicht entsperrt. So bleiben deine Schlüssel und Daten privat.",
   "onboarding_app_lock_message_optic_id": "StackConnect wird gesperrt, wenn du die App verlässt, und mit deinem Fingerabdruck oder Gesicht entsperrt. So bleiben deine Schlüssel und Daten privat.",

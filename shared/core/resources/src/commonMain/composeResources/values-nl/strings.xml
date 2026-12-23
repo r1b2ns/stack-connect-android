@@ -3296,7 +3296,7 @@
     <string name="not_required">Niet vereist</string>
     <string name="not_rolled_out_yet">Nog niet uitgerold</string>
     <string name="not_sent_for_review">%1$s: %2$s niet ter beoordeling verzonden</string>
-    <string name="not_sent_for_review_4ceb">Niet ter beoordeling verzonden</string>
+    <string name="not_sent_for_review_4ceb">Niet ingediend</string>
     <string name="not_set">Niet ingesteld</string>
     <string name="notes">Notities</string>
     <string name="notes_for_reviewer">Notities voor de beoordelaar</string>

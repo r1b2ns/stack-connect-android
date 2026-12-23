@@ -3296,7 +3296,7 @@
     <string name="not_required">Nicht erforderlich</string>
     <string name="not_rolled_out_yet">Noch nicht eingeführt</string>
     <string name="not_sent_for_review">%1$s: %2$s nicht zur Überprüfung gesendet</string>
-    <string name="not_sent_for_review_4ceb">Nicht zur Überprüfung gesendet</string>
+    <string name="not_sent_for_review_4ceb">Nicht eingereicht</string>
     <string name="not_set">Nicht festgelegt</string>
     <string name="notes">Notizen</string>
     <string name="notes_for_reviewer">Notizen für den Prüfer</string>

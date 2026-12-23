@@ -719,6 +719,7 @@
   "network_audit_shows_every_request_the": "Аудит сети показывает запросы приложения к вашим сервисам",
   "never_synced_through_icloud_or_sent_to_a": "Никогда не синхронизируется с облаком и не отправляется на сервер StackConnect",
   "no_credentials_were_found_in_the": "В защищённом хранилище нет учётных данных этого аккаунта.",
+  "not_sent_for_review_4ceb": "Не отправлен",
   "nothing_of_it_is_left_on_this_iphone": "На этом телефоне от него ничего не осталось. Ваш аккаунт в %1$s не изменён.",
   "onboarding_app_lock_message_face_id": "StackConnect блокируется, когда вы выходите, и открывается по отпечатку пальца или лицу, чтобы ваши ключи и данные оставались конфиденциальными.",
   "onboarding_app_lock_message_optic_id": "StackConnect блокируется, когда вы выходите, и открывается по отпечатку пальца или лицу, чтобы ваши ключи и данные оставались конфиденциальными.",

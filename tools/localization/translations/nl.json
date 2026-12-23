@@ -696,6 +696,7 @@
   "network_audit_shows_every_request_the": "De netwerkaudit toont de verzoeken van de app aan je services",
   "never_synced_through_icloud_or_sent_to_a": "Nooit met de cloud gesynchroniseerd of naar een StackConnect-server gestuurd",
   "no_credentials_were_found_in_the": "Er zijn geen inloggegevens voor dit account gevonden in de beveiligde opslag.",
+  "not_sent_for_review_4ceb": "Niet ingediend",
   "nothing_of_it_is_left_on_this_iphone": "Er blijft niets van over op deze telefoon. Je account op %1$s verandert niet.",
   "onboarding_app_lock_message_face_id": "StackConnect vergrendelt als je de app verlaat en ontgrendelt met je vingerafdruk of gezicht, zodat je sleutels en gegevens privé blijven.",
   "onboarding_app_lock_message_optic_id": "StackConnect vergrendelt als je de app verlaat en ontgrendelt met je vingerafdruk of gezicht, zodat je sleutels en gegevens privé blijven.",
