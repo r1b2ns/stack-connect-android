@@ -61,6 +61,7 @@ jobs:
         run: |
           python3 tools/localization/convert.py --verify
           python3 -m unittest discover -s tools/localization
+          python3 tools/icons/sync.py --check
 
       - name: Style and static analysis
         run: ./gradlew ktlintCheck detekt

@@ -70,4 +70,6 @@ adb shell am start -S -n one.zerosixteen.stackconnect.debug/one.zerosixteen.stac
 
 ## License
 
-See [LICENSE](LICENSE).
+See [LICENSE](LICENSE). The icons come from [Material Symbols](https://github.com/google/material-design-icons)
+(Apache License 2.0), except the ones in `tools/icons/own`. Add an icon with its name in `tools/icons/icons.txt` and
+`python3 tools/icons/sync.py`.
