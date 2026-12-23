@@ -53,13 +53,17 @@ data class StackProject(
     val groupId: String? = null,
     /** The icon picked in the editor (`StackProjectIcon`), null for the default look. */
     val icon: StackProjectIcon? = null,
-)
+) {
+    companion object {
+        const val MAX_NAME_LENGTH = 40
+    }
+}
 
 /** A user-made section of the projects list, e.g. "Clients" or "Side projects". */
 @Serializable
 data class StackProjectGroup(
     val id: String,
-    /** Capped like a project name (`StackProject.maxNameLength`). */
+    /** Capped like a project name ([StackProject.MAX_NAME_LENGTH]). */
     val name: String,
     val createdAt: Instant,
     /** Position among the groups (lowest first). */

@@ -21,6 +21,14 @@ class ProjectRepository(private val dao: ProjectDao) {
     /** In the order of the user. */
     fun observe(): Flow<List<StackProject>> = dao.observeAll().map { rows -> rows.map(ProjectWithItems::toModel) }
 
+    /** Adds a project at the end of the list. */
+    suspend fun add(project: StackProject): Outcome<Unit> = storageOutcome {
+        writes.withLock {
+            val last = observe().first().maxOfOrNull { it.sortIndex } ?: -1
+            dao.save(project.copy(sortIndex = last + 1).toEntities())
+        }
+    }
+
     /** Adds an item to a project or takes it out. Quick changes are made one after the other, so none is lost. */
     suspend fun setLinked(projectId: String, item: StackProjectItem, isLinked: Boolean): Outcome<Unit> = storageOutcome {
         writes.withLock {

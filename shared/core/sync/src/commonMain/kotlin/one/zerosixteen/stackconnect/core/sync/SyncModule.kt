@@ -25,6 +25,7 @@ import one.zerosixteen.stackconnect.core.sync.data.PlayAppDependencies
 import one.zerosixteen.stackconnect.core.sync.data.PlayAppRepository
 import one.zerosixteen.stackconnect.core.sync.data.PlayUserRepository
 import one.zerosixteen.stackconnect.core.sync.data.ProjectRepository
+import one.zerosixteen.stackconnect.core.sync.data.ProjectInventory
 import one.zerosixteen.stackconnect.core.sync.data.ReplyTemplateRepository
 import one.zerosixteen.stackconnect.core.sync.deletion.AccountDeleter
 import one.zerosixteen.stackconnect.core.sync.deletion.AccountDeletionDependencies
@@ -97,6 +98,7 @@ val syncModule: Module = module {
     single { ProjectRepository(get<StackDatabase>().projectDao()) }
     single { ReplyTemplateRepository(get<StackDatabase>().replyTemplateDao(), get()) }
     single {
+    single { ProjectInventory(get(), get(), get(), get(), get()) }
         PlayAppRepository(PlayAppDependencies(get<StackDatabase>().playAppDao(), get(), get(), get(), get(), get(), get(), get()))
     }
     single { PlayUserRepository(get(), get(), get()) }
