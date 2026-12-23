@@ -19,6 +19,7 @@ import one.zerosixteen.stackconnect.core.common.commonModule
 import one.zerosixteen.stackconnect.core.database.CacheStore
 import one.zerosixteen.stackconnect.core.database.StackDatabase
 import one.zerosixteen.stackconnect.core.database.createInMemoryDatabase
+import one.zerosixteen.stackconnect.core.deliveries.deliveriesModule
 import one.zerosixteen.stackconnect.core.flags.DefaultFeatureFlags
 import one.zerosixteen.stackconnect.core.flags.FeatureFlags
 import one.zerosixteen.stackconnect.core.flags.NoFlagOverrides
@@ -59,7 +60,7 @@ import java.io.File
 import java.nio.file.Files
 
 val desktopModules: List<Module>
-    get() = listOf(commonModule, providersModule, syncModule, backupModule, desktopModule, shellModule) +
+    get() = listOf(commonModule, providersModule, syncModule, deliveriesModule, backupModule, desktopModule, shellModule) +
         listOf(accountsModule, appStoreModule, appStoreTeamModule, authenticatorModule, codeModule, firebaseModule) +
         listOf(googlePlayModule, onboardingModule, settingsModule)
 

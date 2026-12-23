@@ -5,6 +5,7 @@ import androidx.work.Configuration
 import one.zerosixteen.stackconnect.core.backup.backupModule
 import one.zerosixteen.stackconnect.core.common.StackLog
 import one.zerosixteen.stackconnect.core.common.commonModule
+import one.zerosixteen.stackconnect.core.deliveries.deliveriesModule
 import one.zerosixteen.stackconnect.core.providers.providersModule
 import one.zerosixteen.stackconnect.core.sync.SyncService
 import one.zerosixteen.stackconnect.core.sync.SyncWorkerFactory
@@ -59,8 +60,8 @@ class StackConnectApplication : Application(), Configuration.Provider {
         startKoin {
             androidContext(this@StackConnectApplication)
             modules(
-                listOf(commonModule, providersModule, syncModule, backupModule, dataModule, appModule, shellModule) + featureModules +
-                    buildTypeModules,
+                listOf(commonModule, providersModule, syncModule, deliveriesModule, backupModule, dataModule, appModule, shellModule) +
+                    featureModules + buildTypeModules,
             )
         }
     }
