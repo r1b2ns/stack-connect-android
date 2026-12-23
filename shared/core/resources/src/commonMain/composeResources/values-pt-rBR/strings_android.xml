@@ -23,6 +23,7 @@
     <string name="android_not_on_this_computer">Ainda não disponível neste computador</string>
     <string name="android_on">Ligada</string>
     <string name="android_off">Desligada</string>
+    <string name="android_date_in_past">Escolha uma data no futuro.</string>
     <plurals name="android_seconds">
         <item quantity="one">%1$d segundo</item>
         <item quantity="many">%1$d segundos</item>
