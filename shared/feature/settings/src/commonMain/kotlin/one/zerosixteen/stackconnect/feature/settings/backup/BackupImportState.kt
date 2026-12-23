@@ -11,6 +11,7 @@ import one.zerosixteen.stackconnect.core.backup.ImportOutcome
 import one.zerosixteen.stackconnect.core.backup.ImportedAccount
 import one.zerosixteen.stackconnect.core.model.AccountAuthMethod
 import one.zerosixteen.stackconnect.core.model.AccountModel
+import one.zerosixteen.stackconnect.core.model.AccountOrigin
 import one.zerosixteen.stackconnect.core.resources.finished
 import one.zerosixteen.stackconnect.core.resources.imported
 import one.zerosixteen.stackconnect.core.resources.started
@@ -118,6 +119,15 @@ internal fun accountsToFix(
         account.id in attention || account.id in failed.orEmpty() -> AccountToFix.Reason.RECONNECT
         else -> return@mapNotNull null
     }
-    val isPossible = account.authMethod != AccountAuthMethod.APPLE_ID_SIGN_IN || canSignInToApple
+    val isPossible = when {
+        account.origin == AccountOrigin.IMPORTED -> true
+
+        // A key cannot be renewed: the wizard has nothing for it.
+        account.authMethod == AccountAuthMethod.KEY_FILE -> false
+
+        account.authMethod == AccountAuthMethod.APPLE_ID_SIGN_IN -> canSignInToApple
+
+        else -> true
+    }
     AccountToFix(account, if (isPossible) reason else AccountToFix.Reason.LATER)
 }

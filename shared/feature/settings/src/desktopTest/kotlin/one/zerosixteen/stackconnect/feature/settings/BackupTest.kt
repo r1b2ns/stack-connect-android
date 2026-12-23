@@ -19,6 +19,7 @@ import one.zerosixteen.stackconnect.core.designsystem.component.PasswordStrength
 import one.zerosixteen.stackconnect.core.designsystem.component.StepState
 import one.zerosixteen.stackconnect.core.model.AccountAuthMethod
 import one.zerosixteen.stackconnect.core.model.AccountModel
+import one.zerosixteen.stackconnect.core.model.AccountOrigin
 import one.zerosixteen.stackconnect.core.model.ProviderType
 import one.zerosixteen.stackconnect.core.navigation.AccountFileInbox
 import one.zerosixteen.stackconnect.core.navigation.BackupSource
@@ -269,23 +270,39 @@ class BackupTest {
 
     @Test
     fun onlyAccountsThatNeedTheUserAreListed() {
-        fun imported(id: String, needsSignIn: Boolean = false, method: AccountAuthMethod = AccountAuthMethod.KEY_FILE) = ImportedAccount(
+        fun imported(
+            id: String,
+            needsSignIn: Boolean = false,
+            method: AccountAuthMethod = AccountAuthMethod.ACCESS_TOKEN,
+            origin: AccountOrigin = AccountOrigin.CREATED,
+        ) = ImportedAccount(
             id,
             id,
             ProviderType.APPLE,
             ImportOutcome.IMPORTED,
-            AccountModel(id, id, ProviderType.APPLE, Instant.fromEpochSeconds(0), authMethod = method),
+            AccountModel(id, id, ProviderType.APPLE, Instant.fromEpochSeconds(0), origin = origin, authMethod = method),
             needsSignIn,
             choice = null,
         )
-        val all = listOf(imported("fine"), imported("broken"), imported("session", true, AccountAuthMethod.APPLE_ID_SIGN_IN))
+        val all = listOf(
+            imported("fine"),
+            imported("broken"),
+            imported("session", true, AccountAuthMethod.APPLE_ID_SIGN_IN),
+            imported("key", method = AccountAuthMethod.KEY_FILE),
+            imported("shared key", method = AccountAuthMethod.KEY_FILE, origin = AccountOrigin.IMPORTED),
+        )
 
         fun reasons(failed: Set<String>?, canSignIn: Boolean) =
             accountsToFix(all, setOf("session"), failed, canSignIn).associate { it.account.id to it.reason }
         assertEquals(mapOf("session" to AccountToFix.Reason.SIGN_IN), reasons(failed = null, canSignIn = true))
         assertEquals(
-            mapOf("broken" to AccountToFix.Reason.RECONNECT, "session" to AccountToFix.Reason.LATER),
-            reasons(failed = setOf("broken"), canSignIn = false),
+            mapOf(
+                "broken" to AccountToFix.Reason.RECONNECT,
+                "session" to AccountToFix.Reason.LATER,
+                "key" to AccountToFix.Reason.LATER,
+                "shared key" to AccountToFix.Reason.RECONNECT,
+            ),
+            reasons(failed = setOf("broken", "key", "shared key"), canSignIn = false),
         )
     }
 }
