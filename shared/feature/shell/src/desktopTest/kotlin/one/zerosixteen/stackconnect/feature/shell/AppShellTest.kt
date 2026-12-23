@@ -5,7 +5,9 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -33,6 +35,8 @@ import androidx.window.core.layout.WindowSizeClass
 import kotlinx.coroutines.channels.Channel
 import one.zerosixteen.stackconnect.core.designsystem.theme.StackTheme
 import one.zerosixteen.stackconnect.core.navigation.AllReviewsRoute
+import one.zerosixteen.stackconnect.core.navigation.AppOverlay
+import one.zerosixteen.stackconnect.core.navigation.AppRestart
 import one.zerosixteen.stackconnect.core.navigation.AppStoreAppRoute
 import one.zerosixteen.stackconnect.core.navigation.AppStoreAppsRoute
 import one.zerosixteen.stackconnect.core.navigation.FeatureEntry
@@ -216,6 +220,38 @@ class AppShellTest {
         tab("Authenticator").performClick()
         shows("Not available yet")
         tab("Settings").performClick().assertIsSelected()
+    }
+
+    @Test
+    fun anOverlayCoversEveryTabAndOpensScreensInTheOneThatShows() = runSkikoComposeUiTest(size = Size(900f, 915f)) {
+        val overlay = object : AppOverlay {
+            @Composable
+            override fun Content(navigator: Navigator) =
+                TextButton({ navigator.open(AppStoreAppsRoute("o")) }) { Text("Over everything") }
+        }
+        setContent {
+            StackTheme { AppShell(listOf(Feature()), isOffline = false, links::receive, events::add, listOf(overlay)) }
+        }
+        tab("Projects").performClick()
+        onNodeWithText("Over everything").performClick()
+        shows("Apps of o")
+        tab("Now").performClick()
+        shows("Now root")
+        shows("Over everything")
+    }
+
+    @Test
+    fun aRestartForgetsWhatEveryTabShowed() = runSkikoComposeUiTest(size = Size(900f, 915f)) {
+        val restart = AppRestart()
+        setContent {
+            val restarts by restart.count.collectAsState()
+            StackTheme { key(restarts) { AppShell(listOf(Feature()), isOffline = false, links::receive, events::add) } }
+        }
+        onNodeWithText("Open apps").performClick()
+        tab("Projects").performClick()
+        restart.restart()
+        waitForIdle()
+        shows("Now root")
     }
 
     @Test

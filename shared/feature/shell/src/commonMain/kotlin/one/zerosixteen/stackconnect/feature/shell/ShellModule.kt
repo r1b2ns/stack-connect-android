@@ -1,6 +1,7 @@
 package one.zerosixteen.stackconnect.feature.shell
 
 import kotlinx.coroutines.flow.StateFlow
+import one.zerosixteen.stackconnect.core.navigation.AppRestart
 import one.zerosixteen.stackconnect.core.security.AppLock
 import one.zerosixteen.stackconnect.core.security.securityModule
 import one.zerosixteen.stackconnect.feature.shell.link.DatabaseLinkLookup
@@ -21,5 +22,6 @@ val shellModule: Module = module {
     single<LinkLookup> { DatabaseLinkLookup(get(), get()) }
     single { LinkResolver(get(), get(), get(), getOrNull(), getOrNull()) }
     single { LinkInbox(get(), get(), get(AppLockState)) }
+    single { AppRestart() }
     viewModelOf(::ShellViewModel)
 }

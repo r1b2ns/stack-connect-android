@@ -14,6 +14,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -37,6 +38,8 @@ import one.zerosixteen.stackconnect.core.designsystem.component.StackOfflineBann
 import one.zerosixteen.stackconnect.core.designsystem.search.FindShortcuts
 import one.zerosixteen.stackconnect.core.designsystem.search.LocalFindShortcuts
 import one.zerosixteen.stackconnect.core.designsystem.theme.StackTheme
+import one.zerosixteen.stackconnect.core.navigation.AppOverlay
+import one.zerosixteen.stackconnect.core.navigation.AppRestart
 import one.zerosixteen.stackconnect.core.navigation.FeatureEntry
 import one.zerosixteen.stackconnect.core.navigation.LinkTarget
 import one.zerosixteen.stackconnect.core.navigation.LocalTabReselections
@@ -59,9 +62,14 @@ fun StackConnectApp() {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val koin = getKoin()
     val features = remember { koin.getAll<FeatureEntry>() }
+    val overlays = remember { koin.getAll<AppOverlay>() }
+    val restarts by koinInject<AppRestart>().count.collectAsStateWithLifecycle()
     StackTheme(dynamicColor = state.usesDynamicColor) {
         CompositionLocalProvider(LocalAnalyticsTracker provides koinInject<AnalyticsTracker>()) {
-            AppLockGate(koinInject<AppLock>()) { AppShell(features, state.isOffline, viewModel::nextLink, viewModel::onEvent) }
+            AppLockGate(koinInject<AppLock>()) {
+                // Another key is another navigator: every tab starts from its first screen.
+                key(restarts) { AppShell(features, state.isOffline, viewModel::nextLink, viewModel::onEvent, overlays) }
+            }
         }
     }
 }
@@ -73,6 +81,7 @@ internal fun AppShell(
     isOffline: Boolean,
     nextLink: suspend () -> LinkTarget,
     onEvent: (ShellEvent) -> Unit,
+    overlays: List<AppOverlay> = emptyList(),
 ) {
     val navigator = rememberShellNavigator()
     val reselections = remember { MutableSharedFlow<Unit>(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST) }
@@ -133,6 +142,8 @@ internal fun AppShell(
                 ) { ShellNavHost(navigator, features) }
             }
         }
+        val current = remember(navigator, selected) { navigator.navigator(selected) }
+        overlays.forEach { it.Content(current) }
     }
 }
 
