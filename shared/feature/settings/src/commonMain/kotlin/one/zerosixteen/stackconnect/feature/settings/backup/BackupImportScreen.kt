@@ -10,8 +10,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.autofill.ContentType
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.contentType
 import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsScreen
@@ -256,6 +259,7 @@ private fun Password(state: BackupImportState, password: TextFieldState, actions
                 StackSecretField(
                     password,
                     stringResource(Res.string.password),
+                    Modifier.semantics { contentType = ContentType.Password },
                     supportingText = stringResource(Res.string.backup_import_password_footer),
                     errorText = stringResource(Res.string.backup_import_wrong_password).takeIf { state.isPasswordWrong },
                     imeAction = ImeAction.Go,

@@ -10,8 +10,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.autofill.ContentType
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.contentType
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
@@ -273,7 +275,7 @@ private fun Protection(state: BackupExportState, fields: BackupPasswordFields, a
     StackSecretField(
         fields.password,
         stringResource(Res.string.password),
-        Modifier.padding(top = Spacing.l),
+        Modifier.padding(top = Spacing.l).semantics { contentType = ContentType.NewPassword },
         supportingText = stringResource(Res.string.backup_export_protection_footer),
         imeAction = ImeAction.Next,
     )
@@ -281,7 +283,7 @@ private fun Protection(state: BackupExportState, fields: BackupPasswordFields, a
     StackSecretField(
         fields.confirmation,
         stringResource(Res.string.confirm_password),
-        Modifier.padding(top = Spacing.s),
+        Modifier.padding(top = Spacing.s).semantics { contentType = ContentType.NewPassword },
         errorText = stringResource(Res.string.backup_export_passwords_mismatch).takeIf { differs },
         imeAction = ImeAction.Done,
     )

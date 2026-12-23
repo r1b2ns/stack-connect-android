@@ -163,30 +163,32 @@ fun StackSecretField(
     onImeAction: (() -> Unit)? = null,
 ) {
     var isRevealed by rememberSaveable { mutableStateOf(false) }
-    SecureTextField(
-        state = state,
-        modifier = modifier.fillMaxWidth(),
-        enabled = enabled,
-        textStyle = MaterialTheme.typography.bodyLarge.monospace(),
-        label = { Text(label) },
-        trailingIcon = {
-            Row {
-                if (onPaste != null && !isRevealed && state.text.isEmpty()) {
-                    StackIconButton(StackIcons.ContentPaste, stringResource(Res.string.android_paste), onPaste)
+    PrivateInput {
+        SecureTextField(
+            state = state,
+            modifier = modifier.fillMaxWidth(),
+            enabled = enabled,
+            textStyle = MaterialTheme.typography.bodyLarge.monospace(),
+            label = { Text(label) },
+            trailingIcon = {
+                Row {
+                    if (onPaste != null && !isRevealed && state.text.isEmpty()) {
+                        StackIconButton(StackIcons.ContentPaste, stringResource(Res.string.android_paste), onPaste)
+                    }
+                    StackIconButton(
+                        if (isRevealed) StackIcons.VisibilityOff else StackIcons.Visibility,
+                        stringResource(if (isRevealed) Res.string.hide else Res.string.hide_item_action_show),
+                        onClick = { isRevealed = !isRevealed },
+                    )
                 }
-                StackIconButton(
-                    if (isRevealed) StackIcons.VisibilityOff else StackIcons.Visibility,
-                    stringResource(if (isRevealed) Res.string.hide else Res.string.hide_item_action_show),
-                    onClick = { isRevealed = !isRevealed },
-                )
-            }
-        },
-        supportingText = (errorText ?: supportingText)?.let { { Text(it) } },
-        isError = errorText != null,
-        textObfuscationMode = if (isRevealed) TextObfuscationMode.Visible else TextObfuscationMode.RevealLastTyped,
-        keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, keyboardType = KeyboardType.Password, imeAction = imeAction),
-        onKeyboardAction = onImeAction?.let { action -> KeyboardActionHandler { action() } },
-    )
+            },
+            supportingText = (errorText ?: supportingText)?.let { { Text(it) } },
+            isError = errorText != null,
+            textObfuscationMode = if (isRevealed) TextObfuscationMode.Visible else TextObfuscationMode.RevealLastTyped,
+            keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, keyboardType = KeyboardType.Password, imeAction = imeAction),
+            onKeyboardAction = onImeAction?.let { action -> KeyboardActionHandler { action() } },
+        )
+    }
 }
 
 /** One value of a list that opens. For two to four short options use [StackSegmentedChoice]. */
@@ -513,16 +515,24 @@ fun StackKeyFileField(
                 icon = StackIcons.ContentPaste,
             )
         }
-        StackTextField(
-            state,
-            label,
-            supportingText = supportingText,
-            errorText = errorText,
-            isMonospaced = true,
-            minLines = 4,
-            maxLines = 10,
-            keyboardOptions = KeyboardOptions(KeyboardCapitalization.None, autoCorrectEnabled = false),
-        )
+        PrivateInput {
+            StackTextField(
+                state,
+                label,
+                Modifier.keyMaterial(),
+                supportingText = supportingText,
+                errorText = errorText,
+                isMonospaced = true,
+                minLines = 4,
+                maxLines = 10,
+                // As a password it gets no suggestions. The text stays visible, to see what was pasted.
+                keyboardOptions = KeyboardOptions(
+                    KeyboardCapitalization.None,
+                    autoCorrectEnabled = false,
+                    keyboardType = KeyboardType.Password,
+                ),
+            )
+        }
     }
 }
 

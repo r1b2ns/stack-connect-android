@@ -23,6 +23,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsErrorCategory
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsErrorPresentation
 import one.zerosixteen.stackconnect.core.designsystem.analytics.TrackErrorShown
+import one.zerosixteen.stackconnect.core.designsystem.component.PrivateInput
 import one.zerosixteen.stackconnect.core.designsystem.component.RowPosition
 import one.zerosixteen.stackconnect.core.designsystem.component.StackDisclosure
 import one.zerosixteen.stackconnect.core.designsystem.component.StackDropdownField
@@ -35,6 +36,7 @@ import one.zerosixteen.stackconnect.core.designsystem.component.StackSectionFoot
 import one.zerosixteen.stackconnect.core.designsystem.component.StackSectionHeader
 import one.zerosixteen.stackconnect.core.designsystem.component.StackSegmentedChoice
 import one.zerosixteen.stackconnect.core.designsystem.component.StackTextField
+import one.zerosixteen.stackconnect.core.designsystem.component.keyMaterial
 import one.zerosixteen.stackconnect.core.designsystem.icon.style
 import one.zerosixteen.stackconnect.core.designsystem.theme.PreviewTheme
 import one.zerosixteen.stackconnect.core.designsystem.theme.Spacing
@@ -146,21 +148,24 @@ private fun FormContent(mode: FormMode, state: CodeFormState, fields: CodeFormFi
             ),
         )
         if (isTyped) {
-            StackTextField(
-                fields.key,
-                stringResource(Res.string.setup_key),
-                supportingText = stringResource(Res.string.the_key_the_service_shows_next_to_its_qr),
-                errorText = state.keyError?.asString(),
-                isMonospaced = true,
-                maxLines = KEY_LINES,
-                // The keyboard learns nothing from a password. The text stays visible, to compare it.
-                keyboardOptions = KeyboardOptions(
-                    KeyboardCapitalization.None,
-                    autoCorrectEnabled = false,
-                    keyboardType = KeyboardType.Password,
-                    imeAction = ImeAction.Done,
-                ),
-            )
+            PrivateInput {
+                StackTextField(
+                    fields.key,
+                    stringResource(Res.string.setup_key),
+                    Modifier.keyMaterial(),
+                    supportingText = stringResource(Res.string.the_key_the_service_shows_next_to_its_qr),
+                    errorText = state.keyError?.asString(),
+                    isMonospaced = true,
+                    maxLines = KEY_LINES,
+                    // The keyboard learns nothing from a password. The text stays visible, to compare it.
+                    keyboardOptions = KeyboardOptions(
+                        KeyboardCapitalization.None,
+                        autoCorrectEnabled = false,
+                        keyboardType = KeyboardType.Password,
+                        imeAction = ImeAction.Done,
+                    ),
+                )
+            }
         }
         val none = stringResource(Res.string.none)
         val names = state.accounts.associate { it.id to "${it.name} · ${it.provider.style.name}" }

@@ -20,9 +20,11 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.autofill.ContentType
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.contentType
 import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -372,6 +374,7 @@ private fun Encryption(state: ExportAccountState, fields: ExportFields, isEditab
     StackSecretField(
         fields.password,
         stringResource(Res.string.password),
+        Modifier.semantics { contentType = ContentType.NewPassword },
         supportingText = note,
         errorText = tooShort.takeIf { state.showsErrors && problem == PasswordProblem.TOO_SHORT },
         enabled = isEditable,
@@ -380,7 +383,7 @@ private fun Encryption(state: ExportAccountState, fields: ExportFields, isEditab
     StackSecretField(
         fields.confirmation,
         stringResource(Res.string.confirm_password),
-        Modifier.padding(top = Spacing.betweenFields),
+        Modifier.padding(top = Spacing.betweenFields).semantics { contentType = ContentType.NewPassword },
         errorText = stringResource(Res.string.passwords_do_not_match)
             .takeIf { problem == PasswordProblem.DIFFERENT || (state.showsErrors && problem == PasswordProblem.NOT_CONFIRMED) },
         enabled = isEditable,
