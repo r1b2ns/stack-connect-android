@@ -5,6 +5,8 @@ package one.zerosixteen.stackconnect.core.designsystem.component
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.add
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -36,6 +38,7 @@ import androidx.compose.ui.semantics.semantics
 import one.zerosixteen.stackconnect.core.designsystem.icon.StackIcon
 import one.zerosixteen.stackconnect.core.designsystem.icon.generated.StackIcons
 import one.zerosixteen.stackconnect.core.designsystem.theme.Spacing
+import one.zerosixteen.stackconnect.core.designsystem.theme.screenMargin
 import one.zerosixteen.stackconnect.core.resources.Res
 import one.zerosixteen.stackconnect.core.resources.back
 import one.zerosixteen.stackconnect.core.resources.close
@@ -76,6 +79,7 @@ fun StackTopAppBar(
         modifier = modifier,
         navigationIcon = { if (onBack != null) BackButton(onBack) },
         actions = { BarActions(actions, menu) },
+        windowInsets = barInsets(),
         scrollBehavior = scrollBehavior,
     )
 }
@@ -97,6 +101,7 @@ fun StackLargeTopAppBar(
         subtitle = subtitle?.let { { Text(it) } },
         navigationIcon = { if (onBack != null) BackButton(onBack) },
         actions = { BarActions(actions, menu) },
+        windowInsets = barInsets(),
         scrollBehavior = scrollBehavior,
     )
 }
@@ -115,8 +120,16 @@ fun StackSelectionTopAppBar(
         modifier = modifier,
         navigationIcon = { StackIconButton(StackIcons.Close, stringResource(Res.string.close), onClose) },
         actions = { BarActions(actions, menu) },
+        windowInsets = barInsets(),
         colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
     )
+}
+
+/** On a wide window the content has a wider margin: the bar moves in as much, so the title stays above it. */
+@Composable
+private fun barInsets(): WindowInsets {
+    val extra = screenMargin() - Spacing.l
+    return TopAppBarDefaults.windowInsets.add(WindowInsets(left = extra, right = extra))
 }
 
 @Composable

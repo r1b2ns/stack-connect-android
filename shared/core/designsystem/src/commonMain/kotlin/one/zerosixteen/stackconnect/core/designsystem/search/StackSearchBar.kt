@@ -2,6 +2,7 @@ package one.zerosixteen.stackconnect.core.designsystem.search
 
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldState
@@ -14,6 +15,7 @@ import androidx.compose.material3.SearchBarValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberSearchBarState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
@@ -22,6 +24,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
@@ -31,9 +34,11 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import one.zerosixteen.stackconnect.core.designsystem.adaptive.WidthClass
 import one.zerosixteen.stackconnect.core.designsystem.adaptive.currentWidthClass
+import one.zerosixteen.stackconnect.core.designsystem.component.LocalRowContainer
 import one.zerosixteen.stackconnect.core.designsystem.component.StackIconButton
 import one.zerosixteen.stackconnect.core.designsystem.icon.StackIcon
 import one.zerosixteen.stackconnect.core.designsystem.icon.generated.StackIcons
+import one.zerosixteen.stackconnect.core.designsystem.theme.screenMargin
 import one.zerosixteen.stackconnect.core.resources.Res
 import one.zerosixteen.stackconnect.core.resources.back
 import one.zerosixteen.stackconnect.core.resources.clear_search
@@ -85,11 +90,15 @@ fun StackSearchBar(
         )
     }
     StackFindShortcut { scope.launch { state.animateToExpanded() } }
-    SearchBar(state, field, modifier.widthIn(max = MAX_WIDTH).fillMaxWidth())
+    SearchBar(state, field, modifier.padding(horizontal = screenMargin()).widthIn(max = MAX_WIDTH).fillMaxWidth())
+    val found = @Composable { column: ColumnScope ->
+        // The results lie on the open bar, not on the screen below it.
+        CompositionLocalProvider(LocalRowContainer provides Color.Transparent) { column.results(close) }
+    }
     if (currentWidthClass() == WidthClass.COMPACT) {
-        ExpandedFullScreenSearchBar(state, field) { results(close) }
+        ExpandedFullScreenSearchBar(state, field) { found(this) }
     } else {
-        ExpandedDockedSearchBar(state, field) { results(close) }
+        ExpandedDockedSearchBar(state, field) { found(this) }
     }
 }
 

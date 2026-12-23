@@ -30,6 +30,7 @@ object Sizes {
     /** Forms and texts do not get wider than this. */
     val maxContentWidth = 600.dp
     val maxDialogWidth = 560.dp
+    val maxDialogHeight = 640.dp
 }
 
 /** The side margin of a screen: 16 dp on compact width, 24 dp from medium. */

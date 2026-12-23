@@ -334,11 +334,16 @@ fun StackNoData(modifier: Modifier = Modifier, message: String = stringResource(
 fun StackOfflineBanner(isOffline: Boolean, modifier: Modifier = Modifier) {
     val scheme = MaterialTheme.colorScheme
     AnimatedVisibility(isOffline, modifier, expandVertically() + fadeIn(), shrinkVertically() + fadeOut()) {
-        Surface(color = scheme.inverseSurface, contentColor = scheme.inverseOnSurface) {
+        // Below the status bar, whose icons are drawn for the surface of the app.
+        Surface(
+            Modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top)),
+            color = scheme.inverseSurface,
+            contentColor = scheme.inverseOnSurface,
+        ) {
             Row(
                 Modifier
                     .fillMaxWidth()
-                    .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))
+                    .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
                     .padding(horizontal = Spacing.l, vertical = Spacing.xs)
                     .semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
                 horizontalArrangement = Arrangement.spacedBy(Spacing.s, Alignment.CenterHorizontally),

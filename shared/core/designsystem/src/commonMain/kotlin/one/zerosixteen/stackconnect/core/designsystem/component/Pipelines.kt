@@ -30,6 +30,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import one.zerosixteen.stackconnect.core.designsystem.icon.StackIcon
@@ -100,7 +101,7 @@ private fun runningAngle(): Float {
 data class Stage(val name: String, val state: RunState)
 
 /**
- * The stages side by side, the current one taller. With large text only [progressLabel] shows, for example
+ * The stages side by side, the current one taller. With large text or many stages only [progressLabel] shows, for example
  * "Test, stage 2 of 3": it is also what TalkBack reads.
  */
 @Composable
@@ -121,7 +122,7 @@ fun StackStageStrip(stages: List<Stage>, progressLabel: String, modifier: Modifi
                 )
             }
         }
-        if (isLargeText) {
+        if (isLargeText || stages.size > MAX_NAMED_STAGES) {
             Text(progressLabel, style = MaterialTheme.typography.labelMedium)
         } else {
             Row(horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
@@ -133,12 +134,16 @@ fun StackStageStrip(stages: List<Stage>, progressLabel: String, modifier: Modifi
                         style = MaterialTheme.typography.run { if (isCurrent) labelSmallEmphasized else labelSmall },
                         color = if (isCurrent) scheme.onSurface else scheme.onSurfaceVariant,
                         textAlign = TextAlign.Center,
+                        overflow = TextOverflow.Ellipsis,
+                        maxLines = 1,
                     )
                 }
             }
         }
     }
 }
+
+private const val MAX_NAMED_STAGES = 4
 
 /** A run that is going on. [elapsed] ticks: the caller gives the text of each second. */
 @Composable
@@ -192,9 +197,9 @@ fun StackProgressStepRow(title: String, state: StepState, stateLabel: String, mo
             StepState.FAILED -> StackIcons.CancelFilled to StatusTone.ERROR
         }
         if (icon == null) {
-            CircularProgressIndicator(Modifier.size(Sizes.icon).clearAndSetSemantics { }, strokeWidth = 3.dp)
+            CircularProgressIndicator(Modifier.size(Sizes.icon.scaledWithText()).clearAndSetSemantics { }, strokeWidth = 3.dp)
         } else {
-            StackIcon(icon, contentDescription = null, tint = tone.colors.color)
+            StackIcon(icon, contentDescription = null, size = Sizes.icon.scaledWithText(), tint = tone.colors.color)
         }
         Column(Modifier.weight(1f)) {
             Text(title, style = MaterialTheme.typography.bodyLarge)

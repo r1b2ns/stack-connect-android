@@ -247,6 +247,7 @@ fun StackTabs(titles: List<String>, pager: PagerState, modifier: Modifier = Modi
                 selected = pager.currentPage == index,
                 onClick = { scope.launch { pager.animateScrollToPage(index) } },
                 text = { Text(title) },
+                unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
     }

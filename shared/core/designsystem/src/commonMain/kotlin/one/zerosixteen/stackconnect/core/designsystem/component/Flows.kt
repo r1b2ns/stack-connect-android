@@ -49,11 +49,11 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import one.zerosixteen.stackconnect.core.designsystem.icon.StackIcon
 import one.zerosixteen.stackconnect.core.designsystem.icon.generated.StackIcons
+import one.zerosixteen.stackconnect.core.designsystem.icon.scaledWithText
 import one.zerosixteen.stackconnect.core.designsystem.theme.LocalReducedMotion
 import one.zerosixteen.stackconnect.core.designsystem.theme.PreviewTheme
 import one.zerosixteen.stackconnect.core.designsystem.theme.Sizes
@@ -117,7 +117,7 @@ fun StackPageDots(current: Int, total: Int, modifier: Modifier = Modifier) {
 @Composable
 fun StackBulletRow(text: String, modifier: Modifier = Modifier, icon: DrawableResource = StackIcons.Check) {
     Row(modifier.fillMaxWidth().padding(vertical = Spacing.xs), horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
-        StackIcon(icon, contentDescription = null, size = Sizes.iconSmall, tint = MaterialTheme.colorScheme.primary)
+        StackIcon(icon, contentDescription = null, size = Sizes.iconSmall.scaledWithText(), tint = MaterialTheme.colorScheme.primary)
         Text(text, style = MaterialTheme.typography.bodyLarge)
     }
 }
@@ -273,7 +273,8 @@ fun StackBlockingTask(
     leading: (@Composable () -> Unit)? = null,
 ) {
     Dialog(onDismissRequest = {
-    }, DialogProperties(dismissOnBackPress = false, dismissOnClickOutside = false, usePlatformDefaultWidth = false)) {
+    }, fullScreenDialogProperties(dismissOnBackPress = false)) {
+        FullScreenDialogSystemBars()
         Surface(modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
             Column(
                 Modifier.windowInsetsPadding(WindowInsets.safeDrawing).padding(screenMargin()),

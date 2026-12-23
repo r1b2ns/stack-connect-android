@@ -197,7 +197,7 @@ private fun Bullets(list: MarkdownBlock.Bullets, onCopyCode: ((String) -> Unit)?
                         if (item.isChecked) StackIcons.CheckBox else StackIcons.CheckBoxOutlineBlank,
                         // Read as part of the task, in the words of the platform.
                         contentDescription = stringResource(if (item.isChecked) Res.string.done else Res.string.pending),
-                        size = 20.dp,
+                        size = 20.dp.scaledWithText(),
                         tint = if (item.isChecked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }

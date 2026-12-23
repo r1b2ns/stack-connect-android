@@ -187,7 +187,12 @@ fun StackMessageCard(
             Modifier.padding(start = Spacing.l, top = if (onDismiss == null) Spacing.l else Spacing.xs, bottom = Spacing.xs),
             horizontalArrangement = Arrangement.spacedBy(Spacing.m),
         ) {
-            StackIcon(icon, contentDescription = null, modifier = Modifier.padding(top = if (onDismiss == null) 0.dp else Spacing.m))
+            StackIcon(
+                icon,
+                contentDescription = null,
+                modifier = Modifier.padding(top = if (onDismiss == null) 0.dp else Spacing.m),
+                size = Sizes.icon.scaledWithText(),
+            )
             Column(Modifier.weight(1f).padding(top = if (onDismiss == null) 0.dp else Spacing.m, bottom = Spacing.m, end = Spacing.l)) {
                 if (title != null) Text(title, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleMedium)
                 Text(message, style = MaterialTheme.typography.bodyMedium)

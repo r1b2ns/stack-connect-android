@@ -9,9 +9,11 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.rememberTextFieldState
@@ -30,6 +32,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -51,7 +54,6 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import one.zerosixteen.stackconnect.core.designsystem.adaptive.WidthClass
 import one.zerosixteen.stackconnect.core.designsystem.adaptive.currentWidthClass
 import one.zerosixteen.stackconnect.core.designsystem.icon.StackIcon
@@ -219,19 +221,23 @@ fun StackFormDialog(
     content: @Composable (PaddingValues) -> Unit,
 ) {
     val isCompact = currentWidthClass() == WidthClass.COMPACT
+    val noInsets = WindowInsets(0.dp, 0.dp, 0.dp, 0.dp)
     val requestClose = remember { mutableStateOf({}) }
     Dialog(
         onDismissRequest = { requestClose.value() },
-        properties = DialogProperties(dismissOnClickOutside = false, usePlatformDefaultWidth = false),
+        properties = fullScreenDialogProperties(),
     ) {
+        if (isCompact) FullScreenDialogSystemBars()
         requestClose.value = rememberGuardedClose(hasChanges, onClose)
         val frame = if (isCompact) {
             modifier.fillMaxSize()
         } else {
             modifier
-                .padding(vertical = Spacing.xl)
+                .windowInsetsPadding(WindowInsets.safeDrawing)
+                .padding(Spacing.xl)
                 .widthIn(max = Sizes.maxDialogWidth)
-                .fillMaxWidth()
+                .heightIn(max = Sizes.maxDialogHeight)
+                .fillMaxSize()
                 .clip(MaterialTheme.shapes.extraLarge)
         }
         Surface(frame, color = MaterialTheme.colorScheme.run { if (isCompact) surface else surfaceContainerHigh }) {
@@ -241,14 +247,16 @@ fun StackFormDialog(
                         title = { Text(title, Modifier.semantics { heading() }) },
                         navigationIcon = { StackIconButton(StackIcons.Close, stringResource(Res.string.close), requestClose.value) },
                         actions = { StackButton(confirmText, onConfirm, emphasis = ButtonEmphasis.TEXT, isBusy = isSaving) },
+                        windowInsets = if (isCompact) TopAppBarDefaults.windowInsets else noInsets,
                         colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
                     )
                 },
                 snackbarHost = { SnackbarHost(snackbar.host) },
                 containerColor = Color.Transparent,
-                contentWindowInsets = if (isCompact) WindowInsets.safeDrawing else WindowInsets(0.dp, 0.dp, 0.dp, 0.dp),
-                content = content,
-            )
+                contentWindowInsets = if (isCompact) WindowInsets.safeDrawing else noInsets,
+            ) { padding ->
+                CompositionLocalProvider(LocalRowContainer provides Color.Transparent) { content(padding) }
+            }
         }
     }
 }
@@ -265,11 +273,13 @@ fun StackBottomSheet(
         if (title != null) {
             Text(
                 title,
-                Modifier.padding(horizontal = Spacing.xl, vertical = Spacing.s).semantics { heading() },
+                Modifier.padding(horizontal = Spacing.l, vertical = Spacing.s).semantics { heading() },
                 style = MaterialTheme.typography.titleLarge,
             )
         }
-        Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(bottom = Spacing.l), content = content)
+        CompositionLocalProvider(LocalRowContainer provides Color.Transparent) {
+            Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(bottom = Spacing.l), content = content)
+        }
     }
 }
 

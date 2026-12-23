@@ -26,6 +26,8 @@ import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -69,6 +71,9 @@ data class RowPosition(val index: Int, val count: Int) {
 /** The side margin of blocks of rows. `null`: the margin of the screen. A card or a dialog has its own: 0. */
 val LocalGroupMargin = compositionLocalOf<Dp?> { null }
 
+/** The color behind rows without a position. Unspecified: the surface of the screen. A sheet shows through them. */
+val LocalRowContainer = compositionLocalOf { Color.Unspecified }
+
 /** What a tap on a row does. */
 sealed interface RowAction {
     data object None : RowAction
@@ -102,7 +107,7 @@ fun StackRow(
 ) {
     val scheme = MaterialTheme.colorScheme
     val colors = if (position == null) {
-        ListItemDefaults.colors()
+        ListItemDefaults.colors(containerColor = LocalRowContainer.current.takeOrElse { scheme.surface })
     } else {
         ListItemDefaults.segmentedColors(containerColor = scheme.surfaceContainerLow)
     }
@@ -421,7 +426,7 @@ fun StackNoticeRow(
         modifier.fillMaxWidth().padding(horizontal = Spacing.l, vertical = Spacing.m).semantics(mergeDescendants = true) { },
         horizontalArrangement = Arrangement.spacedBy(Spacing.m),
     ) {
-        StackIcon(icon, contentDescription = null, size = Sizes.iconSmall, tint = tone.colors.color)
+        StackIcon(icon, contentDescription = null, size = Sizes.iconSmall.scaledWithText(), tint = tone.colors.color)
         Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }

@@ -560,7 +560,14 @@ fun StackTimeDialog(
         confirmButton = {
             StackButton(stringResource(Res.string.ok), onClick = { onPick(state.hour, state.minute) }, emphasis = ButtonEmphasis.TEXT)
         },
-        title = { Text(title) },
+        title = {
+            Text(
+                title,
+                Modifier.padding(bottom = 20.dp),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.labelMedium,
+            )
+        },
         modifier = modifier,
         dismissButton = { StackButton(stringResource(Res.string.cancel), onDismiss, emphasis = ButtonEmphasis.TEXT) },
     ) { TimePicker(state) }
