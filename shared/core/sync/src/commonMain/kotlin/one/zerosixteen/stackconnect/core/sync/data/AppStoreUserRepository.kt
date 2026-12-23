@@ -24,7 +24,7 @@ import one.zerosixteen.stackconnect.core.sync.appstore.require
 /** The people of an App Store Connect team and the invitations that wait. Never stored: they are personal data. */
 class AppStoreUserRepository(private val connections: AccountConnections) {
     private val locks = WriteLocks()
-    private val answers = LastAnswers<UserModel>()
+    private val answers = LastAnswers<List<UserModel>>()
 
     fun observe(accountId: String): Flow<List<UserModel>?> = answers.observe(accountId)
 

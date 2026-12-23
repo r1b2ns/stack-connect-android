@@ -112,5 +112,5 @@ internal class FakeAppStoreService(private val connection: FakeConnection = Fake
 }
 
 /** Whatever a test does not expect to be called. */
-private inline fun <reified T> unused(): T =
+internal inline fun <reified T> unused(): T =
     Proxy.newProxyInstance(T::class.java.classLoader, arrayOf(T::class.java)) { _, method, _ -> error("${method.name} is not used") } as T
