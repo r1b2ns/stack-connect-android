@@ -1,5 +1,8 @@
 package one.zerosixteen.stackconnect.core.designsystem
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -8,16 +11,21 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertHeightIsAtLeast
+import androidx.compose.ui.test.assertHeightIsEqualTo
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performSemanticsAction
@@ -31,6 +39,7 @@ import one.zerosixteen.stackconnect.core.designsystem.analytics.TrackSearch
 import one.zerosixteen.stackconnect.core.designsystem.analytics.TrackedScreen
 import one.zerosixteen.stackconnect.core.designsystem.chart.ChartSeries
 import one.zerosixteen.stackconnect.core.designsystem.chart.StackLineChart
+import one.zerosixteen.stackconnect.core.designsystem.component.BottomBarSlot
 import one.zerosixteen.stackconnect.core.designsystem.component.StackButton
 import one.zerosixteen.stackconnect.core.designsystem.component.StackCodeField
 import one.zerosixteen.stackconnect.core.designsystem.component.StackFab
@@ -73,6 +82,22 @@ class ComponentBehaviorTest {
         isExtended = false
         waitForIdle()
         onNodeWithContentDescription("Add code").assertExists()
+    }
+
+    @Test
+    fun aBarThatShowsNothingLeavesTheRoomOfTheSystemBar() = stackUiTest {
+        var showsBar by mutableStateOf(false)
+        setContent {
+            StackTheme {
+                Box(Modifier.testTag("slot")) {
+                    BottomBarSlot(Color.White, WindowInsets(bottom = 24.dp)) { if (showsBar) Box(Modifier.size(80.dp)) }
+                }
+            }
+        }
+        onNodeWithTag("slot").assertHeightIsEqualTo(24.dp)
+        showsBar = true
+        waitForIdle()
+        onNodeWithTag("slot").assertHeightIsEqualTo(80.dp)
     }
 
     @Test

@@ -308,6 +308,7 @@ fun StackFormDialog(
         }
         val background = MaterialTheme.colorScheme.run { if (isCompact) surface else surfaceContainerHigh }
         Surface(frame, color = background) {
+            val insets = if (isCompact) WindowInsets.safeDrawing else noInsets
             Scaffold(
                 topBar = {
                     TopAppBar(
@@ -327,10 +328,10 @@ fun StackFormDialog(
                         colors = TopAppBarDefaults.topAppBarColors(containerColor = background),
                     )
                 },
-                bottomBar = { Surface(color = background, content = bottomBar) },
+                bottomBar = { BottomBarSlot(background, insets, bottomBar) },
                 snackbarHost = { SnackbarHost(snackbar.host) },
                 containerColor = Color.Transparent,
-                contentWindowInsets = if (isCompact) WindowInsets.safeDrawing else noInsets,
+                contentWindowInsets = insets,
             ) { padding ->
                 CompositionLocalProvider(LocalRowContainer provides Color.Transparent) { content(padding) }
             }

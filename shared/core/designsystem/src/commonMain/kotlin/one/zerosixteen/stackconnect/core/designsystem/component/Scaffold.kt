@@ -38,7 +38,9 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
@@ -90,13 +92,25 @@ fun StackScaffold(
                 }
             }
         },
-        // The content scrolls behind it.
-        bottomBar = { Surface(color = MaterialTheme.colorScheme.surface, content = bottomBar) },
+        bottomBar = { BottomBarSlot(MaterialTheme.colorScheme.surface, WindowInsets.safeDrawing, bottomBar) },
         snackbarHost = { SnackbarHost(snackbar.host) },
         floatingActionButton = floatingActionButton,
         contentWindowInsets = WindowInsets.safeDrawing,
         content = content,
     )
+}
+
+/**
+ * The bar at the end of a screen, opaque because the content scrolls behind it. A bar that shows nothing leaves the room
+ * of [insets]: Material takes any bar for one that has it, and puts the button and the snackbar under the system bar.
+ */
+@Composable
+internal fun BottomBarSlot(color: Color, insets: WindowInsets, bar: @Composable () -> Unit) = Layout(
+    content = { Surface(color = color, content = bar) },
+) { measurables, constraints ->
+    val placeable = measurables.single().measure(constraints)
+    val height = if (placeable.height == 0) insets.getBottom(this) else placeable.height
+    layout(placeable.width, height) { placeable.place(0, 0) }
 }
 
 private val SYNC_LINE = 4.dp
