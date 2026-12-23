@@ -101,7 +101,7 @@ internal class AppStoreCustomerReviews(private val reviews: AppStoreReviews, pri
         sorts = ReviewSort.entries,
         canDeleteReplies = true,
         showsRatingSummary = true,
-        replyLimit = null,
+        replyLimit = REPLY_LIMIT,
         replyVisibilityNote = UiText.of(Res.string.your_reply_will_be_visible_to_all_users_c5f7),
         composeNote = UiText.of(Res.string.reply_to_this_review_your_response_will_020b),
         listNote = null,
@@ -110,14 +110,12 @@ internal class AppStoreCustomerReviews(private val reviews: AppStoreReviews, pri
     override suspend fun page(appId: String, sort: ReviewSort, rating: Int?, limit: Int, pageToken: String?) =
         reviews.customerReviews(appId, sort.raw, rating, limit, pageToken)
 
-    /** App Store Connect cannot change a reply: the old one goes first. */
-    override suspend fun reply(reviewId: String, body: String, replacingResponseId: String?): Outcome<CustomerReviewResponseModel> {
-        replacingResponseId?.let { reviews.deleteReviewResponse(it).errorOrNull() }?.let { return Outcome.Failure(it) }
+    /** The new reply takes the place of the old one in one request: deleting first could lose both. */
+    override suspend fun reply(reviewId: String, body: String, replacingResponseId: String?): Outcome<CustomerReviewResponseModel> =
         // A new reply waits for Apple even when the answer does not say so.
-        return reviews.replyToReview(reviewId, body).map {
+        reviews.replyToReview(reviewId, body).map {
             it.copy(body = it.body ?: body, state = it.state ?: "PENDING_PUBLISH", date = it.date ?: clock.now())
         }
-    }
 
     override suspend fun deleteReply(responseId: String) = reviews.deleteReviewResponse(responseId)
 
@@ -125,6 +123,11 @@ internal class AppStoreCustomerReviews(private val reviews: AppStoreReviews, pri
         CustomerReviews.Operation.LOAD -> error.text
         CustomerReviews.Operation.REPLY -> ErrorText(UiText.of(Res.string.failed_to_send_reply))
         CustomerReviews.Operation.DELETE_REPLY -> ErrorText(UiText.of(Res.string.failed_to_delete_reply))
+    }
+
+    private companion object {
+        /** Apple refuses longer ones. */
+        const val REPLY_LIMIT = 5970
     }
 }
 

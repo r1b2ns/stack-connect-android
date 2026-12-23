@@ -30,7 +30,6 @@ class CustomerReviewsTest {
         override fun now() = this@CustomerReviewsTest.now
     }
     private val calls = mutableListOf<String>()
-    private var deleteFailure: AppError? = null
 
     private val appStore = object : AppStoreReviews {
         override suspend fun customerReviews(appId: String, sort: String, rating: Int?, limit: Int, pageToken: String?):
@@ -46,7 +45,7 @@ class CustomerReviewsTest {
 
         override suspend fun deleteReviewResponse(responseId: String): Outcome<Unit> {
             calls += "delete $responseId"
-            return deleteFailure?.let { Outcome.Failure(it) } ?: Outcome.Success(Unit)
+            return Outcome.Success(Unit)
         }
 
         override suspend fun reviewSubmissions(appId: String): Outcome<List<ReviewSubmissionModel>> = error("Not used")
@@ -64,18 +63,11 @@ class CustomerReviewsTest {
     }
 
     @Test
-    fun theAppStoreDeletesTheOldReplyFirst() = runTest {
+    fun aNewAppStoreReplyTakesThePlaceOfTheOldOneInOneRequest() = runTest {
         val reviews = AppStoreCustomerReviews(appStore, clock)
         val response = reviews.reply("1", "Thanks", replacingResponseId = "r1").getOrNull()
-        assertEquals(listOf("delete r1", "reply 1 Thanks"), calls)
+        assertEquals(listOf("reply 1 Thanks"), calls)
         assertEquals(CustomerReviewResponseModel("r2", "Thanks", "PENDING_PUBLISH", now), response)
-    }
-
-    @Test
-    fun aReplyThatCannotBeDeletedStaysAlone() = runTest {
-        deleteFailure = AppError.Forbidden()
-        assertIs<AppError.Forbidden>(AppStoreCustomerReviews(appStore, clock).reply("1", "Thanks", "r1").errorOrNull())
-        assertEquals(listOf("delete r1"), calls)
     }
 
     @Test
