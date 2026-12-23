@@ -46,6 +46,8 @@ import one.zerosixteen.stackconnect.feature.appstore.appStoreModule
 import one.zerosixteen.stackconnect.feature.appstoreteam.appStoreTeamModule
 import one.zerosixteen.stackconnect.feature.authenticator.authenticatorModule
 import one.zerosixteen.stackconnect.feature.code.codeModule
+import one.zerosixteen.stackconnect.feature.firebase.firebaseModule
+import one.zerosixteen.stackconnect.feature.googleplay.googlePlayModule
 import one.zerosixteen.stackconnect.feature.onboarding.onboardingModule
 import one.zerosixteen.stackconnect.feature.settings.settingsModule
 import one.zerosixteen.stackconnect.feature.shell.shellModule
@@ -57,7 +59,8 @@ import java.nio.file.Files
 
 val desktopModules: List<Module>
     get() = listOf(commonModule, providersModule, syncModule, backupModule, desktopModule, shellModule) +
-        listOf(accountsModule, appStoreModule, appStoreTeamModule, authenticatorModule, codeModule, onboardingModule, settingsModule)
+        listOf(accountsModule, appStoreModule, appStoreTeamModule, authenticatorModule, codeModule, firebaseModule) +
+        listOf(googlePlayModule, onboardingModule, settingsModule)
 
 private val desktopModule: Module = module {
     single {

@@ -14,6 +14,8 @@ import one.zerosixteen.stackconnect.feature.appstore.appStoreModule
 import one.zerosixteen.stackconnect.feature.appstoreteam.appStoreTeamModule
 import one.zerosixteen.stackconnect.feature.authenticator.authenticatorModule
 import one.zerosixteen.stackconnect.feature.code.codeModule
+import one.zerosixteen.stackconnect.feature.firebase.firebaseModule
+import one.zerosixteen.stackconnect.feature.googleplay.googlePlayModule
 import one.zerosixteen.stackconnect.feature.onboarding.onboardingModule
 import one.zerosixteen.stackconnect.feature.settings.settingsModule
 import one.zerosixteen.stackconnect.feature.shell.shellModule
@@ -28,6 +30,8 @@ private val featureModules = listOf(
     appStoreTeamModule,
     authenticatorModule,
     codeModule,
+    firebaseModule,
+    googlePlayModule,
     onboardingModule,
     settingsModule,
 )
