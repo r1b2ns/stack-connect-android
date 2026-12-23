@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
@@ -14,6 +15,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsActions
@@ -35,7 +37,10 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.requestFocus
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.height
 import androidx.compose.ui.unit.width
@@ -45,6 +50,7 @@ import one.zerosixteen.stackconnect.core.designsystem.component.RowPosition
 import one.zerosixteen.stackconnect.core.designsystem.component.StackAction
 import one.zerosixteen.stackconnect.core.designsystem.component.StackActionBar
 import one.zerosixteen.stackconnect.core.designsystem.component.StackButton
+import one.zerosixteen.stackconnect.core.designsystem.component.StackCodeField
 import one.zerosixteen.stackconnect.core.designsystem.component.StackCopyableRow
 import one.zerosixteen.stackconnect.core.designsystem.component.StackDropdownField
 import one.zerosixteen.stackconnect.core.designsystem.component.StackFilterChips
@@ -60,6 +66,7 @@ import one.zerosixteen.stackconnect.core.designsystem.icon.generated.StackIcons
 import one.zerosixteen.stackconnect.core.designsystem.icon.textColorOn
 import one.zerosixteen.stackconnect.core.designsystem.theme.RevenueColors
 import one.zerosixteen.stackconnect.core.designsystem.theme.StackTheme
+import one.zerosixteen.stackconnect.core.designsystem.theme.monospace
 import java.util.Locale
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -242,6 +249,19 @@ class ComponentAccessibilityTest {
         assertEquals(1280f - 48f, width(1280f, fillsWidth = true), absoluteTolerance = 1f)
         assertEquals(700f - 48f, width(700f), absoluteTolerance = 1f)
         assertEquals(412f - 32f, width(412f), absoluteTolerance = 1f)
+    }
+
+    @Test
+    fun theDigitsOfACodeKeepTheirOrderInARightToLeftLanguage() = stackUiTest {
+        setContent {
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                StackTheme { StackCodeField(rememberTextFieldState("12"), 6, "Code") }
+            }
+        }
+
+        fun left(digit: String) = onNodeWithText(digit, useUnmergedTree = true).getUnclippedBoundsInRoot().left
+        assertTrue(left("1") < left("2"))
+        assertEquals(TextDirection.Ltr, TextStyle().monospace().textDirection)
     }
 
     @Test

@@ -71,6 +71,7 @@ import androidx.compose.ui.unit.dp
 import one.zerosixteen.stackconnect.core.common.getOrNull
 import one.zerosixteen.stackconnect.core.designsystem.icon.StackIcon
 import one.zerosixteen.stackconnect.core.designsystem.icon.generated.StackIcons
+import one.zerosixteen.stackconnect.core.designsystem.theme.LeftToRight
 import one.zerosixteen.stackconnect.core.designsystem.theme.PreviewTheme
 import one.zerosixteen.stackconnect.core.designsystem.theme.Sizes
 import one.zerosixteen.stackconnect.core.designsystem.theme.Spacing
@@ -416,32 +417,34 @@ fun StackCodeField(
             },
             lineLimits = TextFieldLineLimits.SingleLine,
             decorator = {
-                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
-                    repeat(length) { index ->
-                        val isCurrent = index == state.text.length
-                        val border = when {
-                            errorText != null -> scheme.error
-                            isCurrent && enabled -> scheme.primary
-                            else -> scheme.outline
-                        }
-                        Box(
-                            Modifier
-                                .weight(1f, fill = false)
-                                .widthIn(max = 48.dp)
-                                .fillMaxWidth()
-                                .heightIn(min = 56.dp)
-                                .border(if (isCurrent) 2.dp else 1.dp, border, MaterialTheme.shapes.small)
-                                .padding(vertical = Spacing.s),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Text(
-                                state.text
-                                    .getOrNull(index)
-                                    ?.toString()
-                                    .orEmpty(),
-                                style = MaterialTheme.typography.headlineSmall.monospace(),
-                                color = if (enabled) scheme.onSurface else scheme.onSurfaceVariant,
-                            )
+                LeftToRight {
+                    Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
+                        repeat(length) { index ->
+                            val isCurrent = index == state.text.length
+                            val border = when {
+                                errorText != null -> scheme.error
+                                isCurrent && enabled -> scheme.primary
+                                else -> scheme.outline
+                            }
+                            Box(
+                                Modifier
+                                    .weight(1f, fill = false)
+                                    .widthIn(max = 48.dp)
+                                    .fillMaxWidth()
+                                    .heightIn(min = 56.dp)
+                                    .border(if (isCurrent) 2.dp else 1.dp, border, MaterialTheme.shapes.small)
+                                    .padding(vertical = Spacing.s),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Text(
+                                    state.text
+                                        .getOrNull(index)
+                                        ?.toString()
+                                        .orEmpty(),
+                                    style = MaterialTheme.typography.headlineSmall.monospace(),
+                                    color = if (enabled) scheme.onSurface else scheme.onSurfaceVariant,
+                                )
+                            }
                         }
                     }
                 }

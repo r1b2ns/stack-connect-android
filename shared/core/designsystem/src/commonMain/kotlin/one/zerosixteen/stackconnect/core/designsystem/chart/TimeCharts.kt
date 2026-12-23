@@ -60,6 +60,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import one.zerosixteen.stackconnect.core.common.getOrNull
 import one.zerosixteen.stackconnect.core.designsystem.component.StackNoData
+import one.zerosixteen.stackconnect.core.designsystem.theme.LeftToRight
 import one.zerosixteen.stackconnect.core.designsystem.theme.PreviewTheme
 import one.zerosixteen.stackconnect.core.designsystem.theme.Spacing
 import one.zerosixteen.stackconnect.core.designsystem.theme.StackPreview
@@ -209,53 +210,57 @@ private fun TimeChart(
             style = MaterialTheme.typography.labelMedium.tabularNumbers(),
             color = if (picked == null) scheme.onSurfaceVariant else scheme.onSurface,
         )
-        Row(Modifier.height(height)) {
-            val grid = scheme.outlineVariant
-            val surface = scheme.surfaceContainerLow
-            Canvas(
-                Modifier
-                    .weight(1f)
-                    .fillMaxHeight()
-                    .chartTouch(labels.size, isStacked) { selected = it }
-                    .then(if (isFocused) Modifier.border(FOCUS_LINE, scheme.secondary, MaterialTheme.shapes.extraSmall) else Modifier)
-                    .onKeyEvent(::onKey)
-                    .focusable(interactionSource = interaction)
-                    .semantics {
-                        contentDescription = summary
-                        stateDescription = pickedText(selected ?: labels.lastIndex, series, labels, format)
-                        progressBarRangeInfo = ProgressBarRangeInfo(
-                            (selected ?: labels.lastIndex).toFloat(),
-                            0f..labels.lastIndex.coerceAtLeast(1).toFloat(),
-                            (labels.size - 2).coerceAtLeast(0),
-                        )
-                        setProgress { value ->
-                            selected = value.roundToInt().coerceIn(labels.indices)
-                            true
-                        }
-                    },
-            ) {
-                for (line in 0..GRID_LINES) {
-                    val y = size.height * line / GRID_LINES
-                    drawLine(grid, Offset(0f, y), Offset(size.width, y), 1.dp.toPx())
+        LeftToRight {
+            Row(Modifier.height(height)) {
+                val grid = scheme.outlineVariant
+                val surface = scheme.surfaceContainerLow
+                Canvas(
+                    Modifier
+                        .weight(1f)
+                        .fillMaxHeight()
+                        .chartTouch(labels.size, isStacked) { selected = it }
+                        .then(if (isFocused) Modifier.border(FOCUS_LINE, scheme.secondary, MaterialTheme.shapes.extraSmall) else Modifier)
+                        .onKeyEvent(::onKey)
+                        .focusable(interactionSource = interaction)
+                        .semantics {
+                            contentDescription = summary
+                            stateDescription = pickedText(selected ?: labels.lastIndex, series, labels, format)
+                            progressBarRangeInfo = ProgressBarRangeInfo(
+                                (selected ?: labels.lastIndex).toFloat(),
+                                0f..labels.lastIndex.coerceAtLeast(1).toFloat(),
+                                (labels.size - 2).coerceAtLeast(0),
+                            )
+                            setProgress { value ->
+                                selected = value.roundToInt().coerceIn(labels.indices)
+                                true
+                            }
+                        },
+                ) {
+                    for (line in 0..GRID_LINES) {
+                        val y = size.height * line / GRID_LINES
+                        drawLine(grid, Offset(0f, y), Offset(size.width, y), 1.dp.toPx())
+                    }
+                    selected?.takeUnless { isStacked }?.let { index ->
+                        val x = if (labels.size > 1) size.width * index / (labels.size - 1) else size.width / 2
+                        drawLine(scheme.outline, Offset(x, 0f), Offset(x, size.height), 1.dp.toPx())
+                    }
+                    ChartScope(this, surface).draw(colors, ceiling, selected)
                 }
-                selected?.takeUnless { isStacked }?.let { index ->
-                    val x = if (labels.size > 1) size.width * index / (labels.size - 1) else size.width / 2
-                    drawLine(scheme.outline, Offset(x, 0f), Offset(x, size.height), 1.dp.toPx())
+                Column(
+                    Modifier.fillMaxHeight().padding(start = Spacing.s).clearAndSetSemantics { },
+                    verticalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    AxisText(format(ceiling))
+                    AxisText(format(ceiling / 2))
+                    AxisText(format(0.0))
                 }
-                ChartScope(this, surface).draw(colors, ceiling, selected)
-            }
-            Column(
-                Modifier.fillMaxHeight().padding(start = Spacing.s).clearAndSetSemantics { },
-                verticalArrangement = Arrangement.SpaceBetween,
-            ) {
-                AxisText(format(ceiling))
-                AxisText(format(ceiling / 2))
-                AxisText(format(0.0))
             }
         }
-        Row(Modifier.fillMaxWidth().clearAndSetSemantics { }, horizontalArrangement = Arrangement.SpaceBetween) {
-            AxisText(labels.first())
-            if (labels.size > 1) AxisText(labels.last())
+        LeftToRight {
+            Row(Modifier.fillMaxWidth().clearAndSetSemantics { }, horizontalArrangement = Arrangement.SpaceBetween) {
+                AxisText(labels.first())
+                if (labels.size > 1) AxisText(labels.last())
+            }
         }
         if (series.size > 1) {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.l), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
