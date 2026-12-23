@@ -58,6 +58,7 @@ data class AppStoreVersionEntity(
     @ColumnInfo(name = "copyright") val copyright: String?,
     @ColumnInfo(name = "release_type") val releaseType: String?,
     @ColumnInfo(name = "created_date") val createdDate: Long?,
+    @ColumnInfo(name = "earliest_release_date") val earliestReleaseDate: Long? = null,
 )
 
 @Entity(
@@ -173,6 +174,7 @@ fun AppStoreVersionModel.toEntity(accountId: String): AppStoreVersionEntity = Ap
     copyright = copyright,
     releaseType = releaseType,
     createdDate = createdDate?.toEpochMilliseconds(),
+    earliestReleaseDate = earliestReleaseDate?.toEpochMilliseconds(),
 )
 
 fun AppStoreVersionEntity.toModel(): AppStoreVersionModel = AppStoreVersionModel(
@@ -185,6 +187,7 @@ fun AppStoreVersionEntity.toModel(): AppStoreVersionModel = AppStoreVersionModel
     copyright = copyright,
     releaseType = releaseType,
     createdDate = createdDate?.let(Instant::fromEpochMilliseconds),
+    earliestReleaseDate = earliestReleaseDate?.let(Instant::fromEpochMilliseconds),
 )
 
 fun BuildModel.toEntity(accountId: String, versionId: String): VersionBuildEntity = VersionBuildEntity(

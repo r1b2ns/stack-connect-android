@@ -1,5 +1,6 @@
 package one.zerosixteen.stackconnect.core.database
 
+import androidx.room3.AutoMigration
 import androidx.room3.ConstructedBy
 import androidx.room3.Database
 import androidx.room3.RoomDatabase
@@ -10,7 +11,7 @@ import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import kotlin.coroutines.CoroutineContext
 
 @Database(
-    version = 1,
+    version = 2,
     entities = [
         AccountEntity::class,
         SyncMetadataEntity::class,
@@ -36,6 +37,8 @@ import kotlin.coroutines.CoroutineContext
         RecordAnnotationEntity::class,
         CacheBlobEntity::class,
     ],
+    // 2: the date of a scheduled release.
+    autoMigrations = [AutoMigration(from = 1, to = 2)],
 )
 @ConstructedBy(StackDatabaseConstructor::class)
 abstract class StackDatabase : RoomDatabase() {

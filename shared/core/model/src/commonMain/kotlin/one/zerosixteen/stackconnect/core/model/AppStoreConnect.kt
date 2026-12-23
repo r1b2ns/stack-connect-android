@@ -92,6 +92,8 @@ data class AppStoreVersionModel(
     val versionString: String? = null,
     val copyright: String? = null,
     val releaseType: String? = null,
+    /** When a scheduled version goes on sale at the earliest. */
+    val earliestReleaseDate: Instant? = null,
     val createdDate: Instant? = null,
     val appId: String,
 )
