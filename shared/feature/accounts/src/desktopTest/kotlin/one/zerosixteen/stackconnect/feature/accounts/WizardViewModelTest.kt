@@ -37,6 +37,7 @@ import one.zerosixteen.stackconnect.core.model.ProviderType
 import one.zerosixteen.stackconnect.core.model.codeHost
 import one.zerosixteen.stackconnect.core.model.full
 import one.zerosixteen.stackconnect.core.model.kind
+import one.zerosixteen.stackconnect.core.navigation.AccountFileInbox
 import one.zerosixteen.stackconnect.core.navigation.ConnectAccountRoute
 import one.zerosixteen.stackconnect.core.navigation.ConnectSource
 import one.zerosixteen.stackconnect.core.preferences.PreferenceKeys
@@ -367,6 +368,17 @@ internal class WizardViewModelTest {
         assertEquals(WizardStep.CREDENTIALS, wizard.now.step)
         assertNull(wizard.now.problem)
         assertFalse(wizard.now.isWorking)
+    }
+
+    @Test
+    fun aFileThatAnotherScreenHasIsAlreadyChosen() = accountsTest { fixture ->
+        val inbox = fixture.koin.get<AccountFileInbox>()
+        inbox.put(AccountFileInbox.AccountFile("team.scexport", byteArrayOf(1)))
+        // Only the wizard that starts with an import takes it.
+        fixture.wizard(ConnectAccountRoute.choose(ConnectSource.SETTINGS))
+        val wizard = fixture.wizard(ConnectAccountRoute.importFile(ConnectSource.SETTINGS))
+        assertEquals("team.scexport", (wizard.connector as FileConnector).fileName.value)
+        assertNull(inbox.take())
     }
 
     @Test

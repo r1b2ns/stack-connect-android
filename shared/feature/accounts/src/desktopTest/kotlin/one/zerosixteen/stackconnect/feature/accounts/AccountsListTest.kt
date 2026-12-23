@@ -14,12 +14,14 @@ import one.zerosixteen.stackconnect.core.model.AccountOrigin
 import one.zerosixteen.stackconnect.core.model.AppleCredentials
 import one.zerosixteen.stackconnect.core.model.ProviderType
 import one.zerosixteen.stackconnect.core.model.id
+import one.zerosixteen.stackconnect.core.navigation.LaunchNotice
 import one.zerosixteen.stackconnect.core.preferences.PreferenceKeys
 import one.zerosixteen.stackconnect.core.preferences.get
 import one.zerosixteen.stackconnect.core.providers.AccountIssue
 import one.zerosixteen.stackconnect.core.providers.appstore.AppleAutoSignIn
 import one.zerosixteen.stackconnect.core.providers.appstore.ApplePasswordStore
 import one.zerosixteen.stackconnect.core.secrets.SecretRead
+import one.zerosixteen.stackconnect.core.sync.data.AccountAttention
 import one.zerosixteen.stackconnect.core.sync.data.add
 import one.zerosixteen.stackconnect.feature.accounts.list.AccountGroup
 import one.zerosixteen.stackconnect.feature.accounts.list.AccountsEffect
@@ -113,9 +115,21 @@ internal class AccountsListTest {
         val prompt = fixture.expire(isFlagOn = true)
         backgroundScope.launch(fixture.dispatcher) { prompt.state.collect {} }
         val session = assertNotNull(prompt.state.value)
+        assertTrue(
+            FakeAccountIds.PERSONAL_APP_STORE in fixture.koin
+                .get<AccountAttention>()
+                .accountIds
+                .first(),
+        )
         assertEquals(ExpiredSession(FAKE_APPLE_ID, FakeAccountIds.PERSONAL_APP_STORE), session)
+        val notice = fixture.koin.get<LaunchNotice>()
+        assertTrue(notice.isDue())
+        val end = backgroundScope.launch(fixture.dispatcher) { prompt.awaitEnd() }
+        assertFalse(end.isCompleted)
         prompt.onNotNow(session)
         assertNull(prompt.state.value)
+        assertTrue(end.isCompleted)
+        assertFalse(notice.isDue())
         fixture.preferences.set(PreferenceKeys.expiredAppleIds, emptySet())
         fixture.preferences.set(PreferenceKeys.expiredAppleIds, setOf(FAKE_APPLE_ID))
         assertNull(prompt.state.value)

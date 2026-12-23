@@ -36,6 +36,7 @@ import one.zerosixteen.stackconnect.core.model.AccountModel
 import one.zerosixteen.stackconnect.core.model.AccountRole
 import one.zerosixteen.stackconnect.core.model.ProviderType
 import one.zerosixteen.stackconnect.core.model.id
+import one.zerosixteen.stackconnect.core.navigation.AccountFileInbox
 import one.zerosixteen.stackconnect.core.navigation.ConnectAccountRoute
 import one.zerosixteen.stackconnect.core.navigation.ConnectStart
 import one.zerosixteen.stackconnect.core.preferences.PreferenceKeys
@@ -120,6 +121,12 @@ internal class WizardConnectors(
     val file: (AccountModel?) -> FileConnector,
 )
 
+private class WaitingFile(private val file: AccountFileInbox.AccountFile) : ChosenFile {
+    override suspend fun name() = file.name
+
+    override suspend fun read(limit: Int) = file.content.takeIf { it.size <= limit }
+}
+
 internal class WizardDependencies(
     val accounts: AccountRepository,
     val connectors: WizardConnectors,
@@ -127,6 +134,8 @@ internal class WizardDependencies(
     val flags: FeatureFlags,
     val preferences: PreferenceStore,
     val analytics: AnalyticsTracker,
+    /** A file that another screen already has. */
+    val inbox: AccountFileInbox,
     /** For what is left to do when the wizard is gone. */
     val scope: CoroutineScope,
     /** Something was added or works again: read it now. */
@@ -201,6 +210,7 @@ internal class WizardViewModel(
             else -> WizardStep.CREDENTIALS
         }
         go(step)
+        if (route.start == ConnectStart.IMPORT) dependencies.inbox.take()?.let { chooseExport(WaitingFile(it)) }
     }
 
     private suspend fun openReconnect() {

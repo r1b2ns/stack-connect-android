@@ -21,6 +21,7 @@ import one.zerosixteen.stackconnect.core.providers.appstore.normalizeAppleId
 import one.zerosixteen.stackconnect.core.secrets.SecretKeys
 import one.zerosixteen.stackconnect.core.secrets.SecretRead
 import one.zerosixteen.stackconnect.core.secrets.SecretStore
+import one.zerosixteen.stackconnect.core.sync.data.AccountAttention
 import one.zerosixteen.stackconnect.core.sync.data.AccountRepository
 import one.zerosixteen.stackconnect.core.sync.data.credentials
 import kotlin.time.Clock
@@ -36,7 +37,7 @@ internal class AccountStatuses(
     private val preferences: PreferenceStore,
     private val appleSignIns: StateFlow<Map<String, AppleAutoSignInState>>,
     private val clock: Clock,
-) {
+) : AccountAttention {
     /** In the order the accounts were added. Again each minute: a shared account ends by itself. */
     val all: Flow<List<AccountStatus>> = combine(
         accounts.accounts,
@@ -50,6 +51,11 @@ internal class AccountStatuses(
 
     fun of(accountId: String): Flow<AccountStatus?> =
         all.map { statuses -> statuses.firstOrNull { it.account.id == accountId } }.distinctUntilChanged()
+
+    /** Not the ones the app is signing in again by itself. */
+    override val accountIds: Flow<Set<String>> = all
+        .map { statuses -> statuses.filter { it.issue != null && it.issue != AccountIssue.RECONNECTING }.map { it.account.id }.toSet() }
+        .distinctUntilChanged()
 
     private suspend fun session(
         account: AccountModel,

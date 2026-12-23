@@ -47,6 +47,7 @@ import one.zerosixteen.stackconnect.core.flags.FlagSource
 import one.zerosixteen.stackconnect.core.flags.ResolvedFlag
 import one.zerosixteen.stackconnect.core.model.AccountModel
 import one.zerosixteen.stackconnect.core.model.ProviderType
+import one.zerosixteen.stackconnect.core.navigation.AccountFileInbox
 import one.zerosixteen.stackconnect.core.navigation.AppRestart
 import one.zerosixteen.stackconnect.core.navigation.ConnectAccountRoute
 import one.zerosixteen.stackconnect.core.network.AppStoreRatings
@@ -122,6 +123,7 @@ internal class AccountsFixture(private val test: TestScope, mode: FakeDataMode =
         single<AppleSignInFactory> { FakeAppleSignIn.factory }
         single<SyncScheduler> { NoSyncScheduler }
         single { AppRestart() }
+        single { AccountFileInbox() }
         single<AuditStore> { FileAuditStore({ error("No audit here") }, dispatcher) }
         single { AuditAppIdentity(applicationIds = emptyList()) }
         single { ProjectPhotoStore({ error("No photos here") }, dispatcher) }

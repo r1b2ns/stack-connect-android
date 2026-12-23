@@ -8,15 +8,22 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -41,7 +48,10 @@ import one.zerosixteen.stackconnect.core.model.isAppleIdSession
 import one.zerosixteen.stackconnect.core.navigation.AppOverlay
 import one.zerosixteen.stackconnect.core.navigation.ConnectAccountRoute
 import one.zerosixteen.stackconnect.core.navigation.ConnectSource
+import one.zerosixteen.stackconnect.core.navigation.LaunchNotice
 import one.zerosixteen.stackconnect.core.navigation.Navigator
+import one.zerosixteen.stackconnect.core.navigation.NoticeLevel
+import one.zerosixteen.stackconnect.core.navigation.NoticeTrigger
 import one.zerosixteen.stackconnect.core.preferences.PreferenceKeys
 import one.zerosixteen.stackconnect.core.preferences.PreferenceStore
 import one.zerosixteen.stackconnect.core.providers.appstore.AppleAutoSignIn
@@ -61,20 +71,20 @@ import org.koin.compose.viewmodel.koinViewModel
 internal data class ExpiredSession(val appleId: String, val accountId: String)
 
 /**
- * Asks to sign in again when the session of an Apple ID ended and the app cannot renew it by itself. Once for an Apple ID
- * until the app starts again, and never while the feature is off.
+ * The Apple IDs whose session ended and that the app cannot renew by itself. Each one once until the app starts again, and
+ * none while the feature is off.
  */
-internal class SessionPromptViewModel(
+internal class ExpiredSessions(
     accounts: AccountRepository,
     preferences: PreferenceStore,
     private val references: AppleSessionReferences,
     private val automatic: AppleAutoSignIn,
     flags: FeatureFlags,
-    private val analytics: AnalyticsTracker,
-) : ViewModel() {
+) {
     private val asked = MutableStateFlow<Set<String>>(emptySet())
 
-    val state: StateFlow<ExpiredSession?> = combine(
+    /** The one to ask about, or `null`. */
+    val next: Flow<ExpiredSession?> = combine(
         // The outcome of the last try is part of the decision, so that it is asked again after each one.
         combine(
             preferences.observe(PreferenceKeys.expiredAppleIds),
@@ -90,7 +100,7 @@ internal class SessionPromptViewModel(
         expired.sorted().filter { it !in answered && needsUser(it, states[it]) }.firstNotNullOfOrNull { appleId ->
             references.accountsUsing(appleId, signedIn).firstOrNull()?.let { ExpiredSession(appleId, it) }
         }
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(), null)
+    }.distinctUntilChanged()
 
     /** A code that Apple sent needs the user too: the sign-in then goes on where the app left it. */
     private suspend fun needsUser(appleId: String, state: AppleAutoSignInState?): Boolean = when (state) {
@@ -99,24 +109,53 @@ internal class SessionPromptViewModel(
         null -> !automatic.handlesExpiry(appleId)
     }
 
+    fun onAnswered(session: ExpiredSession) = asked.update { it + session.appleId }
+
+    suspend fun dismiss(session: ExpiredSession) = automatic.dismissChallenge(session.appleId)
+}
+
+internal class SessionPromptViewModel(private val sessions: ExpiredSessions, private val analytics: AnalyticsTracker) : ViewModel() {
+    val state: StateFlow<ExpiredSession?> = sessions.next.stateIn(viewModelScope, SharingStarted.WhileSubscribed(), null)
+
+    /** Returns when nothing is left to ask: answered, renewed or turned off. */
+    suspend fun awaitEnd() {
+        sessions.next.first { it == null }
+    }
+
     fun onSignIn(session: ExpiredSession) {
         tap(AnalyticsButton.SIGN_IN_AGAIN)
-        asked.update { it + session.appleId }
+        sessions.onAnswered(session)
     }
 
     fun onNotNow(session: ExpiredSession) {
         tap(AnalyticsButton.NOT_NOW)
-        asked.update { it + session.appleId }
-        viewModelScope.launch { automatic.dismissChallenge(session.appleId) }
+        sessions.onAnswered(session)
+        viewModelScope.launch { sessions.dismiss(session) }
     }
 
     private fun tap(button: AnalyticsButton) = analytics.track(AnalyticsEvent.buttonTap(button, AnalyticsScreen.APPLE_SESSION_EXPIRED))
 }
 
-internal class SessionPromptOverlay : AppOverlay {
+/** Asks to sign in again. An overlay too until the notice center shows the notices. */
+internal class SessionPromptNotice(private val sessions: ExpiredSessions) : LaunchNotice, AppOverlay {
+    override val id = "appleSession"
+    override val level = NoticeLevel.REQUIRED
+    override val trigger = NoticeTrigger.ANY_TIME
+    override val changes: Flow<Unit> = sessions.next.map { }
+
+    override suspend fun isDue(): Boolean = sessions.next.first() != null
+
     @Composable
-    override fun Content(navigator: Navigator) {
+    override fun Content(navigator: Navigator) = Content(navigator, onEnd = {})
+
+    @Composable
+    override fun Content(navigator: Navigator, onEnd: () -> Unit) {
         val viewModel = koinViewModel<SessionPromptViewModel>()
+        val end by rememberUpdatedState(onEnd)
+        LaunchedEffect(viewModel) {
+            viewModel.awaitEnd()
+            end()
+        }
         val session = viewModel.state.collectAsStateWithLifecycle().value ?: return
         TrackedScreen(AnalyticsScreen.APPLE_SESSION_EXPIRED) {
             StackBottomSheet(onDismiss = { viewModel.onNotNow(session) }, title = stringResource(Res.string.sign_in_to_apple_again)) {
