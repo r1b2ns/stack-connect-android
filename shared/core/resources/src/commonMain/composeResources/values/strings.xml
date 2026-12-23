@@ -765,7 +765,7 @@
     <string name="characters">Characters</string>
     <string name="check_again">Check again</string>
     <string name="check_failed_on">Check failed on #%1$s</string>
-    <string name="check_list_pre_review">Check list pre review</string>
+    <string name="check_list_pre_review">Pre-review checklist</string>
     <string name="check_that_the_accounts_credentials_work">Check that the account's credentials work.</string>
     <string name="checking_submission">Checking submission…</string>
     <string name="checking_the_token">Checking the token…</string>

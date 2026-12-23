@@ -120,7 +120,8 @@
 "You don't have permission to edit Phased Release.": "You don't have permission to edit phased release.",
 "The Package Name must match your Android app. Example: com.example.myapp": "The package name must match your Android app. Example: com.example.myapp",
 "Click the line under the device name (capacity / iOS version) — it cycles between Serial Number, UDID and ECID": "Click the line under the device name (capacity / iOS version) — it cycles between serial number, UDID and ECID",
-"To mark To-Do items done, the token needs the api scope. Reading keeps working without it.": "To mark to-do items done, the token needs the api scope. Reading keeps working without it."
+"To mark To-Do items done, the token needs the api scope. Reading keeps working without it.": "To mark to-do items done, the token needs the api scope. Reading keeps working without it.",
+"Check list pre review": "Pre-review checklist"
 },
 "not_quoted": [
 "Work Items",
