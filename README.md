@@ -82,6 +82,8 @@ adb shell am start -S -n one.zerosixteen.stackconnect.debug/one.zerosixteen.stac
 | `--es StackFakeGoogleExpired YES` | that login has to sign in again |
 | `--es StackFakeGoogleSignIn partial` | the first page of "Sign in with Google" answers `partial` or `denied` (checkboxes left empty), `cancelled` or `offline` |
 | `--es StackFakePushSubscription none` | the subscription to push: `yearly` (as without the extra), `monthly`, `canceled`, `grace`, `onHold`, `paused`, `lapsed` or `none`; `notConfigured`: a build without the push service |
+| `--es StackFakeStore pending` | how Google Play behaves: `noTrial`, `pending` (paid after 12 seconds), `canceled`, `error`, `offline`, `notAllowed`, `notForSale` (no products set up), `serviceAway` (paid, and the push service is away for 12 seconds) or `owned` (with the subscription `none`: "Restore purchases" finds one) |
+| `--es StackFakeTipCard YES` | the card on Now that asks for a tip |
 | `--es StackFakeAppLock YES` | the app lock is on, `available`: off; its check always passes |
 | `--ez featureFlag.<name> true` | forces a feature flag for this launch, with or without fake data |
 
