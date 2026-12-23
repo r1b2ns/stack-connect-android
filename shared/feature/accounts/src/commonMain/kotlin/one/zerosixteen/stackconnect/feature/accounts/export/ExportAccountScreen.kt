@@ -6,20 +6,22 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.relocation.BringIntoViewRequester
-import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.liveRegion
@@ -114,6 +116,7 @@ import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 import java.time.ZoneId
+import kotlin.math.roundToInt
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Instant
@@ -213,18 +216,19 @@ internal fun ExportForm(state: ExportAccountState, fields: ExportFields, actions
     var picksApps by rememberSaveable { mutableStateOf(false) }
     var picksDate by rememberSaveable { mutableStateOf(false) }
     val isEditable = !state.isExporting
-    val top = remember { BringIntoViewRequester() }
-    val permissions = remember { BringIntoViewRequester() }
-    val end = remember { BringIntoViewRequester() }
+    val scroll = rememberScrollState()
+    var permissionsTop by remember { mutableIntStateOf(0) }
+    var endTop by remember { mutableIntStateOf(0) }
     LaunchedEffect(state.refusals) {
+        // Not `bringIntoView`: behind the bar would count as visible.
         when {
             state.refusals == 0 -> Unit
-            fields.name.text.isBlank() -> top.bringIntoView()
-            state.permissions.values.any { it == null } -> permissions.bringIntoView()
-            else -> end.bringIntoView()
+            fields.name.text.isBlank() -> scroll.animateScrollTo(0)
+            state.permissions.values.any { it == null } -> scroll.animateScrollTo(permissionsTop)
+            else -> scroll.animateScrollTo(endTop)
         }
     }
-    StackFormColumn(padding) {
+    StackFormColumn(padding, scroll = scroll) {
         StackMessageCard(
             stringResource(Res.string.exporting_an_account_is_a_convenient_way),
             title = stringResource(Res.string.share_access_with_your_team),
@@ -233,12 +237,16 @@ internal fun ExportForm(state: ExportAccountState, fields: ExportFields, actions
         StackTextField(
             fields.name,
             stringResource(Res.string.account_name),
-            Modifier.bringIntoViewRequester(top),
             errorText = stringResource(Res.string.account_name_is_required).takeIf { state.showsErrors && fields.name.text.isBlank() },
             enabled = isEditable,
             keyboardOptions = KeyboardOptions(KeyboardCapitalization.Words, imeAction = ImeAction.Next),
         )
-        PermissionRows(state, account.providerType, isEditable, Modifier.bringIntoViewRequester(permissions)) {
+        PermissionRows(
+            state,
+            account.providerType,
+            isEditable,
+            Modifier.onPlaced { permissionsTop = it.positionInParent().y.roundToInt() },
+        ) {
             actions.onTap(AnalyticsButton.EDIT_PERMISSION)
             editing = it
         }
@@ -246,7 +254,7 @@ internal fun ExportForm(state: ExportAccountState, fields: ExportFields, actions
             actions.onTap(AnalyticsButton.SELECT_APPS)
             picksApps = true
         }
-        Column(Modifier.bringIntoViewRequester(end), Arrangement.spacedBy(Spacing.l)) {
+        Column(Modifier.onPlaced { endTop = it.positionInParent().y.roundToInt() }, Arrangement.spacedBy(Spacing.l)) {
             Encryption(state, fields, isEditable, actions)
             Expiration(state, isEditable, actions.onHasExpiration) { picksDate = true }
         }

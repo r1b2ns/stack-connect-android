@@ -6,6 +6,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -21,6 +24,7 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.cancel
 import one.zerosixteen.stackconnect.core.analytics.analytics
@@ -397,11 +401,19 @@ private fun reconnectTexts(state: WizardState, name: String): Pair<StringResourc
 
 /** A step to fill in. What is wrong and belongs to no field goes to the end. */
 @Composable
-internal fun StepForm(state: WizardState, padding: PaddingValues, content: @Composable ColumnScope.() -> Unit) = StackFormColumn(padding) {
-    StepHeader(state)
-    content()
-    state.activity?.let { StackActivityCard(it.asString()) }
-    state.problem?.takeIf { it.field == null }?.let { ProblemCard(it) }
+internal fun StepForm(state: WizardState, padding: PaddingValues, content: @Composable ColumnScope.() -> Unit) {
+    val direction = LocalLayoutDirection.current
+    // The form ends above the button. Behind it, what the form scrolls to would count as visible.
+    val bottom = PaddingValues(bottom = padding.calculateBottomPadding())
+    StackFormColumn(
+        PaddingValues(padding.calculateStartPadding(direction), padding.calculateTopPadding(), padding.calculateEndPadding(direction)),
+        Modifier.padding(bottom).consumeWindowInsets(bottom),
+    ) {
+        StepHeader(state)
+        content()
+        state.activity?.let { StackActivityCard(it.asString()) }
+        state.problem?.takeIf { it.field == null }?.let { ProblemCard(it) }
+    }
 }
 
 @Composable

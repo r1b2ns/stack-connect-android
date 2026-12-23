@@ -9,6 +9,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -48,6 +49,7 @@ import java.util.Locale
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.seconds
 
 /** Every form and guide is laid out: a scrolling part inside another one only fails there. */
@@ -133,10 +135,13 @@ internal class WizardScreensTest {
     fun aProblemBelowLongInstructionsIsShown() = runSkikoComposeUiTest(size = Size(420f, 900f)) {
         val problem = WizardProblem(UiText.of(Res.string.failed_to_read_file), AnalyticsErrorCategory.UNKNOWN)
         setContent {
-            StackTheme { StepForm(WizardState(problem = problem), PaddingValues()) { Spacer(Modifier.height(3_000.dp)) } }
+            StackTheme { StepForm(WizardState(problem = problem), PaddingValues(bottom = 200.dp)) { Spacer(Modifier.height(3_000.dp)) } }
         }
         waitForIdle()
         onNodeWithText("Failed to read file.").assertIsDisplayed()
+        // The last 200 dp are for the button.
+        val bottom = onNodeWithText("Failed to read file.").getBoundsInRoot().bottom
+        assertTrue(bottom <= 700.dp, "It ends at $bottom")
     }
 
     @Test
