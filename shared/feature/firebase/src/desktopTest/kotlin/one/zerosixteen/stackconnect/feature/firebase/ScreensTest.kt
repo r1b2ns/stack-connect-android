@@ -11,6 +11,7 @@ import androidx.compose.ui.test.SkikoComposeUiTest
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasAnySibling
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
@@ -115,7 +116,8 @@ class ScreensTest {
 
     /** Says what was on screen when the text never comes: a timeout alone does not. */
     private fun SkikoComposeUiTest.waitFor(text: String) = try {
-        waitUntilAtLeastOneExists(hasText(text, substring = true), timeoutMillis = 20_000)
+        // A line of code says its text and what happened to it in its description.
+        waitUntilAtLeastOneExists(hasText(text, substring = true) or hasContentDescription(text, substring = true), timeoutMillis = 20_000)
     } catch (timeout: ComposeTimeoutException) {
         throw AssertionError("\"$text\" is not in ${texts()}", timeout)
     }
