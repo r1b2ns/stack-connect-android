@@ -6,9 +6,11 @@ import one.zerosixteen.stackconnect.core.backup.BackupReader
 import one.zerosixteen.stackconnect.core.backup.BackupRestorer
 import one.zerosixteen.stackconnect.core.backup.transfer.AccountExporter
 import one.zerosixteen.stackconnect.core.backup.transfer.AccountImporter
+import one.zerosixteen.stackconnect.core.navigation.AppOverlay
 import one.zerosixteen.stackconnect.core.navigation.FeatureEntry
 import one.zerosixteen.stackconnect.core.navigation.TopLevelDestination
 import one.zerosixteen.stackconnect.core.sync.SyncService
+import one.zerosixteen.stackconnect.core.sync.data.AccountAttention
 import one.zerosixteen.stackconnect.core.sync.data.AppStoreAppRepository
 import one.zerosixteen.stackconnect.core.sync.data.PlayAppRepository
 import one.zerosixteen.stackconnect.core.sync.deletion.FactoryReset
@@ -39,5 +41,8 @@ class DesktopModuleTest {
         koin.get<PlayAppRepository>()
         koin.get<AppStoreAppRepository>()
         assertTrue(koin.getAll<FeatureEntry>().any { TopLevelDestination.AUTHENTICATOR in it.roots })
+        // The screen of a deletion.
+        assertTrue(koin.getAll<AppOverlay>().isNotEmpty())
+        koin.get<AccountAttention>()
     }
 }
