@@ -130,9 +130,9 @@ import one.zerosixteen.stackconnect.core.resources.sign_in_with_google
 import one.zerosixteen.stackconnect.core.resources.sign_in_with_your_app_store_connect_0bc0
 import one.zerosixteen.stackconnect.core.resources.team_api_key
 import one.zerosixteen.stackconnect.core.resources.team_api_key_14e1
+import one.zerosixteen.stackconnect.core.resources.teams_already_added_with_this_apple_id
 import one.zerosixteen.stackconnect.core.resources.theyre_already_in_the_group_of_your
 import one.zerosixteen.stackconnect.core.resources.theyre_ready_to_use_tap_ok_to_continue
-import one.zerosixteen.stackconnect.core.resources.teams_already_added_with_this_apple_id
 import one.zerosixteen.stackconnect.core.resources.this_token_doesnt_reach_any_repository_3b17
 import one.zerosixteen.stackconnect.core.resources.use_a_service_account_key
 import one.zerosixteen.stackconnect.core.resources.view_in_list
