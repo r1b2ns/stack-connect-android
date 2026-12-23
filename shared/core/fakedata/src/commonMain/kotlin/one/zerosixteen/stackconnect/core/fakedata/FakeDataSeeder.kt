@@ -13,6 +13,8 @@ import one.zerosixteen.stackconnect.core.database.toEntity
 import one.zerosixteen.stackconnect.core.model.AppStoreDownloadsResult
 import one.zerosixteen.stackconnect.core.model.CodeRepositoryListState
 import one.zerosixteen.stackconnect.core.model.DownloadsPeriod
+import one.zerosixteen.stackconnect.core.model.FirebaseAppsCache
+import one.zerosixteen.stackconnect.core.model.FirebaseProjectsCache
 import one.zerosixteen.stackconnect.core.model.RemoteConfigSummary
 import one.zerosixteen.stackconnect.core.model.ServiceSnapshotEntry
 import one.zerosixteen.stackconnect.core.model.ServiceSnapshotKey
@@ -85,6 +87,7 @@ class FakeDataSeeder(
         }
         seedRevenue(catalog, accounts)
         seedServiceSnapshots(catalog, accounts)
+        if (FakeAccountIds.FIREBASE in accounts) seedFirebase(FakeAccountIds.FIREBASE)
     }
 
     private suspend fun seedAppStore(account: String, apps: List<FakeAppStoreApp>) {
@@ -125,6 +128,19 @@ class FakeDataSeeder(
         }
     }
 
+    /** The projects with the numbers of a dashboard that was opened before. */
+    private suspend fun seedFirebase(account: String) {
+        val projects = FirebaseCatalog.projects
+        val list = FirebaseProjectsCache(projects.map { it.model() }.sortedBy { it.displayName })
+        caches.save(CacheTypes.firebaseProjects, CacheIds.firebaseProjects(account), list, account)
+        projects.forEach { project ->
+            val id = project.projectId
+            caches.save(CacheTypes.firebaseApps, CacheIds.firebaseApps(account, id), FirebaseAppsCache(project.apps.map { it.model() }), account)
+            val numbers = demoFirebaseNumbers(account, project, FakeClock(clock.now()))
+            caches.save(CacheTypes.firebaseNumbers, CacheIds.firebaseNumbers(account, id), numbers, account)
+        }
+    }
+
     private suspend fun seedRevenue(catalog: FakeCatalog, accounts: Set<String>) = catalog.revenue.forEach { revenue ->
         val events = revenue.events().filter { it.accountId in accounts }
         events.firstOrNull()?.let { database.revenueEventDao().deleteOfAccount(it.accountId) }
@@ -136,7 +152,8 @@ class FakeDataSeeder(
         if (FakeAccountIds.APP_STORE in accounts) {
             catalog.appStoreApps(FakeAccountIds.APP_STORE).forEach { entry ->
                 val newest = entry.builds.maxBy { it.uploadedDate ?: clock.now() }
-                val summary = TestFlightSummary(newest, groupCount = 2, externalGroupCount = 1, testerCount = 24)
+                val feedback = demoFeedback(entry.app.name, newest, FakeClock(clock.now()))
+                val summary = TestFlightSummary(newest, groupCount = 2, externalGroupCount = 1, testerCount = 24, feedback)
                 snapshot(FakeAccountIds.APP_STORE, ServiceSnapshotKey.testFlight(FakeAccountIds.APP_STORE, entry.app.id), summary)
             }
             mapOf("6479201101" to 1_284, "6479201102" to 312).forEach { (app, units) ->
