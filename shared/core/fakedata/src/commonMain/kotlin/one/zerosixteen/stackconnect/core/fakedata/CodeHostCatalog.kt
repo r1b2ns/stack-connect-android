@@ -49,7 +49,7 @@ data class FakeRepository(
 )
 
 /** The repositories of one code host account. */
-internal class CodeHostCatalog(private val host: CodeHostKind, private val accountId: String, private val clock: FakeClock) {
+internal class CodeHostCatalog(val host: CodeHostKind, private val accountId: String, private val clock: FakeClock) {
     val repositories: List<FakeRepository> = when (host) {
         CodeHostKind.GITHUB -> listOf(trailheadIos(), ledgerPocket(), designTokens())
         CodeHostKind.GITLAB -> listOf(trailheadAndroid(), apiGateway())

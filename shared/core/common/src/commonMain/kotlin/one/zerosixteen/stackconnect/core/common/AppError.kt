@@ -91,6 +91,53 @@ sealed class AppError(message: String?, cause: Throwable? = null) : Exception(me
 
             /** Turned off in this version of the app. */
             FEATURE_OFF,
+
+            // Code hosts.
+
+            /** This version of the app cannot connect to this host yet: nothing was sent. */
+            HOST_NOT_AVAILABLE,
+
+            /** No server of this host answers at the address, or the organization does not exist. */
+            HOST_NOT_FOUND,
+
+            /** The organization wants the token authorized for single sign-on: the link is where to do it. */
+            SINGLE_SIGN_ON_REQUIRED,
+
+            /** The host did not take the change as it stands; the detail is what it said. */
+            REJECTED,
+
+            /** A rule of the repository forbids it (a ruleset, a protected tag). */
+            BLOCKED_BY_RULE,
+
+            /** Nobody approves or rejects their own pull request. */
+            OWN_PULL_REQUEST,
+
+            /** The branch has commits the person did not see: load the pull request again. */
+            HEAD_CHANGED,
+
+            /** This server cannot merge while bypassing the rules. Nothing was merged. */
+            BYPASS_UNSUPPORTED,
+
+            /** The host took the merge and has not finished it: load the pull request again later. */
+            MERGE_STILL_PROCESSING,
+
+            /** The pull request went to the merge queue. */
+            MERGE_QUEUED,
+
+            /** The person's role in the repository does not allow it. */
+            NOT_ADMIN,
+
+            /** The plan of the repository does not include it. */
+            PLAN_REQUIRED,
+
+            /** The host answered that all is well and kept the old value. */
+            NOT_APPLIED,
+
+            /** The environment does not let who started a run approve it. */
+            SELF_APPROVAL_NOT_ALLOWED,
+
+            /** The person is not an approver of the environment. */
+            NOT_AN_APPROVER,
         }
     }
 

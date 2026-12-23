@@ -6,7 +6,13 @@ import one.zerosixteen.stackconnect.core.resources.Res
 import one.zerosixteen.stackconnect.core.resources.UiText
 import one.zerosixteen.stackconnect.core.resources.access_was_denied
 import one.zerosixteen.stackconnect.core.resources.an_item_with_the_same_value_already
+import one.zerosixteen.stackconnect.core.resources.android_code_host_single_sign_on
 import one.zerosixteen.stackconnect.core.resources.app_store_connect_has_agreements_waiting
+import one.zerosixteen.stackconnect.core.resources.code_merge_error_bypass_unsupported
+import one.zerosixteen.stackconnect.core.resources.code_repo_settings_error_not_admin
+import one.zerosixteen.stackconnect.core.resources.code_repo_settings_error_plan
+import one.zerosixteen.stackconnect.core.resources.code_review_error_head_changed
+import one.zerosixteen.stackconnect.core.resources.code_review_error_own_pull_request
 import one.zerosixteen.stackconnect.core.resources.couldnt_reach_the_server_check_your
 import one.zerosixteen.stackconnect.core.resources.no_credentials_found_for_this_account_a55d
 import one.zerosixteen.stackconnect.core.resources.no_google_analytics_property_linked_to
@@ -120,7 +126,30 @@ private val AppError.Refused.refusedText: ErrorText
 
         Reason.MISSING_CREDENTIALS -> ErrorText(UiText.of(Res.string.no_credentials_found_for_this_account_a55d))
 
-        Reason.FEATURE_OFF -> ErrorText(UiText.of(Res.string.this_action_isnt_supported))
+        Reason.FEATURE_OFF, Reason.HOST_NOT_AVAILABLE -> ErrorText(UiText.of(Res.string.this_action_isnt_supported))
+
+        // Code hosts: `CodeHostErrors` knows the host and says more.
+
+        Reason.HOST_NOT_FOUND -> ErrorText(UiText.of(Res.string.couldnt_reach_the_server_check_your))
+
+        Reason.SINGLE_SIGN_ON_REQUIRED -> ErrorText(UiText.of(Res.string.android_code_host_single_sign_on))
+
+        Reason.REJECTED, Reason.MERGE_STILL_PROCESSING, Reason.MERGE_QUEUED, Reason.NOT_APPLIED -> ErrorText.ofServer(
+            detail,
+            genericErrorText,
+        )
+
+        Reason.BLOCKED_BY_RULE, Reason.SELF_APPROVAL_NOT_ALLOWED, Reason.NOT_AN_APPROVER -> ErrorText.ofServer(detail, httpStatusText(403))
+
+        Reason.OWN_PULL_REQUEST -> ErrorText(UiText.of(Res.string.code_review_error_own_pull_request))
+
+        Reason.HEAD_CHANGED -> ErrorText(UiText.of(Res.string.code_review_error_head_changed))
+
+        Reason.BYPASS_UNSUPPORTED -> ErrorText(UiText.of(Res.string.code_merge_error_bypass_unsupported))
+
+        Reason.NOT_ADMIN -> ErrorText(UiText.of(Res.string.code_repo_settings_error_not_admin))
+
+        Reason.PLAN_REQUIRED -> ErrorText(UiText.of(Res.string.code_repo_settings_error_plan))
     }
 
 internal fun httpStatusText(status: Int): UiText = when (status) {

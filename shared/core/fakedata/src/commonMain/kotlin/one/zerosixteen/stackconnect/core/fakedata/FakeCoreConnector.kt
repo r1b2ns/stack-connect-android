@@ -1,6 +1,8 @@
 package one.zerosixteen.stackconnect.core.fakedata
 
 import io.github.r1b2ns.stackcore.AccessTokenProvider
+import io.github.r1b2ns.stackcore.CodeHostKind
+import io.github.r1b2ns.stackcore.CodeHostProvider
 import io.github.r1b2ns.stackcore.CredentialStore
 import io.github.r1b2ns.stackcore.FirebaseProvider
 import io.github.r1b2ns.stackcore.GooglePubSub
@@ -10,13 +12,17 @@ import io.github.r1b2ns.stackcore.SessionStore
 import io.github.r1b2ns.stackcore.StackException
 import one.zerosixteen.stackconnect.core.fakedata.backend.AscProvider
 import one.zerosixteen.stackconnect.core.fakedata.backend.AscState
+import one.zerosixteen.stackconnect.core.fakedata.backend.CodeHostState
+import one.zerosixteen.stackconnect.core.fakedata.backend.FakeCodeHostProvider
 import one.zerosixteen.stackconnect.core.fakedata.backend.FakeFirebaseProvider
 import one.zerosixteen.stackconnect.core.fakedata.backend.FakePubSub
 import one.zerosixteen.stackconnect.core.fakedata.backend.FakeStore
+import one.zerosixteen.stackconnect.core.fakedata.backend.FakeTokenAccess
 import one.zerosixteen.stackconnect.core.fakedata.backend.FirebaseState
 import one.zerosixteen.stackconnect.core.fakedata.backend.PlayProvider
 import one.zerosixteen.stackconnect.core.fakedata.backend.PlayState
 import one.zerosixteen.stackconnect.core.fakedata.backend.ascState
+import one.zerosixteen.stackconnect.core.fakedata.backend.codeHostState
 import one.zerosixteen.stackconnect.core.fakedata.backend.emptyAscState
 import one.zerosixteen.stackconnect.core.fakedata.backend.firebaseState
 import one.zerosixteen.stackconnect.core.fakedata.backend.playState
@@ -24,6 +30,7 @@ import one.zerosixteen.stackconnect.core.network.AppStoreRatingSummary
 import one.zerosixteen.stackconnect.core.network.AppStoreRatings
 import one.zerosixteen.stackconnect.core.network.StorefrontRating
 import one.zerosixteen.stackconnect.core.providers.CoreConnector
+import one.zerosixteen.stackconnect.core.providers.codehosts.core.toModel
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.time.Clock
 
@@ -37,6 +44,7 @@ class FakeCoreConnector(private val catalog: FakeCatalog, private val mode: Fake
     private val teams = ConcurrentHashMap<String, FakeStore<AscState>>()
     private val developers = ConcurrentHashMap<String, FakeStore<PlayState>>()
     private val firebase = ConcurrentHashMap<String, FakeStore<FirebaseState>>()
+    private val codeHosts = ConcurrentHashMap<CodeHostKind, FakeStore<CodeHostState>>()
 
     override fun connect(kind: ServiceKind, accountId: String, credentials: CredentialStore): Provider = when (kind) {
         ServiceKind.APP_STORE_CONNECT -> {
@@ -65,6 +73,15 @@ class FakeCoreConnector(private val catalog: FakeCatalog, private val mode: Fake
     override fun connectFirebaseWithAccessToken(accountId: String, tokens: AccessTokenProvider): FirebaseProvider = firebase(accountId)
 
     override fun connectPubSub(accountId: String, credentials: CredentialStore): GooglePubSub = FakePubSub()
+
+    /** Any token opens the demo repositories of its host, so that adding an account has something to choose from. */
+    override fun connectCodeHost(host: CodeHostKind, accountId: String, credentials: CredentialStore): CodeHostProvider {
+        val store = codeHosts.getOrPut(host) {
+            val content = catalog.codeHosts[host.toModel()] ?: CodeHostCatalog(host.toModel(), accountId, catalog.clock)
+            FakeStore(codeHostState(content, catalog.clock), clock)
+        }
+        return FakeCodeHostProvider(store, FakeTokenAccess.of(credentials.secret(accountId, "token")))
+    }
 
     private fun team(issuer: String) = teams.getOrPut(issuer) {
         FakeStore(catalog.teams[issuer]?.let(::ascState) ?: emptyAscState(catalog.clock), clock)

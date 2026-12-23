@@ -1,6 +1,7 @@
 package one.zerosixteen.stackconnect.core.providers
 
 import io.github.r1b2ns.stackcore.ServiceKind
+import io.github.r1b2ns.stackcore.StackException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -10,6 +11,7 @@ import one.zerosixteen.stackconnect.core.common.Connectivity
 import one.zerosixteen.stackconnect.core.common.Outcome
 import one.zerosixteen.stackconnect.core.common.outcomeOf
 import one.zerosixteen.stackconnect.core.model.AppleCredentials
+import one.zerosixteen.stackconnect.core.model.CodeHostCredentials
 import one.zerosixteen.stackconnect.core.model.FirebaseCredentials
 import one.zerosixteen.stackconnect.core.model.GooglePlayCredentials
 import one.zerosixteen.stackconnect.core.model.coreAccountId
@@ -18,6 +20,10 @@ import one.zerosixteen.stackconnect.core.providers.appstore.AppStoreKeyFormat
 import one.zerosixteen.stackconnect.core.providers.appstore.AppleSessionStatus
 import one.zerosixteen.stackconnect.core.providers.appstore.AppleSessionWatch
 import one.zerosixteen.stackconnect.core.providers.appstore.CoreAppStoreConnection
+import one.zerosixteen.stackconnect.core.providers.codehosts.CodeHostConnection
+import one.zerosixteen.stackconnect.core.providers.codehosts.CodeHostConnectionFactory
+import one.zerosixteen.stackconnect.core.providers.codehosts.core.CoreCodeHostConnection
+import one.zerosixteen.stackconnect.core.providers.codehosts.core.toCoreOrNull
 import one.zerosixteen.stackconnect.core.providers.firebase.CoreFirebaseConnection
 import one.zerosixteen.stackconnect.core.providers.firebase.CorePubSubConnection
 import one.zerosixteen.stackconnect.core.providers.firebase.FirebaseConnection
@@ -36,7 +42,7 @@ import one.zerosixteen.stackconnect.core.secrets.SecretStore
 import one.zerosixteen.stackconnect.core.secrets.readObject
 
 /** Connections from credentials that are not saved yet: adding an account, checking an import. Close them after use. */
-interface ConnectionFactory {
+interface ConnectionFactory : CodeHostConnectionFactory {
     fun appStore(credentials: AppleCredentials): AppStoreConnection
 
     fun play(credentials: GooglePlayCredentials): PlayConnection
@@ -118,6 +124,26 @@ class CoreConnectionFactory(private val core: CoreConnectionDependencies) : Conn
         },
     )
 
+    override fun codeHost(credentials: CodeHostCredentials, accountId: String?): CodeHostConnection = CoreCodeHostConnection(
+        credentials.host,
+        CoreSession(core.connectivity, core.io) {
+            val host = credentials.host.toCoreOrNull() ?: throw AppError.Refused(Reason.HOST_NOT_AVAILABLE)
+            try {
+                core.connector.connectCodeHost(host, accountId ?: credentials.host.raw, credentials.toCore())
+            } catch (error: StackException.Unsupported) {
+                throw AppError.Refused(Reason.HOST_NOT_AVAILABLE, error.detail)
+            }
+        },
+    )
+
+    private fun CodeHostCredentials.toCore() = ConnectionCredentials(
+        buildMap {
+            put("token", token)
+            instanceUrl?.let { put("baseUrl", it) }
+            organization?.let { put("organization", it) }
+        },
+    )
+
     /** An individual key has no issuer: the core then signs in as the person. */
     private fun AppleCredentials.toCore() = ConnectionCredentials(
         buildMap {
@@ -156,25 +182,7 @@ class StoredAccountConnections(private val secrets: SecretStore, private val fac
         read: SecretRead<C>,
         crossinline connect: (C) -> T,
     ): Outcome<T> = outcomeOf {
-        val credentials = when (read) {
-            is SecretRead.Found -> {
-                read.value
-            }
-
-            is SecretRead.Missing -> {
-                throw AppError.Refused(Reason.MISSING_CREDENTIALS)
-            }
-
-            is SecretRead.Unreadable -> {
-                throw if (read.reason ==
-                    SecretRead.Reason.LOCKED
-                ) {
-                    AppError.Storage(read.cause)
-                } else {
-                    AppError.Refused(Reason.MISSING_CREDENTIALS)
-                }
-            }
-        }
+        val credentials = read.orThrow()
         mutex.withLock {
             val known = open[accountId]?.takeIf { it.credentials == credentials }?.connection as? T
             known ?: connect(credentials).also { open[accountId] = Entry(credentials, it) }
@@ -182,4 +190,16 @@ class StoredAccountConnections(private val secrets: SecretStore, private val fac
     }
 
     private class Entry(val credentials: Any, val connection: AutoCloseable)
+}
+
+/** Locked is worth another try later; missing and damaged credentials have to be given again. */
+internal fun <C : Any> SecretRead<C>.orThrow(): C = when (this) {
+    is SecretRead.Found -> value
+
+    is SecretRead.Missing -> throw AppError.Refused(Reason.MISSING_CREDENTIALS)
+
+    is SecretRead.Unreadable -> throw when (reason) {
+        SecretRead.Reason.LOCKED -> AppError.Storage(cause)
+        SecretRead.Reason.LOST -> AppError.Refused(Reason.MISSING_CREDENTIALS)
+    }
 }

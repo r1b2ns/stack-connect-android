@@ -11,6 +11,7 @@ import one.zerosixteen.stackconnect.core.database.StackDatabase
 import one.zerosixteen.stackconnect.core.database.toEntities
 import one.zerosixteen.stackconnect.core.database.toEntity
 import one.zerosixteen.stackconnect.core.model.AppStoreDownloadsResult
+import one.zerosixteen.stackconnect.core.model.CodeRepositoryListState
 import one.zerosixteen.stackconnect.core.model.DownloadsPeriod
 import one.zerosixteen.stackconnect.core.model.RemoteConfigSummary
 import one.zerosixteen.stackconnect.core.model.ServiceSnapshotEntry
@@ -115,6 +116,8 @@ class FakeDataSeeder(
     private suspend fun seedCodeHost(account: String, code: CodeHostCatalog) {
         val rows = code.repositories.mapIndexed { index, entry -> entry.repository.toEntity(account, entry.repository.id, index) }
         database.codeRepositoryDao().replace(account, rows)
+        val state = CodeRepositoryListState(clock.now())
+        caches.save(CacheTypes.codeRepositoryList, CacheIds.codeRepositoryList(account), state, account)
         caches.save(CacheTypes.codeRepositorySummaries, CacheIds.codeRepositorySummaries(account), code.summaries(), account)
         caches.save(CacheTypes.codeHostAccount, CacheIds.codeHostAccount(account), code.accountSnapshot(), account)
         code.snapshots().forEach {

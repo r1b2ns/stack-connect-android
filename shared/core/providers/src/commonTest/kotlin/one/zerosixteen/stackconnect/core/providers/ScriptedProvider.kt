@@ -2,6 +2,8 @@ package one.zerosixteen.stackconnect.core.providers
 
 import io.github.r1b2ns.stackcore.AccessTokenProvider
 import io.github.r1b2ns.stackcore.AppInfo
+import io.github.r1b2ns.stackcore.CodeHostKind
+import io.github.r1b2ns.stackcore.CodeHostProvider
 import io.github.r1b2ns.stackcore.CommitOptions
 import io.github.r1b2ns.stackcore.CredentialStore
 import io.github.r1b2ns.stackcore.CustomerReview
@@ -16,6 +18,7 @@ import io.github.r1b2ns.stackcore.ReviewResponse
 import io.github.r1b2ns.stackcore.Reviews
 import io.github.r1b2ns.stackcore.ServiceKind
 import io.github.r1b2ns.stackcore.SessionStore
+import io.github.r1b2ns.stackcore.StackException
 import io.github.r1b2ns.stackcore.TrackInfo
 import io.github.r1b2ns.stackcore.TrackReleaseInfo
 import io.github.r1b2ns.stackcore.Tracks
@@ -116,4 +119,13 @@ internal class ScriptedConnector(val provider: ScriptedProvider) : CoreConnector
     ): FirebaseProvider = error("Not scripted")
 
     override fun connectPubSub(accountId: String, credentials: CredentialStore): GooglePubSub = error("Not scripted")
+
+    /** `null` until the core can connect to the host. */
+    var codeHost: CodeHostProvider? = null
+
+    override fun connectCodeHost(host: CodeHostKind, accountId: String, credentials: CredentialStore): CodeHostProvider {
+        connections += "$host $accountId"
+        this.credentials = credentials
+        return codeHost ?: throw StackException.Unsupported("this code host cannot be connected yet")
+    }
 }

@@ -19,19 +19,23 @@ import one.zerosixteen.stackconnect.core.testing.FakePreferenceStore
 import one.zerosixteen.stackconnect.core.testing.FakeSecretStore
 import kotlin.test.assertIs
 import kotlin.time.Clock
+import kotlin.time.Duration
 import kotlin.time.Instant
 
 /** The connections of the app over the services of the demo: only the core is replaced, as in a debug build. */
 internal class FakeConnections(mode: FakeDataMode = FakeDataMode(isEnabled = true)) {
     val clock = FakeClock(Instant.parse("2026-12-22T09:00:00Z"))
     val catalog = FakeCatalog(mode, clock)
+
+    /** Time since the start, for what the services finish on their own. */
+    var elapsed: Duration = Duration.ZERO
     private val secrets = FakeSecretStore()
     private val core = CoreConnectionDependencies(
         connector = FakeCoreConnector(
             catalog,
             mode,
             object : Clock {
-                override fun now() = clock.now
+                override fun now() = clock.now + elapsed
             },
         ),
         connectivity = FakeConnectivity(),

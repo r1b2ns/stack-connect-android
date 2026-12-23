@@ -78,8 +78,8 @@ class AccountFeaturesTest {
         assertTrue(ServiceCapability.SIGNING in ProviderType.APPLE.capabilities)
         assertFalse(ServiceCapability.ANALYTICS in ProviderType.GOOGLE_PLAY.capabilities)
         assertEquals(ServiceCategory.CODE, ProviderType.GITLAB.category)
-        assertFalse(CodeHostCapability.INBOX_MUTE in CodeHostKind.GITLAB.capabilities)
-        assertFalse(CodeHostCapability.STAR in CodeHostKind.AZURE_DEV_OPS.capabilities)
+        assertFalse(CodeHostCapability.INBOX_MUTING in CodeHostKind.GITLAB.capabilities)
+        assertFalse(CodeHostCapability.STARRING in CodeHostKind.AZURE_DEV_OPS.capabilities)
     }
 
     @Test

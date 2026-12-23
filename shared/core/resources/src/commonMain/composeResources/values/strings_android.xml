@@ -3,6 +3,8 @@
 <resources>
     <string name="android_search">Search</string>
     <string name="android_more_options">More options</string>
+    <string name="android_code_host_not_available">%1$s accounts can't be connected in this version of the app yet.</string>
+    <string name="android_code_host_single_sign_on">Your organization requires single sign-on. Authorize this token for it on the host's website, then try again.</string>
     <string name="android_discard_changes_message">Your changes will be lost.</string>
     <string name="android_seconds_left">%1$d seconds left</string>
     <string name="android_area_not_ready">Not available yet</string>

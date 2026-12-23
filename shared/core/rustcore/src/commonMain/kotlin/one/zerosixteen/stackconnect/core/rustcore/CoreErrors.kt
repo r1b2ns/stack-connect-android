@@ -1,5 +1,6 @@
 package one.zerosixteen.stackconnect.core.rustcore
 
+import io.github.r1b2ns.stackcore.CodeHostException
 import io.github.r1b2ns.stackcore.GoogleApiException
 import io.github.r1b2ns.stackcore.GoogleRefusal
 import io.github.r1b2ns.stackcore.GoogleRefusalReason
@@ -19,6 +20,8 @@ inline fun <T> coreOutcomeOf(block: () -> T): Outcome<T> = outcomeOf {
     } catch (error: StackException) {
         throw error.toAppError()
     } catch (error: GoogleApiException) {
+        throw error.toAppError()
+    } catch (error: CodeHostException) {
         throw error.toAppError()
     }
 }

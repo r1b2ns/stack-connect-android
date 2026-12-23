@@ -23,6 +23,10 @@ import one.zerosixteen.stackconnect.core.providers.appstore.AppleSessionRenewal
 import one.zerosixteen.stackconnect.core.providers.appstore.AppleSessionStatus
 import one.zerosixteen.stackconnect.core.providers.appstore.AppleSignInFactory
 import one.zerosixteen.stackconnect.core.providers.appstore.CoreAppleSignInFactory
+import one.zerosixteen.stackconnect.core.providers.codehosts.CodeHostConnections
+import one.zerosixteen.stackconnect.core.providers.codehosts.CodeHostRules
+import one.zerosixteen.stackconnect.core.providers.codehosts.StoredCodeHostConnections
+import one.zerosixteen.stackconnect.core.providers.codehosts.core.CoreCodeHostRules
 import one.zerosixteen.stackconnect.core.providers.google.GoogleAccessTokens
 import one.zerosixteen.stackconnect.core.providers.google.NoGoogleSignIn
 import one.zerosixteen.stackconnect.core.providers.reviews.CustomerReviewsProvider
@@ -66,6 +70,8 @@ val providersModule: Module = module {
     single { CoreConnectionDependencies(get(), get(), get(), get(), get(), get<AppDispatchers>().io) }
     single<ConnectionFactory> { CoreConnectionFactory(get()) }
     single<AccountConnections> { StoredAccountConnections(get(), get()) }
+    single<CodeHostConnections> { StoredCodeHostConnections(get(), get<ConnectionFactory>(), get(ApplicationScope)) }
+    single<CodeHostRules> { CoreCodeHostRules(get<AppDispatchers>().default) }
     single { CustomerReviewsProvider(get(), get()) }
 }
 

@@ -26,7 +26,9 @@ private val Reason.errorCategory: AnalyticsErrorCategory
             AnalyticsErrorCategory.INVALID_CREDENTIALS
         }
 
-        Reason.PENDING_AGREEMENTS, Reason.ORGANIZATION_POLICY, Reason.NOT_ALLOWED_BY_ACCOUNT, Reason.FEATURE_OFF -> {
+        Reason.PENDING_AGREEMENTS, Reason.ORGANIZATION_POLICY, Reason.NOT_ALLOWED_BY_ACCOUNT, Reason.FEATURE_OFF,
+        Reason.SINGLE_SIGN_ON_REQUIRED, Reason.NOT_ADMIN, Reason.NOT_AN_APPROVER, Reason.SELF_APPROVAL_NOT_ALLOWED,
+        -> {
             AnalyticsErrorCategory.FORBIDDEN
         }
 
