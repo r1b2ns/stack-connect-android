@@ -15,4 +15,9 @@ internal const val MISSING = "–"
 
 /** `SOME_NEW_TYPE` → "Some new type". */
 internal fun readableRaw(raw: String): String =
-    raw.split('_').filter(String::isNotEmpty).joinToString(" ").lowercase().replaceFirstChar(Char::uppercase)
+    raw
+        .split('_')
+        .filter(String::isNotEmpty)
+        .joinToString(" ")
+        .lowercase()
+        .replaceFirstChar(Char::uppercase)

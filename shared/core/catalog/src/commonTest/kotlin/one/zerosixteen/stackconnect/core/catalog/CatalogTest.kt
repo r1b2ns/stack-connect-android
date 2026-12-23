@@ -75,7 +75,7 @@ class CatalogTest {
         assertTrue(UserRoles.allowsProvisioning("DEVELOPER"))
         assertFalse(UserRoles.allowsProvisioning("ADMIN"))
         assertFalse(UserRoles.ACCOUNT_HOLDER in UserRoles.assignable)
-        assertEquals(UiText.Plain("Some New Role"), UserRoles.name("SOME_NEW_ROLE"))
+        assertEquals(UiText.Plain("Some new role"), UserRoles.name("SOME_NEW_ROLE"))
     }
 
     @Test
@@ -110,7 +110,7 @@ class CatalogTest {
     fun capabilities() {
         assertEquals(28, Capabilities.addable.size)
         assertEquals("APPLE_ID_AUTH", Capabilities.addable.last())
-        assertEquals("Some New Type", Capabilities.name("SOME_NEW_TYPE"))
+        assertEquals("Some new type", Capabilities.name("SOME_NEW_TYPE"))
         assertEquals("DATA_PROTECTION" to "Data Protection", Capabilities.addable[14] to Capabilities.name("DATA_PROTECTION"))
     }
 
@@ -119,7 +119,7 @@ class CatalogTest {
         val all = AppStoreCategories.all
         assertEquals(26, all.size)
         assertEquals(16, all.first { it.id == "GAMES" }.subcategoryIds.size)
-        assertEquals(UiText.Plain("Virtual & Reality"), AppStoreCategories.name("GAMES_VIRTUAL_AND_REALITY"))
+        assertEquals(UiText.Plain("Virtual & reality"), AppStoreCategories.name("GAMES_VIRTUAL_AND_REALITY"))
 
         val some = listOf(AppCategoryModel("BOOKS"), AppCategoryModel("GAMES", listOf("GAMES_WORD")))
         assertEquals(some, AppStoreCategories.ensuring(listOf(null, "", "BOOKS", "GAMES_WORD"), some))

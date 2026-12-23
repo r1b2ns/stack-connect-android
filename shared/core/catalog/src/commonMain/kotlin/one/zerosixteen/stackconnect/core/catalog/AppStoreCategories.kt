@@ -88,7 +88,7 @@ object AppStoreCategories {
 
     private val parents = listOf("GAMES", "STICKERS")
 
-    private fun readable(id: String) = readableRaw(id).replace(" And ", " & ")
+    private fun readable(id: String) = readableRaw(id).replace(" and ", " & ")
 
     private val names: Map<String, UiText> = linkedMapOf(
         "BOOKS" to UiText.of(Res.string.books),

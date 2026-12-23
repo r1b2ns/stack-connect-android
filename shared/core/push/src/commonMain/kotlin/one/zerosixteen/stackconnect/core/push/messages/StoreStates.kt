@@ -44,5 +44,12 @@ object StoreStates {
 
     /** `SOME_STATE` is "Some state". */
     private fun readable(raw: String): UiText =
-        UiText.Plain(raw.split('_').filter { it.isNotEmpty() }.joinToString(" ").lowercase().replaceFirstChar(Char::uppercase))
+        UiText.Plain(
+            raw
+                .split('_')
+                .filter { it.isNotEmpty() }
+                .joinToString(" ")
+                .lowercase()
+                .replaceFirstChar(Char::uppercase),
+        )
 }
