@@ -11,6 +11,7 @@ import androidx.compose.ui.test.SkikoComposeUiTest
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
@@ -29,6 +30,7 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
 import one.zerosixteen.stackconnect.core.designsystem.theme.StackTheme
 import one.zerosixteen.stackconnect.core.fakedata.FakeDataMode
+import one.zerosixteen.stackconnect.core.model.CodePushReference
 import one.zerosixteen.stackconnect.core.model.CodeRef
 import one.zerosixteen.stackconnect.core.model.CodeRefKind
 import one.zerosixteen.stackconnect.core.navigation.LinkTarget
@@ -36,12 +38,16 @@ import one.zerosixteen.stackconnect.core.navigation.Navigator
 import one.zerosixteen.stackconnect.core.navigation.Route
 import one.zerosixteen.stackconnect.feature.code.common.RepositoryRef
 import one.zerosixteen.stackconnect.feature.code.feed.Feed
+import one.zerosixteen.stackconnect.feature.code.feed.Push
+import one.zerosixteen.stackconnect.feature.code.files.FileContents
 import one.zerosixteen.stackconnect.feature.code.files.FilePanes
 import one.zerosixteen.stackconnect.feature.code.files.Readme
 import one.zerosixteen.stackconnect.feature.code.history.CommitPanes
+import one.zerosixteen.stackconnect.feature.code.history.CommitWithFiles
 import one.zerosixteen.stackconnect.feature.code.history.route
 import one.zerosixteen.stackconnect.feature.code.home.RepositoryHome
 import one.zerosixteen.stackconnect.feature.code.list.HiddenRepositories
+import one.zerosixteen.stackconnect.feature.code.list.NotImportedRepositories
 import one.zerosixteen.stackconnect.feature.code.list.RepositoryListPanes
 import one.zerosixteen.stackconnect.feature.code.people.Contributors
 import one.zerosixteen.stackconnect.feature.code.refs.Branches
@@ -127,6 +133,7 @@ class ScreensTest {
         everywhere("api-gateway") { RepositoryListPanes(GITLAB, navigator) }
         everywhere("Trailhead") { RepositoryListPanes(AZURE, navigator) }
         everywhere("No hidden repositories") { HiddenRepositories(GITHUB, navigator) }
+        screen(content = { NotImportedRepositories(GITHUB, navigator) }) { waitForIdle() }
     }
 
     @Test
@@ -143,7 +150,24 @@ class ScreensTest {
     }
 
     @Test
+    fun aCommitAndAPush() {
+        screen(content = { CommitPanes(gitHub, main, navigator) }) {
+            waitFor("Keep the camera")
+            onAllNodesWithText("Map style picker", substring = true)[0].performClick()
+            onAllNodesWithText("Keep the camera", substring = true)[0].performClick()
+        }
+        val (head, before) = navigator.routes.filterIsInstance<CommitRoute>().map { it.sha }
+        everywhere("files changed") { CommitWithFiles(gitHub, head, navigator) }
+        everywhere("Map style picker") {
+            Push(gitHub, CodePushReference("main", beforeSha = before, headSha = head, actor = "mateus-r", commitCount = 1), navigator)
+        }
+    }
+
+    @Test
     fun theFiles() {
+        everywhere("import Foundation") {
+            FileContents(gitHub, main, "Trailhead/Map/TileStore.swift", navigator, navigator::back)
+        }
         everywhere("README.md") { FilePanes(gitHub, main, "", navigator) }
         everywhere("Trailhead") { Readme(gitHub, navigator) }
     }
