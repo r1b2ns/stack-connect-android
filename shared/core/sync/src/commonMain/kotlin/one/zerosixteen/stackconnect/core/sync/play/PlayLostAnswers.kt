@@ -16,37 +16,23 @@ internal val AppError.mayHaveBeenMade: Boolean get() = isAmbiguous || this is Ap
 internal fun GooglePlayReleaseChange.isMadeIn(track: GooglePlayTrackModel): Boolean {
     val release = track.releases.firstOrNull { it.versionCodes.sorted() == versionCodes.sorted() } ?: return false
     return when (this) {
-        is GooglePlayReleaseChange.SetRollout -> {
-            release.isRollingOutTo(userFraction)
-        }
-
-        is GooglePlayReleaseChange.Halt -> {
-            release.status == GooglePlayReleaseStatus.HALTED
-        }
-
-        is GooglePlayReleaseChange.Resume -> {
-            release.status == GooglePlayReleaseStatus.IN_PROGRESS || release.status == GooglePlayReleaseStatus.COMPLETED
-        }
-
-        is GooglePlayReleaseChange.Complete -> {
-            release.status == GooglePlayReleaseStatus.COMPLETED
-        }
-
-        is GooglePlayReleaseChange.UpdateMetadata -> {
-            (update.name == null || update.name == release.name) &&
-                (update.releaseNotes == null || update.releaseNotes.orEmpty().toSet() == release.releaseNotes.toSet()) &&
-                (update.inAppUpdatePriority == null || update.inAppUpdatePriority == release.inAppUpdatePriority)
-        }
-
-        is GooglePlayReleaseChange.Create -> {
-            release.has(this.release.status)
-        }
-
-        is GooglePlayReleaseChange.Promote -> {
-            release.has(status)
-        }
+        is GooglePlayReleaseChange.SetRollout -> release.isRollingOutTo(userFraction)
+        is GooglePlayReleaseChange.Halt -> release.status == GooglePlayReleaseStatus.HALTED
+        is GooglePlayReleaseChange.Resume -> release.isRunning
+        is GooglePlayReleaseChange.Complete -> release.status == GooglePlayReleaseStatus.COMPLETED
+        is GooglePlayReleaseChange.UpdateMetadata -> isShownBy(release)
+        is GooglePlayReleaseChange.Create -> release.has(this.release.status)
+        is GooglePlayReleaseChange.Promote -> release.has(status)
     }
 }
+
+private val GooglePlayReleaseModel.isRunning: Boolean
+    get() = status == GooglePlayReleaseStatus.IN_PROGRESS || status == GooglePlayReleaseStatus.COMPLETED
+
+private fun GooglePlayReleaseChange.UpdateMetadata.isShownBy(release: GooglePlayReleaseModel): Boolean =
+    (update.name == null || update.name == release.name) &&
+        (update.releaseNotes == null || update.releaseNotes.orEmpty().toSet() == release.releaseNotes.toSet()) &&
+        (update.inAppUpdatePriority == null || update.inAppUpdatePriority == release.inAppUpdatePriority)
 
 private fun GooglePlayReleaseModel.has(wanted: GooglePlayNewReleaseStatus): Boolean = when (wanted) {
     GooglePlayNewReleaseStatus.Draft -> status == GooglePlayReleaseStatus.DRAFT
