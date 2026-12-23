@@ -13,7 +13,7 @@ data class ReportPoint(val label: String, val day: LocalDate?, val values: List<
 /**
  * The numbers of a report over time.
  *
- * @param parts what each point is made of, such as impressions and page views, the largest first. Empty when it has no parts.
+ * @param parts what each point is made of, such as impressions and page views, by name. Empty when it has no parts.
  * An empty name stands for all the others.
  */
 data class ReportSeries(val points: List<ReportPoint>, val parts: List<String>)
@@ -119,7 +119,8 @@ internal object ReportTable {
         val totals = mutableMapOf<String, Double>()
         sums.values.forEach { parts -> parts.forEach { (part, value) -> val _ = totals.merge(part, value, Double::plus) } }
         val ranked = totals.entries.sortedByDescending { it.value }.map { it.key }
-        val named = if (ranked.size > MAX_PARTS) ranked.take(MAX_PARTS - 1) else ranked
+        // In the order of their names: a part keeps its color from one day or period to another.
+        val named = (if (ranked.size > MAX_PARTS) ranked.take(MAX_PARTS - 1) else ranked).sorted()
         val hasRest = ranked.size > named.size
         val points = sums.map { (label, parts) ->
             val values = named.map { parts[it] ?: 0.0 }

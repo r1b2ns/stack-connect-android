@@ -48,7 +48,7 @@ class ReportTableTest {
     fun theSmallestPartsAreOne() {
         val rows = (1..8).joinToString("\n") { "2026-12-01,Event $it,${it * 10}" }
         val series = assertNotNull(read("Date,Event,Counts\n$rows"))
-        assertEquals(listOf("Event 8", "Event 7", "Event 6", "Event 5", "Event 4", ""), series.parts)
+        assertEquals(listOf("Event 4", "Event 5", "Event 6", "Event 7", "Event 8", ""), series.parts)
         assertEquals(
             60.0,
             series.points
