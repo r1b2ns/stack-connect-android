@@ -112,4 +112,7 @@
         <item quantity="one">%1$s rating</item>
         <item quantity="other">%1$s ratings</item>
     </plurals>
+    <!-- Code repositories -->
+    <string name="android_fork_name_invalid">Enter a name without a slash.</string>
+    <!-- End of the code repositories -->
 </resources>

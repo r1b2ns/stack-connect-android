@@ -36,6 +36,7 @@ dependencies {
     implementation(projects.shared.feature.accounts)
     implementation(projects.shared.feature.appstore)
     implementation(projects.shared.feature.authenticator)
+    implementation(projects.shared.feature.code)
     implementation(projects.shared.feature.shell)
     implementation(compose.desktop.currentOs)
     implementation(libs.koin.core)

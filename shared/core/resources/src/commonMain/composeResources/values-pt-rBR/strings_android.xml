@@ -113,4 +113,7 @@
         <item quantity="one">%1$s avaliação</item>
         <item quantity="other">%1$s avaliações</item>
     </plurals>
+    <!-- Code repositories -->
+    <string name="android_fork_name_invalid">Digite um nome sem barra.</string>
+    <!-- End of the code repositories -->
 </resources>
