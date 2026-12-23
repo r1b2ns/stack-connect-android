@@ -9,11 +9,15 @@ import one.zerosixteen.stackconnect.core.database.CustomerReviewEntity
 import one.zerosixteen.stackconnect.core.database.toEntity
 import one.zerosixteen.stackconnect.core.database.toModel
 import one.zerosixteen.stackconnect.core.model.AccountModel
+import one.zerosixteen.stackconnect.core.model.AccountRuleResource
 import one.zerosixteen.stackconnect.core.model.CustomerReviewModel
 import one.zerosixteen.stackconnect.core.model.Page
+import one.zerosixteen.stackconnect.core.model.canDelete
+import one.zerosixteen.stackconnect.core.model.canEdit
 import one.zerosixteen.stackconnect.core.model.withResponse
 import one.zerosixteen.stackconnect.core.providers.reviews.CustomerReviewsProvider
 import one.zerosixteen.stackconnect.core.providers.reviews.ReviewSort
+import one.zerosixteen.stackconnect.core.sync.appstore.require
 
 /** A review and the account it was read with. Its `appId` is the App Store Connect id or the Google Play package. */
 data class AccountReview(val accountId: String, val review: CustomerReviewModel)
@@ -46,6 +50,7 @@ class CustomerReviewRepository(private val dao: CustomerReviewDao, private val r
     }
 
     suspend fun reply(account: AccountModel, review: CustomerReviewModel, body: String): Outcome<CustomerReviewModel> = storageOutcome {
+        account.require(AccountModel::canEdit, AccountRuleResource.REVIEW)
         val answer = reviews
             .of(account)
             .getOrThrow()
@@ -55,6 +60,7 @@ class CustomerReviewRepository(private val dao: CustomerReviewDao, private val r
     }
 
     suspend fun deleteReply(account: AccountModel, review: CustomerReviewModel): Outcome<CustomerReviewModel> = storageOutcome {
+        account.require(AccountModel::canDelete, AccountRuleResource.REVIEW)
         review.responseId?.let {
             reviews
                 .of(account)

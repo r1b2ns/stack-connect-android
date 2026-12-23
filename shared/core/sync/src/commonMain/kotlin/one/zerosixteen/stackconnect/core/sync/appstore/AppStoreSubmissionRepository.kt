@@ -16,7 +16,6 @@ import one.zerosixteen.stackconnect.core.model.canDelete
 import one.zerosixteen.stackconnect.core.model.canEdit
 import one.zerosixteen.stackconnect.core.providers.AccountConnections
 import one.zerosixteen.stackconnect.core.providers.appstore.AppStoreConnection
-import one.zerosixteen.stackconnect.core.resources.done
 import one.zerosixteen.stackconnect.core.sync.data.AppStoreAppRepository
 import one.zerosixteen.stackconnect.core.sync.data.storageOutcome
 
