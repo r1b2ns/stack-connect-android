@@ -22,13 +22,14 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.v2.runSkikoComposeUiTest
-import androidx.compose.ui.test.waitUntilAtLeastOneExists
 import androidx.compose.ui.unit.Density
 import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.ViewModelStoreOwner
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Runnable
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.runBlocking
@@ -82,6 +83,8 @@ import one.zerosixteen.stackconnect.feature.code.settings.RepositorySettings
 import org.koin.compose.KoinIsolatedContext
 import org.koin.compose.koinInject
 import java.util.Locale
+import java.util.concurrent.ConcurrentLinkedQueue
+import kotlin.coroutines.CoroutineContext
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -104,13 +107,27 @@ class ScreensTest {
         override fun open(target: LinkTarget) = Unit
     }
 
+    /** The main thread of the app: what a ViewModel does there never runs in the middle of a composition. */
+    private class MainThread : CoroutineDispatcher() {
+        private val waiting = ConcurrentLinkedQueue<Runnable>()
+
+        override fun dispatch(context: CoroutineContext, block: Runnable) {
+            waiting += block
+        }
+
+        fun run() {
+            while (true) waiting.poll()?.run() ?: return
+        }
+    }
+
     private val navigator = Opened()
+    private val mainThread = MainThread()
 
     @BeforeTest
     fun speakEnglish() = Locale.setDefault(Locale.US)
 
     private fun screen(size: Size = PHONE, fontScale: Float = 1f, content: @Composable () -> Unit, block: SkikoComposeUiTest.() -> Unit) {
-        Dispatchers.setMain(Dispatchers.Unconfined)
+        Dispatchers.setMain(mainThread)
         val mode = FakeDataMode(isEnabled = true)
         val demo = Demo(mode)
         runBlocking { demo.seed(mode) }
@@ -135,9 +152,17 @@ class ScreensTest {
 
     /** Says what was on screen when the text never comes: a timeout alone does not. */
     private fun SkikoComposeUiTest.waitFor(text: String) = try {
-        waitUntilAtLeastOneExists(hasText(text, substring = true), timeoutMillis = 20_000)
+        waitUntil(timeoutMillis = 20_000) {
+            runOnUiThread { mainThread.run() }
+            onAllNodes(hasText(text, substring = true)).fetchSemanticsNodes().isNotEmpty()
+        }
     } catch (timeout: ComposeTimeoutException) {
         throw AssertionError("\"$text\" is not in ${texts()}", timeout)
+    }
+
+    private fun SkikoComposeUiTest.settle() {
+        runOnUiThread { mainThread.run() }
+        waitForIdle()
     }
 
     private fun SkikoComposeUiTest.texts(): List<String> = onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.Text))
@@ -304,6 +329,7 @@ class ScreensTest {
         waitFor("Restart all")
         // A selected row, not one that opens and closes.
         onAllNodes(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "Collapsed")).assertCountEquals(0)
+        waitFor("Nothing selected")
         val jobs = onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.Selected))
         jobs.onFirst().performClick().assertIsSelected()
     }
@@ -346,6 +372,8 @@ class ScreensTest {
         onNodeWithText("Name").performClick()
         waitFor("the repository's address stays the same")
         onNodeWithText("Cancel").performClick()
+        // The editor is still closing: a tap would not reach the row behind it.
+        settle()
         onNodeWithText("Topics").performClick()
         waitFor("Tap × to remove")
         onNode(hasSetTextAction()).performTextInput("trails,")
@@ -371,7 +399,7 @@ class ScreensTest {
         onNodeWithText("Create", useUnmergedTree = true).performClick()
         onNodeWithText("New tag").performClick()
         waitFor("From")
-        waitUntilAtLeastOneExists(hasText("main ·", substring = true), timeoutMillis = 20_000)
+        waitFor("main ·")
         onNode(hasText("main ·", substring = true) and hasClickAction()).performClick()
         waitFor("Choose a branch")
     }
