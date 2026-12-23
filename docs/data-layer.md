@@ -102,6 +102,9 @@ slow down, the account waits until the time the host gave. Firebase accounts hav
 
 ## Delete
 
+Screens ask and then call `DeletionRunner`: it runs in the scope of the app, and `feature/accounts` covers the app with its progress.
+The app finishes a deletion that the system killed at the next launch (`InterruptedDeletion`).
+
 - `AccountDeleter.delete(account) { event -> … }` starts with the plan and reports each step. Webhooks that could not be
   removed are in the result, with the page to remove them on.
 - `FactoryReset.run { event -> … }` deletes everything, remote parts first.
