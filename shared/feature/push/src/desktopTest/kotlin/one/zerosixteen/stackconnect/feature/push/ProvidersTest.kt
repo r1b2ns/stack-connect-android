@@ -54,8 +54,9 @@ class ProvidersTest {
             .first { it.appId == LEDGER }
         assertFalse(row.isOn)
         model.onApp(row, isOn = true)
+        // The row is on as soon as the webhook is stored, a moment before anything is known of its deliveries.
         val on = model.state
-            .until { alerts -> alerts!!.receiving.any { it.appId == LEDGER } }!!
+            .until { alerts -> alerts!!.receiving.any { it.appId == LEDGER && it.delivery != null } }!!
             .receiving
             .first { it.appId == LEDGER }
         assertEquals(DeliveryState.Last(null), on.delivery)

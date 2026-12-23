@@ -99,7 +99,8 @@ class AppStorePushViewModel(target: PushTarget, private val parts: AppStoreParts
             val hook = row.hook
             if (isOn) {
                 val made = parts.push.enable(account, row.hookApp)
-                deliveries.update { it + (made.hookId to DeliveryState.Last(null)) }
+                // The row is on since the webhook was stored: what was learned of it in between stays.
+                deliveries.update { if (made.hookId in it) it else it + (made.hookId to DeliveryState.Last(null)) }
             } else if (hook != null) {
                 parts.push.disable(account, hook.hook)
             }
