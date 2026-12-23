@@ -1,5 +1,7 @@
 package one.zerosixteen.stackconnect.feature.push
 
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.viewModelScope
@@ -42,6 +44,8 @@ import one.zerosixteen.stackconnect.core.fakedata.push.FakePushPlan
 import one.zerosixteen.stackconnect.core.fakedata.push.FakePushService
 import one.zerosixteen.stackconnect.core.model.AccountModel
 import one.zerosixteen.stackconnect.core.model.CodeRepository
+import one.zerosixteen.stackconnect.core.navigation.PushPaywallPage
+import one.zerosixteen.stackconnect.core.navigation.PushPaywallResult
 import one.zerosixteen.stackconnect.core.preferences.PreferenceStore
 import one.zerosixteen.stackconnect.core.providers.AccountConnections
 import one.zerosixteen.stackconnect.core.providers.ConnectionFactory
@@ -142,13 +146,25 @@ class WatchedPushService(private val service: FakePushService) : RelayTransport 
     }
 }
 
+/** Google Play of the demo, where a purchase can wait for its payment. */
+class WaitingStore(service: FakePushService) : PushStore by service {
+    override val isPending = MutableStateFlow(false)
+}
+
+/** What the billing feature gives. */
+object TestPaywall : PushPaywallPage {
+    @Composable
+    override fun Content(onEnd: (PushPaywallResult) -> Unit) = Text("The plans")
+}
+
 /** This module as the app wires it, on the services of the demo. */
-class Demo(mode: FakeDataMode, plan: FakePushPlan) {
+class Demo(mode: FakeDataMode, plan: FakePushPlan, isForSale: Boolean = false) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     val connectivity = FakeConnectivity()
     val notifier = RecordingNotifier()
     val service = FakePushService(plan, Clock.System, Duration.ZERO)
     val relay = WatchedPushService(service)
+    val store = WaitingStore(service)
     val events = mutableListOf<AnalyticsEvent>()
     var syncRequests = 0
 
@@ -206,7 +222,8 @@ class Demo(mode: FakeDataMode, plan: FakePushPlan) {
                     }
                 }
                 single<PushTokens> { service }
-                single<PushStore> { service }
+                single<PushStore> { store }
+                if (isForSale) single<PushPaywallPage> { TestPaywall }
                 single { RelayAccess(relay, FAKE_PUSH_ADDRESS) }
             },
         )

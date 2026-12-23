@@ -36,7 +36,17 @@ data class HubState(
 }
 
 @Immutable
-data class SubscriptionState(val entitlement: PushEntitlement, val isRestoring: Boolean = false, val problem: UiText? = null)
+data class SubscriptionState(
+    val entitlement: PushEntitlement,
+    val isRestoring: Boolean = false,
+    val problem: UiText? = null,
+    /** A purchase waits for its payment. */
+    val isPending: Boolean = false,
+) {
+    /** Only where nothing is owned: a change of plan can wait too, and the old plan goes on. */
+    val isWaitingForPayment: Boolean
+        get() = isPending && (entitlement == PushEntitlement.None || entitlement is PushEntitlement.Lapsed)
+}
 
 /** What counts what sends alerts. */
 data class HubSources(

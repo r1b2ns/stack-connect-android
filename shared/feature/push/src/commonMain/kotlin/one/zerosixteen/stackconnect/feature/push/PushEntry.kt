@@ -43,6 +43,7 @@ import one.zerosixteen.stackconnect.feature.push.common.PushAccess
 import one.zerosixteen.stackconnect.feature.push.common.PushGate
 import one.zerosixteen.stackconnect.feature.push.common.PushTarget
 import one.zerosixteen.stackconnect.feature.push.flow.FlowSource
+import one.zerosixteen.stackconnect.feature.push.flow.PaywallSlot
 import one.zerosixteen.stackconnect.feature.push.flow.PushFlow
 import one.zerosixteen.stackconnect.feature.push.hub.HubActions
 import one.zerosixteen.stackconnect.feature.push.hub.HubScreen
@@ -99,7 +100,7 @@ internal fun PushSubscription(navigator: Navigator) {
     val gate = koinViewModel<SubscriptionLinkViewModel>()
     when (gate.hasSubscription.collectAsStateWithLifecycle().value) {
         null -> StackLoading()
-        true -> HubPanes(navigator, onSeePlans = { })
+        true -> HubPanes(navigator, onSeePlans = { navigator.open(PushSubscriptionRoute) })
         false -> PushFlow(FlowSource.SUPPORT_SHEET) { navigator.back() }
     }
 }
@@ -119,20 +120,20 @@ internal class SubscriptionLinkViewModel(access: PushAccess) : ViewModel() {
 private fun HubPanes(navigator: Navigator, onSeePlans: () -> Unit) {
     if (currentWidthClass() >= WidthClass.EXPANDED) {
         StackListDetail(
-            list = { selected, onOpen -> Hub(navigator, selected?.let(ProviderType::fromRaw)) { onOpen(it.raw) } },
+            list = { selected, onOpen -> Hub(navigator, onSeePlans, selected?.let(ProviderType::fromRaw)) { onOpen(it.raw) } },
             detail = { provider, onBack ->
                 key(provider) { ScreenScope { ProviderPush(PushTarget(provider), navigator, onBack ?: navigator::back, onSeePlans) } }
             },
         )
     } else {
-        Hub(navigator, selected = null) { navigator.open(ProviderPushRoute(it.raw)) }
+        Hub(navigator, onSeePlans, selected = null) { navigator.open(ProviderPushRoute(it.raw)) }
     }
     LapseQuestion { navigator.open(WebhookRemovalRoute) }
 }
 
 @Composable
-private fun Hub(navigator: Navigator, selected: ProviderType?, onProvider: (ProviderType) -> Unit) {
-    val hub = hubPane(isInFlow = false, onProvider, navigator::back)
+private fun Hub(navigator: Navigator, onSeePlans: () -> Unit, selected: ProviderType?, onProvider: (ProviderType) -> Unit) {
+    val hub = hubPane(isInFlow = false, onProvider, navigator::back, onSeePlans)
     val snackbar = rememberStackSnackbarState()
     FeatureScreen(hub.viewModel, snackbar) { HubScreen(hub.state, hub.actions, snackbar, selected = selected) }
 }
@@ -141,7 +142,13 @@ internal class HubPane(val viewModel: HubViewModel, val state: HubState, val act
 
 /** Also asks for the permission when nobody did. */
 @Composable
-internal fun hubPane(isInFlow: Boolean, onProvider: (ProviderType) -> Unit, onBack: () -> Unit = {}): HubPane {
+internal fun hubPane(
+    isInFlow: Boolean,
+    onProvider: (ProviderType) -> Unit,
+    onBack: () -> Unit = {},
+    onSeePlans: () -> Unit = {},
+): HubPane {
+    val isForSale = koinInject<PaywallSlot>().page != null
     val viewModel = koinViewModel<HubViewModel>(key = "hub.$isInFlow") { parametersOf(isInFlow) }
     val state by viewModel.state.collectAsStateWithLifecycle()
     AskOnce(viewModel.screen)
@@ -160,6 +167,7 @@ internal fun hubPane(isInFlow: Boolean, onProvider: (ProviderType) -> Unit, onBa
             },
             onManage = viewModel::onManage,
             onRestore = viewModel::onRestore,
+            onSeePlans = onSeePlans.takeIf { isForSale },
             onOpenNotificationSettings = viewModel::onOpenNotificationSettings,
             onBackgroundChecks = viewModel::onBackgroundChecks,
         ),

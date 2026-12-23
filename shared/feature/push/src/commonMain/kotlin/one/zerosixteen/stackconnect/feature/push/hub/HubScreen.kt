@@ -61,6 +61,8 @@ class HubActions(
     val onProvider: (ProviderType) -> Unit = {},
     val onManage: () -> Unit = {},
     val onRestore: () -> Unit = {},
+    /** `null` where nothing is for sale. */
+    val onSeePlans: (() -> Unit)? = null,
     val onOpenNotificationSettings: () -> Unit = {},
     val onBackgroundChecks: (Boolean) -> Unit = {},
 )
@@ -90,7 +92,7 @@ internal fun HubContent(
     header: (@Composable () -> Unit)? = null,
 ) = LazyColumn(Modifier.fillMaxSize(), contentPadding = padding.withExtra(bottom = Spacing.xl)) {
     header?.let { item(key = "header") { it() } }
-    state.subscription?.let { subscriptionSection(it, actions.onManage, actions.onRestore) }
+    state.subscription?.let { subscriptionSection(it, SubscriptionActions(actions.onManage, actions.onRestore, actions.onSeePlans)) }
     if (!state.areNotificationsAllowed) item(key = "notifications") { NotificationsOffCard(actions.onOpenNotificationSettings) }
     item(key = "intro") { StackSectionFooter(stringResource(Res.string.follow_github_and_gitlab_ci_runs_and_app)) }
     if (!state.isConfigured) {

@@ -35,9 +35,11 @@ import one.zerosixteen.stackconnect.core.resources.loading
 import one.zerosixteen.stackconnect.core.resources.push_onb_owned_plan
 import one.zerosixteen.stackconnect.core.resources.push_onb_owned_renews_on
 import one.zerosixteen.stackconnect.core.resources.push_onb_paywall_nothing_to_restore
+import one.zerosixteen.stackconnect.core.resources.push_onb_paywall_pending
 import one.zerosixteen.stackconnect.core.resources.push_onb_paywall_restore
 import one.zerosixteen.stackconnect.core.resources.push_onb_plan_monthly
 import one.zerosixteen.stackconnect.core.resources.push_onb_plan_yearly
+import one.zerosixteen.stackconnect.core.resources.push_onb_see_plans
 import one.zerosixteen.stackconnect.core.resources.push_settings_sub_billing_retry
 import one.zerosixteen.stackconnect.core.resources.push_settings_sub_expires_on
 import one.zerosixteen.stackconnect.core.resources.push_settings_sub_grace
@@ -82,7 +84,15 @@ private fun PushEntitlement.Suspended.text() = if (isPaused) {
     )
 }
 
-internal fun LazyListScope.subscriptionSection(state: SubscriptionState, onManage: () -> Unit, onRestore: () -> Unit) {
+/** @param onSeePlans `null` where nothing is for sale */
+internal class SubscriptionActions(
+    val onManage: () -> Unit,
+    val onRestore: () -> Unit,
+    val onSeePlans: (() -> Unit)?,
+)
+
+internal fun LazyListScope.subscriptionSection(state: SubscriptionState, actions: SubscriptionActions) {
+    val onManage = actions.onManage
     val entitlement = state.entitlement
     if (entitlement == PushEntitlement.NotConfigured) return
     item(key = "subscription") { StackSectionHeader(stringResource(Res.string.push_settings_sub_header)) }
@@ -92,7 +102,16 @@ internal fun LazyListScope.subscriptionSection(state: SubscriptionState, onManag
         is PushEntitlement.Unreadable -> listOf(manageRow(onManage)) to UiText.of(Res.string.push_settings_sub_unavailable)
         PushEntitlement.Activating -> listOf(waitingRow(Res.string.activating_your_subscription)) to null
         PushEntitlement.Loading, PushEntitlement.NotConfigured -> listOf(waitingRow(Res.string.loading)) to null
-        PushEntitlement.None, is PushEntitlement.Lapsed -> listOf(noneRow(), restoreRow(state.isRestoring, onRestore)) to state.problem
+        PushEntitlement.None, is PushEntitlement.Lapsed -> unownedRows(state, actions) to state.problem
+    }
+    if (state.isWaitingForPayment) {
+        item(key = "subscription.pending") {
+            StackMessageCard(
+                stringResource(Res.string.push_onb_paywall_pending),
+                Modifier.padding(horizontal = screenMargin(), vertical = Spacing.s),
+                tone = StatusTone.NEUTRAL,
+            )
+        }
     }
     if (warning != null) {
         item(key = "subscription.warning") {
@@ -116,6 +135,21 @@ private fun ownedRows(plan: PushPlan?, text: SubscriptionText, onManage: () -> U
     GroupRow("subscription.status") { StackListRow(stringResource(text.label), value = text.value.asString(), position = it) },
     manageRow(onManage),
 )
+
+private fun unownedRows(state: SubscriptionState, actions: SubscriptionActions): List<GroupRow> = listOfNotNull(
+    if (state.isPending) null else noneRow(),
+    actions.onSeePlans?.let(::plansRow),
+    restoreRow(state.isRestoring, actions.onRestore),
+)
+
+private fun plansRow(onSeePlans: () -> Unit) = GroupRow("subscription.plans") {
+    StackListRow(
+        stringResource(Res.string.push_onb_see_plans),
+        leading = { StackIconTile(StackIcons.CreditCardFilled, TileColors.blue) },
+        onClick = onSeePlans,
+        position = it,
+    )
+}
 
 private fun manageRow(onManage: () -> Unit) = GroupRow("subscription.manage") {
     StackListRow(

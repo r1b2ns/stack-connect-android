@@ -52,10 +52,10 @@ class HubViewModel(isInFlow: Boolean, reader: HubReader, private val services: P
         services.access.entitlement,
         services.permission.isAllowed,
         services.switches.state,
-        restore,
-    ) { sources, entitlement, isAllowed, switches, restore ->
+        combine(restore, services.access.isPending, ::Pair),
+    ) { sources, entitlement, isAllowed, switches, (restore, isPending) ->
         HubState(
-            subscription = if (isInFlow) null else SubscriptionState(entitlement, restore.isRunning, restore.problem),
+            subscription = if (isInFlow) null else SubscriptionState(entitlement, restore.isRunning, restore.problem, isPending),
             providers = (storeProviders + hostProviders).associateWith(sources::alerts),
             isConfigured = services.access.isConfigured,
             areNotificationsAllowed = isAllowed,

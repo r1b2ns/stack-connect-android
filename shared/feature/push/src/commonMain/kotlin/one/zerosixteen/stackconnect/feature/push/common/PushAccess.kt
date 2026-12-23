@@ -47,6 +47,9 @@ class PushAccess(
 
     val status: Flow<PushStatus> = combine(entitlements.state, relay.isRegistered) { state, _ -> state.toStatus() }.distinctUntilChanged()
 
+    /** A purchase waits for its payment. */
+    val isPending: Flow<Boolean> = store.isPending
+
     /** The switches of the kinds of alerts are kept by the push service: without this device on it there are none. */
     val isRegistered: Flow<Boolean> = relay.isRegistered
 

@@ -30,6 +30,7 @@ import one.zerosixteen.stackconnect.core.fakedata.push.FakePushPlan
 import one.zerosixteen.stackconnect.core.navigation.LinkTarget
 import one.zerosixteen.stackconnect.core.navigation.LocalNavigator
 import one.zerosixteen.stackconnect.core.navigation.Navigator
+import one.zerosixteen.stackconnect.core.navigation.PushSubscriptionRoute
 import one.zerosixteen.stackconnect.core.navigation.Route
 import one.zerosixteen.stackconnect.core.push.relay.PushRelay
 import one.zerosixteen.stackconnect.core.sync.data.ProjectRepository
@@ -67,12 +68,13 @@ class ScreensTest {
         size: Size = PHONE,
         fontScale: Float = 1f,
         plan: FakePushPlan = FakePushPlan.YEARLY,
+        isForSale: Boolean = false,
         content: @Composable (Demo) -> Unit,
         block: SkikoComposeUiTest.() -> Unit,
     ) {
         Dispatchers.setMain(Dispatchers.Unconfined)
         val mode = FakeDataMode(isEnabled = true)
-        val demo = Demo(mode, plan)
+        val demo = Demo(mode, plan, isForSale)
         runBlocking { demo.seed(mode) }
         try {
             runSkikoComposeUiTest(size, Density(1f, fontScale)) {
@@ -155,7 +157,23 @@ class ScreensTest {
     fun theLinkToManageOpensTheSettingsWithoutASubscription() =
         screen(plan = FakePushPlan.NONE, content = { PushSettings(managesSubscription = true, navigator) }) {
             see("Restore purchases")
+            assertTrue(onAllNodes(hasText("See plans")).fetchSemanticsNodes().isEmpty(), "nothing is for sale")
         }
+
+    @Test
+    fun aPurchaseThatWaitsIsNotCalledNothing() = screen(
+        plan = FakePushPlan.NONE,
+        isForSale = true,
+        content = { demo ->
+            demo.store.isPending.value = true
+            PushSettings(managesSubscription = true, navigator)
+        },
+    ) {
+        see("Waiting for approval")
+        assertTrue(onAllNodes(hasText("No subscription", substring = true)).fetchSemanticsNodes().isEmpty())
+        onNodeWithText("See plans").performClick()
+        assertTrue(PushSubscriptionRoute in navigator.routes)
+    }
 
     @Test
     fun theAppsOfAppStoreConnect() = screen(content = { AccountPush(APP_STORE, itemId = null, navigator) }) {
