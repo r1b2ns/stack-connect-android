@@ -36,6 +36,7 @@ import one.zerosixteen.stackconnect.feature.code.people.ContributorsViewModel
 import one.zerosixteen.stackconnect.feature.code.refs.BranchesViewModel
 import one.zerosixteen.stackconnect.feature.code.refs.NewTagViewModel
 import one.zerosixteen.stackconnect.feature.code.refs.TagsViewModel
+import one.zerosixteen.stackconnect.feature.code.settings.SettingsViewModel
 import org.koin.core.module.Module
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.bind
@@ -75,4 +76,5 @@ val codeModule: Module = module {
     single { FeedDependencies(get(), get(), get(), get()) }
     viewModel { (accountId: String) -> FeedViewModel(accountId, get(), get()) }
     viewModel { (target: RepositoryRef, reference: CodePushReference) -> PushViewModel(target, reference, get(), get(), get(), get()) }
+    viewModel { (target: RepositoryRef) -> SettingsViewModel(target, get(), get(), get(), get()) }
 }

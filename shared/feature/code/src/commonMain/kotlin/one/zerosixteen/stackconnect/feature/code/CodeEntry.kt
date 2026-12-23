@@ -24,6 +24,7 @@ import one.zerosixteen.stackconnect.feature.code.list.RepositoryListPanes
 import one.zerosixteen.stackconnect.feature.code.people.Contributors
 import one.zerosixteen.stackconnect.feature.code.refs.Branches
 import one.zerosixteen.stackconnect.feature.code.refs.Tags
+import one.zerosixteen.stackconnect.feature.code.settings.RepositorySettings
 
 /** The screens of the code hosts. */
 internal class CodeEntry : FeatureEntry {
@@ -92,6 +93,9 @@ internal class CodeEntry : FeatureEntry {
         composable<CodeFeedRoute> { Feed(it.toRoute<CodeFeedRoute>().accountId, navigator) }
         composable<PushRoute> { entry ->
             entry.toRoute<PushRoute>().let { Push(RepositoryRef(it.accountId, it.repositoryId), it.reference, navigator) }
+        }
+        composable<RepositorySettingsRoute> { entry ->
+            entry.toRoute<RepositorySettingsRoute>().let { RepositorySettings(RepositoryRef(it.accountId, it.repositoryId), navigator) }
         }
     }
 }

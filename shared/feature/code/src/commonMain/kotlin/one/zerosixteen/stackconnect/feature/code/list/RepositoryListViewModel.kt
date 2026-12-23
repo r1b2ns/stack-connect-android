@@ -77,6 +77,7 @@ import one.zerosixteen.stackconnect.feature.code.common.toProblem
 import one.zerosixteen.stackconnect.feature.code.feed.InboxCounts
 import one.zerosixteen.stackconnect.feature.code.history.summary
 import one.zerosixteen.stackconnect.feature.code.refs.with
+import one.zerosixteen.stackconnect.feature.code.settings.flags
 import org.jetbrains.compose.resources.StringResource
 import kotlin.time.Clock
 import kotlin.time.Duration
