@@ -46,6 +46,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -130,8 +131,14 @@ fun StackPageDots(current: Int, total: Int, modifier: Modifier = Modifier) {
 /** A line of what something offers. */
 @Composable
 fun StackBulletRow(text: String, modifier: Modifier = Modifier, icon: DrawableResource = StackIcons.Check) {
+    val line = with(LocalDensity.current) {
+        MaterialTheme.typography.bodyLarge.lineHeight
+            .toDp()
+    }
     Row(modifier.fillMaxWidth().padding(vertical = Spacing.xs), horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
-        StackIcon(icon, contentDescription = null, size = Sizes.iconSmall.scaledWithText(), tint = MaterialTheme.colorScheme.primary)
+        Box(Modifier.height(line), contentAlignment = Alignment.Center) {
+            StackIcon(icon, contentDescription = null, size = Sizes.iconSmall.scaledWithText(), tint = MaterialTheme.colorScheme.primary)
+        }
         Text(text, style = MaterialTheme.typography.bodyLarge)
     }
 }

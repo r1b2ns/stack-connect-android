@@ -1,8 +1,10 @@
 package one.zerosixteen.stackconnect.core.designsystem.component
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Badge
@@ -13,6 +15,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.style.Hyphens
@@ -142,8 +145,15 @@ fun StackStatusLine(
     trailing: (@Composable () -> Unit)? = null,
 ) {
     val isDot = icon == StackIcons.CircleFilled
-    Row(modifier, horizontalArrangement = Arrangement.spacedBy(Spacing.xs), verticalAlignment = Alignment.CenterVertically) {
-        StackIcon(icon, contentDescription = null, size = (if (isDot) 8.dp else 16.dp).scaledWithText(), tint = tone.colors.color)
+    val line = with(LocalDensity.current) {
+        MaterialTheme.typography.bodySmall.lineHeight
+            .toDp()
+    }
+    Row(modifier, horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+        // Beside the first line, also when the text has more.
+        Box(Modifier.height(line), contentAlignment = Alignment.Center) {
+            StackIcon(icon, contentDescription = null, size = (if (isDot) 8.dp else 16.dp).scaledWithText(), tint = tone.colors.color)
+        }
         Text(
             if (detail == null) text else "$text ($detail)",
             Modifier.weight(1f, fill = false),
