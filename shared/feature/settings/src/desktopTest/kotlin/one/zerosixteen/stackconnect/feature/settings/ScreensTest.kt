@@ -1,0 +1,126 @@
+package one.zerosixteen.stackconnect.feature.settings
+
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SkikoComposeUiTest
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.v2.runSkikoComposeUiTest
+import androidx.compose.ui.unit.Density
+import one.zerosixteen.stackconnect.core.backup.BackupImportSelection
+import one.zerosixteen.stackconnect.core.backup.ConflictChoice
+import one.zerosixteen.stackconnect.core.designsystem.theme.StackTheme
+import one.zerosixteen.stackconnect.feature.settings.audit.AuditActions
+import one.zerosixteen.stackconnect.feature.settings.audit.AuditScreen
+import one.zerosixteen.stackconnect.feature.settings.audit.AuditState
+import one.zerosixteen.stackconnect.feature.settings.audit.EventActions
+import one.zerosixteen.stackconnect.feature.settings.audit.EventScreen
+import one.zerosixteen.stackconnect.feature.settings.audit.EventState
+import one.zerosixteen.stackconnect.feature.settings.audit.previewAudit
+import one.zerosixteen.stackconnect.feature.settings.backup.BackupImportActions
+import one.zerosixteen.stackconnect.feature.settings.backup.BackupImportPhase
+import one.zerosixteen.stackconnect.feature.settings.backup.BackupImportScreen
+import one.zerosixteen.stackconnect.feature.settings.backup.BackupImportState
+import one.zerosixteen.stackconnect.feature.settings.backup.BackupPreviewActions
+import one.zerosixteen.stackconnect.feature.settings.backup.BackupPreviewScreen
+import one.zerosixteen.stackconnect.feature.settings.backup.previewContents
+import one.zerosixteen.stackconnect.feature.settings.license.LicenseScreen
+import one.zerosixteen.stackconnect.feature.settings.platform.SystemPages
+import one.zerosixteen.stackconnect.feature.settings.root.SettingsActions
+import one.zerosixteen.stackconnect.feature.settings.root.SettingsPlace
+import one.zerosixteen.stackconnect.feature.settings.root.SettingsScreen
+import one.zerosixteen.stackconnect.feature.settings.root.previewApp
+import one.zerosixteen.stackconnect.feature.settings.root.previewSettings
+import java.util.Locale
+import kotlin.test.BeforeTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+/** The screens draw their states and answer to taps. What they lead to is tested on the view models. */
+@OptIn(ExperimentalTestApi::class)
+class ScreensTest {
+    private val phone = Size(412f, 915f)
+    private val wide = Size(1200f, 800f)
+
+    @BeforeTest
+    fun speakEnglish() = Locale.setDefault(Locale.US)
+
+    private fun screen(size: Size, fontScale: Float, content: @Composable () -> Unit, block: SkikoComposeUiTest.() -> Unit) =
+        runSkikoComposeUiTest(size, Density(1f, fontScale)) {
+            setContent { StackTheme { content() } }
+            block()
+        }
+
+    /** On a phone, with the largest text and on a wide window. */
+    private fun everywhere(vararg shows: String, content: @Composable () -> Unit) =
+        listOf(phone to 1f, phone to 2f, wide to 1f).forEach { (size, fontScale) ->
+            screen(size, fontScale, content) {
+                shows.forEach { text ->
+                    waitUntil(timeoutMillis = TIMEOUT) { onAllNodes(hasText(text, substring = true)).fetchSemanticsNodes().isNotEmpty() }
+                }
+            }
+        }
+
+    @Test
+    fun theSettings() {
+        val system = SystemPages({}, {}, {})
+        everywhere("Settings", "Audit", "Delete all accounts", "1.0.0") {
+            SettingsScreen(previewSettings, previewApp, system, canUseDynamicColor = true, SettingsActions())
+        }
+        val opened = mutableListOf<SettingsPlace>()
+        screen(phone, 1f, {
+            SettingsScreen(previewSettings, previewApp, system, canUseDynamicColor = false, SettingsActions(onOpen = opened::add))
+        }) {
+            listOf("Audit", "License").forEach { onNodeWithText(it).performScrollTo().performClick() }
+            assertEquals(0, onAllNodesWithText("Dynamic color").fetchSemanticsNodes().size)
+        }
+        assertEquals(listOf(SettingsPlace.AUDIT, SettingsPlace.LICENSE), opened)
+    }
+
+    @Test
+    fun theAudit() {
+        everywhere("Stays on this device") { AuditScreen(previewAudit, TextFieldState(), AuditActions()) }
+        screen(phone, 1f, { AuditScreen(previewAudit, TextFieldState(), AuditActions()) }) {
+            onNodeWithText("2 events in this filter").assertExists()
+        }
+        everywhere("Stays on this device") { AuditScreen(AuditState(isLoading = false), TextFieldState(), AuditActions()) }
+        everywhere("Event") { EventScreen(EventState(false), EventActions(onBack = {})) }
+    }
+
+    @Test
+    fun theImport() {
+        everywhere("Open", "a.scbackup") {
+            val state = BackupImportState(BackupImportPhase.PASSWORD, fileName = "a.scbackup", isPasswordWrong = true)
+            BackupImportScreen(state, TextFieldState("wrong"), BackupImportActions())
+        }
+        everywhere("Backup contents", "Import 3 items") {
+            BackupPreviewScreen(previewContents, BackupImportSelection(setOf("a")), 3, BackupPreviewActions())
+        }
+    }
+
+    @Test
+    fun anAccountThatIsAlreadyHereCanBeLeftOutOrReplaced() {
+        val account = previewContents.accounts.first { it.isAlreadyHere }
+        val toggled = mutableListOf<String>()
+        val chosen = mutableListOf<ConflictChoice>()
+        val actions = BackupPreviewActions(onToggleAccount = toggled::add, onChoose = { _, choice -> chosen += choice })
+        screen(phone, 1f, { BackupPreviewScreen(previewContents, BackupImportSelection(setOf(account.fileId)), 1, actions) }) {
+            onAllNodesWithText(account.entry.account.name)[0].performScrollTo().performClick()
+            onNodeWithText("Skip").performScrollTo().performClick()
+        }
+        assertEquals(listOf(account.fileId), toggled)
+        assertEquals(listOf(ConflictChoice.SKIP), chosen)
+    }
+
+    @Test
+    fun theLicense() = everywhere("MIT License") { LicenseScreen("MIT License", onBack = {}) }
+
+    private companion object {
+        const val TIMEOUT = 10_000L
+    }
+}

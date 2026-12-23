@@ -241,6 +241,26 @@ class AppShellTest {
     }
 
     @Test
+    fun anOverlayKnowsWhetherAScreenIsOpen() = runSkikoComposeUiTest(size = Size(900f, 915f)) {
+        val overlay = object : AppOverlay {
+            @Composable
+            override fun Content(navigator: Navigator) {
+                val hasOpenScreens by navigator.hasOpenScreens.collectAsState(false)
+                Text(if (hasOpenScreens) "Waits" else "Covers")
+            }
+        }
+        setContent {
+            StackTheme { AppShell(listOf(Feature()), isOffline = false, links::receive, events::add, listOf(overlay)) }
+        }
+        shows("Covers")
+        onNodeWithText("Open apps").performClick()
+        shows("Waits")
+        onNodeWithText("Apps of a").performClick()
+        onNodeWithText("Leave").performClick()
+        shows("Waits")
+    }
+
+    @Test
     fun aRestartForgetsWhatEveryTabShowed() = runSkikoComposeUiTest(size = Size(900f, 915f)) {
         val restart = AppRestart()
         setContent {

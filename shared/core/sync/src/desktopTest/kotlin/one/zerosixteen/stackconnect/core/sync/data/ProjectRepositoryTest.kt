@@ -39,5 +39,17 @@ class ProjectRepositoryTest {
         database.close()
     }
 
+    @Test
+    fun aNewProjectGoesToTheEnd() = runBlocking {
+        val database = createInMemoryDatabase(Dispatchers.Default)
+        val projects = ProjectRepository(database.projectDao())
+        listOf("p", "q").forEach { id ->
+            projects.add(StackProject(id, "Trailhead", listOf(first), createdAt = Instant.fromEpochMilliseconds(0), sortIndex = 0))
+        }
+        assertEquals(listOf("p" to 0, "q" to 1), projects.observe().first().map { it.id to it.sortIndex })
+        assertEquals(listOf<StackProjectItem>(first), projects.itemsOf("q"))
+        database.close()
+    }
+
     private suspend fun ProjectRepository.itemsOf(id: String) = observe().first().first { it.id == id }.items
 }
