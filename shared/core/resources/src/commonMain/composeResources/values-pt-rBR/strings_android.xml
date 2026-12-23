@@ -41,6 +41,17 @@
     <string name="android_code_merge_reason_needed">O Azure DevOps pede um motivo.</string>
     <!-- End of code collaboration -->
 
+    <!-- Projects -->
+    <string name="android_projects_tip">Deslize um projeto, ou mantenha-o pressionado, para movê-lo a outro grupo ou apagá-lo.</string>
+    <string name="android_projects_intro_screen">Abra um projeto para ver seus apps, projetos Firebase e repositórios em uma só lista. Fixe os que você mais usa para mantê-los no topo.</string>
+    <string name="android_projects_intro_groups">Coloque projetos em grupos, como um cliente ou um time. Crie um grupo no menu do topo e deslize um projeto para movê-lo.</string>
+    <string name="android_reorder_projects">Reordenar projetos</string>
+    <string name="android_project_item_removed">%1$s removido do projeto</string>
+    <string name="android_project_photo_no_camera_access">O StackConnect não pode usar a câmera. Permita nas configurações do app ou escolha uma foto.</string>
+    <string name="android_all_ios_apps">Todos os apps iOS</string>
+    <string name="android_delivery_not_found">Esta entrega não está mais neste dispositivo.</string>
+    <!-- End of Projects -->
+
     <!-- Firebase -->
     <string name="android_firebase_edit_order">Editar ordem</string>
     <string name="android_firebase_web">Web</string>
