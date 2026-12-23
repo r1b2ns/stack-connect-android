@@ -1,10 +1,18 @@
 package one.zerosixteen.stackconnect.android
 
 import android.content.Intent
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
 import one.zerosixteen.stackconnect.core.flags.FeatureFlag
 import one.zerosixteen.stackconnect.core.flags.FeatureFlags
+import one.zerosixteen.stackconnect.core.preferences.PreferenceKeys
+import one.zerosixteen.stackconnect.core.preferences.PreferenceStore
+import one.zerosixteen.stackconnect.core.secrets.AuthenticatorRepository
 import one.zerosixteen.stackconnect.core.secrets.InMemorySecretStore
 import one.zerosixteen.stackconnect.core.secrets.SecretStore
+import one.zerosixteen.stackconnect.core.security.AndroidOwnerAuthenticator
+import one.zerosixteen.stackconnect.core.security.AppLockOptions
+import one.zerosixteen.stackconnect.core.security.OwnerAuthenticator
 import one.zerosixteen.stackconnect.feature.shell.link.LinkInbox
 import org.junit.After
 import org.junit.runner.RunWith
@@ -16,6 +24,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
+import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
 @RunWith(RobolectricTestRunner::class)
@@ -34,6 +43,26 @@ class AppModuleTest {
         assertFalse(koin.get<SecretStore>() is InMemorySecretStore)
         koin.get<AppStartup>()
         koin.get<LinkInbox>()
+        koin.get<AuthenticatorRepository>()
+        assertTrue(koin.get<AppLockOptions>().promptsAutomatically)
+        assertSame(koin.get<AndroidOwnerAuthenticator>(), koin.get<OwnerAuthenticator>())
+    }
+
+    @Test
+    fun theFakeCheckOfTheOwnerNeedsTheFakeDataMode() {
+        readLaunchOptions(Intent().putExtra("StackFakeAppLock", "YES"), koin)
+
+        assertSame(koin.get<AndroidOwnerAuthenticator>(), koin.get<OwnerAuthenticator>())
+        assertFalse(runBlocking { koin.get<PreferenceStore>().observe(PreferenceKeys.appLockEnabled).first() })
+    }
+
+    @Test
+    fun theFakeDataModeCanStartLocked() {
+        readLaunchOptions(Intent().putExtra("StackFakeData", "YES").putExtra("StackFakeAppLock", "YES"), koin)
+
+        assertTrue(koin.get<OwnerAuthenticator>().isAvailable)
+        assertFalse(koin.get<AppLockOptions>().promptsAutomatically)
+        assertTrue(runBlocking { koin.get<PreferenceStore>().observe(PreferenceKeys.appLockEnabled).first() })
     }
 
     @Test

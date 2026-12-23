@@ -1,6 +1,7 @@
 package one.zerosixteen.stackconnect.android
 
 import android.content.Intent
+import kotlinx.coroutines.runBlocking
 import one.zerosixteen.stackconnect.core.analytics.AnalyticsSender
 import one.zerosixteen.stackconnect.core.analytics.LogAnalyticsSender
 import one.zerosixteen.stackconnect.core.common.ApplicationScope
@@ -10,6 +11,13 @@ import one.zerosixteen.stackconnect.core.flags.DebugFlagOverrides
 import one.zerosixteen.stackconnect.core.flags.FeatureFlag
 import one.zerosixteen.stackconnect.core.flags.FlagOverrides
 import one.zerosixteen.stackconnect.core.flags.StoredFlagOverrides
+import one.zerosixteen.stackconnect.core.preferences.PreferenceKeys
+import one.zerosixteen.stackconnect.core.preferences.PreferenceStore
+import one.zerosixteen.stackconnect.core.resources.UiText
+import one.zerosixteen.stackconnect.core.security.AndroidOwnerAuthenticator
+import one.zerosixteen.stackconnect.core.security.AppLockOptions
+import one.zerosixteen.stackconnect.core.security.OwnerAuthenticator
+import one.zerosixteen.stackconnect.core.security.OwnerCheck
 import org.koin.core.Koin
 import org.koin.core.module.Module
 import org.koin.dsl.bind
@@ -18,6 +26,18 @@ import org.koin.dsl.module
 /** What the launch intent asked for. Only the first launch of a process counts: use `am start -S`. */
 class LaunchOptions {
     var fakeData = FakeDataMode()
+
+    /** `YES`: the lock is on. `available`: it is off. Both with a check that always passes, in the fake data mode only. */
+    var fakeAppLock: String? = null
+}
+
+/** The owner is always there, so that the lock can be shown and tried without a screen lock on the emulator. */
+private object FakeOwner : OwnerAuthenticator {
+    override val isAvailable = true
+
+    override suspend fun authenticate(reason: UiText) = OwnerCheck.SUCCESS
+
+    override fun openScreenLockSettings() = Unit
 }
 
 val buildTypeModules: List<Module> = listOf(
@@ -45,13 +65,25 @@ val buildTypeModules: List<Module> = listOf(
                 if (mode.isEnabled) FakeDataSeeder(get(), get(), mode, get()).seed()
             }
         }
+        // With the fake check the lock screen stays until "Unlock" is tapped, or it would never be seen.
+        single { AppLockOptions(promptsAutomatically = get<LaunchOptions>().fakeAppLock == null) }
+        single<OwnerAuthenticator> {
+            if (get<LaunchOptions>().fakeAppLock != null) FakeOwner else get<AndroidOwnerAuthenticator>()
+        }
     },
 )
 
-/** `--es StackFakeData YES`, `--ez featureFlag.codeFeed false`. */
+/** `--es StackFakeData YES`, `--es StackFakeAppLock YES`, `--ez featureFlag.codeFeed false`. */
 fun readLaunchOptions(intent: Intent, koin: Koin) {
     val switches = FakeDataMode.switches.mapNotNull { name -> intent.getStringExtra(name)?.let { name to it } }
-    koin.get<LaunchOptions>().fakeData = FakeDataMode.parse(switches.toMap())
+    val options = koin.get<LaunchOptions>()
+    options.fakeData = FakeDataMode.parse(switches.toMap())
+    if (options.fakeData.isEnabled) {
+        options.fakeAppLock = intent.getStringExtra("StackFakeAppLock")
+        // Before the lock reads it: the app has to start locked.
+        val isLocked = options.fakeAppLock?.lowercase() in setOf("yes", "true", "1")
+        if (options.fakeAppLock != null) runBlocking { koin.get<PreferenceStore>().set(PreferenceKeys.appLockEnabled, isLocked) }
+    }
     val flags = FeatureFlag.entries
         .map { it to "featureFlag.${it.key}" }
         .filter { (_, name) -> intent.hasExtra(name) }

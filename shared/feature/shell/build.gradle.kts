@@ -8,6 +8,7 @@ kotlin {
             implementation(projects.shared.core.database)
             implementation(projects.shared.core.flags)
             implementation(projects.shared.core.preferences)
+            implementation(projects.shared.core.security)
             implementation(libs.compose.material3.navigationSuite)
             // Coil finds it on its own: icons and avatars come over the network.
             implementation(libs.coil.network.ktor3)

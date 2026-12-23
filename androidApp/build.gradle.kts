@@ -54,6 +54,7 @@ dependencies {
     implementation(projects.shared.core.resources)
     implementation(projects.shared.core.rustcore)
     implementation(projects.shared.core.secrets)
+    implementation(projects.shared.core.security)
     implementation(projects.shared.feature.shell)
     debugImplementation(projects.shared.core.fakedata)
     debugImplementation(projects.shared.core.designsystem)

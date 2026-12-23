@@ -41,6 +41,8 @@ import one.zerosixteen.stackconnect.core.navigation.FeatureEntry
 import one.zerosixteen.stackconnect.core.navigation.LinkTarget
 import one.zerosixteen.stackconnect.core.navigation.LocalTabReselections
 import one.zerosixteen.stackconnect.core.navigation.TopLevelDestination
+import one.zerosixteen.stackconnect.core.security.AppLock
+import one.zerosixteen.stackconnect.feature.shell.lock.AppLockGate
 import one.zerosixteen.stackconnect.feature.shell.navigation.ShellNavHost
 import one.zerosixteen.stackconnect.feature.shell.navigation.ShellNavigation
 import one.zerosixteen.stackconnect.feature.shell.navigation.TabRoot
@@ -59,7 +61,7 @@ fun StackConnectApp() {
     val features = remember { koin.getAll<FeatureEntry>() }
     StackTheme(dynamicColor = state.usesDynamicColor) {
         CompositionLocalProvider(LocalAnalyticsTracker provides koinInject<AnalyticsTracker>()) {
-            AppShell(features, state.isOffline, viewModel::nextLink, viewModel::onEvent)
+            AppLockGate(koinInject<AppLock>()) { AppShell(features, state.isOffline, viewModel::nextLink, viewModel::onEvent) }
         }
     }
 }

@@ -27,7 +27,9 @@ import one.zerosixteen.stackconnect.core.flags.createFirebaseRemoteFlags
 import one.zerosixteen.stackconnect.core.preferences.DataStorePreferenceStore
 import one.zerosixteen.stackconnect.core.preferences.PreferenceStore
 import one.zerosixteen.stackconnect.core.preferences.createPreferencesDataStore
+import one.zerosixteen.stackconnect.core.secrets.AuthenticatorRepository
 import one.zerosixteen.stackconnect.core.secrets.InMemorySecretStore
+import one.zerosixteen.stackconnect.core.secrets.SecretAuthenticatorRepository
 import one.zerosixteen.stackconnect.core.secrets.SecretStore
 import one.zerosixteen.stackconnect.core.secrets.createAndroidSecretStore
 import org.koin.android.ext.koin.androidContext
@@ -68,6 +70,7 @@ val appModule: Module = module {
             InMemorySecretStore()
         }
     }
+    single<AuthenticatorRepository> { SecretAuthenticatorRepository(get(), get()) }
     single<StackDatabase> { createAndroidDatabase(androidContext(), get<AppDispatchers>().io, get<AppSession>().databaseName) }
     single { CacheStore(get<StackDatabase>().cacheBlobDao(), get()) }
 

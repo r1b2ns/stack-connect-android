@@ -21,6 +21,8 @@ import one.zerosixteen.stackconnect.core.flags.NoRemoteFlags
 import one.zerosixteen.stackconnect.core.preferences.DataStorePreferenceStore
 import one.zerosixteen.stackconnect.core.preferences.PreferenceStore
 import one.zerosixteen.stackconnect.core.preferences.createPreferencesDataStore
+import one.zerosixteen.stackconnect.core.secrets.AuthenticatorRepository
+import one.zerosixteen.stackconnect.core.secrets.SecretAuthenticatorRepository
 import one.zerosixteen.stackconnect.core.secrets.SecretStore
 import one.zerosixteen.stackconnect.core.secrets.createDesktopSecretStore
 import org.koin.core.module.Module
@@ -40,6 +42,7 @@ val desktopModule: Module = module {
     }
     single { PrivateConfig() }
     single<SecretStore> { createDesktopSecretStore() }
+    single<AuthenticatorRepository> { SecretAuthenticatorRepository(get(), get()) }
     single<StackDatabase> { createInMemoryDatabase(get<AppDispatchers>().io) }
     single<PreferenceStore> {
         // Nothing is kept yet, preferences neither.
