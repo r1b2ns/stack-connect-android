@@ -5,6 +5,7 @@ plugins {
 kotlin {
     sourceSets {
         commonMain.dependencies {
+            api(projects.shared.core.deliveries)
             api(projects.shared.core.designsystem)
             api(projects.shared.core.model)
             api(projects.shared.core.providers)
