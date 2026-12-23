@@ -1,16 +1,19 @@
 package one.zerosixteen.stackconnect.feature.appstoreteam.common
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.triStateToggleable
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TriStateCheckbox
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.state.ToggleableState
 import one.zerosixteen.stackconnect.core.designsystem.component.RowPosition
 import one.zerosixteen.stackconnect.core.designsystem.component.StackBackHandler
@@ -53,12 +56,17 @@ internal fun WizardScaffold(
     StackBackHandler { if (step == null || step.current == 1) onClose() else onBack() }
     Column(Modifier.fillMaxSize().padding(top = padding.calculateTopPadding())) {
         if (step != null) {
-            StackStepProgress(
-                step.current,
-                step.total,
-                stringResource(Res.string.android_step_of, step.current, step.total, step.name),
-                Modifier.padding(horizontal = screenMargin(), vertical = Spacing.s),
-            )
+            val label = stringResource(Res.string.android_step_of, step.current, step.total, step.name)
+            Column(Modifier.padding(horizontal = screenMargin(), vertical = Spacing.s), Arrangement.spacedBy(Spacing.xs)) {
+                StackStepProgress(step.current, step.total, label)
+                // The bar says it already.
+                Text(
+                    label,
+                    Modifier.clearAndSetSemantics {},
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.labelMedium,
+                )
+            }
         }
         content(PaddingValues(bottom = padding.calculateBottomPadding()))
     }

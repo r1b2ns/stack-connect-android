@@ -201,7 +201,7 @@ internal fun signingFact(title: StringResource, value: String?, isMonospaced: Bo
 
 internal fun LazyListScope.signingFacts(facts: List<SigningFact>, onCopy: (String) -> Unit) {
     item(key = "facts") { StackSectionHeader(stringResource(Res.string.details)) }
-    stackGroup(facts, key = { it.title.key }) { fact, position ->
+    stackGroup(facts, key = { "fact-${it.title.key}" }) { fact, position ->
         val title = stringResource(fact.title)
         if (fact.copies == null) {
             StackListRow(title, value = fact.value.asString(), position = position)

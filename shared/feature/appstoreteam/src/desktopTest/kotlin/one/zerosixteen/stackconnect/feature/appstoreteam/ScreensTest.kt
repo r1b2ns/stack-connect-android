@@ -22,6 +22,9 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
 import one.zerosixteen.stackconnect.core.analytics.analytics
+import one.zerosixteen.stackconnect.core.appstoreui.DraftField
+import one.zerosixteen.stackconnect.core.catalog.CertificateTypes
+import one.zerosixteen.stackconnect.core.designsystem.component.rememberStackSnackbarState
 import one.zerosixteen.stackconnect.core.designsystem.theme.StackTheme
 import one.zerosixteen.stackconnect.core.fakedata.FakeDataMode
 import one.zerosixteen.stackconnect.core.model.BetaFeedbackKind
@@ -36,11 +39,19 @@ import one.zerosixteen.stackconnect.feature.appstoreteam.reports.ReportFiles
 import one.zerosixteen.stackconnect.feature.appstoreteam.reports.ReportsPanes
 import one.zerosixteen.stackconnect.feature.appstoreteam.signing.CertificatesPanes
 import one.zerosixteen.stackconnect.feature.appstoreteam.signing.CreateCertificate
+import one.zerosixteen.stackconnect.feature.appstoreteam.signing.CreateCertificateActions
+import one.zerosixteen.stackconnect.feature.appstoreteam.signing.CreateCertificateScreen
+import one.zerosixteen.stackconnect.feature.appstoreteam.signing.CreateCertificateState
 import one.zerosixteen.stackconnect.feature.appstoreteam.signing.CreateProfile
+import one.zerosixteen.stackconnect.feature.appstoreteam.signing.CreateProfileActions
+import one.zerosixteen.stackconnect.feature.appstoreteam.signing.CreateProfileScreen
 import one.zerosixteen.stackconnect.feature.appstoreteam.signing.DevicesPanes
 import one.zerosixteen.stackconnect.feature.appstoreteam.signing.IdentifiersPanes
 import one.zerosixteen.stackconnect.feature.appstoreteam.signing.ImportDevices
 import one.zerosixteen.stackconnect.feature.appstoreteam.signing.ProfilesPanes
+import one.zerosixteen.stackconnect.feature.appstoreteam.signing.previewCertificates
+import one.zerosixteen.stackconnect.feature.appstoreteam.signing.previewProfileState
+import one.zerosixteen.stackconnect.feature.appstoreteam.signing.previewProfiles
 import one.zerosixteen.stackconnect.feature.appstoreteam.testflight.BetaGroup
 import one.zerosixteen.stackconnect.feature.appstoreteam.testflight.BuildsPanes
 import one.zerosixteen.stackconnect.feature.appstoreteam.testflight.TestFlightPanes
@@ -151,6 +162,29 @@ class ScreensTest {
         everywhere("Apple Development") { CreateCertificate(STUDIO, navigator::back) }
         everywhere("Ad Hoc") { ProfilesPanes(STUDIO, navigator) }
         everywhere("iOS App Store") { CreateProfile(STUDIO, navigator::back) }
+    }
+
+    /** The facts of a new profile once had the key of the step itself, which closed the app. */
+    @Test
+    fun whatWasMade() {
+        everywhere("Profile created") {
+            CreateProfileScreen(
+                previewProfileState.copy(created = previewProfiles.first()),
+                DraftField(),
+                isCreating = false,
+                rememberStackSnackbarState(),
+                CreateProfileActions(),
+            )
+        }
+        everywhere("Certificate created") {
+            CreateCertificateScreen(
+                CreateCertificateState(CertificateTypes.software.first(), created = previewCertificates.first()),
+                DraftField(),
+                isCreating = false,
+                rememberStackSnackbarState(),
+                CreateCertificateActions(),
+            )
+        }
     }
 
     @Test

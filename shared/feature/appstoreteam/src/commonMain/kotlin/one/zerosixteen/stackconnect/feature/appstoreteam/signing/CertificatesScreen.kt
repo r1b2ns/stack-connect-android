@@ -1,7 +1,7 @@
 package one.zerosixteen.stackconnect.feature.appstoreteam.signing
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -150,7 +150,7 @@ private fun CertificateItem(certificate: CertificateModel, now: Instant, action:
     position = position,
     leading = { StackIcon(StackIcons.ShieldLock, contentDescription = null) },
     supporting = {
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.s), itemVerticalAlignment = Alignment.CenterVertically) {
+        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s), verticalAlignment = Alignment.CenterVertically) {
             certificate.platform?.let { StackTag(Platforms.signingName(it).asString()) }
             Expiry(certificate.expirationDate, certificate.isExpired(now))
         }

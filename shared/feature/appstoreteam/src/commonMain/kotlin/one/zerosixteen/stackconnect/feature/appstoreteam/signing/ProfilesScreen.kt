@@ -2,7 +2,7 @@ package one.zerosixteen.stackconnect.feature.appstoreteam.signing
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -151,7 +151,7 @@ private fun ProfileItem(profile: ProvisioningProfileModel, now: Instant, action:
     supporting = {
         Column(verticalArrangement = Arrangement.spacedBy(Spacing.xxs)) {
             profile.bundleId?.let { Text(it) }
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.s), itemVerticalAlignment = Alignment.CenterVertically) {
+            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s), verticalAlignment = Alignment.CenterVertically) {
                 StatusLabelView(profile.label(now))
                 // One word is enough for one that ended.
                 if (!profile.isExpired(now)) Expiry(profile.expirationDate, isExpired = false)

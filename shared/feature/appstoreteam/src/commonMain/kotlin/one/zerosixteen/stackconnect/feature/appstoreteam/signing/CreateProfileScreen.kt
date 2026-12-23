@@ -29,11 +29,8 @@ import one.zerosixteen.stackconnect.core.appstoreui.rememberCopy
 import one.zerosixteen.stackconnect.core.catalog.CertificateTypes
 import one.zerosixteen.stackconnect.core.catalog.ProfileKind
 import one.zerosixteen.stackconnect.core.catalog.deviceClassName
-import one.zerosixteen.stackconnect.core.designsystem.component.ButtonEmphasis
 import one.zerosixteen.stackconnect.core.designsystem.component.LocalGroupMargin
 import one.zerosixteen.stackconnect.core.designsystem.component.RowPosition
-import one.zerosixteen.stackconnect.core.designsystem.component.StackActionBar
-import one.zerosixteen.stackconnect.core.designsystem.component.StackButton
 import one.zerosixteen.stackconnect.core.designsystem.component.StackCheckRow
 import one.zerosixteen.stackconnect.core.designsystem.component.StackErrorState
 import one.zerosixteen.stackconnect.core.designsystem.component.StackFlowActions
@@ -200,26 +197,29 @@ private fun CreateProfileBar(state: CreateProfileState, isCreating: Boolean, act
     }
     val back = stringResource(Res.string.back)
     when (state.step) {
-        ProfileStep.TYPE -> Unit
-
         // A tap on a row goes on.
-        ProfileStep.IDENTIFIER -> StackActionBar { StackButton(back, actions.onBack, emphasis = ButtonEmphasis.TEXT) }
+        ProfileStep.TYPE, ProfileStep.IDENTIFIER -> {}
 
-        ProfileStep.CERTIFICATES, ProfileStep.DEVICES -> StackFlowActions(
-            stringResource(Res.string.continue_text),
-            actions.onNext,
-            isPrimaryEnabled = if (state.step == ProfileStep.DEVICES) state.deviceIds.isNotEmpty() else state.certificateIds.isNotEmpty(),
-            secondaryText = back,
-            onSecondary = actions.onBack,
-        )
+        ProfileStep.CERTIFICATES, ProfileStep.DEVICES -> {
+            val chosen = if (state.step == ProfileStep.DEVICES) state.deviceIds else state.certificateIds
+            StackFlowActions(
+                stringResource(Res.string.continue_text),
+                actions.onNext,
+                isPrimaryEnabled = chosen.isNotEmpty(),
+                secondaryText = back,
+                onSecondary = actions.onBack,
+            )
+        }
 
-        ProfileStep.NAME -> StackFlowActions(
-            stringResource(Res.string.create_profile),
-            actions.onCreate,
-            isPrimaryBusy = isCreating,
-            secondaryText = back,
-            onSecondary = actions.onBack,
-        )
+        ProfileStep.NAME -> {
+            StackFlowActions(
+                stringResource(Res.string.create_profile),
+                actions.onCreate,
+                isPrimaryBusy = isCreating,
+                secondaryText = back,
+                onSecondary = actions.onBack,
+            )
+        }
     }
 }
 
