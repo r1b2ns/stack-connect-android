@@ -2392,7 +2392,6 @@
     <string name="needs_attention">Requer atenção</string>
     <string name="needs_you_to_sign_in_again">"%1$s" precisa que inicie sessão novamente</string>
     <string name="network_audit">Auditoria de rede</string>
-    <string name="network_audit_shows_every_request_the">A Auditoria de rede mostra cada pedido feito pela app</string>
     <string name="network_requests">Pedidos de rede</string>
     <string name="network_the_request_may_not_have_reached">Rede (o pedido pode não ter chegado à Google)</string>
     <string name="never">Nunca</string>
@@ -3320,7 +3319,6 @@
     <string name="push_onb_privacy_account">Sem conta, sem e-mail</string>
     <string name="push_onb_privacy_events">Só os eventos que ativar</string>
     <string name="push_onb_privacy_events_body">Cada serviço assina o que envia. Tudo o que não for assinado ou não estiver ativado é descartado.</string>
-    <string name="push_onb_privacy_foot">A Auditoria de rede mostra cada pedido que o StackConnect faz, incluindo o push.</string>
     <string name="push_onb_privacy_remove">Remova quando quiser</string>
     <string name="push_onb_privacy_remove_body">Desativar o push remove os webhooks dos seus repositórios e apps.</string>
     <string name="push_onb_progress">StackConnect Push, etapa %1$d de %2$d</string>
@@ -3856,7 +3854,6 @@
     <string name="see_all">Ver tudo</string>
     <string name="see_all_tracks">Ver todas as faixas</string>
     <string name="see_apps_builds_reviews_and_releases">Vê apps, builds, avaliações e versões das tuas lojas móveis.</string>
-    <string name="see_everything_the_app_sends_and">Veja tudo o que a app envia e recebe</string>
     <string name="see_how_many_submissions_are_in_review">Veja quantas submissões estão em revisão face ao limite de submissões simultâneas da Apple.</string>
     <string name="see_it_for_yourself">Veja por si mesmo</string>
     <string name="see_more">Ver mais</string>
@@ -4052,7 +4049,6 @@
     <string name="stackconnect_is_locked_until_this">O StackConnect fica bloqueado até isto terminar. Mantenha a app aberta.</string>
     <string name="stackconnect_never_sees_your_google">O StackConnect nunca vê a sua palavra-passe Google.</string>
     <string name="stackconnect_push_renewal_failed">Falha na renovação do StackConnect Push</string>
-    <string name="stackconnect_sends_anonymous_usage">O StackConnect envia dados de utilização anónimos e relatórios de falhas, nunca com credenciais. Em Definições › Privacidade › Auditoria, pode desativá-los e ver cada pedido da app.</string>
     <string name="stackconnect_sends_anonymous_usage_8fbf">O StackConnect envia dados de utilização anónimos e relatórios de falhas. Nunca incluem credenciais e pode desativá-los nas Definições.</string>
     <string name="stackconnect_v">StackConnect v%1$s (%2$s)</string>
     <string name="stackconnects_own_identifiers_keys_and">Identificadores, chaves e tokens do próprio StackConnect (bundle ID, projeto do Firebase)</string>

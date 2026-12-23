@@ -10,20 +10,20 @@ Resources: 5620.
 |---|---|---|---|
 | en | 5620 | 0 | 0 |
 | pt-BR | 5614 | 6 | 0 |
-| pt-PT | 4853 | 620 | 147 |
-| es | 4858 | 615 | 147 |
-| es-MX | 4853 | 620 | 147 |
-| fr | 4858 | 615 | 147 |
-| de | 4858 | 615 | 147 |
-| it | 4858 | 615 | 147 |
-| nl | 4858 | 615 | 147 |
-| sv | 4853 | 620 | 147 |
-| ru | 4853 | 620 | 147 |
-| ja | 4857 | 616 | 147 |
-| ko | 4857 | 616 | 147 |
-| zh-Hant | 4853 | 620 | 147 |
+| pt-PT | 4849 | 620 | 151 |
+| es | 4854 | 615 | 151 |
+| es-MX | 4849 | 620 | 151 |
+| fr | 4854 | 615 | 151 |
+| de | 4854 | 615 | 151 |
+| it | 4854 | 615 | 151 |
+| nl | 4854 | 615 | 151 |
+| sv | 4849 | 620 | 151 |
+| ru | 4849 | 620 | 151 |
+| ja | 4853 | 616 | 151 |
+| ko | 4853 | 616 | 151 |
+| zh-Hant | 4849 | 620 | 151 |
 
-## Android wording not translated: pt-PT, es, es-MX, fr, de, it, nl, sv, ru, ja, ko, zh-Hant (147)
+## Android wording not translated: pt-PT, es, es-MX, fr, de, it, nl, sv, ru, ja, ko, zh-Hant (151)
 
 - `a_version_moves_through_app_review_gets`
 - `always_falls_back_to_your_passcode_if`
@@ -79,6 +79,7 @@ Resources: 5620.
 - `live_activities`
 - `live_activities_are_off_for_stackconnect`
 - `live_activities_are_off_for_stackconnect_0cbf`
+- `network_audit_shows_every_request_the`
 - `never_synced_through_icloud_or_sent_to_a`
 - `no_credentials_were_found_in_the`
 - `nothing_of_it_is_left_on_this_iphone`
@@ -116,6 +117,7 @@ Resources: 5620.
 - `push_onb_permission_denied_before_plans`
 - `push_onb_permission_message`
 - `push_onb_privacy_account_body`
+- `push_onb_privacy_foot`
 - `push_onb_privacy_keys`
 - `push_onb_privacy_keys_body`
 - `push_onb_privacy_message`
@@ -135,6 +137,7 @@ Resources: 5620.
 - `saved_only_if_you_choose_and_only_in`
 - `secret_values_are_hidden_showing_or`
 - `secure_with_face_id`
+- `see_everything_the_app_sends_and`
 - `send_baca`
 - `set_a_device_passcode_in_the_settings`
 - `settings_backup_footer`
@@ -146,6 +149,7 @@ Resources: 5620.
 - `stackconnect_brings_your_stores_code`
 - `stackconnect_couldnt_verify_this_iphone`
 - `stackconnect_push_service_shows_your_ci`
+- `stackconnect_sends_anonymous_usage`
 - `stackconnect_sends_your_password_only_to`
 - `stackconnect_talks_straight_to_each`
 - `stored_in_the_ios_keychain_on_this`

@@ -2454,7 +2454,6 @@
     <string name="needs_attention">Требует внимания</string>
     <string name="needs_you_to_sign_in_again">«%1$s»: нужно войти снова</string>
     <string name="network_audit">Аудит сети</string>
-    <string name="network_audit_shows_every_request_the">Network Audit показывает каждый запрос приложения</string>
     <string name="network_requests">Сетевые запросы</string>
     <string name="network_the_request_may_not_have_reached">Сеть (запрос мог не дойти до Google)</string>
     <string name="never">Никогда</string>
@@ -3386,7 +3385,6 @@
     <string name="push_onb_privacy_account">Без аккаунта и без e-mail</string>
     <string name="push_onb_privacy_events">Только те события, которые вы включили</string>
     <string name="push_onb_privacy_events_body">Каждый сервис подписывает то, что отправляет. Всё неподписанное или невключённое отбрасывается.</string>
-    <string name="push_onb_privacy_foot">Аудит сети показывает каждый запрос StackConnect, включая push.</string>
     <string name="push_onb_privacy_remove">Удалите в любой момент</string>
     <string name="push_onb_privacy_remove_body">При отключении push веб-хуки удаляются из ваших репозиториев и приложений.</string>
     <string name="push_onb_progress">StackConnect Push, шаг %1$d из %2$d</string>
@@ -3937,7 +3935,6 @@
     <string name="see_all">Все</string>
     <string name="see_all_tracks">Все треки</string>
     <string name="see_apps_builds_reviews_and_releases">Приложения, сборки, отзывы и релизы из ваших мобильных магазинов.</string>
-    <string name="see_everything_the_app_sends_and">Смотрите всё, что приложение отправляет и получает</string>
     <string name="see_how_many_submissions_are_in_review">Смотрите, сколько отправок находится на проверке относительно лимита Apple на одновременные отправки.</string>
     <string name="see_it_for_yourself">Проверьте сами</string>
     <string name="see_more">Ещё</string>
@@ -4138,7 +4135,6 @@
     <string name="stackconnect_is_locked_until_this">StackConnect заблокирован до завершения. Не закрывайте приложение.</string>
     <string name="stackconnect_never_sees_your_google">StackConnect никогда не видит ваш пароль Google.</string>
     <string name="stackconnect_push_renewal_failed">Не удалось продлить StackConnect Push</string>
-    <string name="stackconnect_sends_anonymous_usage">StackConnect отправляет анонимную аналитику использования и отчеты о сбоях, никогда не включая учетные данные. В разделе Настройки › Конфиденциальность › Аудит их можно отключить и посмотреть каждый запрос приложения.</string>
     <string name="stackconnect_sends_anonymous_usage_8fbf">StackConnect отправляет анонимную аналитику использования и отчеты о сбоях. В них никогда нет учетных данных, и их можно отключить в настройках.</string>
     <string name="stackconnect_v">StackConnect v%1$s (%2$s)</string>
     <string name="stackconnects_own_identifiers_keys_and">Собственные идентификаторы, ключи и токены StackConnect (Bundle ID, проект Firebase)</string>

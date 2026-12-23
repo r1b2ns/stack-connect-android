@@ -2351,7 +2351,6 @@
     <string name="needs_attention">需要注意</string>
     <string name="needs_you_to_sign_in_again">「%1$s」需要你重新登入</string>
     <string name="network_audit">網路稽核</string>
-    <string name="network_audit_shows_every_request_the">Network Audit 會顯示 App 發出的每個請求</string>
     <string name="network_requests">網路要求</string>
     <string name="network_the_request_may_not_have_reached">網路（請求可能未送達 Google）</string>
     <string name="never">永不</string>
@@ -3277,7 +3276,6 @@
     <string name="push_onb_privacy_account">無需帳號，無需電子郵件</string>
     <string name="push_onb_privacy_events">只傳送你開啟的事件</string>
     <string name="push_onb_privacy_events_body">每項服務都會為傳送的內容簽署。未簽署或未開啟的內容都會被捨棄。</string>
-    <string name="push_onb_privacy_foot">網路稽核會顯示 StackConnect 發出的每個要求，包括推播。</string>
     <string name="push_onb_privacy_remove">隨時可以移除</string>
     <string name="push_onb_privacy_remove_body">關閉推播後，會從你的儲存庫與 App 移除 Webhook。</string>
     <string name="push_onb_progress">StackConnect Push，第 %1$d 步，共 %2$d 步</string>
@@ -3804,7 +3802,6 @@
     <string name="see_all">查看全部</string>
     <string name="see_all_tracks">查看所有測試群組</string>
     <string name="see_apps_builds_reviews_and_releases">查看行動商店的 App、建置版本、評論與發佈。</string>
-    <string name="see_everything_the_app_sends_and">查看 App 傳送與接收的所有內容</string>
     <string name="see_how_many_submissions_are_in_review">查看有多少提交項目正在審查中，以及 Apple 的同時審查上限。</string>
     <string name="see_it_for_yourself">親自確認</string>
     <string name="see_more">查看更多</string>
@@ -3996,7 +3993,6 @@
     <string name="stackconnect_is_locked_until_this">完成前 StackConnect 會保持鎖定。請保持 App 開啟。</string>
     <string name="stackconnect_never_sees_your_google">StackConnect 絕不會看到你的 Google 密碼。</string>
     <string name="stackconnect_push_renewal_failed">StackConnect Push 續訂失敗</string>
-    <string name="stackconnect_sends_anonymous_usage">StackConnect 會傳送匿名的使用分析與當機報告，絕不包含憑證。你可以在「設定」›「隱私權」›「稽核」中關閉它們，並查看 App 發出的每個請求。</string>
     <string name="stackconnect_sends_anonymous_usage_8fbf">StackConnect 會傳送匿名的使用分析與當機報告。其中絕不包含憑證，你也可以在「設定」中關閉。</string>
     <string name="stackconnect_v">StackConnect v%1$s（%2$s）</string>
     <string name="stackconnects_own_identifiers_keys_and">StackConnect 本身的識別碼、金鑰與權杖（Bundle ID、Firebase 專案）</string>

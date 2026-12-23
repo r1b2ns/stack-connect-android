@@ -3086,7 +3086,7 @@
     <string name="needs_attention">Requer atenção</string>
     <string name="needs_you_to_sign_in_again">"%1$s" precisa que você faça login de novo</string>
     <string name="network_audit">Auditoria de rede</string>
-    <string name="network_audit_shows_every_request_the">O Network Audit mostra cada requisição que o app faz</string>
+    <string name="network_audit_shows_every_request_the">A Auditoria de rede mostra as requisições que o app faz aos seus serviços</string>
     <string name="network_requests">Requisições de rede</string>
     <string name="network_the_request_may_not_have_reached">Rede (a solicitação pode não ter chegado ao Google)</string>
     <string name="never">Nunca</string>
@@ -4051,7 +4051,7 @@
     <string name="push_onb_privacy_account_body">A assinatura está vinculada à sua conta Google pelo Google Play, nada mais.</string>
     <string name="push_onb_privacy_events">Só os eventos que você ativar</string>
     <string name="push_onb_privacy_events_body">Cada serviço assina o que envia. Tudo que não for assinado ou não estiver ativado é descartado.</string>
-    <string name="push_onb_privacy_foot">A Auditoria de rede mostra cada requisição que o StackConnect faz, incluindo o push.</string>
+    <string name="push_onb_privacy_foot">A Auditoria de rede mostra as requisições aos seus serviços. Ela não lista as do serviço de push do próprio StackConnect.</string>
     <string name="push_onb_privacy_keys">Suas chaves ficam no seu celular</string>
     <string name="push_onb_privacy_keys_body">Os webhooks são criados pelo seu celular com as suas próprias chaves. O serviço de push nunca recebe um token, senha ou chave.</string>
     <string name="push_onb_privacy_message">O push precisa de um pequeno serviço que recebe eventos e acorda o seu celular. Veja o que ele faz e o que nunca recebe.</string>
@@ -4606,7 +4606,7 @@
     <string name="see_all">Ver tudo</string>
     <string name="see_all_tracks">Ver todas as faixas</string>
     <string name="see_apps_builds_reviews_and_releases">Veja apps, builds, avaliações e lançamentos das suas lojas mobile.</string>
-    <string name="see_everything_the_app_sends_and">Veja tudo o que o app envia e recebe</string>
+    <string name="see_everything_the_app_sends_and">Veja o que o app envia e recebe</string>
     <string name="see_how_many_submissions_are_in_review">Veja quantos envios estão em análise em relação ao limite simultâneo da Apple.</string>
     <string name="see_it_for_yourself">Veja você mesmo</string>
     <string name="see_more">Ver mais</string>
@@ -4813,7 +4813,7 @@
     <string name="stackconnect_never_sees_your_google">O StackConnect nunca vê a sua senha do Google.</string>
     <string name="stackconnect_push_renewal_failed">Falha na renovação do StackConnect Push</string>
     <string name="stackconnect_push_service_shows_your_ci">Serviço de push do StackConnect: mostra suas execuções de CI ao vivo em uma notificação.</string>
-    <string name="stackconnect_sends_anonymous_usage">O StackConnect envia dados de uso anônimos e relatórios de falhas, nunca com credenciais. Em Ajustes › Privacidade › Auditoria, você pode desativá-los e ver cada requisição do app.</string>
+    <string name="stackconnect_sends_anonymous_usage">O StackConnect envia dados de uso anônimos e relatórios de falhas, nunca com credenciais. Em Ajustes › Privacidade › Auditoria, você pode desativá-los e ver as requisições aos seus serviços.</string>
     <string name="stackconnect_sends_anonymous_usage_8fbf">O StackConnect envia dados de uso anônimos e relatórios de falhas. Eles nunca incluem credenciais, e você pode desativá-los em Ajustes.</string>
     <string name="stackconnect_sends_your_password_only_to">O StackConnect envia sua senha somente para a Apple. Ela só é salva se você escolher, apenas no armazenamento seguro deste dispositivo, sem sincronização nem exportação.</string>
     <string name="stackconnect_talks_straight_to_each">O StackConnect fala direto com cada serviço. As credenciais ficam no armazenamento seguro, e nenhum servidor do StackConnect fica entre você e seus dados.</string>

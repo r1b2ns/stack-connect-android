@@ -595,5 +595,21 @@
   "Wakes StackConnect now and then to check for new reviews of your mobile apps and for changes in sources without real-time alerts, like Firebase. iOS decides when each check runs.": {
     "en": "Wakes StackConnect now and then to check for new reviews of your mobile apps and for changes in sources without real-time alerts, like Firebase. Android decides when each check runs.",
     "pt-BR": "Acorda o StackConnect de vez em quando para buscar novas avaliações dos seus apps mobile e mudanças em fontes sem alertas em tempo real, como o Firebase. O Android decide quando cada verificação roda."
+  },
+  "Network Audit shows every request the app makes": {
+    "en": "Network audit shows the requests the app makes to your services",
+    "pt-BR": "A Auditoria de rede mostra as requisições que o app faz aos seus serviços"
+  },
+  "See everything the app sends and receives": {
+    "en": "See what the app sends and receives",
+    "pt-BR": "Veja o que o app envia e recebe"
+  },
+  "StackConnect sends anonymous usage analytics and crash reports, never with credentials. You can turn them off, and see every request the app makes, in Settings › Privacy › Audit.": {
+    "en": "StackConnect sends anonymous usage analytics and crash reports, never with credentials. You can turn them off, and see the requests to your services, in Settings › Privacy › Audit.",
+    "pt-BR": "O StackConnect envia dados de uso anônimos e relatórios de falhas, nunca com credenciais. Em Ajustes › Privacidade › Auditoria, você pode desativá-los e ver as requisições aos seus serviços."
+  },
+  "push.onb.privacy.foot": {
+    "en": "Network audit shows the requests to your services. It doesn't list the ones to StackConnect's own push service.",
+    "pt-BR": "A Auditoria de rede mostra as requisições aos seus serviços. Ela não lista as do serviço de push do próprio StackConnect."
   }
 }

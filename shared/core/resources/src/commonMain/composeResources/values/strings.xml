@@ -3078,7 +3078,7 @@
     <string name="needs_attention">Needs attention</string>
     <string name="needs_you_to_sign_in_again">"%1$s" needs you to sign in again</string>
     <string name="network_audit">Network audit</string>
-    <string name="network_audit_shows_every_request_the">Network audit shows every request the app makes</string>
+    <string name="network_audit_shows_every_request_the">Network audit shows the requests the app makes to your services</string>
     <string name="network_requests">Network requests</string>
     <string name="network_the_request_may_not_have_reached">Network (the request may not have reached Google)</string>
     <string name="never">Never</string>
@@ -4043,7 +4043,7 @@
     <string name="push_onb_privacy_account_body">The subscription is tied to your Google account through Google Play, nothing else.</string>
     <string name="push_onb_privacy_events">Only the events you turn on</string>
     <string name="push_onb_privacy_events_body">Each service signs what it sends. Anything unsigned or not turned on is dropped.</string>
-    <string name="push_onb_privacy_foot">Network audit shows every request StackConnect makes, push included.</string>
+    <string name="push_onb_privacy_foot">Network audit shows the requests to your services. It doesn't list the ones to StackConnect's own push service.</string>
     <string name="push_onb_privacy_keys">Your keys stay on your phone</string>
     <string name="push_onb_privacy_keys_body">Webhooks are created by your phone with your own keys. The push service never receives a token, password or key.</string>
     <string name="push_onb_privacy_message">Push needs a small service that receives events and wakes your phone. Here is what it does, and what it never gets.</string>
@@ -4597,7 +4597,7 @@
     <string name="see_all">See all</string>
     <string name="see_all_tracks">See all tracks</string>
     <string name="see_apps_builds_reviews_and_releases">See apps, builds, reviews and releases from your mobile stores.</string>
-    <string name="see_everything_the_app_sends_and">See everything the app sends and receives</string>
+    <string name="see_everything_the_app_sends_and">See what the app sends and receives</string>
     <string name="see_how_many_submissions_are_in_review">See how many submissions are in review against Apple's concurrent limit.</string>
     <string name="see_it_for_yourself">See it for yourself</string>
     <string name="see_more">See more</string>
@@ -4803,7 +4803,7 @@
     <string name="stackconnect_never_sees_your_google">StackConnect never sees your Google password.</string>
     <string name="stackconnect_push_renewal_failed">StackConnect Push renewal failed</string>
     <string name="stackconnect_push_service_shows_your_ci">StackConnect push service: shows your CI runs live in a notification.</string>
-    <string name="stackconnect_sends_anonymous_usage">StackConnect sends anonymous usage analytics and crash reports, never with credentials. You can turn them off, and see every request the app makes, in Settings › Privacy › Audit.</string>
+    <string name="stackconnect_sends_anonymous_usage">StackConnect sends anonymous usage analytics and crash reports, never with credentials. You can turn them off, and see the requests to your services, in Settings › Privacy › Audit.</string>
     <string name="stackconnect_sends_anonymous_usage_8fbf">StackConnect sends anonymous usage analytics and crash reports. They never include credentials, and you can turn them off in Settings.</string>
     <string name="stackconnect_sends_your_password_only_to">StackConnect sends your password only to Apple. It's saved only if you choose to, in secure storage on this device only, never synced or exported.</string>
     <string name="stackconnect_talks_straight_to_each">StackConnect talks straight to each service. Credentials live in secure storage, and no StackConnect server sits between you and your data.</string>

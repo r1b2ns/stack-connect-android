@@ -2351,7 +2351,6 @@
     <string name="needs_attention">要確認</string>
     <string name="needs_you_to_sign_in_again">「%1$s」には再度サインインが必要です</string>
     <string name="network_audit">ネットワーク監査</string>
-    <string name="network_audit_shows_every_request_the">Network Auditでアプリのすべての通信を確認できます</string>
     <string name="network_requests">ネットワークリクエスト</string>
     <string name="network_the_request_may_not_have_reached">ネットワーク（リクエストが Google に届いていない可能性があります）</string>
     <string name="never">なし</string>
@@ -3277,7 +3276,6 @@
     <string name="push_onb_privacy_account">アカウントもメールも不要</string>
     <string name="push_onb_privacy_events">オンにしたイベントだけ</string>
     <string name="push_onb_privacy_events_body">各サービスは送信内容に署名します。署名のないものやオンにしていないものは破棄されます。</string>
-    <string name="push_onb_privacy_foot">ネットワーク監査には、プッシュを含むStackConnectのすべてのリクエストが表示されます。</string>
     <string name="push_onb_privacy_remove">いつでも削除可能</string>
     <string name="push_onb_privacy_remove_body">プッシュをオフにすると、リポジトリとAppからWebhookが削除されます。</string>
     <string name="push_onb_progress">StackConnect Push、ステップ %1$d/%2$d</string>
@@ -3803,7 +3801,6 @@
     <string name="see_all">すべて表示</string>
     <string name="see_all_tracks">すべてのトラックを表示</string>
     <string name="see_apps_builds_reviews_and_releases">モバイルストアのアプリ、ビルド、レビュー、リリースを確認できます。</string>
-    <string name="see_everything_the_app_sends_and">App が送受信するすべてを確認</string>
     <string name="see_how_many_submissions_are_in_review">Apple の同時実行の上限に対して、審査中の提出がいくつあるかを確認できます。</string>
     <string name="see_it_for_yourself">自分で確かめられます</string>
     <string name="see_more">もっと見る</string>
@@ -3995,7 +3992,6 @@
     <string name="stackconnect_is_locked_until_this">完了するまでStackConnectはロックされます。アプリを開いたままにしてください。</string>
     <string name="stackconnect_never_sees_your_google">StackConnect があなたの Google パスワードを知ることはありません。</string>
     <string name="stackconnect_push_renewal_failed">StackConnect Pushを更新できませんでした</string>
-    <string name="stackconnect_sends_anonymous_usage">StackConnect は匿名の使用状況データとクラッシュレポートを送信しますが、認証情報が含まれることはありません。「設定」›「プライバシー」›「監査」でオフにでき、アプリが行うすべてのリクエストも確認できます。</string>
     <string name="stackconnect_sends_anonymous_usage_8fbf">StackConnect は匿名の使用状況データとクラッシュレポートを送信します。認証情報が含まれることはなく、「設定」でオフにできます。</string>
     <string name="stackconnect_v">StackConnect v%1$s (%2$s)</string>
     <string name="stackconnects_own_identifiers_keys_and">StackConnect 独自の識別子、キー、トークン（バンドル ID、Firebase プロジェクト）</string>

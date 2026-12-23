@@ -2384,7 +2384,6 @@
     <string name="needs_attention">Vraagt aandacht</string>
     <string name="needs_you_to_sign_in_again">"%1$s" vereist dat je opnieuw inlogt</string>
     <string name="network_audit">Netwerkaudit</string>
-    <string name="network_audit_shows_every_request_the">Network Audit toont elk verzoek dat de app doet</string>
     <string name="network_requests">Netwerkverzoeken</string>
     <string name="network_the_request_may_not_have_reached">Netwerk (het verzoek heeft Google mogelijk niet bereikt)</string>
     <string name="never">Nooit</string>
@@ -3312,7 +3311,6 @@
     <string name="push_onb_privacy_account">Geen account, geen e-mail</string>
     <string name="push_onb_privacy_events">Alleen de gebeurtenissen die je inschakelt</string>
     <string name="push_onb_privacy_events_body">Elke dienst ondertekent wat hij verstuurt. Alles wat niet is ondertekend of niet is ingeschakeld, wordt genegeerd.</string>
-    <string name="push_onb_privacy_foot">Network Audit toont elk verzoek van StackConnect, ook push.</string>
     <string name="push_onb_privacy_remove">Altijd te verwijderen</string>
     <string name="push_onb_privacy_remove_body">Als je push uitschakelt, worden de webhooks uit je repositories en apps verwijderd.</string>
     <string name="push_onb_progress">StackConnect Push, stap %1$d van %2$d</string>
@@ -3847,7 +3845,6 @@
     <string name="see_all">Alles bekijken</string>
     <string name="see_all_tracks">Alle tracks bekijken</string>
     <string name="see_apps_builds_reviews_and_releases">Bekijk apps, builds, beoordelingen en releases uit je mobiele stores.</string>
-    <string name="see_everything_the_app_sends_and">Bekijk alles wat de app verzendt en ontvangt</string>
     <string name="see_how_many_submissions_are_in_review">Bekijk hoeveel inzendingen in beoordeling zijn ten opzichte van Apples limiet voor gelijktijdige inzendingen.</string>
     <string name="see_it_for_yourself">Bekijk het zelf</string>
     <string name="see_more">Meer bekijken</string>
@@ -4042,7 +4039,6 @@
     <string name="stackconnect_is_locked_until_this">StackConnect is vergrendeld tot dit klaar is. Houd de app open.</string>
     <string name="stackconnect_never_sees_your_google">StackConnect ziet je Google-wachtwoord nooit.</string>
     <string name="stackconnect_push_renewal_failed">Verlenging van StackConnect Push mislukt</string>
-    <string name="stackconnect_sends_anonymous_usage">StackConnect verstuurt anonieme gebruiksanalyses en crashrapporten, nooit met inloggegevens. In Instellingen › Privacy › Audit kun je ze uitzetten en elk verzoek van de app bekijken.</string>
     <string name="stackconnect_sends_anonymous_usage_8fbf">StackConnect verstuurt anonieme gebruiksanalyses en crashrapporten. Daarin staan nooit inloggegevens, en je kunt ze uitzetten in Instellingen.</string>
     <string name="stackconnect_v">StackConnect v%1$s (%2$s)</string>
     <string name="stackconnects_own_identifiers_keys_and">De eigen ID's, sleutels en tokens van StackConnect (bundel-ID, Firebase-project)</string>
