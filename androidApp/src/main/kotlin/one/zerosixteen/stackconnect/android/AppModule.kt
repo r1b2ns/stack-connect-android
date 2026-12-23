@@ -17,6 +17,7 @@ import one.zerosixteen.stackconnect.core.common.PrivateConfig
 import one.zerosixteen.stackconnect.core.database.CacheStore
 import one.zerosixteen.stackconnect.core.database.StackDatabase
 import one.zerosixteen.stackconnect.core.database.createAndroidDatabase
+import one.zerosixteen.stackconnect.core.files.SharedFiles
 import one.zerosixteen.stackconnect.core.flags.DefaultFeatureFlags
 import one.zerosixteen.stackconnect.core.flags.FeatureFlags
 import one.zerosixteen.stackconnect.core.flags.FlagOverrides
@@ -96,6 +97,8 @@ val appModule: Module = module {
 
     // Files another app was given. Android does not say when it has read them.
     single(named("oldExports")) { StartupTask { get<SharedExports>().deleteOld() } } bind StartupTask::class
+    single { SharedFiles(androidContext(), get(), get<AppDispatchers>().io) }
+    single(named("oldSharedFiles")) { StartupTask { get<SharedFiles>().deleteOld() } } bind StartupTask::class
     single {
         // Created with the app, not with the first event: until it has read the user's choice, Firebase collects nothing.
         get<AnalyticsService>()

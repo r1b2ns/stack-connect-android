@@ -49,6 +49,7 @@ dependencies {
     implementation(projects.shared.core.backup)
     implementation(projects.shared.core.common)
     implementation(projects.shared.core.database)
+    implementation(projects.shared.core.files)
     implementation(projects.shared.core.flags)
     implementation(projects.shared.core.model)
     implementation(projects.shared.core.preferences)
