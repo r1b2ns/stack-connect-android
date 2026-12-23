@@ -23,6 +23,7 @@ import one.zerosixteen.stackconnect.core.designsystem.component.StackTextField
 import one.zerosixteen.stackconnect.core.designsystem.component.StackTopAppBar
 import one.zerosixteen.stackconnect.core.designsystem.component.stackGroup
 import one.zerosixteen.stackconnect.core.designsystem.component.withExtra
+import one.zerosixteen.stackconnect.core.designsystem.icon.StackIcon
 import one.zerosixteen.stackconnect.core.designsystem.icon.StackProviderTile
 import one.zerosixteen.stackconnect.core.designsystem.icon.generated.StackIcons
 import one.zerosixteen.stackconnect.core.designsystem.icon.style
@@ -100,7 +101,11 @@ private fun Projects(
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                StackTextField(query, stringResource(Res.string.search_projects))
+                StackTextField(
+                    query,
+                    stringResource(Res.string.search_projects),
+                    leading = { StackIcon(StackIcons.Search, contentDescription = null) },
+                )
             }
         }
         if (found.isEmpty()) item(key = "nothing") { StackNoResults(text, Modifier.padding(horizontal = screenMargin())) }
