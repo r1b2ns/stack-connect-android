@@ -60,6 +60,7 @@ import one.zerosixteen.stackconnect.core.providers.codehosts.CodeHostRules
 import one.zerosixteen.stackconnect.core.providers.codehosts.StoredCodeHostConnections
 import one.zerosixteen.stackconnect.core.providers.codehosts.core.CoreCodeHostRules
 import one.zerosixteen.stackconnect.core.providers.google.GoogleAccessTokens
+import one.zerosixteen.stackconnect.core.providers.google.GoogleLoginStatus
 import one.zerosixteen.stackconnect.core.providers.reviews.CustomerReviewsProvider
 import one.zerosixteen.stackconnect.core.rustcore.AppleSessionStore
 import one.zerosixteen.stackconnect.core.secrets.SecretKeys
@@ -130,6 +131,7 @@ class Demo(mode: FakeDataMode) {
                 single<PreferenceStore> { FakePreferenceStore() }
                 single<AnalyticsTracker> { tracker }
                 single { AppleSessionStatus(get()) }
+                single { GoogleLoginStatus(get()) }
                 single { CustomerReviewsProvider(get(), get()) }
                 single<FeatureFlags> { AllFlags }
                 single<AppStoreRatings> { FakeAppStoreRatings(FakeCatalog(mode, FakeClock(Clock.System.now()))) }
