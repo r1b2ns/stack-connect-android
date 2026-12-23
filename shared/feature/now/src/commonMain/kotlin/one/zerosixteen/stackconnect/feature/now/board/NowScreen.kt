@@ -244,6 +244,7 @@ private fun Board(
 ) {
     val columns = if (currentWidthClass() == WidthClass.COMPACT || state.widgets.size < 2) 1 else 2
     val margin = screenMargin()
+    val context = state.context.copy(margin = if (columns == 1) margin else 0.dp)
     CompositionLocalProvider(LocalGroupMargin provides 0.dp) {
         LazyVerticalStaggeredGrid(
             StaggeredGridCells.Fixed(columns),
@@ -264,7 +265,7 @@ private fun Board(
             if (state.hasAccounts) {
                 accountRows(state, actions)
                 items(state.widgets, key = { it.id }, contentType = { it.kind }) {
-                    WidgetView(it, state.context, actions.widgets, Modifier.animateItem())
+                    WidgetView(it, context, actions.widgets, Modifier.animateItem())
                 }
                 if (state.widgets.isEmpty()) wide("no-widgets") { NoWidgets(state, actions) }
             } else {

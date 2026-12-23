@@ -22,10 +22,12 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import one.zerosixteen.stackconnect.core.appstoreui.MISSING
 import one.zerosixteen.stackconnect.core.appstoreui.ago
@@ -101,6 +103,8 @@ internal data class WidgetContext(
     val limit: Int = LIST_LIMIT,
     /** Small and of the gallery: never grouped by account. */
     val isPreview: Boolean = false,
+    /** From the end of the widget to the edge of the window; 0 when something else is beside it. */
+    val margin: Dp = 0.dp,
 )
 
 /** What the widgets of the board do. Without them they only show. */
@@ -293,7 +297,11 @@ private fun NumbersBody(cards: List<NowCard>, context: WidgetContext, actions: I
 
 @Composable
 private fun ReviewsBody(cards: List<NowCard>, context: WidgetContext, actions: ItemActions) = Row(
-    Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).height(IntrinsicSize.Max),
+    Modifier
+        .fillMaxWidth()
+        .bleeding(context.margin)
+        .horizontalScroll(rememberScrollState())
+        .height(IntrinsicSize.Max),
     horizontalArrangement = Arrangement.spacedBy(Spacing.s),
 ) {
     cards.take(context.limit).forEach { card ->
@@ -308,6 +316,13 @@ private fun ReviewsBody(cards: List<NowCard>, context: WidgetContext, actions: I
 }
 
 private val REVIEW_WIDTH = 264.dp
+
+/** Goes over the margin at its end, up to the edge of the window: a row that scrolls is not cut before it. */
+private fun Modifier.bleeding(margin: Dp): Modifier = layout { measurable, constraints ->
+    val width = constraints.maxWidth
+    val placeable = measurable.measure(constraints.copy(minWidth = 0, maxWidth = width + margin.roundToPx()))
+    layout(width, placeable.height) { placeable.placeRelative(0, 0) }
+}
 
 @Composable
 internal fun ReviewCard(entry: ReviewEntry, modifier: Modifier = Modifier, isNew: Boolean = false, onClick: (() -> Unit)? = null) =

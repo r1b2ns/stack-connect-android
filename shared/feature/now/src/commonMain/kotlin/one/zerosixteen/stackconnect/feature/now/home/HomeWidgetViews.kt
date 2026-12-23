@@ -24,6 +24,7 @@ import one.zerosixteen.stackconnect.core.catalog.tone
 import one.zerosixteen.stackconnect.core.designsystem.chart.StackSparkline
 import one.zerosixteen.stackconnect.core.designsystem.component.ButtonEmphasis
 import one.zerosixteen.stackconnect.core.designsystem.component.Kpi
+import one.zerosixteen.stackconnect.core.designsystem.component.PlatformGlyph
 import one.zerosixteen.stackconnect.core.designsystem.component.RowAction
 import one.zerosixteen.stackconnect.core.designsystem.component.RowPosition
 import one.zerosixteen.stackconnect.core.designsystem.component.StackButton
@@ -141,7 +142,11 @@ private fun ReleaseRows(
     val platforms = entries.groupBy { it.platform }.toSortedMap(nullsLast(compareBy { it.ordinal }))
     platforms.forEach { (platform, rows) ->
         if (platforms.size > 1 && platform != null) StackPlatformLabel(platform.glyph, Modifier.padding(vertical = Spacing.s))
-        rows.forEachIndexed { index, entry -> ReleaseRowView(entry, issues[entry.accountId], RowPosition(index, rows.size), actions) }
+        rows.forEachIndexed { index, entry ->
+            // Under the name of its platform it does not need the picture again.
+            val glyph = platform?.glyph?.takeIf { platforms.size == 1 }
+            ReleaseRowView(entry, glyph, issues[entry.accountId], RowPosition(index, rows.size), actions)
+        }
     }
     if (kind == HomeWidgetKind.AWAITING_RELEASE && entries.any { it.progress is ReleaseProgress.Rollout }) {
         StackSectionFooter(stringResource(Res.string.the_android_rollout_percentage_is_the))
@@ -149,7 +154,13 @@ private fun ReleaseRows(
 }
 
 @Composable
-private fun ReleaseRowView(entry: ReleaseEntry, issue: AccountIssue?, position: RowPosition, actions: HomeItemActions) = StackRow(
+private fun ReleaseRowView(
+    entry: ReleaseEntry,
+    glyph: PlatformGlyph?,
+    issue: AccountIssue?,
+    position: RowPosition,
+    actions: HomeItemActions,
+) = StackRow(
     action = RowAction.Click {
         actions.onOpen(AnalyticsButton.WIDGET_APP, NowDestination.App(entry.provider, entry.accountId, entry.appId))
     },
@@ -162,7 +173,7 @@ private fun ReleaseRowView(entry: ReleaseEntry, issue: AccountIssue?, position: 
             if (issue != null) StackStatusLine(issue.label.text.asString(), issue.label.tone, icon = issue.label.tone.defaultIcon)
         }
     },
-) { TitleLine(entry.title.asString(), entry.platform?.glyph) }
+) { TitleLine(entry.title.asString(), glyph) }
 
 @Composable
 private fun ReviewRows(body: HomeWidgetBody.Reviews, actions: HomeItemActions) {
