@@ -13,6 +13,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.v2.runSkikoComposeUiTest
 import androidx.compose.ui.test.waitUntilAtLeastOneExists
 import androidx.compose.ui.unit.Density
@@ -33,6 +34,10 @@ import one.zerosixteen.stackconnect.core.navigation.Route
 import one.zerosixteen.stackconnect.feature.firebase.apps.AppDetail
 import one.zerosixteen.stackconnect.feature.firebase.apps.AppListPanes
 import one.zerosixteen.stackconnect.feature.firebase.apps.NewApp
+import one.zerosixteen.stackconnect.feature.firebase.config.ConditionEditor
+import one.zerosixteen.stackconnect.feature.firebase.config.ConditionList
+import one.zerosixteen.stackconnect.feature.firebase.config.ParameterDetail
+import one.zerosixteen.stackconnect.feature.firebase.config.ParameterListPanes
 import one.zerosixteen.stackconnect.feature.firebase.project.ProjectDetail
 import one.zerosixteen.stackconnect.feature.firebase.projects.ProjectListPanes
 import org.koin.compose.KoinIsolatedContext
@@ -118,6 +123,43 @@ class ScreensTest {
         everywhere("Trailhead iOS") { AppListPanes(NORTHWIND, TRAILHEAD, navigator) }
         everywhere("google-services.json") { AppDetail(NORTHWIND, TRAILHEAD, ANDROID_APP, navigator, navigator::back) }
         everywhere("iPhone, iPad") { NewApp(NORTHWIND, TRAILHEAD, navigator::back) }
+    }
+
+    @Test
+    fun remoteConfigAndItsForms() {
+        everywhere("gps_interval_seconds") { ParameterListPanes(NORTHWIND, TRAILHEAD, navigator) }
+        everywhere("Condition values") { ParameterDetail(NORTHWIND, TRAILHEAD, "welcome_message", navigator, navigator::back) }
+        everywhere("Beta testers") { ConditionList(NORTHWIND, TRAILHEAD, navigator) }
+        everywhere("Applies if") { ConditionEditor(NORTHWIND, TRAILHEAD, "Brazil", navigator) { } }
+        everywhere("Create condition") { ConditionEditor(NORTHWIND, TRAILHEAD, null, navigator) { } }
+    }
+
+    @Test
+    fun aDraftIsAskedAboutBeforeItIsPublishedOrLost() = screen(content = { ParameterListPanes(NORTHWIND, TRAILHEAD, navigator) }) {
+        waitFor("gps_interval_seconds")
+        onNodeWithContentDescription("New parameter").performClick()
+        waitFor("Optional description")
+        onNodeWithText("Name").performTextInput("a_new_one")
+        onNodeWithText("Create").performClick()
+        waitFor("1 unpublished change")
+        onNodeWithText("Publish").performClick()
+        waitFor("Publish 1 change?")
+        onNodeWithText("Cancel").performClick()
+        onNodeWithContentDescription("Back").performClick()
+        waitFor("Discard 1 change?")
+        assertEquals(0, navigator.backs)
+        onNodeWithText("Discard").performClick()
+        waitUntil(timeoutMillis = 20_000) { navigator.backs == 1 }
+    }
+
+    @Test
+    fun anotherParameterDoesNotTakeTheFormWithChanges() = screen(WIDE, content = { ParameterListPanes(NORTHWIND, TRAILHEAD, navigator) }) {
+        waitFor("gps_interval_seconds")
+        onNodeWithText("gps_interval_seconds").performClick()
+        waitFor("Condition values")
+        onNodeWithText("Description").performTextInput("New. ")
+        onNodeWithText("map_style_config", substring = true).performClick()
+        waitFor("Discard changes?")
     }
 
     @Test
