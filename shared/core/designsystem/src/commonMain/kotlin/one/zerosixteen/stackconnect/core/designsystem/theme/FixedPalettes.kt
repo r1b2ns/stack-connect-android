@@ -60,7 +60,14 @@ object CodeBlockColors {
 
 /** The pills of the network audit. The dark fills are the tints of iOS already mixed with the dark surface. */
 @Immutable
-data class AuditColors(val blue: TintPair, val orange: TintPair, val purple: TintPair, val green: TintPair, val red: TintPair) {
+data class AuditColors(
+    val blue: TintPair,
+    val orange: TintPair,
+    val purple: TintPair,
+    val green: TintPair,
+    val red: TintPair,
+    val indigo: TintPair,
+) {
     companion object {
         val Light = AuditColors(
             blue = TintPair(Color(0xFF004A9E), Color(0xFFE5F0FF)),
@@ -68,6 +75,7 @@ data class AuditColors(val blue: TintPair, val orange: TintPair, val purple: Tin
             purple = TintPair(Color(0xFF4B2A9B), Color(0xFFEFE6FF)),
             green = TintPair(Color(0xFF1B6B32), Color(0xFFE6F5EA)),
             red = TintPair(Color(0xFFB3001A), Color(0xFFFFE5E8)),
+            indigo = TintPair(Color(0xFF3634A3), Color(0xFFEBEBFF)),
         )
         val Dark = AuditColors(
             blue = TintPair(Color(0xFF64B5FF), Color(0xFF182F4B)),
@@ -75,6 +83,7 @@ data class AuditColors(val blue: TintPair, val orange: TintPair, val purple: Tin
             purple = TintPair(Color(0xFFD7A6FF), Color(0xFF3F284D)),
             green = TintPair(Color(0xFF6EE08E), Color(0xFF20432A)),
             red = TintPair(Color(0xFFFF7A70), Color(0xFF4E2527)),
+            indigo = TintPair(Color(0xFFB9B7FF), Color(0xFF2C2B4F)),
         )
 
         val current: AuditColors

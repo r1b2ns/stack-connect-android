@@ -21,7 +21,8 @@ object StackSearch {
     private fun matches(needle: String, fields: List<String?>): Boolean =
         needle.isEmpty() || fields.any { it != null && needle in fold(it) }
 
-    private fun fold(text: String): String = Normalizer.normalize(text, Normalizer.Form.NFD).replace(marks, "").lowercase()
+    /** The same for texts that only differ in case or accents. */
+    fun fold(text: String): String = Normalizer.normalize(text, Normalizer.Form.NFD).replace(marks, "").lowercase()
 
     private val marks = Regex("\\p{Mn}+")
 }

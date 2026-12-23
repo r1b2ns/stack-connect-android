@@ -43,6 +43,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
@@ -101,6 +102,30 @@ fun StackConfirmDialog(
         dismissButton = { StackButton(dismissText, onDismiss, emphasis = ButtonEmphasis.TEXT) },
         title = { Text(title) },
         text = message?.let { { Text(it, Modifier.verticalScroll(rememberScrollState())) } },
+    )
+}
+
+/** A question with more than one way on, one under the other. */
+@Composable
+fun StackChoiceDialog(
+    title: String,
+    message: String,
+    choices: List<Pair<String, () -> Unit>>,
+    onCancel: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    CountsAsOpenWindow()
+    AlertDialog(
+        onDismissRequest = onCancel,
+        confirmButton = {
+            Column(horizontalAlignment = Alignment.End) {
+                choices.forEach { (text, onClick) -> StackButton(text, onClick, emphasis = ButtonEmphasis.TEXT) }
+                StackButton(stringResource(Res.string.cancel), onCancel, emphasis = ButtonEmphasis.TEXT)
+            }
+        },
+        modifier = modifier,
+        title = { Text(title) },
+        text = { Text(message, Modifier.verticalScroll(rememberScrollState())) },
     )
 }
 
@@ -323,16 +348,22 @@ fun StackCover(onBack: () -> Unit, modifier: Modifier = Modifier, content: @Comp
     }
 }
 
-/** More about something, or choices. Not for the main content or a long form. */
+/**
+ * More about something, or choices. Not for the main content or a long form.
+ *
+ * @param opensFully for a sheet whose buttons are at its end: never half open.
+ */
 @Composable
 fun StackBottomSheet(
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
     title: String? = null,
+    opensFully: Boolean = false,
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    val sizes = if (opensFully) setOf(SheetValue.Hidden, SheetValue.Expanded) else SheetValue.entries.toSet()
     CountsAsOpenWindow()
-    ModalBottomSheet(onDismiss, modifier) {
+    ModalBottomSheet(onDismiss, modifier, rememberBottomSheetState(SheetValue.Hidden, sizes)) {
         if (title != null) {
             Text(
                 title,

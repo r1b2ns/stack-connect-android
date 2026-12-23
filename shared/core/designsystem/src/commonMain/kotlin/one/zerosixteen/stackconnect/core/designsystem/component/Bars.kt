@@ -67,6 +67,7 @@ data class StackAction(
  *
  * @param onBack `null` when there is nothing to go back to: a detail pane beside its list.
  * @param actions one, two at most. The rest goes in [menu], for rare actions only.
+ * @param isClose the arrow becomes a cross: the first step of a flow that covers the app.
  */
 @Composable
 fun StackTopAppBar(
@@ -77,12 +78,21 @@ fun StackTopAppBar(
     actions: List<StackAction> = emptyList(),
     menu: List<List<StackAction>> = emptyList(),
     scrollBehavior: TopAppBarScrollBehavior? = null,
+    isClose: Boolean = false,
 ) {
     TopAppBar(
         title = { Text(title, Modifier.semantics { heading() }) },
         subtitle = { if (subtitle != null) Text(subtitle) },
         modifier = modifier,
-        navigationIcon = { if (onBack != null) BackButton(onBack) },
+        navigationIcon = {
+            if (onBack != null) {
+                if (isClose) {
+                    CloseButton(onBack)
+                } else {
+                    BackButton(onBack)
+                }
+            }
+        },
         actions = { BarActions(actions, menu) },
         windowInsets = barInsets(),
         scrollBehavior = scrollBehavior,
@@ -123,7 +133,7 @@ fun StackSelectionTopAppBar(
     TopAppBar(
         title = { Text(count.toString(), Modifier.semantics { liveRegion = LiveRegionMode.Polite }) },
         modifier = modifier,
-        navigationIcon = { StackIconButton(StackIcons.Close, stringResource(Res.string.close), onClose) },
+        navigationIcon = { CloseButton(onClose) },
         actions = { BarActions(actions, menu) },
         windowInsets = barInsets(),
         colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
@@ -141,6 +151,9 @@ private fun barInsets(): WindowInsets {
 private fun BackButton(onBack: () -> Unit) {
     StackIconButton(StackIcons.ArrowBack, stringResource(Res.string.back), onBack)
 }
+
+@Composable
+private fun CloseButton(onClose: () -> Unit) = StackIconButton(StackIcons.Close, stringResource(Res.string.close), onClose)
 
 private fun badgeText(count: Int): String = if (count > MAX_BADGE) "$MAX_BADGE+" else "$count"
 

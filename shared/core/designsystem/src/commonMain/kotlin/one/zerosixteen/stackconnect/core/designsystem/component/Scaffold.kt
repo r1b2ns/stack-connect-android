@@ -2,6 +2,7 @@
 
 package one.zerosixteen.stackconnect.core.designsystem.component
 
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -153,6 +154,7 @@ fun StackFab(text: String, icon: DrawableResource, onClick: () -> Unit, modifier
 fun StackFormColumn(
     padding: PaddingValues,
     modifier: Modifier = Modifier,
+    scroll: ScrollState = rememberScrollState(),
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Column(
@@ -160,7 +162,7 @@ fun StackFormColumn(
             .fillMaxSize()
             .consumeWindowInsets(padding)
             .imePadding()
-            .verticalScroll(rememberScrollState())
+            .verticalScroll(scroll)
             .padding(padding)
             .padding(horizontal = screenMargin(), vertical = Spacing.l),
         horizontalAlignment = Alignment.CenterHorizontally,
