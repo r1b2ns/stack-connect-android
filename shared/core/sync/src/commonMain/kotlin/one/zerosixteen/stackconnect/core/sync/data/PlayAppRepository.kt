@@ -18,6 +18,7 @@ import one.zerosixteen.stackconnect.core.model.AccountRuleResource
 import one.zerosixteen.stackconnect.core.model.GooglePlayAppDetailsCache
 import one.zerosixteen.stackconnect.core.model.GooglePlayAppDetailsModel
 import one.zerosixteen.stackconnect.core.model.GooglePlayAppItem
+import one.zerosixteen.stackconnect.core.model.GooglePlayQuotaCooldown
 import one.zerosixteen.stackconnect.core.model.GooglePlayReleaseSummariesCache
 import one.zerosixteen.stackconnect.core.model.GooglePlayStoreListingModel
 import one.zerosixteen.stackconnect.core.model.GooglePlayStoreListingsCache
@@ -80,6 +81,10 @@ class PlayAppRepository(private val dependencies: PlayAppDependencies) {
 
     /** The state of the releases of every app of every account. */
     fun observeReleases(): Flow<List<GooglePlayReleaseSummariesCache>> = caches.observeAll(CacheTypes.playReleaseSummaries)
+
+    /** Until when Google's quota keeps the states of the releases from being read, also after it passed. */
+    fun observeQuotaCooldown(accountId: String): Flow<GooglePlayQuotaCooldown?> =
+        caches.observe(CacheTypes.playQuotaCooldown, CacheIds.playQuotaCooldown(accountId))
 
     fun observeVersionCodesSeen(): Flow<List<GooglePlayVersionCodesSeenCache>> = caches.observeAll(CacheTypes.playVersionCodesSeen)
 
