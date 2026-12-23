@@ -33,6 +33,7 @@ class MainActivity : ComponentActivity() {
         installSplashScreen()
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+        if (savedInstanceState == null && moveToOwnTask()) return
         // Before anything reads data.
         readLaunchOptions(intent, getKoin())
         get<AppStartup>().start()
@@ -62,6 +63,21 @@ class MainActivity : ComponentActivity() {
         data += KeyboardShortcutGroup(getString(R.string.app_name), shortcuts)
     }
 
+    /**
+     * An app that opens a file with this one starts a second screen of it among its own. The file has to reach the screen
+     * the user left, which may be waiting for it.
+     */
+    private fun moveToOwnTask(): Boolean {
+        if (isTaskRoot || fileOf(intent) == null || intent.hasExtra(EXTRA_MOVED)) return false
+        val moved = Intent(intent)
+            .setClass(this, MainActivity::class.java)
+            .putExtra(EXTRA_MOVED, true)
+            .setFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        startActivity(moved)
+        finish()
+        return true
+    }
+
     private fun open(intent: Intent) {
         val file = fileOf(intent)
         if (file == null) {
@@ -89,6 +105,7 @@ class MainActivity : ComponentActivity() {
 
     companion object {
         private var isFollowingProcess = false
+        private const val EXTRA_MOVED = "one.zerosixteen.stackconnect.MOVED"
 
         /** A [DeepLinkSource] value: who sent the link, for the notifications, widgets and shortcuts of the app. */
         const val EXTRA_LINK_SOURCE = "one.zerosixteen.stackconnect.LINK_SOURCE"
