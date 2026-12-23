@@ -133,7 +133,10 @@ internal fun BranchChoices(
         )
         if (found.isEmpty()) {
             if (text.isEmpty()) {
-                StackEmptyState(stringResource(if (isOfTags) Res.string.code_tags_empty else Res.string.code_branches_empty))
+                StackEmptyState(
+                    stringResource(if (isOfTags) Res.string.code_tags_empty else Res.string.code_branches_empty),
+                    icon = if (isOfTags) StackIcons.Sell else StackIcons.GitBranch,
+                )
             } else {
                 StackNoResults(text)
             }

@@ -30,6 +30,7 @@ import one.zerosixteen.stackconnect.core.designsystem.component.StackTopAppBar
 import one.zerosixteen.stackconnect.core.designsystem.component.rememberStackSnackbarState
 import one.zerosixteen.stackconnect.core.designsystem.component.stackGroup
 import one.zerosixteen.stackconnect.core.designsystem.component.withExtra
+import one.zerosixteen.stackconnect.core.designsystem.icon.generated.StackIcons
 import one.zerosixteen.stackconnect.core.designsystem.theme.PreviewTheme
 import one.zerosixteen.stackconnect.core.designsystem.theme.Spacing
 import one.zerosixteen.stackconnect.core.designsystem.theme.StackScreenPreview
@@ -142,7 +143,13 @@ internal fun ContributorsScreen(
                 if (people.isEmpty()) {
                     item(
                         key = "empty",
-                    ) { StackEmptyState(stringResource(Res.string.code_contributors_empty), Modifier.fillParentMaxWidth()) }
+                    ) {
+                        StackEmptyState(
+                            stringResource(Res.string.code_contributors_empty),
+                            Modifier.fillParentMaxWidth(),
+                            icon = StackIcons.Group,
+                        )
+                    }
                     return@LazyColumn
                 }
                 stackGroup(people) { person, position ->

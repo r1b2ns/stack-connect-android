@@ -103,7 +103,8 @@ data class RepositoryListState(
     val counts: Map<RepositoryScope, Int> = emptyMap(),
     val isLoading: Boolean = true,
     val isSyncing: Boolean = false,
-    val issue: AccountIssue? = null,
+    /** What is wrong with the account, the most serious first. */
+    val issues: List<AccountIssue> = emptyList(),
     val problem: Problem? = null,
     val pinned: List<RepositoryRow> = emptyList(),
     val rows: List<RepositoryRow> = emptyList(),
@@ -116,6 +117,9 @@ data class RepositoryListState(
     val showsFeed: Boolean = false,
     val unread: Int = 0,
 ) {
+    /** The most serious one: it decides what the screen offers. */
+    val issue: AccountIssue? get() = issues.firstOrNull()
+
     val isEmpty: Boolean get() = scopes.isEmpty() && pinned.isEmpty() && rows.isEmpty()
 }
 
@@ -236,10 +240,11 @@ class RepositoryListViewModel(accountId: String, private val dependencies: Repos
             },
             isLoading = stored.items.isEmpty() && loads.isRefreshing,
             isSyncing = loads.isRefreshing,
-            issue = account?.let {
-                val session = if (loads.hasCredentials) AccountIssue.Session.VALID else AccountIssue.Session.MISSING
-                AccountIssue.of(it, session, dependencies.clock.now())
-            },
+            issues = account
+                ?.let {
+                    val session = if (loads.hasCredentials) AccountIssue.Session.VALID else AccountIssue.Session.MISSING
+                    AccountIssue.of(it, session, dependencies.clock.now())
+                }.orEmpty(),
             problem = loads.problem,
             pinned = (mine + watched + starred)
                 .distinctBy { it.id }

@@ -30,6 +30,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import one.zerosixteen.stackconnect.core.designsystem.adaptive.WidthClass
@@ -71,7 +72,7 @@ fun StackSearchBar(
             textFieldState = query,
             searchBarState = state,
             onSearch = { keyboard?.hide() },
-            placeholder = { Text(hint) },
+            placeholder = { Text(hint, maxLines = 1, overflow = TextOverflow.Ellipsis) },
             leadingIcon = {
                 if (isOpen) {
                     StackIconButton(StackIcons.ArrowBack, stringResource(Res.string.back), close)

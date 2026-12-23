@@ -53,6 +53,7 @@ import one.zerosixteen.stackconnect.feature.code.common.Part
 import one.zerosixteen.stackconnect.feature.code.common.PartContent
 import one.zerosixteen.stackconnect.feature.code.common.ProblemRow
 import one.zerosixteen.stackconnect.feature.code.home.shown
+import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Clock
@@ -74,6 +75,7 @@ internal fun BranchesScreen(state: RefsState, actions: RefsActions, onFilter: (B
         stringResource(Res.string.code_menu_branches),
         stringResource(Res.string.code_branches_search),
         stringResource(Res.string.code_branches_empty),
+        StackIcons.GitBranch,
         state,
         actions,
         snackbar,
@@ -109,6 +111,7 @@ internal fun TagsScreen(
     stringResource(Res.string.code_menu_tags),
     stringResource(Res.string.code_tags_search),
     stringResource(Res.string.code_tags_empty),
+    StackIcons.Sell,
     state,
     actions,
     snackbar,
@@ -141,6 +144,7 @@ private fun RefsScreen(
     title: String,
     searchHint: String,
     emptyText: String,
+    emptyIcon: DrawableResource,
     state: RefsState,
     actions: RefsActions,
     snackbar: StackSnackbarState,
@@ -159,7 +163,11 @@ private fun RefsScreen(
                     item(key = "problem") { ProblemRow(problem, Modifier.padding(horizontal = screenMargin())) }
                 }
                 item(key = "filter") { filter() }
-                if (state.shown.isEmpty()) item(key = "empty") { StackEmptyState(emptyText, Modifier.fillParentMaxWidth()) }
+                if (state.shown.isEmpty()) {
+                    item(
+                        key = "empty",
+                    ) { StackEmptyState(emptyText, Modifier.fillParentMaxWidth(), icon = emptyIcon) }
+                }
                 stackGroup(state.shown, key = RefRow::name) { row, position ->
                     RefItem(
                         row,

@@ -18,7 +18,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.unit.dp
 import one.zerosixteen.stackconnect.core.catalog.label
-import one.zerosixteen.stackconnect.core.catalog.message
+import one.zerosixteen.stackconnect.core.catalog.messages
 import one.zerosixteen.stackconnect.core.catalog.tone
 import one.zerosixteen.stackconnect.core.designsystem.component.ButtonEmphasis
 import one.zerosixteen.stackconnect.core.designsystem.component.RowPosition
@@ -209,7 +209,7 @@ private fun Repositories(
     val rows = state.rows.filterNot { row -> row.isPinned && state.pinned.any { it.id == row.id } }
     LazyColumn(Modifier.fillMaxSize(), contentPadding = padding.withExtra(bottom = Spacing.xl)) {
         item(key = "search", contentType = "search") { RepositorySearch(state, search, actions) }
-        state.issue?.let { issue -> item(key = "issue") { IssueCard(issue, actions.onUpdateToken) } }
+        if (state.issues.isNotEmpty()) item(key = "issue") { IssueCard(state.issues, actions.onUpdateToken) }
         if (state.issue == null) state.problem?.let { item(key = "problem") { ListProblem(it, actions) } }
         if (state.scopes.isNotEmpty()) {
             item(key = "scopes") {
@@ -294,12 +294,15 @@ private fun NothingInScope(state: RepositoryListState, actions: RepositoryListAc
 }
 
 @Composable
-private fun IssueCard(issue: AccountIssue, onUpdateToken: () -> Unit) = StackMessageCard(
-    issue.message.asString(),
+private fun IssueCard(issues: List<AccountIssue>, onUpdateToken: () -> Unit) = StackMessageCard(
+    issues.messages(),
     Modifier.padding(horizontal = screenMargin(), vertical = Spacing.s),
-    title = issue.label.text.asString(),
-    tone = issue.label.tone,
-    actions = if (issue.isDisconnected) {
+    title = issues
+        .first()
+        .label.text
+        .asString(),
+    tone = issues.first().label.tone,
+    actions = if (issues.first().isDisconnected) {
         { StackButton(stringResource(Res.string.update_token), onUpdateToken, emphasis = ButtonEmphasis.TEXT) }
     } else {
         null
