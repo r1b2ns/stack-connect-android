@@ -319,7 +319,9 @@
     <string name="android_audit_har_event_hint">HTTP Archive com uma entrada: abre no Chrome, no Charles e no Proxyman.</string>
     <string name="android_audit_encrypted">Criptografado pelo Android, e os tokens são criptografados de novo com uma chave guardada no Keystore deste dispositivo.</string>
     <string name="android_audit_copy_clears">A cópia é marcada como sensível e o StackConnect tenta apagá-la em 2 minutos.</string>
-    <string name="android_audit_destinations_footer">Todos os destinos que o próprio StackConnect acessou aparecem aqui. As bibliotecas do Google enviam análises e relatórios de falhas por conta própria: o que o StackConnect entrega a elas aparece em Telemetria, exceto uma falha do próprio app.</string>
+    <string name="android_audit_destinations_footer">Todos os destinos que o próprio StackConnect acessou aparecem aqui. As bibliotecas do Google enviam análises e relatórios de falhas por conta própria: o que o StackConnect entrega a elas aparece em Telemetria, exceto uma falha do próprio app. As requisições ao serviço de push do próprio StackConnect não são listadas.</string>
+    <string name="android_audit_images">Imagens</string>
+    <string name="android_audit_images_purpose">Ícones e imagens mostrados no app.</string>
     <string name="android_audit_telemetry_recorded">O que é entregue ao Google</string>
     <string name="android_audit_handed">Entregue ao SDK do Firebase</string>
     <string name="android_audit_analytics_purpose">Análises do StackConnect: telas visitadas e botões tocados. Desative em Ajustes › Segurança e privacidade.</string>

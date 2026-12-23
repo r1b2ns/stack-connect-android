@@ -4,6 +4,7 @@ import one.zerosixteen.stackconnect.core.resources.Res
 import one.zerosixteen.stackconnect.core.resources.a_destination_outside_the_services_above
 import one.zerosixteen.stackconnect.core.resources.a_google_service
 import one.zerosixteen.stackconnect.core.resources.an_apple_service
+import one.zerosixteen.stackconnect.core.resources.android_audit_images_purpose
 import one.zerosixteen.stackconnect.core.resources.app_icons_and_images_served_by_google
 import one.zerosixteen.stackconnect.core.resources.app_icons_and_screenshots_served_by
 import one.zerosixteen.stackconnect.core.resources.app_store_connect_api_apps_versions
@@ -72,6 +73,7 @@ object AuditHostCatalog {
         ".mzstatic.com" to Entry(AuditCategory.APPLE, Res.string.app_icons_and_screenshots_served_by),
         ".googleusercontent.com" to Entry(AuditCategory.GOOGLE, Res.string.app_icons_and_images_served_by_google),
         ".ggpht.com" to Entry(AuditCategory.GOOGLE, Res.string.app_icons_and_images_served_by_google),
+        ".githubusercontent.com" to Entry(AuditCategory.CODE, Res.string.android_audit_images_purpose),
         ".apple.com" to Entry(AuditCategory.APPLE, Res.string.an_apple_service),
         ".googleapis.com" to Entry(AuditCategory.GOOGLE, Res.string.a_google_service),
         ".google.com" to Entry(AuditCategory.GOOGLE, Res.string.a_google_service),

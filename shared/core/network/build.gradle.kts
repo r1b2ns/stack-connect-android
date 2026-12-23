@@ -11,6 +11,7 @@ kotlin {
             implementation(projects.shared.core.resources)
             implementation(libs.kotlinx.serialization.json)
             implementation(libs.ktor.client.okhttp)
+            implementation(libs.coil.network.ktor3)
         }
         commonTest.dependencies {
             implementation(projects.shared.core.preferences)

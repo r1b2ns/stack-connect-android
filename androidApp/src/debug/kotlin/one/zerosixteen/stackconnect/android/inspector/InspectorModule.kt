@@ -37,7 +37,7 @@ val inspectorModule: Module = module {
         val mayStart = {
             InspectorStartPolicy.shouldStart(get<AppInfo>().isDebug, get<LaunchOptions>().fakeData.isEnabled, isTestProcess())
         }
-        StackAuditInspector(application, mayStart) { InspectorSources(get(), get(), get(), get()) }
+        StackAuditInspector(application, mayStart) { InspectorSources(get(), get(), get(), get(), get()) }
             .also { application.registerActivityLifecycleCallbacks(it.guard) }
     } bind DebugInspector::class
 }

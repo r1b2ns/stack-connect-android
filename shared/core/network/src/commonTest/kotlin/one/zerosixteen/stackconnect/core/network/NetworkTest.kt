@@ -9,6 +9,7 @@ import io.ktor.client.request.get
 import io.ktor.client.request.header
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
+import io.ktor.client.statement.bodyAsBytes
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
@@ -19,6 +20,7 @@ import kotlinx.coroutines.test.runTest
 import one.zerosixteen.stackconnect.core.common.AppError
 import one.zerosixteen.stackconnect.core.common.errorOrNull
 import one.zerosixteen.stackconnect.core.networkaudit.AuditAppIdentity
+import one.zerosixteen.stackconnect.core.networkaudit.AuditBodyContent
 import one.zerosixteen.stackconnect.core.networkaudit.AuditEvent
 import one.zerosixteen.stackconnect.core.networkaudit.AuditEventSummary
 import one.zerosixteen.stackconnect.core.networkaudit.AuditRecorder
@@ -34,6 +36,7 @@ import one.zerosixteen.stackconnect.core.testing.FixedClock
 import java.io.IOException
 import java.util.concurrent.CopyOnWriteArrayList
 import kotlin.test.Test
+import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
@@ -111,6 +114,26 @@ class NetworkTest {
         }.create()
         assertEquals(302, client.get("https://api.example.com") { header("Authorization", "x") }.status.value)
         assertEquals(1, calls)
+    }
+
+    @Test
+    fun aPictureIsRecordedWithoutItsContent() = runTest {
+        val picture = byteArrayOf(-119, 80, 78, 71)
+        val client = factory { request ->
+            if (request.url.host == "icons.example.com") {
+                respond(picture, headers = headersOf("Content-Type" to listOf("image/png"), "Content-Length" to listOf("4")))
+            } else {
+                respond("", HttpStatusCode.Found, headersOf("Location", "https://icons.example.com/1.png?token=hidden"))
+            }
+        }.createForImages()
+
+        assertContentEquals(picture, client.get("https://avatars.example.com/u/1").bodyAsBytes())
+
+        val event = store.events.single { it.host == "icons.example.com" }
+        assertEquals("/1.png?token=[MASKED]", event.path)
+        assertEquals(AuditBodyContent.NOT_RECORDED, event.responseBody.content)
+        assertEquals(4, event.bytesReceived)
+        assertEquals("text", event.origin)
     }
 
     @Test

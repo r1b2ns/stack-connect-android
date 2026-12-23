@@ -7,17 +7,16 @@ import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.lifecycle.lifecycleScope
-import coil3.ImageLoader
 import coil3.SingletonImageLoader
-import coil3.network.ktor3.KtorNetworkFetcherFactory
 import io.github.r1b2ns.stackaudit.Access
 import io.github.r1b2ns.stackaudit.StackAudit
 import io.github.r1b2ns.stackaudit.ui.StackAuditActivity
 import io.github.r1b2ns.stackaudit.ui.StackAuditUi
-import io.ktor.client.HttpClient
 import kotlinx.coroutines.launch
 import one.zerosixteen.stackconnect.core.common.DebugInspector
 import one.zerosixteen.stackconnect.core.common.StackLog
+import one.zerosixteen.stackconnect.core.network.HttpClientFactory
+import one.zerosixteen.stackconnect.core.network.imageLoader
 import one.zerosixteen.stackconnect.core.security.AppLock
 import one.zerosixteen.stackconnect.core.security.hideRecentsOf
 
@@ -27,6 +26,7 @@ class InspectorSources(
     val flags: InspectorFlags,
     val preferences: InspectorPreferences,
     val recorder: CleanRecorder,
+    val clients: HttpClientFactory,
 )
 
 /** StackAudit in this app: https://github.com/r1b2ns/stack-audit. */
@@ -61,7 +61,7 @@ class StackAuditInspector(
         StackAuditUi.shakeToOpen = true
         parts.flags.start()
         parts.preferences.start()
-        watchImages(parts.recorder)
+        watchImages(parts)
         started = parts
         log.i { "Started: shake the device, or Settings > Developer tools" }
     }
@@ -76,12 +76,8 @@ class StackAuditInspector(
         context.startActivity(Intent(context, StackAuditActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
 
     /** The pictures of the screens have a client of their own. */
-    private fun watchImages(recorder: CleanRecorder) = SingletonImageLoader.setSafe { context ->
-        val client = lazy { HttpClient { InspectorKtorExtension(recorder, "images").install(this) } }
-        ImageLoader
-            .Builder(context)
-            .components { add(KtorNetworkFetcherFactory(client::value)) }
-            .build()
+    private fun watchImages(parts: InspectorSources) = SingletonImageLoader.setSafe { context ->
+        imageLoader(context, parts.clients.with(InspectorKtorExtension(parts.recorder, "images")))
     }
 
     /** Keeps the viewer behind the app lock, and closes one that the system brings back in a new process. */

@@ -2,11 +2,15 @@ package one.zerosixteen.stackconnect.android
 
 import android.app.Application
 import androidx.work.Configuration
+import coil3.ImageLoader
+import coil3.PlatformContext
+import coil3.SingletonImageLoader
 import one.zerosixteen.stackconnect.core.backup.backupModule
 import one.zerosixteen.stackconnect.core.billing.billingModule
 import one.zerosixteen.stackconnect.core.common.StackLog
 import one.zerosixteen.stackconnect.core.common.commonModule
 import one.zerosixteen.stackconnect.core.deliveries.deliveriesModule
+import one.zerosixteen.stackconnect.core.network.imageLoader
 import one.zerosixteen.stackconnect.core.providers.providersModule
 import one.zerosixteen.stackconnect.core.push.pushModule
 import one.zerosixteen.stackconnect.core.sync.SyncService
@@ -48,7 +52,7 @@ private val featureModules = listOf(
     settingsModule,
 )
 
-class StackConnectApplication : Application(), Configuration.Provider {
+class StackConnectApplication : Application(), Configuration.Provider, SingletonImageLoader.Factory {
     /** Set here and not by androidx.startup: the workers need the parts of the app. */
     override val workManagerConfiguration: Configuration
         get() = Configuration
@@ -63,6 +67,8 @@ class StackConnectApplication : Application(), Configuration.Provider {
                     isAppVisible = { get<AppForeground>().isActiveNow },
                 ),
             ).build()
+
+    override fun newImageLoader(context: PlatformContext): ImageLoader = imageLoader(context, get())
 
     override fun onCreate() {
         super.onCreate()

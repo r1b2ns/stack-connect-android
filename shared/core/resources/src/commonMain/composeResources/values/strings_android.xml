@@ -318,7 +318,9 @@
     <string name="android_audit_har_event_hint">HTTP Archive with one entry: opens in Chrome, Charles and Proxyman.</string>
     <string name="android_audit_encrypted">Encrypted by Android, and tokens are encrypted again with a key kept in this device's Keystore.</string>
     <string name="android_audit_copy_clears">The copy is marked as sensitive and StackConnect tries to clear it in 2 minutes.</string>
-    <string name="android_audit_destinations_footer">Every destination StackConnect itself contacted shows up here. Google's libraries send analytics and crash reports on their own: what StackConnect hands them is listed under Telemetry, except a crash of the app itself.</string>
+    <string name="android_audit_destinations_footer">Every destination StackConnect itself contacted shows up here. Google's libraries send analytics and crash reports on their own: what StackConnect hands them is listed under Telemetry, except a crash of the app itself. Requests to StackConnect's own push service aren't listed.</string>
+    <string name="android_audit_images">Pictures</string>
+    <string name="android_audit_images_purpose">Icons and pictures shown in the app.</string>
     <string name="android_audit_telemetry_recorded">What is handed to Google</string>
     <string name="android_audit_handed">Handed to the Firebase SDK</string>
     <string name="android_audit_analytics_purpose">StackConnect analytics: screens visited and buttons tapped. Turn it off in Settings › Security &amp; privacy.</string>

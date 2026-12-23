@@ -43,6 +43,9 @@ class HttpClientFactory(
         return if (engine == null) HttpClient(OkHttp) { settings() } else HttpClient(engine) { settings() }
     }
 
+    /** The same with something more on each client. */
+    fun with(extension: HttpClientExtension) = HttpClientFactory(audit, engine, extension)
+
     private companion object {
         const val REQUEST_TIMEOUT = 60_000L
         const val CONNECT_TIMEOUT = 15_000L
