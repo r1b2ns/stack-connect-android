@@ -105,11 +105,14 @@ object UserRoles {
     )
 
     private val primary = listOf(ACCOUNT_HOLDER) + assignable
-    private val addOns = listOf(CREATE_APPS, GENERATE_INDIVIDUAL_KEYS)
+    val addOns: List<String> = listOf(CREATE_APPS, GENERATE_INDIVIDUAL_KEYS)
     private val cloudManaged = listOf("CLOUD_MANAGED_APP_DISTRIBUTION", "CLOUD_MANAGED_DEVELOPER_ID")
     private val appManagement = setOf("APP_MANAGER", "DEVELOPER")
 
     fun primaryOf(roles: List<String>): String? = primary.firstOrNull { it in roles }
+
+    /** Apple's website can give several main roles, the app one. */
+    fun primariesOf(roles: List<String>): List<String> = primary.filter { it in roles }
 
     fun addOnsOf(role: String): List<String> = when (role) {
         "MARKETING" -> listOf(CREATE_APPS)
