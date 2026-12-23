@@ -29,6 +29,7 @@ import one.zerosixteen.stackconnect.core.designsystem.component.ButtonEmphasis
 import one.zerosixteen.stackconnect.core.designsystem.component.RowAction
 import one.zerosixteen.stackconnect.core.designsystem.component.RowPosition
 import one.zerosixteen.stackconnect.core.designsystem.component.SaveState
+import one.zerosixteen.stackconnect.core.designsystem.component.ScreenKind
 import one.zerosixteen.stackconnect.core.designsystem.component.StackAction
 import one.zerosixteen.stackconnect.core.designsystem.component.StackButton
 import one.zerosixteen.stackconnect.core.designsystem.component.StackConfirmDialog
@@ -53,6 +54,7 @@ import one.zerosixteen.stackconnect.core.designsystem.theme.Sizes
 import one.zerosixteen.stackconnect.core.designsystem.theme.Spacing
 import one.zerosixteen.stackconnect.core.designsystem.theme.StackScreenPreview
 import one.zerosixteen.stackconnect.core.designsystem.theme.StatusTone
+import one.zerosixteen.stackconnect.core.designsystem.theme.isLargeText
 import one.zerosixteen.stackconnect.core.designsystem.theme.screenMargin
 import one.zerosixteen.stackconnect.core.model.AzureBranchPolicies
 import one.zerosixteen.stackconnect.core.model.CodeHostKind
@@ -154,6 +156,7 @@ internal fun SettingsScreen(state: SettingsState, actions: SettingsActions, snac
             menu = listOf(listOf(StackAction(stringResource(Res.string.refresh), StackIcons.Refresh, onClick = actions.onRefresh))),
         )
     },
+    kind = ScreenKind.TOP_LEVEL,
     snackbar = snackbar,
 ) { padding ->
     StackPullToRefresh(state.isRefreshing, actions.onRefresh) {
@@ -237,8 +240,9 @@ private fun Header(settings: CodeRepositorySettings, state: SettingsState) = Row
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+        if (isLargeText) settings.roleName?.let { StackTag(it) }
     }
-    settings.roleName?.let { StackTag(it) }
+    if (!isLargeText) settings.roleName?.let { StackTag(it) }
 }
 
 /** At most one: what keeps the person from changing the settings. */

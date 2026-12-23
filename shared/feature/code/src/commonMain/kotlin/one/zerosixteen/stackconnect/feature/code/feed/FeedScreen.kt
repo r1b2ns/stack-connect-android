@@ -43,6 +43,7 @@ import one.zerosixteen.stackconnect.core.common.getOrNull
 import one.zerosixteen.stackconnect.core.designsystem.component.ButtonEmphasis
 import one.zerosixteen.stackconnect.core.designsystem.component.RowAction
 import one.zerosixteen.stackconnect.core.designsystem.component.RowPosition
+import one.zerosixteen.stackconnect.core.designsystem.component.ScreenKind
 import one.zerosixteen.stackconnect.core.designsystem.component.StackAction
 import one.zerosixteen.stackconnect.core.designsystem.component.StackButton
 import one.zerosixteen.stackconnect.core.designsystem.component.StackEmptyState
@@ -160,6 +161,7 @@ internal fun FeedScreen(state: FeedState, actions: FeedActions, snackbar: StackS
             ),
         )
     },
+    kind = ScreenKind.TOP_LEVEL,
     snackbar = snackbar,
 ) { padding ->
     if (state.host == CodeHostKind.UNKNOWN) return@StackScaffold StackLoading(Modifier.padding(padding))

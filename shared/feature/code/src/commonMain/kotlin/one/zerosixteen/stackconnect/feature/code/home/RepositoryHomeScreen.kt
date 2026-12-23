@@ -34,7 +34,6 @@ import androidx.compose.ui.unit.dp
 import one.zerosixteen.stackconnect.core.catalog.activity
 import one.zerosixteen.stackconnect.core.designsystem.component.ButtonEmphasis
 import one.zerosixteen.stackconnect.core.designsystem.component.RowPosition
-import one.zerosixteen.stackconnect.core.designsystem.component.ScreenKind
 import one.zerosixteen.stackconnect.core.designsystem.component.StackAction
 import one.zerosixteen.stackconnect.core.designsystem.component.StackButton
 import one.zerosixteen.stackconnect.core.designsystem.component.StackCard
@@ -203,7 +202,6 @@ internal fun RepositoryHomeScreen(
                 scrollBehavior = behavior,
             )
         },
-        kind = ScreenKind.TOP_LEVEL,
         snackbar = snackbar,
     ) { padding ->
         StackPullToRefresh(state.isRefreshing, actions.onRefresh) {
