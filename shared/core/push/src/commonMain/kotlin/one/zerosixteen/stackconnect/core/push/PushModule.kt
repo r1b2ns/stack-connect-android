@@ -1,0 +1,52 @@
+package one.zerosixteen.stackconnect.core.push
+
+import one.zerosixteen.stackconnect.core.common.AppInfo
+import one.zerosixteen.stackconnect.core.common.ApplicationScope
+import one.zerosixteen.stackconnect.core.common.PrivateConfig
+import one.zerosixteen.stackconnect.core.network.HttpClientFactory
+import one.zerosixteen.stackconnect.core.push.entitlement.NoPushStore
+import one.zerosixteen.stackconnect.core.push.entitlement.PushEntitlements
+import one.zerosixteen.stackconnect.core.push.entitlement.PushStore
+import one.zerosixteen.stackconnect.core.push.entitlement.RelayPushEntitlements
+import one.zerosixteen.stackconnect.core.push.relay.KtorRelayTransport
+import one.zerosixteen.stackconnect.core.push.relay.PushRelay
+import one.zerosixteen.stackconnect.core.push.relay.RelayClient
+import one.zerosixteen.stackconnect.core.push.relay.RelayEnvironment
+import one.zerosixteen.stackconnect.core.push.relay.RelayHooks
+import one.zerosixteen.stackconnect.core.push.relay.RelayParts
+import one.zerosixteen.stackconnect.core.push.relay.RelayStore
+import one.zerosixteen.stackconnect.core.push.relay.RelayTransport
+import org.koin.core.module.Module
+import org.koin.core.scope.Scope
+import org.koin.dsl.bind
+import org.koin.dsl.binds
+import org.koin.dsl.module
+
+/** What carries the calls to the push service; without an address there is none. The demo replaces it. */
+class RelayAccess(val transport: RelayTransport?)
+
+val pushModule: Module = module {
+    includes(platformPushModule)
+    single { RelayAccess(ktorTransport()) }
+    single { RelayStore(get(), get()) }
+    single {
+        RelayClient(
+            RelayParts(
+                transport = get<RelayAccess>().transport,
+                store = get(),
+                environment = if (get<AppInfo>().isDebug) RelayEnvironment.SANDBOX else RelayEnvironment.PRODUCTION,
+                keys = get(),
+                integrity = get(),
+                clock = get(),
+            ),
+        )
+    } binds arrayOf(PushRelay::class, RelayHooks::class)
+    single<PushStore> { NoPushStore }
+    single { RelayPushEntitlements(get(), get(), get(), get(), get(ApplicationScope), get()) } bind PushEntitlements::class
+}
+
+/** The keys of the device, Play Integrity and the token of Firebase. On the desktop none of them exists. */
+internal expect val platformPushModule: Module
+
+private fun Scope.ktorTransport(): RelayTransport? =
+    get<PrivateConfig>().pushRelayUrl?.let { url -> KtorRelayTransport(get<HttpClientFactory>().create(), url, get()) }

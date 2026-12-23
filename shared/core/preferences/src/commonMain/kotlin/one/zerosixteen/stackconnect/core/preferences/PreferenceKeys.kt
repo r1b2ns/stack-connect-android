@@ -77,6 +77,12 @@ object PreferenceKeys {
     val tipJarReportedTransactionIds = PreferenceKey.stringSet("tipJar.reportedTransactionIDs")
     val pushSubscriptionReportedTransactionIds = PreferenceKey.stringSet("pushSubscription.reportedTransactionIDs")
     val pushEntitlementReportPending = PreferenceKey.boolean("pushEntitlement.reportPending")
+
+    /** The last subscription the push service told of, JSON: what the app goes by without a connection. */
+    val pushEntitlementLast = PreferenceKey.string("pushEntitlement.last")
+
+    /** The owner of this device on the push service changed and its hooks still have to be made again. */
+    val pushHooksLost = PreferenceKey.boolean("pushRelay.hooksLost")
     val supportSheetsQueue = PreferenceKey.string("supportSheets.queue")
     val supportSheetsRetired = PreferenceKey.stringSet("supportSheets.retired")
     val supportSheetsShownCount = PreferenceKey.int("supportSheets.shownCount")
