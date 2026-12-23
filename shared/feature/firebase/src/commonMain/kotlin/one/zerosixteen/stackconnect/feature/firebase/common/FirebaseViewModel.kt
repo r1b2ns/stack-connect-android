@@ -57,7 +57,7 @@ abstract class FirebaseViewModel(
             if (isManual) track(AnalyticsAction.REFRESH, outcome)
             val failure = outcome.errorOrNull()?.let { explain(it) }
             if (failure != null && failure !is FirebaseFailure.SignIn && hasContent()) tellStale(failure, retry)
-            loads.value = LoadState(isSyncing = false, failure)
+            // Free before the state says so: who waited for it may read again at once.
             loading.value = false
         }
     }
