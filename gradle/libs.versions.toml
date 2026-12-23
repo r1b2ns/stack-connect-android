@@ -67,6 +67,7 @@ robolectric = "4.18.1"
 androidx-test-core = "1.7.0"
 androidx-test-runner = "1.7.0"
 roborazzi = "1.82.0"
+accessibility-checks = "4.1.1"
 
 [libraries]
 # Plugins used by build-logic
@@ -160,6 +161,8 @@ robolectric = { module = "org.robolectric:robolectric", version.ref = "robolectr
 
 roborazzi = { module = "io.github.takahirom.roborazzi:roborazzi", version.ref = "roborazzi" }
 roborazzi-compose = { module = "io.github.takahirom.roborazzi:roborazzi-compose", version.ref = "roborazzi" }
+
+accessibility-checks = { module = "com.google.android.apps.common.testing.accessibility.framework:accessibility-test-framework", version.ref = "accessibility-checks" }
 
 detekt-cli = { module = "io.gitlab.arturbosch.detekt:detekt-cli", version.ref = "detekt" }
 ktlint-cli = { module = "com.pinterest.ktlint:ktlint-cli", version.ref = "ktlint" }

@@ -32,6 +32,8 @@ android {
         buildConfigField("String", "GOOGLE_OAUTH_CLIENT_ID", privateValue("googleOAuthClientId"))
     }
     buildFeatures { buildConfig = true }
+    // PreviewAccessibilityTest draws every screen of the app.
+    testOptions { unitTests.all { it.maxHeapSize = "3g" } }
     buildTypes {
         debug {
             applicationIdSuffix = ".debug"
@@ -94,6 +96,7 @@ dependencies {
     implementation(libs.koin.android)
 
     testImplementation(kotlin("test-junit"))
+    testImplementation(libs.accessibility.checks)
     testImplementation(libs.junit)
     testImplementation(libs.koin.test)
     testImplementation(libs.ktor.client.mock)
