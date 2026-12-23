@@ -29,6 +29,10 @@ SHORTCUTS = {
     "shortcut_reviews": "reviews",
     "shortcut_new_project": "new_project",
 }
+TARGETS = {
+    ROOT / "shared/feature/now/src/androidMain/res": WIDGETS,
+    ROOT / "androidApp/src/main/res": SHORTCUTS,
+}
 
 
 def read(folder: Path) -> dict[str, str]:
@@ -36,17 +40,18 @@ def read(folder: Path) -> dict[str, str]:
     return dict(re.findall(r'<string name="(\w+)">(.*?)</string>', text, re.S))
 
 
-def write(target: Path, texts: dict[str, str]) -> None:
-    for folder in sorted(SHARED.glob("values*")):
-        shared = read(folder)
-        lines = [
-            f'    <string name="{name}">{escaped(shared[key])}</string>\n' for name, key in texts.items() if key in shared
-        ]
-        if not lines:
-            continue
-        path = target / folder.name / "system_strings.xml"
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(HEADER + "".join(lines) + "</resources>\n", encoding="utf-8")
+def files() -> dict[Path, str]:
+    """Every file with the text it must have."""
+    result = {}
+    for target, texts in TARGETS.items():
+        for folder in sorted(SHARED.glob("values*")):
+            shared = read(folder)
+            lines = [
+                f'    <string name="{name}">{escaped(shared[key])}</string>\n' for name, key in texts.items() if key in shared
+            ]
+            if lines:
+                result[target / folder.name / "system_strings.xml"] = HEADER + "".join(lines) + "</resources>\n"
+    return result
 
 
 def escaped(text: str) -> str:
@@ -54,5 +59,6 @@ def escaped(text: str) -> str:
 
 
 if __name__ == "__main__":
-    write(ROOT / "shared/feature/now/src/androidMain/res", WIDGETS)
-    write(ROOT / "androidApp/src/main/res", SHORTCUTS)
+    for path, text in files().items():
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8")

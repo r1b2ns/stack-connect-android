@@ -23,6 +23,8 @@ Android resources: the system cannot read Compose resources.
 | `android_overrides.json` | hand | iOS key → Android wording per language, or `null` to leave the key out |
 | `reviewed.json` | hand | keys that may keep a word of the iOS world, because they are about an Apple product |
 | `sentence_case.json` | hand | exceptions of the sentence case rule |
+| `translations/<language>.json` | hand | resource name → text, or `{"one": …, "other": …}`: what the iOS catalog does not have |
+| `same_as_english.json` | hand | texts that may be the same as in English, for all languages or for one |
 | `REPORT.md` | the script | missing translations, Android wording not translated yet, dropped texts |
 
 ## Rules
@@ -34,14 +36,33 @@ Android resources: the system cannot read Compose resources.
   English is dropped and reported.
 - **Plurals** become `<plurals>`. A plural inside a longer text becomes a resource of its own
   (`<name>_<argument>`), passed as an argument: `UiText.of(Res.string.x, UiText.of(Res.plurals.x_total, 12))`.
-- **Missing translations** are left out of the file of the language, so the app shows the English text.
+- **Translations of this repository.** An entry of `translations/<language>.json` wins over the text of iOS and over
+  `android_overrides.json`. It is written as in the app: `%1$s` and `%2$d`, with the numbers of English when the order
+  changes. Correct a text of a language here, never in the generated file.
+- **When an English text changes**, change its translations too: nothing detects a translation that is out of date.
+- **Missing translations** are left out of the file of the language, so the app shows the English text. `--verify`
+  fails when there is one.
 - **iOS wording** (Face ID, Keychain, Lock Screen…) stops the conversion until the text has an Android wording in
   `android_overrides.json` or is listed in `reviewed.json`. An override replaces the text in all languages: a
-  language it does not have shows English, never the iOS wording.
+  language it does not have takes the text of `translations/`, never the iOS wording.
 - **Sentence case, English only.** iOS writes titles, buttons and menu items in Title Case, Material does not. A
   text whose words all start with a capital becomes sentence case, and texts that quote it follow. In
   `sentence_case.json`, `proper_names` keep their capitals, `texts` are written as given, and `not_quoted` are titles
   that other texts use as the name of something in another product.
+
+## The check
+
+`convert.py --verify` runs in CI and with the unit tests, in less than a second. In every language, for the generated
+texts and for `strings_android.xml`, it asks for:
+
+- every text of English, and no other;
+- the placeholders of English (`%1$s`, `{actor}`), of the same type. `one` may leave the number out, but not in Russian,
+  where it is also used for 21 and 31;
+- the plural forms of the language: `one`, `few`, `many` and `other` in Russian, `other` in Japanese, Korean and
+  Chinese, `one` and `other` in the others;
+- no empty text, and no text equal to the English one unless `same_as_english.json` has it.
+
+It also fails when the files of `system_strings.py` are out of date.
 
 ## Languages
 
@@ -52,4 +73,5 @@ and `zh-rMO`. A new language also goes into `androidApp/src/main/res/xml/locales
 ## A text that only Android has
 
 Write it by hand in `values*/strings_android.xml`, next to the generated file, with a name that starts with
-`android_`. `--verify` checks these files too.
+`android_`, in all the languages: `--verify` fails while one is missing. Take a text that nobody uses any more out of
+all of them.

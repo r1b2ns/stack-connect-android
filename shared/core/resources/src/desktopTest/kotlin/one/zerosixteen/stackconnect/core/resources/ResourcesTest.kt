@@ -66,12 +66,23 @@ class ResourcesTest {
     fun androidWordingReplacesTheIosOne() {
         inLanguage("en-US") { assertEquals("Biometrics", UiText.of(Res.string.face_id).resolve()) }
         inLanguage("pt-BR") { assertEquals("Biometria", UiText.of(Res.string.face_id).resolve()) }
-        // Not translated yet: the English Android text, never the iOS wording.
-        inLanguage("de-DE") { assertEquals("Biometrics", UiText.of(Res.string.face_id).resolve()) }
+        inLanguage("de-DE") { assertEquals("Biometrie", UiText.of(Res.string.face_id).resolve()) }
     }
 
     @Test
-    fun missingTranslationsShowEnglish() = inLanguage("fr-FR") {
+    fun aLanguageTheAppDoesNotHaveShowsEnglish() = inLanguage("pl-PL") {
         assertEquals("Couldn’t do it", UiText.of(Res.string.code_actions_error_title).resolve())
+    }
+
+    @Test
+    fun argumentsFollowTheOrderOfTheLanguage() {
+        val text = UiText.of(Res.string.reducing_to_days_deletes_events_recorded, 30, 1200, "2026-01-01")
+
+        inLanguage("ja-JP") {
+            assertEquals(
+                "30 日に短縮すると、2026-01-01 より前に記録された 1200 件のイベントが今すぐ削除されます。この操作は取り消せません。",
+                text.resolve(),
+            )
+        }
     }
 }

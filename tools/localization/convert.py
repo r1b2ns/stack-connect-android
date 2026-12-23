@@ -17,11 +17,14 @@ import sys
 import xml.etree.ElementTree as ET
 from collections import defaultdict
 
+import system_strings
+from completeness import allowed_english, problems_of
 from sentence_case import SentenceCase
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 TOOL = pathlib.Path(__file__).resolve().parent
 OUT = ROOT / "shared/core/resources/src/commonMain/composeResources"
+TRANSLATIONS = TOOL / "translations"
 
 # (prefix of the resource name, catalog). A key that is in the first one is not repeated.
 CATALOGS = [
@@ -182,9 +185,9 @@ def entries(key, name, localizations, override, problems, rejected):
             elif override is not None:
                 problems.add(f"{key} [{language}]: arguments {found}, English has {arguments}")
             else:
-                # A mistake of the iOS catalog (words reordered without numbering the arguments): the English text
-                # is shown until it is fixed there.
-                rejected.append(f"{language}: {key}")
+                # A mistake of the iOS catalog (words reordered without numbering the arguments): the text has to come
+                # from translations/ until it is fixed there.
+                rejected.append((language, name, key))
     result.append((name, texts, arguments or {}))
     for part in substitutions:
         forms = {}
@@ -195,6 +198,24 @@ def entries(key, name, localizations, override, problems, rejected):
                                    for q, t in plural_forms(variations, problems, f"{key} [{language}]").items()}
         result.append((f"{name}_{part.lower()}", forms, {1: "d"}))
     return result
+
+
+def add_translations(tables, report, problems):
+    """Puts the texts of translations/<language>.json over the ones of iOS and takes them off the report."""
+    for path in sorted(TRANSLATIONS.glob("*.json")):
+        language, texts = path.stem, json.loads(path.read_text())
+        if language not in LANGUAGES or language == "en":
+            problems.add(f"{path.name}: not one of the languages")
+            continue
+        for name in texts:
+            if name not in tables["en"]:
+                problems.add(f"{path.name}: no text has the name {name!r}")
+        tables[language].update(texts)
+        for kind in ("Missing", "Android wording not translated"):
+            title = f"{kind}: {language}"
+            report[title] = [name for name in report[title] if name not in texts]
+        report["Wrong arguments"] = [item for item in report["Wrong arguments"]
+                                     if item[0] != language or item[1] not in texts]
 
 
 def build(ios, problems):
@@ -238,6 +259,7 @@ def build(ios, problems):
                         kind = "Android wording not translated" if override is not None else "Missing"
                         report[f"{kind}: {language}"].append(name)
     tables["en"] = SentenceCase.load().apply(tables["en"])
+    add_translations(tables, report, problems)
     for key in overrides:
         if key not in seen:
             problems.add(f"android_overrides.json: no such key: {key!r}")
@@ -276,7 +298,7 @@ def report_text(tables, report):
         lines += ["", f"## {kind}: {', '.join(languages)} ({len(missing)})", "", *(f"- `{name}`" for name in missing)]
     wrong = report["Wrong arguments"]
     lines += ["", f"## Dropped: other arguments than English, fix them in the iOS catalog ({len(wrong)})", "",
-              *(f"- {item}" for item in sorted(wrong))]
+              *(f"- {language}: {key}" for language, _, key in sorted(wrong))]
     left = report["Left out on Android"]
     lines += ["", f"## Left out on Android ({len(left)})", "", *(f"- {key}" for key in left)]
     gone = report["Names kept for keys that are gone"]
@@ -285,31 +307,36 @@ def report_text(tables, report):
     return "\n".join([*lines, ""])
 
 
+def unescape(text):
+    return re.sub(r"\\([nt\\])", lambda match: {"n": "\n", "t": "\t"}.get(match[1], match[1]), text or "")
+
+
+def read(path, problems):
+    """{name: text or {quantity: text}} of a resource file."""
+    table = {}
+    for node in ET.parse(path).getroot():
+        name = node.get("name")
+        if name in table:
+            problems.add(f"{path.parent.name}/{path.name}: {name} twice")
+        table[name] = {item.get("quantity"): unescape(item.text) for item in node} if node.tag == "plurals" \
+            else unescape(node.text)
+    return table
+
+
 def verify():
-    """What can be checked without the iOS repository."""
-    problems, english = Problems(), {}
-    placeholders = lambda text: sorted(set(re.findall(r"%\d+\$[sd]", text or "")))
-    for directory in [d for dirs in LANGUAGES.values() for d in dirs]:
-        for file in ("strings.xml", "strings_android.xml"):
-            path = OUT / directory / file
-            if not path.exists():
-                if file == "strings.xml":
-                    problems.add(f"{path}: missing")
-                continue
-            seen = set()
-            for node in ET.parse(path).getroot():
-                name, key = node.get("name"), (file, node.get("name"))
-                if name in seen:
-                    problems.add(f"{directory}/{file}: {name} twice")
-                seen.add(name)
-                items = {i.get("quantity"): placeholders(i.text) for i in node} if node.tag == "plurals" else None
-                if items is not None and "other" not in items:
-                    problems.add(f"{directory}/{file}: {name} has no `other`")
-                found = items["other"] if items else placeholders(node.text)
-                if directory == "values":
-                    english[key] = (node.tag, found)
-                elif english.get(key) != (node.tag, found):
-                    problems.add(f"{directory}/{file}: {name} differs from English in kind or arguments")
+    """What can be checked without the iOS repository: every language is complete in the committed files."""
+    problems, allowed = Problems(), allowed_english()
+    for file in ("strings.xml", "strings_android.xml"):
+        english = read(OUT / "values" / file, problems)
+        for language, directories in LANGUAGES.items():
+            for directory in directories:
+                path = OUT / directory / file
+                table = read(path, problems) if path.exists() else {}
+                for problem in problems_of(language, english, table, allowed):
+                    problems.add(f"{directory}/{file}: {problem}")
+    for path, text in system_strings.files().items():
+        if not path.exists() or path.read_text(encoding="utf-8") != text:
+            problems.add(f"{path.relative_to(ROOT)}: out of date, run tools/localization/system_strings.py")
     names = json.loads((TOOL / "keys.json").read_text())
     if len(set(names.values())) != len(names):
         problems.add("keys.json: two keys share a name")
