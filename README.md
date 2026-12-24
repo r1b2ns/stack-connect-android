@@ -4,7 +4,10 @@ Manage App Store Connect, Google Play, Firebase, GitHub, GitLab and Azure DevOps
 version of [StackConnect](https://github.com/r1b2ns/stack-connect), built with Kotlin Multiplatform and Compose
 Multiplatform, so Windows and Linux can follow from the same code.
 
-**Status:** in development. The foundation, the design system and the navigation are in place; the screens follow.
+**Status:** not released yet. The features of the iOS app are built for Android: store apps and releases, reviews, analytics,
+Remote Config, code hosts and their pipelines, projects, the authenticator, push notifications, widgets and backup. They are
+tested with invented data; tests with real accounts and devices have just begun. The desktop app only shows that the shared
+code runs there: Windows and Linux are not developed yet.
 
 ## Build
 
@@ -122,6 +125,8 @@ The code is in `androidApp/src/debug/.../inspector`, the only place that names t
 ```
 
 ## Develop
+
+Issues and pull requests are welcome. Run the checks above first, and use invented names and data only.
 
 [docs/data-layer.md](docs/data-layer.md) explains how a feature reads, syncs, changes and exports data.
 

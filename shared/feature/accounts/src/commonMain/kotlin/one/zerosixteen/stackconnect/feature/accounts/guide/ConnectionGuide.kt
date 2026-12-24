@@ -80,7 +80,7 @@ import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 
-internal const val SOURCE_CODE_URL = "https://github.com/r1b2ns/stack-connect"
+internal const val SOURCE_CODE_URL = "https://github.com/r1b2ns/stack-connect-android"
 internal const val PRIVACY_POLICY_URL = "https://stackconnect.016.one/privacy/"
 
 /** What the guide is about: only the service being connected, and only the ways it offers. */

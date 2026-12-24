@@ -59,7 +59,7 @@ internal class SupportSheetNotice(private val sheets: SupportSheets) : LaunchNot
             onPrimary = {
                 viewModel.onPrimary()
                 when (request.kind) {
-                    SupportKind.OPEN_SOURCE -> pages.openUri("$PROJECT_URL/blob/master/CONTRIBUTING.md")
+                    SupportKind.OPEN_SOURCE -> pages.openUri("$PROJECT_URL#develop")
                     SupportKind.GITHUB_STAR -> pages.openUri(PROJECT_URL)
                     SupportKind.STORE_RATING -> openStore()
                     SupportKind.PUSH_PLAN, SupportKind.TIP_JAR -> Unit
@@ -161,4 +161,4 @@ internal fun SupportRequest.viewDetails(step: Int): Map<String, AnalyticsValue> 
 }
 
 /** The public repository of the project. */
-private const val PROJECT_URL = "https://github.com/r1b2ns/stack-connect"
+private const val PROJECT_URL = "https://github.com/r1b2ns/stack-connect-android"

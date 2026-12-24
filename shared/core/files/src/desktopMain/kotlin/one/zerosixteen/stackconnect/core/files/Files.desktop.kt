@@ -83,7 +83,7 @@ private class LocalFile(private val file: File) : ChosenFile {
 @Composable
 actual fun rememberStoreOpener(): () -> Unit {
     val openLink = rememberLinkOpener()
-    return { openLink("https://github.com/r1b2ns/stack-connect/releases") }
+    return { openLink("https://github.com/r1b2ns/stack-connect-android/releases") }
 }
 
 @Composable

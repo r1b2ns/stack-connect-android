@@ -176,4 +176,4 @@ private val SettingsPlace.route: Route
         SettingsPlace.OPEN_SOURCE -> OpenSourceRoute
     }
 
-private const val PROJECT_URL = "https://github.com/r1b2ns/stack-connect"
+private const val PROJECT_URL = "https://github.com/r1b2ns/stack-connect-android"
