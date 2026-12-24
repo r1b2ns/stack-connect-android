@@ -10,7 +10,7 @@ import java.util.zip.DeflaterOutputStream
  * says.
  */
 object FakeMedia {
-    private const val ICON = 128
+    private const val ICON = 192
     private const val LONGEST_SIDE = 800
     private const val GRAY = 0x607D8B
     private const val WHITE = 0xFFFFFF
@@ -27,18 +27,15 @@ object FakeMedia {
         val color = values["color"]?.toIntOrNull(16) ?: GRAY
         val width = values["width"]?.toIntOrNull()
         val height = values["height"]?.toIntOrNull()
-        if (width == null || height == null) return encodePng(ICON, ICON) { x, y -> icon(x, y, color) }
+        if (width == null || height == null) return encodePng(ICON, ICON) { x, y -> icon(x, y, color, values["symbol"]) }
         val scale = (maxOf(width, height) / LONGEST_SIDE).coerceAtLeast(1)
         // Two screenshots of an app differ: the caption moves the first card.
         val shift = (stableHash(url) % 12).toInt()
         return encodePng(width / scale, height / scale) { x, y -> screen(x * scale * 100 / width, y * scale * 100 / height, color, shift) }
     }
 
-    private fun icon(x: Int, y: Int, color: Int): Int {
-        val dx = x - ICON / 2
-        val dy = y - ICON / 2
-        return if (dx * dx + dy * dy < ICON * ICON / 10) WHITE else mix(color, WHITE, y * 30 / ICON)
-    }
+    private fun icon(x: Int, y: Int, color: Int, symbol: String?): Int =
+        mix(mix(color, WHITE, (ICON - y) * 25 / ICON), WHITE, FakeGlyphs.coverage(symbol, x, y, ICON))
 
     /** A title and some cards on the color of the app. [x] and [y] are percentages. */
     private fun screen(x: Int, y: Int, color: Int, shift: Int): Int {
