@@ -19,6 +19,10 @@ class PlayUserRepository(private val caches: CacheStore, private val connections
     /** `null` until they are read once. */
     fun observe(accountId: String): Flow<GooglePlayUsersCache?> = caches.observe(CacheTypes.playUsers, CacheIds.playUsers(accountId))
 
+    /** The stored people, or `null` when they were never read. */
+    suspend fun find(accountId: String): List<GooglePlayUserModel>? =
+        caches.find(CacheTypes.playUsers, CacheIds.playUsers(accountId))?.users
+
     suspend fun refresh(account: AccountModel): Outcome<Unit> = storageOutcome {
         val developerId = account.googlePlayDeveloperId ?: throw AppError.Validation("developerId")
         save(

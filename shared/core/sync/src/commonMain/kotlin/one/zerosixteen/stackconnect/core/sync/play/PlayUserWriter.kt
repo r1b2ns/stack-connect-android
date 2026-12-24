@@ -7,6 +7,7 @@ import one.zerosixteen.stackconnect.core.common.getOrThrow
 import one.zerosixteen.stackconnect.core.model.AccountModel
 import one.zerosixteen.stackconnect.core.model.GooglePlayGrantModel
 import one.zerosixteen.stackconnect.core.model.GooglePlayUserModel
+import one.zerosixteen.stackconnect.core.model.accessState
 import one.zerosixteen.stackconnect.core.model.grantFor
 import one.zerosixteen.stackconnect.core.model.isAdmin
 import one.zerosixteen.stackconnect.core.model.matches
@@ -62,18 +63,24 @@ class PlayUserWriter(
         updated.also { repository.upsert(account.id, it) }
     }
 
-    /** Also cancels an invitation. */
+    /** Also cancels an invitation. A second tap on a row that is still leaving the screen finds nobody to remove. */
     suspend fun remove(account: AccountModel, user: GooglePlayUserModel): Outcome<Unit> = change(account) {
         require(access.refusalToRemove(user) == null)
-        delete(user)
+        val stored = repository.find(account.id)
+        if (stored == null || stored.any { it.matches(user.email) }) delete(user)
     }
 
     /** @param inviteError why the invitation could not be sent after the expired one was removed. */
     data class Resent(val inviteError: AppError? = null)
 
-    /** Google cannot send an invitation again: the expired one is removed and the same is made anew. */
+    /**
+     * Google cannot send an invitation again: the expired one is removed and the same is made anew. When that was just done,
+     * the valid invitation stays.
+     */
     suspend fun resend(account: AccountModel, user: GooglePlayUserModel): Outcome<Resent> = change(account) {
         require(access.refusalToResend(user) == null)
+        val stored = repository.find(account.id)?.firstOrNull { it.matches(user.email) }
+        if (stored != null && stored.accessState != user.accessState) return@change Resent()
         delete(user)
         // Its end date passed, or it would not have expired: Google refuses one in the past.
         val invite = PlayUserInvite(user.email, user.developerAccountPermissions, user.grants)

@@ -101,8 +101,10 @@ class FeedbackTest {
         val list = list(screenshots)
         val feedback = list.state.value.items
             .first { it.screenshots.size > 1 }
+        areFilesReady.value = false
         list.share(feedback)
         list.share(feedback)
+        areFilesReady.value = true
         val entries = entries(list.exports.first().file)
         assertEquals(feedback.screenshots.size + 1, entries.size)
         val json = Json.parseToJsonElement(entries.getValue("feedback.json")).jsonObject

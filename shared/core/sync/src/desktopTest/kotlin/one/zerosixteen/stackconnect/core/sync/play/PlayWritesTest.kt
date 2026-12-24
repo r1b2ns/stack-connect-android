@@ -214,6 +214,20 @@ class PlayWritesTest {
     }
 
     @Test
+    fun aSecondTapOnARowThatIsLeavingSendsNothing() = test {
+        val dana = google.users.first()
+        repeat(2) { users.remove(account, dana).getOrThrow() }
+        assertEquals(listOf("delete"), google.writes)
+
+        val expired = user("kai@example.com", state = "INVITATION_EXPIRED")
+        google.users += expired
+        repository.refresh(account).getOrThrow()
+        google.writes.clear()
+        repeat(2) { assertNull(users.resend(account, expired).getOrThrow().inviteError) }
+        assertEquals(listOf("delete", "invite"), google.writes)
+    }
+
+    @Test
     fun anAccountOfSomeAppsStaysInThem() = test(change = { it.copy(appsBundles = listOf(APP)) }) {
         val dana = google.users.first()
         assertEquals(Reason.NOT_ALLOWED_BY_ACCOUNT, reason(users.setGrant(account, dana, GooglePlayGrantModel("com.other", listOf("X")))))

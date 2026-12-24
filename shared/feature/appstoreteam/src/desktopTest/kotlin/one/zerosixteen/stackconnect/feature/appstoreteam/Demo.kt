@@ -100,6 +100,9 @@ class Demo(mode: FakeDataMode) {
     private val reports = Files.createTempDirectory("reports").toFile()
     private val models = ViewModelStore()
     private val kept = mutableListOf<ViewModel>()
+
+    /** A test holds the downloads with `false`. */
+    val areFilesReady = MutableStateFlow(true)
     val tracker = RecordingTracker()
 
     val application = koinApplication {
@@ -121,7 +124,12 @@ class Demo(mode: FakeDataMode) {
                 single { CustomerReviewsProvider(get(), get()) }
                 single<FeatureFlags> { AllFlags }
                 single<AppStoreRatings> { FakeAppStoreRatings(FakeCatalog(mode, FakeClock(Clock.System.now()))) }
-                single<RemoteFiles> { RemoteFiles { Outcome.Success(it.encodeToByteArray()) } }
+                single<RemoteFiles> {
+                    RemoteFiles { url ->
+                        areFilesReady.first { it }
+                        Outcome.Success(url.encodeToByteArray())
+                    }
+                }
                 // Only this area: the other accounts have nothing on its screens.
                 single {
                     val database: StackDatabase = get()

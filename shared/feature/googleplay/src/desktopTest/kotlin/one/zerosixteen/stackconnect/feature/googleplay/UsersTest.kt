@@ -76,6 +76,10 @@ class UsersTest {
         model.remove(omar)
         model.remove(omar)
         val _ = model.state.until { state -> state.users.none { it.email == omar.email } }
+        val _ = model.isWriting.until { !it }
+        // The row was still on its way out.
+        model.remove(omar)
+        val _ = model.isWriting.until { !it }
         assertEquals(1, deletes)
     }
 
