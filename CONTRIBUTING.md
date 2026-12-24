@@ -43,7 +43,7 @@ Every change of a ViewModel or a service needs a test, and every bug fix a test 
 |---|---|
 | An icon in `tools/icons/icons.txt` | `python3 tools/icons/sync.py` |
 | A dependency | `python3 tools/licenses/generate.py` |
-| A screenshot in `tools/screenshots` | `tools/screenshots/render.sh` (macOS with Google Chrome) |
+| A screenshot in `tools/readme-images` | `tools/readme-images/render.sh` (macOS with Google Chrome) |
 
 ## Pull requests
 

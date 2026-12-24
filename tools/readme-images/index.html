@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>StackConnect for Android: screenshots</title>
+<!--
+  Source of the pictures in the README and on the website. The captures in shots/ come from the demo mode, which
+  shows invented data only. render.sh makes every picture:
+    ?frame=1&lang=en  one framed screenshot, 1320x2868
+    ?social=1         the social preview, 1280x640
+-->
+<style>
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", Roboto, "Helvetica Neue", sans-serif; color: #1d1d1f; }
+.frame { width: 1320px; height: 2868px; position: relative; overflow: hidden; background: #f2f2f7; }
+.copy { position: absolute; left: 104px; right: 104px; top: 190px; }
+.eyebrow { display: inline-flex; gap: 14px; align-items: center; font-size: 40px; font-weight: 600; letter-spacing: .02em; padding: 14px 30px; border-radius: 999px; margin-bottom: 44px; background: rgba(10,132,255,.14); color: #0a64d6; }
+.eyebrow i, .label i { width: 18px; height: 18px; border-radius: 50%; background: #0a84ff; }
+.headline { font-size: 104px; line-height: 1.04; font-weight: 800; letter-spacing: -.025em; }
+.sub { font-size: 50px; line-height: 1.3; font-weight: 500; margin: 36px 0 0; max-width: 1040px; color: #48484a; }
+.phone { position: absolute; background: #0d0d0f; box-shadow: 0 40px 90px rgba(0,0,0,.18), inset 0 0 0 4px #3a3a3c; }
+.phone img { display: block; width: 100%; }
+.phone::after { content: ""; position: absolute; left: 50%; border-radius: 50%; background: #0d0d0f; transform: translateX(-50%); }
+.callout { position: absolute; right: 64px; width: 800px; border-radius: 56px; background: #fff; box-shadow: 0 50px 110px rgba(0,0,0,.22), 0 0 0 1px rgba(0,0,0,.04); overflow: hidden; }
+.crop { width: 100%; background-repeat: no-repeat; }
+.label { display: flex; align-items: center; gap: 16px; padding: 30px 40px; font-size: 40px; font-weight: 700; border-top: 1px solid #ececf0; }
+
+.social { position: relative; width: 1280px; height: 640px; overflow: hidden; background: radial-gradient(90% 120% at 100% 0%, #e4ecfb 0%, #f2f3f7 55%, #f5f5f7 100%); }
+.left { position: absolute; left: 64px; top: 132px; width: 580px; }
+.brand { display: flex; align-items: center; gap: 24px; font-size: 62px; font-weight: 800; letter-spacing: -.03em; }
+.brand span.icon { width: 96px; height: 96px; border-radius: 26px; background: #0090ff; display: grid; place-items: center; box-shadow: 0 10px 24px rgba(10,108,255,.25); }
+.social h1 { font-size: 31px; line-height: 1.22; font-weight: 700; letter-spacing: -.01em; margin: 32px 0 18px; }
+.social p { font-size: 20px; line-height: 1.5; color: #5f5f66; margin: 0 0 26px; }
+.chips { display: flex; gap: 10px; }
+.chips span { background: #fff; color: #0a64d6; font-size: 18px; font-weight: 600; padding: 9px 16px; border-radius: 999px; box-shadow: 0 1px 2px rgba(0,0,0,.06); }
+</style>
+</head>
+<body>
+<script>
+// Crops are in pixels of the capture (1080x2400).
+const FRAMES = [
+  { img: '01-home', crop: [18, 330, 1044, 960], label: ['Overview', 'Visão geral'],
+    en: ['App Store', 'Every release.<br>Every platform.<br>One app.', 'What is in review and what is waiting to ship, on one screen.'],
+    pt: ['App Store', 'Todo lançamento.<br>Toda plataforma.<br>Num só app.', 'O que está em revisão e o que falta publicar, numa tela só.'] },
+  { img: '02-app-list', crop: [18, 600, 1044, 1030], label: ['Status', 'Status'],
+    en: ['App Store', 'Know where every version stands', 'Preparing, in review, phased, rejected or live, at a glance.'],
+    pt: ['App Store', 'Saiba onde cada versão está', 'Preparando, em revisão, faseada, rejeitada ou publicada, num relance.'] },
+  { img: '09-authenticator', crop: [18, 800, 1044, 680], label: ['Authenticator', 'Autenticador'],
+    en: ['Security', 'Your 2FA codes, right next to your apps', 'A built-in authenticator for App Store Connect and every other account.'],
+    pt: ['Segurança', 'Seus códigos 2FA junto dos seus apps', 'Um autenticador integrado para o App Store Connect e todas as suas contas.'] },
+  { img: '00-now', crop: [18, 970, 1044, 940], label: ['CI/CD', 'CI/CD'],
+    en: ['CI/CD', 'Watch builds and releases live', 'Pipelines and versions on the move, right when you open the app.'],
+    pt: ['CI/CD', 'Acompanhe builds e versões ao vivo', 'Pipelines e versões em andamento, assim que você abre o app.'] },
+  { img: '03-in-review',
+    en: ['App Store', 'Follow App Review as it happens', 'See each submission move from waiting to in review, or cancel it.'],
+    pt: ['App Store', 'Acompanhe a revisão da Apple', 'Veja a submissão sair da fila e entrar em revisão, ou cancele.'] },
+  { img: '04-phased', crop: [18, 440, 1044, 750], label: ['Phased', 'Faseado'],
+    en: ['App Store', 'Steer phased releases day by day', 'Pause, resume or release to everyone in one tap.'],
+    pt: ['App Store', 'Conduza o lançamento faseado dia a dia', 'Pause, retome ou libere para todos com um toque.'] },
+  { img: '07-pending',
+    en: ['App Store', 'Release the moment you’re ready', 'Approved and waiting for you? Ship it with one tap.'],
+    pt: ['App Store', 'Publique quando estiver pronto', 'Aprovada e esperando por você? Publique com um toque.'] },
+  { img: '08-reply',
+    en: ['Reviews', 'Reply to reviews in seconds', 'Read what users say and answer right from your phone.'],
+    pt: ['Avaliações', 'Responda avaliações em segundos', 'Leia o que os usuários dizem e responda direto do celular.'] },
+];
+const SOURCE = 1080;
+const el = (name, html = '') => Object.assign(document.createElement('div'), { className: name, innerHTML: html });
+const place = (node, style) => { for (const key in style) node.style[key] = typeof style[key] === 'number' ? `${style[key]}px` : style[key]; return node; };
+
+function phone(src, left, top, width) {
+  const k = width / 860;
+  const node = place(el('phone', `<img src="${src}" alt="">`), { left, top, width, padding: 22 * k, borderRadius: 104 * k });
+  node.firstChild.style.borderRadius = `${82 * k}px`;
+  const hole = document.createElement('style');
+  hole.textContent = `.phone::after { width: ${30 * k}px; height: ${30 * k}px; top: ${50 * k}px; }`;
+  node.append(hole);
+  return node;
+}
+
+function frame(f, lang) {
+  const node = el('frame');
+  const [eyebrow, headline, sub] = f[lang];
+  const src = `shots/${lang}/${f.img}.png`;
+  node.append(el('copy', `<div class="eyebrow"><i></i>${eyebrow}</div><div class="headline">${headline}</div><p class="sub">${sub}</p>`));
+  if (!f.crop) { node.append(phone(src, 225, 850, 870)); return node; }
+  node.append(phone(src, 104, 900, 860));
+  const [x, y, w, h] = f.crop;
+  const scale = 800 / w;
+  const height = h * scale;
+  const top = Math.max(1000, Math.min(2868 - height - 220, 922 + y * (816 / SOURCE) - 40));
+  const card = place(el('callout'), { top });
+  card.append(
+    place(el('crop'), { height, backgroundImage: `url(${src})`, backgroundSize: `${SOURCE * scale}px auto`, backgroundPosition: `${-x * scale}px ${-y * scale}px` }),
+    el('label', `<i></i>${f.label[lang === 'en' ? 0 : 1]}`),
+  );
+  node.append(card);
+  return node;
+}
+
+function social() {
+  const node = el('social', `<div class="left">
+    <div class="brand"><span class="icon"></span>StackConnect</div>
+    <h1>Open-source Android app for App Store Connect, Google Play and Firebase</h1>
+    <p>Releases, reviews, 2FA codes and CI/CD pipelines on GitHub,<br>GitLab and Azure DevOps, right from your phone.</p>
+    <div class="chips"><span>MIT</span><span>Kotlin Multiplatform</span><span>Compose</span><span>Material 3</span></div></div>`);
+  node.append(place(phone('shots/en/02-app-list.png', 930, 60, 280), {}), place(phone('shots/en/00-now.png', 706, 110, 280), {}));
+  return node;
+}
+
+const params = new URLSearchParams(location.search);
+const lang = params.get('lang') || 'en';
+if (params.get('social')) {
+  document.body.append(social());
+  fetch('icon.svg').then(r => r.text()).then(svg => { document.querySelector('.icon').innerHTML = svg; });
+} else if (params.get('frame')) {
+  document.body.append(frame(FRAMES[params.get('frame') - 1], lang));
+} else {
+  document.body.style.zoom = .3;
+  FRAMES.forEach(f => document.body.append(frame(f, lang)));
+}
+</script>
+</body>
+</html>
