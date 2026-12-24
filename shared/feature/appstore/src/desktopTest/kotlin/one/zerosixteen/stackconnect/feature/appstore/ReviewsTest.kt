@@ -22,6 +22,7 @@ import one.zerosixteen.stackconnect.feature.appstore.reviews.AllReviewsViewModel
 import one.zerosixteen.stackconnect.feature.appstore.reviews.AppReviewsViewModel
 import one.zerosixteen.stackconnect.feature.appstore.reviews.ReviewDetailViewModel
 import one.zerosixteen.stackconnect.feature.appstore.reviews.ReviewFilter
+import one.zerosixteen.stackconnect.feature.appstore.reviews.ReviewQuery
 import one.zerosixteen.stackconnect.feature.appstore.templates.ReplyTemplatesViewModel
 import org.koin.core.parameter.parametersOf
 import kotlin.test.Test
@@ -49,6 +50,9 @@ class ReviewsTest {
         model.reply(review, " Thank you! ") { sent++ }
         val answered = model.state.until { state -> state.reviews.any { it.id == review.id && it.responseBody != null } }
         model.isWriting.until { !it }
+        // The composer is still closing.
+        model.reply(review, " Thank you! ") { sent++ }
+        assertFalse(model.isWriting.value)
         assertEquals("Thank you!", answered.reviews.first { it.id == review.id }.responseBody)
         assertEquals(1, sent)
         assertEquals(1, tracker.count(AnalyticsAction.REPLY_TO_REVIEW))
@@ -62,6 +66,20 @@ class ReviewsTest {
         assertTrue(detail.state.value.canDeleteReply)
         detail.deleteReply(checkNotNull(detail.state.value.review))
         model.state.until { state -> state.reviews.any { it.id == review.id && it.responseBody == null } }
+        detail.isWriting.until { !it }
+
+        // After a deletion the same words are a new reply.
+        val again = assertNotNull(detail.state.until { it.review?.responseBody == null }.review)
+        repeat(2) { round ->
+            detail.reply(again, "Thanks!") { }
+            detail.state.until { it.review?.responseBody == "Thanks!" }
+            detail.isWriting.until { !it }
+            if (round == 0) {
+                detail.deleteReply(checkNotNull(detail.state.value.review))
+                detail.state.until { state -> state.review?.responseBody == null }
+                detail.isWriting.until { isWriting -> !isWriting }
+            }
+        }
     }
 
     @Test
@@ -69,11 +87,13 @@ class ReviewsTest {
         val model = reviews()
         model.ready()
         model.filter(5)
-        val five = model.ready()
+        val five = model.state.until { it.query.rating == 5 && it.reviews.isNotEmpty() && !it.isRefreshing }
         assertTrue(five.reviews.all { it.rating == 5 })
         model.filter(null)
         model.sort(ReviewSort.LOWEST)
-        val lowest = model.ready().reviews
+        val lowest = model.state
+            .until { it.query == ReviewQuery(ReviewSort.LOWEST) && it.reviews.isNotEmpty() && !it.isRefreshing }
+            .reviews
         assertEquals(lowest.map { it.rating }.sorted(), lowest.map { it.rating })
         assertTrue(assertNotNull(model.state.until { it.rating != null }.rating).ratingCount > 0)
     }

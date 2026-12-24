@@ -103,7 +103,15 @@ abstract class ReviewsViewModel(
     tracker: AnalyticsTracker,
     screen: AnalyticsScreen,
 ) : FeatureViewModel(tracker, screen) {
+    /** What was answered, as the screen showed it when the user sent it. */
+    private data class SentReply(val reviewId: String, val before: String?, val text: String)
+
     private val failedReply = MutableStateFlow<UiText?>(null)
+    private var asked: SentReply? = null
+    private var sent: SentReply? = null
+
+    /** The same reply twice is a second tap while the composer closes. */
+    override val isFinished: Boolean get() = asked != null && asked == sent
 
     /** What the composer shows. The text the user wrote stays. */
     val replyFailure: StateFlow<UiText?> = failedReply.asStateFlow()
@@ -145,13 +153,16 @@ abstract class ReviewsViewModel(
     }
 
     fun startReply() {
+        sent = null
         failedReply.value = null
     }
 
     /** Sending again replaces what a first try may have left, so it is never published twice. */
     fun reply(review: CustomerReviewModel, text: String, onSent: () -> Unit) {
         val isEdit = review.responseBody != null
+        val reply = SentReply(review.id, review.responseBody, text.trim())
         failedReply.value = null
+        asked = reply
         write(
             if (isEdit) AnalyticsAction.UPDATE_REVIEW_REPLY else AnalyticsAction.REPLY_TO_REVIEW,
             onFailure = { error ->
@@ -160,8 +171,9 @@ abstract class ReviewsViewModel(
                     if (error is AppError.Forbidden && !isPlayAccount()) show(error.toProblem())
                 }
             },
-            change = { withAccount { dependencies.reviews.reply(it, review, text.trim()) } },
+            change = { withAccount { dependencies.reviews.reply(it, review, reply.text) } },
         ) {
+            sent = reply
             onSent()
             tell(if (isEdit) Res.string.reply_updated else Res.string.reply_sent)
         }
@@ -170,6 +182,8 @@ abstract class ReviewsViewModel(
     /** The user confirmed. */
     fun deleteReply(review: CustomerReviewModel) {
         tap(AnalyticsButton.CONFIRM_DELETE)
+        // What was sent before is gone after it: the same text can be sent again.
+        asked = null
         write(
             AnalyticsAction.DELETE_REVIEW_RESPONSE,
             onFailure = { error ->
@@ -179,7 +193,10 @@ abstract class ReviewsViewModel(
                 }
             },
             change = { withAccount { dependencies.reviews.deleteReply(it, review) } },
-        ) { tell(Res.string.reply_deleted) }
+        ) {
+            sent = null
+            tell(Res.string.reply_deleted)
+        }
     }
 
     private fun ErrorText.asText(): UiText = detail?.let(UiText::Plain) ?: title
