@@ -16,7 +16,7 @@ Vulnerabilities in the Rust core can be reported the same way in [stack-connect-
 
 ## Supported versions
 
-The app is not released yet: fixes go into `master`, the only supported version.
+Fixes go into `master` and ship in the next release. Only the latest release is supported.
 
 ## Scope
 

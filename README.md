@@ -7,6 +7,7 @@
 
 <p align="center">
   <a href="https://github.com/r1b2ns/stack-connect-android/actions/workflows/ci.yml"><img src="https://github.com/r1b2ns/stack-connect-android/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
+  <a href="https://github.com/r1b2ns/stack-connect-android/releases/latest"><img src="https://img.shields.io/github/v/release/r1b2ns/stack-connect-android" alt="Latest release" /></a>
   <img src="https://img.shields.io/badge/Android-8.0%2B-3DDC84" alt="Android 8.0 or later" />
   <img src="https://img.shields.io/badge/Kotlin-Multiplatform-7F52FF" alt="Kotlin Multiplatform" />
   <img src="https://img.shields.io/badge/Compose-Material%203-4285F4" alt="Compose and Material 3" />
@@ -14,7 +15,7 @@
 </p>
 
 <p align="center">
-  <b>Coming soon to Google Play.</b> Until then, <a href="#build-from-source">build it from source</a>.<br />
+  <b><a href="https://github.com/r1b2ns/stack-connect-android/releases/latest">Download the APK</a></b> · Coming soon to Google Play<br />
   <a href="https://stackconnect.016.one/">Website</a> · <a href="https://stackconnect.016.one/pt/">Site em português</a> · <a href="https://github.com/r1b2ns/stack-connect">iPhone and iPad app</a>
 </p>
 
@@ -85,7 +86,7 @@ Because it holds keys that can ship your builds, it is made to be verifiable:
 
 ## Status
 
-Not released yet. The features above are built and covered by automated tests with invented data; tests with real accounts and devices have just begun. The code is Kotlin Multiplatform, so Windows and Linux can follow; the desktop app only shows that the shared code runs there.
+Version 1.0.0 is on [GitHub Releases](https://github.com/r1b2ns/stack-connect-android/releases); [CHANGELOG.md](CHANGELOG.md) says what is in it. The features above are covered by automated tests with invented data, and their use with real accounts and devices is recent: please [report what does not work](https://github.com/r1b2ns/stack-connect-android/issues/new/choose). Push alerts and tips wait for Google Play. The code is Kotlin Multiplatform, so Windows and Linux can follow; the desktop app only shows that the shared code runs there.
 
 ## Build from source
 

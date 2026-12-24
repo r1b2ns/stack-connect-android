@@ -32,3 +32,13 @@ emulator: `adb emu sensor set acceleration 40:40:10`, then `adb emu sensor set a
 
 The code is in `androidApp/src/debug/.../inspector`, the only place that names the library. The shared modules know
 `DebugInspector`, `HttpClientExtension` and `CoreExchangeObserver`.
+
+## Make a release
+
+1. Set `versionName` in `androidApp/build.gradle.kts`, raise `versionCode`, and describe the version in `CHANGELOG.md`.
+2. Copy `signing.properties.example` to `signing.properties` and fill in your key. Without it the APK is not signed.
+3. `./gradlew :androidApp:assembleRelease` writes `androidApp/build/outputs/apk/release/androidApp-release.apk`;
+   `:androidApp:bundleRelease` makes the bundle for Google Play.
+4. Install the APK on a device and try it before you publish it, with the tag `v<versionName>`.
+
+"Sign in with Google" needs an OAuth client for the certificate of that key, as described above.

@@ -1,0 +1,8 @@
+# Copy to signing.properties (git-ignored) to sign release builds with your own key.
+# Keep the key and its password outside of the repository, with a backup: whoever loses them can no longer
+# update the app they signed.
+storeFile=/path/to/release.jks
+storePassword=
+keyAlias=release
+# Only when it is not the same as storePassword.
+# keyPassword=

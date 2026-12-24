@@ -4,13 +4,18 @@ plugins {
     id("stackconnect.android.application")
 }
 
-// Private values never reach the repository: they are optional and come from local.properties.
-val privateValues = Properties().apply {
+fun privateProperties(file: String) = Properties().apply {
     providers
-        .fileContents(rootProject.layout.projectDirectory.file("local.properties"))
+        .fileContents(rootProject.layout.projectDirectory.file(file))
         .asText.orNull
         ?.let { load(it.reader()) }
 }
+
+// Private values never reach the repository: they are optional and come from local.properties.
+val privateValues = privateProperties("local.properties")
+
+// The key of the releases. Without signing.properties the release build is not signed.
+val signing = privateProperties("signing.properties")
 
 fun privateValue(name: String): String = "\"${privateValues.getProperty("stackconnect.$name").orEmpty()}\""
 
@@ -25,7 +30,7 @@ android {
     defaultConfig {
         applicationId = "one.zerosixteen.stackconnect"
         versionCode = 1
-        versionName = "0.1.0"
+        versionName = "1.0.0"
         // The Rust core has no other natives: without this the app would install on x86 and crash.
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64") }
         buildConfigField("String", "PUSH_RELAY_URL", privateValue("pushRelayUrl"))
@@ -34,11 +39,20 @@ android {
     buildFeatures { buildConfig = true }
     // PreviewAccessibilityTest draws every screen of the app.
     testOptions { unitTests.all { it.maxHeapSize = "3g" } }
+    if (signing.isNotEmpty()) {
+        signingConfigs.create("release") {
+            storeFile = file(signing.getProperty("storeFile"))
+            storePassword = signing.getProperty("storePassword")
+            keyAlias = signing.getProperty("keyAlias")
+            keyPassword = signing.getProperty("keyPassword") ?: storePassword
+        }
+    }
     buildTypes {
         debug {
             applicationIdSuffix = ".debug"
         }
         release {
+            signingConfig = signingConfigs.findByName("release")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")

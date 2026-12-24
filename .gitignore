@@ -5,11 +5,12 @@ build/
 !build-logic/
 *.hprof
 
-# Private values (template: local.properties.example)
+# Private values (templates: local.properties.example, signing.properties.example)
 local.properties
 google-services.json
 *.jks
 *.keystore
+signing.properties
 
 # IDE and OS
 .idea/
