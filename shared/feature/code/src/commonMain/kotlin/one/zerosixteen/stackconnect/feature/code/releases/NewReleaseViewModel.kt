@@ -227,7 +227,10 @@ class NewReleaseViewModel(
         val issue = rules.tagNameIssue(name.trim(), existing())
         // Somebody typed on while it was checked: what comes next says what is wrong.
         if (this.name.text.toString() != name) return
-        current.update { it.copy(newName = name.trim(), nameIssue = issue, isBlocked = false) }
+        current.update {
+            // The same name checked again is still the one the host refused.
+            it.copy(newName = name.trim(), nameIssue = issue, isBlocked = it.isBlocked && it.newName == name.trim())
+        }
         followTag()
     }
 

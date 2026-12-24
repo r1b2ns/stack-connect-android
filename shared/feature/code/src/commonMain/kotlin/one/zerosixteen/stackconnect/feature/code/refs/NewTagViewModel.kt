@@ -89,6 +89,9 @@ class NewTagViewModel(target: RepositoryRef, hosts: CodeHosts, private val rules
     private var existing: List<String> = emptyList()
     private var suggestedMessage = ""
 
+    /** The name a rule refused. The check of that same name may end after the answer of the host. */
+    private var blockedName: String? = null
+
     init {
         load()
         viewModelScope.launch { hosts.newTokens(accountId).collect { load() } }
@@ -139,7 +142,7 @@ class NewTagViewModel(target: RepositoryRef, hosts: CodeHosts, private val rules
         val issue = rules.tagNameIssue(name.trim(), existing)
         // Somebody typed on while it was checked: what comes next says what is wrong.
         if (this.name.text.toString() != name) return
-        current.update { it.copy(nameIssue = issue, isBlocked = false) }
+        current.update { it.copy(nameIssue = issue, isBlocked = it.isBlocked && name.trim() == blockedName) }
     }
 
     fun suggest(suggestion: CodeVersionSuggestion) {
@@ -210,7 +213,7 @@ class NewTagViewModel(target: RepositoryRef, hosts: CodeHosts, private val rules
                     it.copy(phase = NewTagPhase.Created(tag.value.name, form.isAnnotated, branch.name, tag.value.commitSha.orEmpty()))
                 }
 
-                is Outcome.Failure -> refused(tag.error)
+                is Outcome.Failure -> refused(name, tag.error)
             }
         }
     }
@@ -229,8 +232,9 @@ class NewTagViewModel(target: RepositoryRef, hosts: CodeHosts, private val rules
             }
         }
 
-    private fun refused(error: AppError) {
+    private fun refused(name: String, error: AppError) {
         val reason = (error as? AppError.Refused)?.reason
+        blockedName = name.takeIf { reason == AppError.Refused.Reason.BLOCKED_BY_RULE }
         current.update {
             it.copy(
                 phase = NewTagPhase.Editing,
