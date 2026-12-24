@@ -1,32 +1,97 @@
-# StackConnect for Android
+<h1 align="center">StackConnect for Android</h1>
 
-Manage App Store Connect, Google Play, Firebase, GitHub, GitLab and Azure DevOps from one app. This is the Android
-version of [StackConnect](https://github.com/r1b2ns/stack-connect), built with Kotlin Multiplatform and Compose
-Multiplatform, so Windows and Linux can follow from the same code.
+<p align="center">
+  An open-source <b>Android app for App Store Connect and Google Play Console</b>, with <b>Firebase</b> and your code on <b>GitHub</b>, <b>GitLab</b> and <b>Azure DevOps</b>.<br />
+  Ship releases, reply to reviews, review pull requests, follow CI/CD pipelines and get your 2FA codes, all in one app.
+</p>
 
-**Status:** not released yet. The features of the iOS app are built for Android: store apps and releases, reviews, analytics,
-Remote Config, code hosts and their pipelines, projects, the authenticator, push notifications, widgets and backup. They are
-tested with invented data; tests with real accounts and devices have just begun. The desktop app only shows that the shared
-code runs there: Windows and Linux are not developed yet.
+<p align="center">
+  <a href="https://github.com/r1b2ns/stack-connect-android/actions/workflows/ci.yml"><img src="https://github.com/r1b2ns/stack-connect-android/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
+  <img src="https://img.shields.io/badge/Android-8.0%2B-3DDC84" alt="Android 8.0 or later" />
+  <img src="https://img.shields.io/badge/Kotlin-Multiplatform-7F52FF" alt="Kotlin Multiplatform" />
+  <img src="https://img.shields.io/badge/Compose-Material%203-4285F4" alt="Compose and Material 3" />
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green" alt="MIT license" /></a>
+</p>
 
-## Build
+<p align="center">
+  <b>Coming soon to Google Play.</b> Until then, <a href="#build-from-source">build it from source</a>.<br />
+  <a href="https://stackconnect.016.one/">Website</a> · <a href="https://stackconnect.016.one/pt/">Site em português</a> · <a href="https://github.com/r1b2ns/stack-connect">iPhone and iPad app</a>
+</p>
 
-You need:
+<p align="center">
+  <img src=".github/assets/social-preview.png" alt="StackConnect: open-source Android app for App Store Connect, Google Play and Firebase, with a built-in authenticator and live CI/CD pipelines" />
+</p>
 
-- JDK 21
-- the Android SDK with `platforms;android-37.1` and `build-tools;36.0.0`. The build downloads no SDK packages
-- the Rust core, see below
+## Screenshots
 
-```bash
-cp local.properties.example local.properties   # then set sdk.dir
-./gradlew :androidApp:assembleDebug
-./gradlew :desktopApp:run                      # the same shell in a window
-```
+| | | | |
+|---|---|---|---|
+| <img src=".github/assets/screens/en/1.jpg" alt="Apps in review on App Store Connect and Google Play, on Android" /> | <img src=".github/assets/screens/en/2.jpg" alt="App Store Connect app list on Android, with the status of every version" /> | <img src=".github/assets/screens/en/3.jpg" alt="Two-factor codes in the StackConnect authenticator" /> | <img src=".github/assets/screens/en/4.jpg" alt="Live CI/CD pipelines from GitHub Actions and Azure Pipelines" /> |
+| <img src=".github/assets/screens/en/5.jpg" alt="An App Store version in review, with the button to cancel it" /> | <img src=".github/assets/screens/en/6.jpg" alt="A phased release of the App Store on Android" /> | <img src=".github/assets/screens/en/7.jpg" alt="An approved App Store version, ready to release" /> | <img src=".github/assets/screens/en/8.jpg" alt="Replying to an App Store review from an Android phone" /> |
 
-Everything in `local.properties` but `sdk.dir` is optional, and so is `androidApp/google-services.json`. Without them
-the features that need them are unavailable: push, "Sign in with Google", analytics and remote flags.
+<p align="center">
+  <img src=".github/assets/demo.gif" width="300" alt="StackConnect on Android: from the Now tab to an App Store phased release, and the Authenticator tab with two-factor codes" />
+</p>
 
-### Rust core
+Every picture shows invented data, from the [demo mode](docs/demo-mode.md) you can run yourself.
+
+## Why StackConnect
+
+There is no official App Store Connect app for Android, and the release work of one product is spread over many websites. StackConnect brings it to one Android app: both stores, Firebase, your repositories, pull requests and CI/CD pipelines, and the two-factor codes you need to sign in.
+
+Because it holds keys that can ship your builds, it is made to be verifiable:
+
+- **Direct connections.** The app talks to the official APIs of Apple, Google, GitHub, GitLab and Azure DevOps. Your credentials never go through a StackConnect server. The only service of ours is the optional one that delivers push alerts, and it gets no credentials.
+- **Encrypted on the device.** Keys, tokens and two-factor secrets are encrypted with a key from the Android Keystore. An account shared with a teammate is a file encrypted with a password.
+- **Network Audit.** *Settings › Audit* lists the requests the app makes, with secrets masked.
+- **Open source, MIT-licensed.** Read the code, build it yourself, or send a fix.
+
+## Features
+
+**App Store Connect on Android**
+- Versions on iOS, macOS, tvOS and visionOS: metadata, localizations, screenshots, builds and phased release
+- Submit for App Review with a checklist; cancel, release or reject a version
+- Customer reviews, with replies and reusable templates
+- TestFlight: groups, testers, builds and beta review information
+- Certificates, provisioning profiles, identifiers, devices, users and roles
+- Analytics, reports and revenue
+
+**Google Play Console**
+- Apps, release tracks and staged rollouts, read-only for now: changing a release is still behind a flag
+- Reviews and replies
+- Users and permissions, and store listings
+
+**Firebase**
+- Projects and apps
+- Remote Config: parameters, conditions and version history
+- Cloud Messaging campaigns, with their reports
+- Google Analytics: realtime and active users, and stability
+
+**GitHub, GitLab and Azure DevOps**
+- Repositories, branches, tags, commits, files, issues and releases
+- Pull requests: diffs, comments, approve, request changes and merge
+- GitHub Actions, GitLab CI/CD and Azure Pipelines: follow a run live, restart or cancel it, start a workflow, approve a deployment
+
+**Authenticator (2FA)**
+- Two-factor codes for any account, next to the accounts that use them
+- Add a code with its QR code or setup key, or import from Google Authenticator and Bitwarden
+
+**Android**
+- Material 3 with dynamic color, light and dark, on phones, tablets and foldables
+- Six home screen widgets, launcher shortcuts and an app lock
+- Push alerts and live notifications for CI runs and App Review, as Live Updates on Android 16
+- Offline first, with an encrypted backup of all your accounts
+- 16 languages
+
+## Status
+
+Not released yet. The features above are built and covered by automated tests with invented data; tests with real accounts and devices have just begun. The code is Kotlin Multiplatform, so Windows and Linux can follow; the desktop app only shows that the shared code runs there.
+
+## Build from source
+
+You need JDK 21, the Android SDK with `platforms;android-37.1` and `build-tools;36.0.0` (the build downloads no SDK packages), and the Rust core.
+
+### 1. Rust core
 
 The services are reached through [stack-connect-core](https://github.com/r1b2ns/stack-connect-core), which is not
 published to a public Maven repository yet. Clone it next to this repository and build its Kotlin bindings:
@@ -40,24 +105,20 @@ Its README lists what that needs (Rust, `cargo-ndk`, the NDK). Another location 
 `-Pstackconnect.coreMaven=<path>/build/maven`. Without the core the build stops with a message that says so. On CI
 the workflow builds it from source first.
 
-### Sign in with Google
+### 2. App
 
-Without it, Google Play and Firebase connect with a service account key. To offer the sign-in in your own build:
+```bash
+git clone https://github.com/r1b2ns/stack-connect-android.git
+cd stack-connect-android
+cp local.properties.example local.properties   # then set sdk.dir
+./gradlew :androidApp:installDebug
+```
 
-1. In a Google Cloud project, turn on the APIs the app calls with the login: Firebase Management, Firebase Remote Config, Firebase
-   Cloud Messaging (and its Data API), Google Analytics Data, Google Play Android Developer, and Google Play Developer
-   Reporting.
-2. Under "Google Auth Platform", fill in the branding, the audience and the data access. The scopes are in `GoogleScopes.kt`.
-   While the app is in testing, only the test users you list can sign in.
-3. Create an OAuth client of type Android **for each pair of application id and signing certificate**: debug builds are
-   `one.zerosixteen.stackconnect.debug` with your debug key; a release needs one for the upload key and one for the key of Play App
-   Signing. `./gradlew :androidApp:signingReport` prints the SHA-1.
-4. Put one of the client ids in `stackconnect.googleOAuthClientId` of `local.properties`. It only turns the option on.
+Everything in `local.properties` but `sdk.dir` is optional, and so is `androidApp/google-services.json`. Without them
+the features that need them are unavailable: push, "Sign in with Google", analytics and remote flags. How to turn them on is in
+[docs/development.md](docs/development.md).
 
-Then it is behind the flags `googleSignIn` (Firebase) and `googlePlaySignIn`. Remote Config and Analytics need more access, which is
-asked for behind `googleSensitiveScopes`: leave it off until Google has verified those scopes.
-
-## Try it without accounts
+### Try it without an account
 
 Debug builds can run on invented data, kept apart from yours:
 
@@ -66,72 +127,34 @@ adb shell am start -S -n one.zerosixteen.stackconnect.debug/one.zerosixteen.stac
   --es StackFakeData YES
 ```
 
-| Extra | Effect |
-|---|---|
-| `--es StackFakeDataReset YES` | forgets what earlier demo sessions changed |
-| `--es StackFakeDataEmpty YES` | no accounts |
-| `--es StackFakeCodeHosts github,gitlab` | only these code hosts |
-| `--es StackFakeExtraAccounts 20` | more accounts |
-| `--es StackFakeAppleIdSession YES` | the personal account uses an Apple ID session |
-| `--es StackFakePlayDeveloperId <id>` | another Google Play developer id; an empty one (`'""'`) removes it |
-| `--es StackFakePlayQuota YES` | the quota of the Google Play API is used up |
-| `--es StackFakeFirebaseAnalyticsDenied YES` | the Firebase account may not read Google Analytics |
-| `--es StackFakeProjectIcons YES` | a second project, with a symbol icon |
-| `--es StackFakeShowOnboarding YES` | the onboarding, with or without accounts |
-| `--es StackFakeSupportSheet tipJar` | this support sheet: `openSource`, `gitHubStar`, `appStoreRating`, `pushPlan` or `tipJar` |
-| `--es StackFakeAccountExpiry expired` | the first account came from a file that ended, or ends `soon` |
-| `--es StackFakeAppleIdExpired YES` | the Apple ID session ended |
-| `--es StackFakeGoogleLogin YES` | the Google Play and Firebase accounts use one Google login instead of keys |
-| `--es StackFakeGoogleExpired YES` | that login has to sign in again |
-| `--es StackFakeGoogleSignIn partial` | the first page of "Sign in with Google" answers `partial` or `denied` (checkboxes left empty), `cancelled` or `offline` |
-| `--es StackFakePushSubscription none` | the subscription to push: `yearly` (as without the extra), `monthly`, `canceled`, `grace`, `onHold`, `paused`, `lapsed` or `none`; `notConfigured`: a build without the push service |
-| `--es StackFakeStore pending` | how Google Play behaves: `noTrial`, `pending` (paid after 12 seconds), `canceled`, `error`, `offline`, `notAllowed`, `notForSale` (no products set up), `serviceAway` (paid, and the push service is away for 12 seconds) or `owned` (with the subscription `none`: "Restore purchases" finds one) |
-| `--es StackFakeTipCard YES` | the card on Now that asks for a tip |
-| `--es StackFakeAppLock YES` | the app lock is on, `available`: off; its check always passes |
-| `--ez featureFlag.<name> true` | forces a feature flag for this launch, with or without fake data |
+[docs/demo-mode.md](docs/demo-mode.md) lists every option: empty accounts, expired sessions, purchases, push messages and more.
 
-`-S` matters: the options are read once per process.
+## Architecture
 
-In the demo a push message can "arrive". A run or a review sends its messages one after the other, `pause` seconds apart:
-
-```bash
-adb shell am broadcast -a one.zerosixteen.stackconnect.FAKE_PUSH --es message ci_run --es pause 4 one.zerosixteen.stackconnect.debug
-```
-
-The messages are `review_requested`, `pr_approved`, `pr_comment`, `ci_failed`, `release`, `star`, `approval`, `on_hold`,
-`version_status`, `build_failed`, `revenue`, `play_revenue`, `sync`, and live: `ci_run`, `ci_run_waiting`, `ci_run_failed`,
-`app_review`, `app_review_started`, `app_review_rejected`.
-
-## Look inside a debug build
-
-Debug builds contain [StackAudit](https://github.com/r1b2ns/stack-audit): the requests, the analytics events, the feature
-flags and the preferences of the running app. Shake the device, or open Settings > Developer tools > "Open StackAudit". On an
-emulator: `adb emu sensor set acceleration 40:40:10`, then `adb emu sensor set acceleration 0:9.8:0`.
-
-- It does not run with invented data (`StackFakeData`), in tests, or in release builds, which contain no part of it.
-- A flag changed there applies at once and is kept until "App" is chosen again. It wins over `--ez featureFlag.<name>`.
-- Secrets are masked before they are stored. The secret store, the Authenticator and the push service are not in it.
-- While the app is locked it does not open, and it closes when the app locks.
-
-The code is in `androidApp/src/debug/.../inspector`, the only place that names the library. The shared modules know
-`DebugInspector`, `HttpClientExtension` and `CoreExchangeObserver`.
-
-## Tests and checks
-
-```bash
-./gradlew desktopTest testAndroidHostTest :androidApp:testDebugUnitTest
-./gradlew ktlintCheck detekt :androidApp:lintDebug       # ktlintFormat fixes the style
-./gradlew :shared:core:secrets:connectedAndroidDeviceTest   # Android Keystore, needs a device
-```
+- **Kotlin Multiplatform and Compose Multiplatform**, Material 3. Android is the first target; the shared modules also compile for the desktop.
+- **Modules by feature** in `shared/feature`, on top of `shared/core` (data, sync, secrets, design system). Koin wires them.
+- **Offline first:** Room keeps what was read, and secrets are encrypted with the Android Keystore. [docs/data-layer.md](docs/data-layer.md) explains how a feature reads, syncs and changes data.
+- **Rust core:** [stack-connect-core](https://github.com/r1b2ns/stack-connect-core) speaks to the services, shared with the iOS app and called through UniFFI.
 
 ## Develop
 
-Issues and pull requests are welcome. Run the checks above first, and use invented names and data only.
+Issues and pull requests are welcome, from a better translation to a new screen. [CONTRIBUTING.md](CONTRIBUTING.md) explains the setup, the checks and what a pull request needs. The issues labeled [good first issue](https://github.com/r1b2ns/stack-connect-android/labels/good%20first%20issue) are a good start.
 
-[docs/data-layer.md](docs/data-layer.md) explains how a feature reads, syncs, changes and exports data.
+```bash
+./gradlew desktopTest testAndroidHostTest :androidApp:testDebugUnitTest
+./gradlew ktlintCheck detekt :androidApp:lintDebug
+```
+
+Please follow the [Code of Conduct](CODE_OF_CONDUCT.md), and report security issues privately as described in [SECURITY.md](SECURITY.md).
+
+## Related projects
+
+- [stack-connect](https://github.com/r1b2ns/stack-connect): the iPhone and iPad app, in SwiftUI
+- [stack-connect-core](https://github.com/r1b2ns/stack-connect-core): the Rust core both apps share
 
 ## License
 
-See [LICENSE](LICENSE). The icons come from [Material Symbols](https://github.com/google/material-design-icons)
-(Apache License 2.0), except the ones in `tools/icons/own`. Add an icon with its name in `tools/icons/icons.txt` and
-`python3 tools/icons/sync.py`.
+StackConnect is released under the MIT License. See [LICENSE](LICENSE). The icons come from
+[Material Symbols](https://github.com/google/material-design-icons) (Apache License 2.0), except the ones in `tools/icons/own`.
+
+StackConnect is an independent project and is not affiliated with, endorsed by or sponsored by Apple Inc., Google LLC, GitHub, Inc., GitLab Inc. or Microsoft Corporation. App Store Connect and TestFlight are trademarks of Apple Inc. Android, Google Play and Firebase are trademarks of Google LLC. GitHub is a trademark of GitHub, Inc., GitLab is a trademark of GitLab Inc., and Azure DevOps is a trademark of Microsoft Corporation.
