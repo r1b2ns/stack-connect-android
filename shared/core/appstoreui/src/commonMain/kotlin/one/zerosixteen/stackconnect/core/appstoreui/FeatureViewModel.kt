@@ -80,6 +80,12 @@ abstract class FeatureViewModel(protected val tracker: AnalyticsTracker, val scr
     /** A change is on its way to the service. */
     val isWriting: StateFlow<Boolean> = writing.asStateFlow()
 
+    /**
+     * What a form was opened to make is made. It stays on screen for a moment, and a tap in that moment must not make it
+     * again.
+     */
+    protected open val isFinished: Boolean get() = false
+
     /** @param from the sheet or the dialog above the screen that has the button. */
     fun tap(button: AnalyticsButton, from: AnalyticsScreen = screen, details: Map<String, AnalyticsValue> = emptyMap()) =
         tracker.track(AnalyticsEvent.buttonTap(button, from, details))
@@ -117,7 +123,7 @@ abstract class FeatureViewModel(protected val tracker: AnalyticsTracker, val scr
         )
 
     /**
-     * Makes a change. A second tap while one is on its way does nothing, and leaving the screen does not cut it halfway:
+     * Makes a change. A second tap while one is on its way, or after a form [isFinished], does nothing, and leaving the screen does not cut it halfway:
      * what was sent has to be stored too.
      */
     protected fun <T> write(
@@ -128,6 +134,11 @@ abstract class FeatureViewModel(protected val tracker: AnalyticsTracker, val scr
         onSuccess: suspend (T) -> Unit,
     ) {
         if (!writing.compareAndSet(expect = false, update = true)) return
+        // Looked at only now: the change before says that it is finished while it still holds the turn.
+        if (isFinished) {
+            writing.value = false
+            return
+        }
         viewModelScope.launch {
             withContext(NonCancellable) {
                 try {

@@ -39,6 +39,7 @@ class InviteViewModel(private val accountId: String, private val dependencies: U
     val lastName = DraftField()
     private val content = MutableStateFlow(InviteState())
     val state: StateFlow<InviteState> = content.asStateFlow()
+    override val isFinished: Boolean get() = content.value.isDone
 
     fun pick(role: String) {
         tap(AnalyticsButton.TOGGLE_ROLE)

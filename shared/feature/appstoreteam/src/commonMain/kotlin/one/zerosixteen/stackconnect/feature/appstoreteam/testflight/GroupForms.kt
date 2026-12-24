@@ -42,6 +42,7 @@ class NewGroupViewModel(
 ) : FeatureViewModel(tracker, AnalyticsScreen.CREATE_BETA_GROUP) {
     private val current = MutableStateFlow(GroupFormState())
     val state: StateFlow<GroupFormState> = current.asStateFlow()
+    override val isFinished: Boolean get() = current.value.isDone
     val name = DraftField()
 
     fun change(change: (GroupFormState) -> GroupFormState) = current.update(change)

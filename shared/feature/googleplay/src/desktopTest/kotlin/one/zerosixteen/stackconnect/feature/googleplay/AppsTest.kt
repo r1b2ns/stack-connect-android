@@ -66,6 +66,9 @@ class AppsTest {
         val _ = model.isWriting.until { !it }
         model.add(TRAILHEAD)
         val _ = model.state.until { it.isDone }
+        val _ = model.isWriting.until { !it }
+        model.add(TRAILHEAD)
+        assertFalse(model.isWriting.value)
     }
 
     @Test

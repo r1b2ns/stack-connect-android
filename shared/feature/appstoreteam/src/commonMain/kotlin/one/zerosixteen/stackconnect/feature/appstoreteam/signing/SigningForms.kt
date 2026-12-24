@@ -32,6 +32,7 @@ abstract class SigningFormViewModel(
 ) : FeatureViewModel(tracker, screen) {
     private val current = MutableStateFlow(SigningFormState())
     val state: StateFlow<SigningFormState> = current.asStateFlow()
+    override val isFinished: Boolean get() = current.value.isDone
 
     fun pick(platform: String) = current.update { it.copy(platform = platform) }
 

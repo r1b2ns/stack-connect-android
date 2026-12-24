@@ -105,6 +105,7 @@ class CreateProfileViewModel(private val accountId: String, private val dependen
     val state: StateFlow<CreateProfileState> = combine(current, signingExports.isDownloading) { state, isDownloading ->
         state.copy(isDownloading = isDownloading)
     }.stateIn(viewModelScope, whileShown, CreateProfileState())
+    override val isFinished: Boolean get() = current.value.created != null
     private var content: String? = null
 
     init {

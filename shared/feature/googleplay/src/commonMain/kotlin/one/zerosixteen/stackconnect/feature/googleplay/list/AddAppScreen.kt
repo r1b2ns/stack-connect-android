@@ -79,6 +79,7 @@ internal class AddAppViewModel(
 ) : PlayViewModel(accountId, access, tracker, AnalyticsScreen.ADD_GOOGLE_PLAY_APP) {
     private val current = MutableStateFlow(AddAppState())
     val state: StateFlow<AddAppState> = current.asStateFlow()
+    override val isFinished: Boolean get() = current.value.isDone
 
     init {
         viewModelScope.launch {

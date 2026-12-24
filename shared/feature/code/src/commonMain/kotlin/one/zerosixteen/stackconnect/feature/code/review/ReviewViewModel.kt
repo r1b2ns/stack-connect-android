@@ -164,6 +164,7 @@ class ReviewViewModel(
     }
 
     fun submit() {
+        if (form.value.phase != ReviewPhase.Editing) return
         val state = state.value
         val detail = pull.detail.value.value ?: return
         val text = summary.text.toString().trim()

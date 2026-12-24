@@ -124,6 +124,9 @@ class SigningTest {
         flow.create()
         flow.create()
         val made = assertNotNull(flow.state.until { it.created != null }.created)
+        flow.isWriting.until { !it }
+        flow.create()
+        assertFalse(flow.isWriting.value)
         list.state.until { state -> state.items.any { it.id == made.id } }
         assertEquals(1, tracker.count(AnalyticsAction.CREATE_CERTIFICATE))
     }
@@ -158,6 +161,10 @@ class SigningTest {
         form.pick("UNIVERSAL")
         form.create()
         form.state.until { it.isDone }
+        form.isWriting.until { !it }
+        form.create()
+        assertFalse(form.isWriting.value)
+        assertEquals(1, tracker.count(AnalyticsAction.CREATE_BUNDLE_ID))
         // Nobody read the list before: it has the new one all the same.
         assertTrue(identifiers().any { it.identifier == "com.northwind.lantern" && it.platform == "UNIVERSAL" })
     }

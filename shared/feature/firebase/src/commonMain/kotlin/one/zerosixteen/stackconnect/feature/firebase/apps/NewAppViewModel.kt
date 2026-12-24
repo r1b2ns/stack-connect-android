@@ -50,6 +50,7 @@ class NewAppViewModel(
 ) : FirebaseViewModel(accountId, access, FirebaseArea.PROJECTS, tracker, AnalyticsScreen.CREATE_FIREBASE_APP) {
     private val current = MutableStateFlow(NewAppState())
     val state: StateFlow<NewAppState> = current.asStateFlow()
+    override val isFinished: Boolean get() = current.value.isSent
 
     val identifier = TextFieldState()
     val nickname = TextFieldState()

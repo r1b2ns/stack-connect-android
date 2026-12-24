@@ -154,6 +154,10 @@ class UsersTest {
         invite.pick("DEVELOPER")
         invite.send()
         assertTrue(invite.state.until { it.isDone || it.error != null }.isDone)
+        invite.isWriting.until { !it }
+        invite.send()
+        assertFalse(invite.isWriting.value)
+        assertEquals(1, tracker.count(AnalyticsAction.INVITE_USER))
         val list = list()
         list.refresh()
         list.state.until { state -> state.users.any { it.email == "nora@northwind.example" && it.isPending } }

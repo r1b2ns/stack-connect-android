@@ -187,6 +187,10 @@ class AppsTest {
         form.create()
         form.create()
         assertTrue(form.state.until { it.isSent }.isSent)
+        // The form is still closing.
+        form.isWriting.until { !it }
+        form.create()
+        assertFalse(form.isWriting.value)
         val state = list.state.until { state -> state.apps.orEmpty().any { it.identifier == "com.northwind.fresh" } }
         assertEquals(1, state.apps.orEmpty().count { it.identifier == "com.northwind.fresh" })
         assertEquals(1, tracker.count(AnalyticsAction.CREATE_FIREBASE_APP))

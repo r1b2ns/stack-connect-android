@@ -114,6 +114,7 @@ class ForkViewModel(hosts: CodeHosts, tracker: AnalyticsTracker, target: Reposit
     }
 
     fun create() {
+        if (isWriting.value || current.value.phase is ForkPhase.Done) return
         val destination = current.value.selected ?: return
         val typed = name.text.trim().toString()
         if (!isValidName(typed)) {

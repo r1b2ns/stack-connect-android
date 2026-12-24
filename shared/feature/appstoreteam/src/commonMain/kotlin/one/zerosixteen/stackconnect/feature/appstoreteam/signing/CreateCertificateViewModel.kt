@@ -67,6 +67,7 @@ class CreateCertificateViewModel(
     val state: StateFlow<CreateCertificateState> = combine(current, signingExports.isDownloading) { state, isDownloading ->
         state.copy(isDownloading = isDownloading)
     }.stateIn(viewModelScope, whileShown, CreateCertificateState())
+    override val isFinished: Boolean get() = current.value.created != null
 
     /** What Apple answered with the new certificate, in Base64. */
     private var content: String? = null

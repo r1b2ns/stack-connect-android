@@ -111,6 +111,9 @@ class ReviewTest {
         review.submit()
         val sent = review.state.until { it.phase is ReviewPhase.Sent }.phase
         assertEquals(ReviewPhase.Sent(CodeReviewSubmissionVerdict.APPROVE, 1), sent)
+        review.isWriting.until { !it }
+        review.submit()
+        assertEquals(sent, review.state.value.phase)
         assertEquals(1, tracker.count(AnalyticsAction.SUBMIT_REVIEW))
         val after = model.state.until { it.pendingCount == 0 && it.notes[row.id]?.threads?.isNotEmpty() == true }
         assertEquals(

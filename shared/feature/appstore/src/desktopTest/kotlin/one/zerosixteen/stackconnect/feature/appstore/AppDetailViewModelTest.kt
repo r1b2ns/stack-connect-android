@@ -93,6 +93,10 @@ class AppDetailViewModelTest {
 
         form.state.until { it.isDone || it.error != null }
         assertNull(form.state.value.error)
+        form.isWriting.until { !it }
+        form.create()
+        assertFalse(form.isWriting.value)
+        assertEquals(1, tracker.count(AnalyticsAction.CREATE_VERSION))
         assertEquals(before + 2, versions(TRAILHEAD).size)
     }
 }

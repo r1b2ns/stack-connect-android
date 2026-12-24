@@ -90,6 +90,10 @@ class TestFlightTest {
         form.name.state.setTextAndPlaceCursorAtEnd("Night hikers")
         form.create()
         form.state.until { it.isDone }
+        form.isWriting.until { !it }
+        form.create()
+        assertFalse(form.isWriting.value)
+        assertEquals(1, tracker.count(AnalyticsAction.CREATE_BETA_GROUP))
         home.state.until { state -> state.groups.any { it.name == "Night hikers" && !it.isInternalGroup } }
     }
 

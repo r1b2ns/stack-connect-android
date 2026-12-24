@@ -54,6 +54,7 @@ class NewVersionViewModel(
     private val created = mutableSetOf<AppPlatform>()
 
     val state: StateFlow<NewVersionState> = current.asStateFlow()
+    override val isFinished: Boolean get() = current.value.isDone
     val version = TextFieldState()
     private var suggestion = ""
 

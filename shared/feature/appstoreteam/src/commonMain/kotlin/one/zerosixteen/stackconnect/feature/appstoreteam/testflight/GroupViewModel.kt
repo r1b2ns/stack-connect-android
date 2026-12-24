@@ -270,6 +270,7 @@ class SubmitBuildViewModel(
     private val current = MutableStateFlow(SubmitBuildState())
     private var existing: BetaBuildLocalizationModel? = null
     val state: StateFlow<SubmitBuildState> = current.asStateFlow()
+    override val isFinished: Boolean get() = current.value.isDone
     val text = DraftField()
 
     init {

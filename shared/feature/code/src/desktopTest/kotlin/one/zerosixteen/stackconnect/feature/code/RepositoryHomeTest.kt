@@ -189,6 +189,9 @@ class RepositoryHomeTest {
             fork.create()
             fork.create()
             val done = assertIs<ForkPhase.Done>(fork.state.until { it.phase is ForkPhase.Done || it.phase is ForkPhase.Failed }.phase)
+            fork.isWriting.until { !it }
+            fork.create()
+            assertEquals(done, fork.state.value.phase)
             val home = home(RepositoryRef(account, done.id))
             assertEquals(
                 "my-copy",
