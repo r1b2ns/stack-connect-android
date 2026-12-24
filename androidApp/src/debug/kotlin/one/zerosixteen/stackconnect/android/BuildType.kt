@@ -174,9 +174,10 @@ val buildTypeModules: List<Module> = listOf(
 
 /**
  * `--es StackFakeData YES`, with it `--es StackFakeShowOnboarding YES`, `--es StackFakeSupportSheet tipJar`,
- * `--es StackFakeShortcuts YES`, `--es StackFakeAppLock YES`, `--es StackAllowCaptures YES`, and always `--ez featureFlag.codeFeed false`.
+ * `--es StackFakeShortcuts YES`, `--es StackFakeAppLock YES`, and always `--ez featureFlag.codeFeed false`.
  */
 fun readLaunchOptions(intent: Intent, koin: Koin) {
+    allowCapturesOfProtectedWindows()
     val switches = FakeDataMode.switches.mapNotNull { name -> intent.getStringExtra(name)?.let { name to it } }
     val options = koin.get<LaunchOptions>()
     options.fakeData = FakeDataMode.parse(switches.toMap())
@@ -193,7 +194,6 @@ fun readLaunchOptions(intent: Intent, koin: Koin) {
         options.accountExpiry = intent.getStringExtra("StackFakeAccountExpiry")
         options.showsShortcuts = intent.getStringExtra("StackFakeShortcuts")?.isYes() == true
         options.supportSheet = intent.getStringExtra("StackFakeSupportSheet")?.let { name -> SupportKind.entries.find { it.raw == name } }
-        if (intent.getStringExtra("StackAllowCaptures") != null) allowCapturesOfProtectedWindows()
         options.fakeAppLock = intent.getStringExtra("StackFakeAppLock")
         // Before the lock reads it: the app has to start locked.
         val isLocked = options.fakeAppLock?.isYes() == true

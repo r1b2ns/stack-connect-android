@@ -64,4 +64,22 @@ class AndroidSecurityTest {
         SecureWindows.release(window)
         assertFalse(isSecure())
     }
+
+    @Test
+    fun aDebugBuildCanCaptureEveryWindow() {
+        val window = Robolectric
+            .buildActivity(Activity::class.java)
+            .create()
+            .get()
+            .window
+        assertTrue(SecureWindows.isEnabled, "Protected unless a debug build says otherwise")
+        try {
+            allowCapturesOfProtectedWindows()
+            SecureWindows.acquire(window)
+            assertEquals(0, window.attributes.flags and WindowManager.LayoutParams.FLAG_SECURE)
+            SecureWindows.release(window)
+        } finally {
+            SecureWindows.isEnabled = true
+        }
+    }
 }

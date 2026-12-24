@@ -39,7 +39,7 @@ internal object SecureWindows {
     }
 }
 
-/** For a debug launch with made-up data only: its screens can be captured, to look at them and for the store. */
+/** For debug builds only: every screen can be captured and mirrored, also the ones with secrets. Release builds never call it. */
 fun allowCapturesOfProtectedWindows() {
     SecureWindows.isEnabled = false
 }
