@@ -731,7 +731,8 @@
   "Website: %1$s",
   "Widgets",
   "Work items",
-  "Workflow"
+  "Workflow",
+  "Codes: %1$s"
  ],
  "it": [
   "%1$d feedback",
@@ -999,7 +1000,9 @@
   "Week %1$d",
   "Widgets",
   "Work items",
-  "Workflow"
+  "Workflow",
+  "Codes: %1$s",
+  "1 week"
  ],
  "sv": [
   "%1$d commits",

@@ -27,6 +27,7 @@ import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDefaults
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -38,6 +39,7 @@ import androidx.compose.material3.InputChip
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SecureTextField
+import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TimePicker
@@ -128,6 +130,7 @@ fun StackTextField(
     trailing: (@Composable () -> Unit)? = null,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
     onImeAction: (() -> Unit)? = null,
+    inputTransformation: InputTransformation? = null,
 ) {
     val style = MaterialTheme.typography.bodyLarge.let { if (isMonospaced) it.monospace() else it }
     val isTooLong = limit != null && state.text.length > limit
@@ -146,6 +149,7 @@ fun StackTextField(
         keyboardOptions = keyboardOptions,
         onKeyboardAction = onImeAction?.let { action -> KeyboardActionHandler { action() } },
         lineLimits = if (maxLines == 1) TextFieldLineLimits.SingleLine else TextFieldLineLimits.MultiLine(minLines, maxLines),
+        inputTransformation = inputTransformation,
     )
 }
 
@@ -569,10 +573,16 @@ fun StackKeyFileField(
     }
 }
 
-/** A day. [epochMillis] is its midnight in UTC, as Material's picker counts. */
+/** A day. [epochMillis] is its midnight in UTC, as Material's picker counts; [selectableDates] leaves days out. */
 @Composable
-fun StackDateDialog(epochMillis: Long?, onPick: (Long) -> Unit, onDismiss: () -> Unit, modifier: Modifier = Modifier) {
-    val state = rememberDatePickerState(initialSelectedDateMillis = epochMillis)
+fun StackDateDialog(
+    epochMillis: Long?,
+    onPick: (Long) -> Unit,
+    onDismiss: () -> Unit,
+    modifier: Modifier = Modifier,
+    selectableDates: SelectableDates = DatePickerDefaults.AllDates,
+) {
+    val state = rememberDatePickerState(initialSelectedDateMillis = epochMillis, selectableDates = selectableDates)
     CountsAsOpenWindow()
     DatePickerDialog(
         onDismissRequest = onDismiss,

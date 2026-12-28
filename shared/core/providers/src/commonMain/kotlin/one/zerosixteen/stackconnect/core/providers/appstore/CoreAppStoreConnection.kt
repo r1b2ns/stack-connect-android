@@ -20,6 +20,7 @@ import one.zerosixteen.stackconnect.core.model.PhasedReleaseStatus
 import one.zerosixteen.stackconnect.core.model.ReviewContactModel
 import one.zerosixteen.stackconnect.core.providers.CoreSession
 import one.zerosixteen.stackconnect.core.providers.toCoreDate
+import java.time.LocalDate
 import kotlin.time.Instant
 
 /** App Store Connect over the Rust core, with an API key or with the session of an Apple ID. */
@@ -660,6 +661,64 @@ internal class CoreAppStoreConnection(private val session: CoreSession<Provider>
     override suspend fun updateServerNotificationUrls(appId: String, change: AppServerNotificationUrlsUpdate) = write(
         Provider::webhooks,
     ) { webhooks -> webhooks.updateServerNotificationUrls(appId, change) }
+
+    // AppStoreOfferCodes
+    override suspend fun subscriptionGroups(appId: String) = read(
+        Provider::offerCodes,
+    ) { offerCodes -> offerCodes.fetchSubscriptionGroups(appId).map { it.toModel() } }
+
+    override suspend fun offerCodes(subscriptionId: String) = read(
+        Provider::offerCodes,
+    ) { offerCodes -> offerCodes.fetchOfferCodes(subscriptionId).map { it.toModel() } }
+
+    override suspend fun createFreeOfferCode(offer: NewFreeOffer) = write(Provider::offerCodes) { offerCodes ->
+        offerCodes
+            .createFreeOfferCode(
+                offer.subscriptionId,
+                offer.name,
+                offer.customerEligibilities.map { it.toCore() },
+                offer.introEligibility.toCore(),
+                offer.duration.toCore(),
+            ).toModel()
+    }
+
+    override suspend fun deactivateOfferCode(offerCodeId: String) = write(
+        Provider::offerCodes,
+    ) { offerCodes -> offerCodes.deactivateOfferCode(offerCodeId).toModel() }
+
+    override suspend fun oneTimeUseBatches(offerCodeId: String) = read(
+        Provider::offerCodes,
+    ) { offerCodes -> offerCodes.fetchOneTimeUseBatches(offerCodeId).map { it.toModel() } }
+
+    override suspend fun createOneTimeUseBatch(
+        offerCodeId: String,
+        count: Int,
+        expirationDate: LocalDate,
+        environment: OfferCodeEnvironment,
+    ) = write(Provider::offerCodes) { offerCodes ->
+        offerCodes.createOneTimeUseBatch(offerCodeId, count.toUInt(), expirationDate.toString(), environment.toCore()).toModel()
+    }
+
+    override suspend fun oneTimeUseCodeValues(batchId: String) = read(
+        Provider::offerCodes,
+    ) { offerCodes -> offerCodes.fetchOneTimeUseCodeValues(batchId) }
+
+    override suspend fun deactivateOneTimeUseBatch(batchId: String) = write(
+        Provider::offerCodes,
+    ) { offerCodes -> offerCodes.deactivateOneTimeUseBatch(batchId).toModel() }
+
+    override suspend fun customCodes(offerCodeId: String) = read(
+        Provider::offerCodes,
+    ) { offerCodes -> offerCodes.fetchCustomCodes(offerCodeId).map { it.toModel() } }
+
+    override suspend fun createCustomCode(offerCodeId: String, code: String, redemptionLimit: Int, expirationDate: LocalDate?) =
+        write(Provider::offerCodes) { offerCodes ->
+            offerCodes.createCustomCode(offerCodeId, code, redemptionLimit.toUInt(), expirationDate?.toString()).toModel()
+        }
+
+    override suspend fun deactivateCustomCode(customCodeId: String) = write(
+        Provider::offerCodes,
+    ) { offerCodes -> offerCodes.deactivateCustomCode(customCodeId).toModel() }
 
     override suspend fun feedback(kind: BetaFeedbackKind, appId: String, limit: Int) = read(Provider::betaFeedback) { feedback ->
         val count = limit.coerceAtLeast(1).toUInt()

@@ -25,6 +25,12 @@ internal data class BuildsRoute(val accountId: String, val appId: String, val pl
 @Serializable
 internal data class FeedbackRoute(val accountId: String, val appId: String, val areCrashes: Boolean) : Route
 
+// Offer codes
+
+/** One offer of a subscription, with its codes. */
+@Serializable
+internal data class OfferCodeRoute(val accountId: String, val appId: String, val subscriptionId: String, val offerId: String) : Route
+
 // Signing
 
 @Serializable

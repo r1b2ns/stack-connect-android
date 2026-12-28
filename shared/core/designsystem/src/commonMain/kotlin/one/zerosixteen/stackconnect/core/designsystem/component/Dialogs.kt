@@ -268,10 +268,12 @@ fun rememberGuardedClose(hasChanges: Boolean, onClose: () -> Unit): () -> Unit {
 /**
  * A form or a flow with its own Save: the full screen on a narrow window, a dialog in the middle of a wide one.
  *
- * [confirmText] is never disabled: validate when it is tapped and show the errors on the fields. A step that ends with
- * a button in [bottomBar] has none.
+ * [confirmText] is disabled only through [isConfirmEnabled]; otherwise validate when it is tapped and show the errors on
+ * the fields. A step that ends with a button in [bottomBar] has none.
  *
  * @param isNested the step before it comes back when it closes: an arrow instead of a cross.
+ * @param isConfirmEnabled `false` only while a value cannot be sent at all, such as a number outside its range that the
+ * field already explains.
  */
 @Composable
 fun StackFormDialog(
@@ -283,6 +285,7 @@ fun StackFormDialog(
     modifier: Modifier = Modifier,
     isSaving: Boolean = false,
     isNested: Boolean = false,
+    isConfirmEnabled: Boolean = true,
     bottomBar: @Composable () -> Unit = {},
     snackbar: StackSnackbarState = rememberStackSnackbarState(),
     content: @Composable (PaddingValues) -> Unit,
@@ -324,7 +327,15 @@ fun StackFormDialog(
                             )
                         },
                         actions = {
-                            if (confirmText != null) StackButton(confirmText, onConfirm, emphasis = ButtonEmphasis.TEXT, isBusy = isSaving)
+                            if (confirmText != null) {
+                                StackButton(
+                                    confirmText,
+                                    onConfirm,
+                                    emphasis = ButtonEmphasis.TEXT,
+                                    enabled = isConfirmEnabled,
+                                    isBusy = isSaving,
+                                )
+                            }
                         },
                         windowInsets = if (isCompact) TopAppBarDefaults.windowInsets else noInsets,
                         // Not transparent: the fields scroll behind it.

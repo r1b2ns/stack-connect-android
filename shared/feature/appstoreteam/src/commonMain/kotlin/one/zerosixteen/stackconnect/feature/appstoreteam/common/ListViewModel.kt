@@ -10,6 +10,7 @@ import one.zerosixteen.stackconnect.core.analytics.AnalyticsTracker
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsAction
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsScreen
 import one.zerosixteen.stackconnect.core.appstoreui.FeatureViewModel
+import one.zerosixteen.stackconnect.core.common.AppError
 import one.zerosixteen.stackconnect.core.common.Outcome
 import one.zerosixteen.stackconnect.core.common.errorOrNull
 import one.zerosixteen.stackconnect.core.providers.errors.AppStoreErrors
@@ -39,6 +40,9 @@ abstract class ListViewModel(tracker: AnalyticsTracker, screen: AnalyticsScreen)
     /** Whether there is something to see, from this reading or from an earlier one. */
     protected abstract suspend fun hasRows(): Boolean
 
+    /** What a failure of the first reading says. */
+    protected open fun errorText(error: AppError): UiText = AppStoreErrors.text(error)
+
     protected fun load() {
         val _ = viewModelScope.launch { readOnce() }
     }
@@ -54,7 +58,7 @@ abstract class ListViewModel(tracker: AnalyticsTracker, screen: AnalyticsScreen)
         val outcome = read()
         val error = outcome.errorOrNull()
         val hasRows = hasRows()
-        progress.value = LoadState(error = error?.takeIf { !hasRows }?.let(AppStoreErrors::text))
+        progress.value = LoadState(error = error?.takeIf { !hasRows }?.let(::errorText))
         if (error != null && hasRows) tellRefreshFailed(error, ::refresh)
         return outcome
     }

@@ -25,10 +25,14 @@ import io.github.r1b2ns.stackcore.BundleIdInfo
 import io.github.r1b2ns.stackcore.CertificateInfo
 import io.github.r1b2ns.stackcore.CustomerReview
 import io.github.r1b2ns.stackcore.DeviceInfo
+import io.github.r1b2ns.stackcore.OfferCodeCustomCodeInfo
+import io.github.r1b2ns.stackcore.OfferCodeInfo
+import io.github.r1b2ns.stackcore.OfferCodeOneTimeUseBatchInfo
 import io.github.r1b2ns.stackcore.PhasedReleaseInfo
 import io.github.r1b2ns.stackcore.ProvisioningProfileInfo
 import io.github.r1b2ns.stackcore.ReviewSubmission
 import io.github.r1b2ns.stackcore.ScreenshotSetInfo
+import io.github.r1b2ns.stackcore.SubscriptionGroupInfo
 import io.github.r1b2ns.stackcore.TeamMemberInfo
 import io.github.r1b2ns.stackcore.UserInfo
 import io.github.r1b2ns.stackcore.WebhookDeliveryInfo
@@ -82,6 +86,12 @@ internal class AscState(val teamName: String, val clock: FakeClock) {
     val segmentSources = mutableMapOf<String, FakeReportSource>() // address of the segment
 
     val webhooks: Lists<WebhookInfo> = mutableMapOf() // app
+
+    val subscriptionGroups: Lists<SubscriptionGroupInfo> = mutableMapOf() // app
+    val offerCodes: Lists<OfferCodeInfo> = mutableMapOf() // subscription
+    val offerBatches: Lists<OfferCodeOneTimeUseBatchInfo> = mutableMapOf() // offer
+    val batchCodes = mutableMapOf<String, List<String>>() // batch
+    val customCodes: Lists<OfferCodeCustomCodeInfo> = mutableMapOf() // offer
     val webhookDeliveries: Lists<WebhookDeliveryInfo> = mutableMapOf() // webhook
 
     // By app: one tells its sales to StackConnect, another to a server of its own.
