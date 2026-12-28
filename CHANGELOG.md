@@ -1,8 +1,8 @@
 # Changelog
 
-## 1.0.0
+## 0.0.1
 
-The first version of StackConnect for Android.
+The first public version of StackConnect for Android, to install from GitHub while the app is not on Google Play.
 
 - **App Store Connect:** versions, metadata, submissions to App Review, phased releases, reviews and replies, TestFlight, certificates, profiles, users, analytics and revenue.
 - **Google Play Console:** apps, tracks and rollouts (read-only for now), reviews and replies, store listings, users and permissions.

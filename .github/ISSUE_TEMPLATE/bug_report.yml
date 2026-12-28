@@ -45,7 +45,7 @@ body:
     attributes:
       label: StackConnect version
       description: Shown at the bottom of Settings, or the commit if you built it from source.
-      placeholder: 1.0.0 or 5a66f05 (source)
+      placeholder: 0.0.1 or 5a66f05 (source)
     validations:
       required: true
   - type: input
