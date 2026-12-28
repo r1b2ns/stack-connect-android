@@ -18,6 +18,7 @@ import io.github.r1b2ns.stackcore.Capability
 import io.github.r1b2ns.stackcore.Certificates
 import io.github.r1b2ns.stackcore.Devices
 import io.github.r1b2ns.stackcore.NoHandle
+import io.github.r1b2ns.stackcore.OfferCodes
 import io.github.r1b2ns.stackcore.PlayUsers
 import io.github.r1b2ns.stackcore.Profiles
 import io.github.r1b2ns.stackcore.Provider
@@ -83,6 +84,8 @@ internal abstract class FakeProvider(private val service: ServiceKind) : Provide
     override fun users(): Users? = null
 
     override fun webhooks(): Webhooks? = null
+
+    override fun offerCodes(): OfferCodes? = null
 }
 
 /** App Store Connect in memory. An Apple ID session has no Analytics Reports, as with the real service. */
@@ -108,6 +111,7 @@ internal class AscProvider(private val team: FakeStore<AscState>, private val ha
         Capability.ANALYTICS.takeIf { hasReports },
         Capability.BETA_FEEDBACK,
         Capability.WEBHOOKS,
+        Capability.OFFER_CODES,
     )
 
     override suspend fun fetchApps(): List<AppInfo> = team.use { apps.toList() }
@@ -145,4 +149,6 @@ internal class AscProvider(private val team: FakeStore<AscState>, private val ha
     override fun users() = AscUsers(team)
 
     override fun webhooks() = AscWebhooks(team)
+
+    override fun offerCodes() = AscOfferCodes(team)
 }

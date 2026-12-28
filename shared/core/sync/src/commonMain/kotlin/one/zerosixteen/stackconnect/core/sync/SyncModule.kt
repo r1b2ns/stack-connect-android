@@ -6,6 +6,7 @@ import one.zerosixteen.stackconnect.core.database.StackDatabase
 import one.zerosixteen.stackconnect.core.providers.google.GoogleLoginStatus
 import one.zerosixteen.stackconnect.core.providers.google.GoogleLogins
 import one.zerosixteen.stackconnect.core.sync.appstore.AppStoreAccountSync
+import one.zerosixteen.stackconnect.core.sync.appstore.AppStoreOfferCodeRepository
 import one.zerosixteen.stackconnect.core.sync.appstore.AppStoreSources
 import one.zerosixteen.stackconnect.core.sync.appstore.AppStoreSubmissionRepository
 import one.zerosixteen.stackconnect.core.sync.appstore.AppStoreVersionWriter
@@ -107,6 +108,7 @@ val syncModule: Module = module {
     single { AppStoreAppRepository(get<StackDatabase>().appStoreDao(), get(), get()) }
     single { AppStoreVersionWriter(get(), get()) }
     single { AppStoreSubmissionRepository(get(), get()) }
+    single { AppStoreOfferCodeRepository(get(), get()) }
     single { AppStoreMetadataRepository(get(), get()) }
     single { AppStoreBuildRepository(get()) }
     single { AppStoreUserRepository(get()) }

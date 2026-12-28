@@ -101,6 +101,10 @@ data class AnalyticsReportsRoute(val accountId: String, val appId: String) : Rou
 @Serializable
 data class TestFlightRoute(val accountId: String, val appId: String) : Route
 
+/** The subscription offer codes of an app. */
+@Serializable
+data class OfferCodesRoute(val accountId: String, val appId: String) : Route
+
 /** One build of an app in TestFlight. */
 @Serializable
 data class BuildRoute(val accountId: String, val appId: String, val buildId: String) : Route

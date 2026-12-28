@@ -17,6 +17,7 @@ import one.zerosixteen.stackconnect.core.navigation.AppStoreVersionRoute
 import one.zerosixteen.stackconnect.core.navigation.ConnectAccountRoute
 import one.zerosixteen.stackconnect.core.navigation.ConnectSource
 import one.zerosixteen.stackconnect.core.navigation.Navigator
+import one.zerosixteen.stackconnect.core.navigation.OfferCodesRoute
 import one.zerosixteen.stackconnect.core.navigation.RevenueRoute
 import one.zerosixteen.stackconnect.core.navigation.Route
 import one.zerosixteen.stackconnect.core.navigation.SubmissionsRoute
@@ -86,4 +87,5 @@ private fun AppEntry.route(accountId: String, appId: String): Route = when (this
     AppEntry.ANALYTICS -> AnalyticsReportsRoute(accountId, appId)
     AppEntry.REVENUE -> RevenueRoute(accountId, appId)
     AppEntry.TEST_FLIGHT -> TestFlightRoute(accountId, appId)
+    AppEntry.OFFER_CODES -> OfferCodesRoute(accountId, appId)
 }

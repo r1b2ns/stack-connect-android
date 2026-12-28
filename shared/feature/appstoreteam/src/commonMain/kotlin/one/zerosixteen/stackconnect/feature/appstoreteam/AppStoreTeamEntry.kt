@@ -16,12 +16,16 @@ import one.zerosixteen.stackconnect.core.navigation.FeatureEntry
 import one.zerosixteen.stackconnect.core.navigation.FeedbackDetailRoute
 import one.zerosixteen.stackconnect.core.navigation.IdentifiersRoute
 import one.zerosixteen.stackconnect.core.navigation.Navigator
+import one.zerosixteen.stackconnect.core.navigation.OfferCodesRoute
 import one.zerosixteen.stackconnect.core.navigation.ProfileRoute
 import one.zerosixteen.stackconnect.core.navigation.ProfilesRoute
 import one.zerosixteen.stackconnect.core.navigation.TestFlightRoute
 import one.zerosixteen.stackconnect.feature.appstoreteam.feedback.FeedbackDetail
 import one.zerosixteen.stackconnect.feature.appstoreteam.feedback.FeedbackPanes
 import one.zerosixteen.stackconnect.feature.appstoreteam.feedback.FeedbackSource
+import one.zerosixteen.stackconnect.feature.appstoreteam.offercodes.OfferCodes
+import one.zerosixteen.stackconnect.feature.appstoreteam.offercodes.OfferDetail
+import one.zerosixteen.stackconnect.feature.appstoreteam.offercodes.OfferSource
 import one.zerosixteen.stackconnect.feature.appstoreteam.reports.ReportDetail
 import one.zerosixteen.stackconnect.feature.appstoreteam.reports.ReportFiles
 import one.zerosixteen.stackconnect.feature.appstoreteam.reports.ReportsPanes
@@ -76,6 +80,14 @@ internal class AppStoreTeamEntry : FeatureEntry {
         composable<FeedbackDetailRoute> { entry ->
             entry.toRoute<FeedbackDetailRoute>().let {
                 FeedbackDetail(FeedbackSource(it.accountId, it.appId, kindOf(it.areCrashes)), it.feedbackId, navigator::back)
+            }
+        }
+        composable<OfferCodesRoute> { entry ->
+            entry.toRoute<OfferCodesRoute>().let { OfferCodes(it.accountId, it.appId, navigator) }
+        }
+        composable<OfferCodeRoute> { entry ->
+            entry.toRoute<OfferCodeRoute>().let {
+                OfferDetail(OfferSource(it.accountId, it.appId, it.subscriptionId, it.offerId), navigator::back)
             }
         }
         signing(navigator)

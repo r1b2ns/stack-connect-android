@@ -4,12 +4,21 @@ import one.zerosixteen.stackconnect.core.appstoreui.appStoreUiModule
 import one.zerosixteen.stackconnect.core.model.AppPlatform
 import one.zerosixteen.stackconnect.core.model.BetaGroupModel
 import one.zerosixteen.stackconnect.core.navigation.FeatureEntry
+import one.zerosixteen.stackconnect.core.providers.appstore.SubscriptionModel
 import one.zerosixteen.stackconnect.core.sync.deletion.ResetStep
 import one.zerosixteen.stackconnect.feature.appstoreteam.feedback.FeedbackDependencies
 import one.zerosixteen.stackconnect.feature.appstoreteam.feedback.FeedbackDetailViewModel
 import one.zerosixteen.stackconnect.feature.appstoreteam.feedback.FeedbackExporter
 import one.zerosixteen.stackconnect.feature.appstoreteam.feedback.FeedbackListViewModel
 import one.zerosixteen.stackconnect.feature.appstoreteam.feedback.FeedbackSource
+import one.zerosixteen.stackconnect.feature.appstoreteam.offercodes.NewBatchViewModel
+import one.zerosixteen.stackconnect.feature.appstoreteam.offercodes.NewCustomCodeViewModel
+import one.zerosixteen.stackconnect.feature.appstoreteam.offercodes.NewOfferViewModel
+import one.zerosixteen.stackconnect.feature.appstoreteam.offercodes.OfferCodeDependencies
+import one.zerosixteen.stackconnect.feature.appstoreteam.offercodes.OfferCodeExporter
+import one.zerosixteen.stackconnect.feature.appstoreteam.offercodes.OfferCodesViewModel
+import one.zerosixteen.stackconnect.feature.appstoreteam.offercodes.OfferDetailViewModel
+import one.zerosixteen.stackconnect.feature.appstoreteam.offercodes.OfferSource
 import one.zerosixteen.stackconnect.feature.appstoreteam.reports.ReportDependencies
 import one.zerosixteen.stackconnect.feature.appstoreteam.reports.ReportDetailViewModel
 import one.zerosixteen.stackconnect.feature.appstoreteam.reports.ReportFilesViewModel
@@ -78,6 +87,12 @@ val appStoreTeamModule: Module = module {
     single { FeedbackDependencies(get(), get(), FeedbackExporter(get(), get()), get()) }
     viewModel { (source: FeedbackSource) -> FeedbackListViewModel(source, get(), get()) }
     viewModel { (source: FeedbackSource, feedbackId: String) -> FeedbackDetailViewModel(source, feedbackId, get(), get()) }
+    single { OfferCodeDependencies(get(), get(), OfferCodeExporter(get()), get()) }
+    viewModel { (accountId: String, appId: String) -> OfferCodesViewModel(accountId, appId, get(), get()) }
+    viewModel { (accountId: String, subscriptions: List<SubscriptionModel>) -> NewOfferViewModel(accountId, subscriptions, get(), get()) }
+    viewModel { (source: OfferSource) -> OfferDetailViewModel(source, get(), get()) }
+    viewModel { (accountId: String, offerId: String) -> NewCustomCodeViewModel(accountId, offerId, get(), get()) }
+    viewModel { (accountId: String, offerId: String) -> NewBatchViewModel(accountId, offerId, get(), get()) }
     single { SigningDependencies(get(), get(), SignedFiles(get()), get()) }
     viewModel { (accountId: String) -> CertificatesViewModel(accountId, get(), get()) }
     viewModel { (accountId: String, id: String) -> CertificateViewModel(accountId, id, get(), get()) }
