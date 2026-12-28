@@ -57,7 +57,7 @@ val appStoreModule: Module = module {
         AppListViewModel(accountId, AppListDependencies(get(), get(), get(), get(), get(), get()), get())
     }
     viewModel { (accountId: String, provider: ProviderType) -> HiddenAppsViewModel(accountId, provider, get(), get(), get(), get()) }
-    viewModel { (accountId: String, appId: String) -> AppDetailViewModel(accountId, appId, get(), get(), get(), get()) }
+    viewModel { (accountId: String, appId: String) -> AppDetailViewModel(accountId, appId, get(), get(), get(), get(), get()) }
     viewModel { (accountId: String, appId: String) -> NewVersionViewModel(accountId, appId, get(), get(), get(), get()) }
     viewModel { (accountId: String, appId: String, platform: AppPlatform) ->
         VersionListViewModel(accountId, appId, platform, get(), get())

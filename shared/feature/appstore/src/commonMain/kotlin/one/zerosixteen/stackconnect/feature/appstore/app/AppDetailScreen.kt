@@ -277,6 +277,7 @@ private fun StoreSections(state: AppDetailState, actions: AppDetailActions) {
             AppEntry.REVIEWS,
             AppEntry.ANALYTICS,
             AppEntry.REVENUE.takeIf { state.showsRevenue && actions.onOpenPush != null },
+            AppEntry.OFFER_CODES.takeIf { state.showsOfferCodes },
         ),
         actions,
         disabled = AppEntry.ANALYTICS.takeIf { state.analyticsDenial != null },
@@ -332,6 +333,7 @@ private val AppEntry.icon: DrawableResource
         AppEntry.ANALYTICS -> StackIcons.BarChartFilled
         AppEntry.REVENUE -> StackIcons.MonetizationOnFilled
         AppEntry.TEST_FLIGHT -> StackIcons.Flight
+        AppEntry.OFFER_CODES -> StackIcons.RedeemFilled
     }
 
 private val HEADER_ICON = 64.dp

@@ -166,6 +166,7 @@ private fun AscState.addApp(catalog: AscCatalog, seed: AscAppSeed, app: FakeAppS
     addTestFlight(catalog, seed)
     addFeedback(seed, platform)
     addReportRequest(apps.last(), "ONGOING")
+    if (apps.size == 1) addSubscriptions(seed.id, seed.name)
 }
 
 private fun AscState.addVersion(catalog: AscCatalog, app: AscAppSeed, seed: AscVersionSeed, version: FakeAppStoreVersion) {

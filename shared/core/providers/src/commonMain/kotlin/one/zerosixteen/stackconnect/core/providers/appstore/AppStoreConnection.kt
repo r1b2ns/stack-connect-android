@@ -354,6 +354,7 @@ interface AppStoreConnection :
     AppStoreProvisioning,
     AppStoreAnalytics,
     AppStoreWebhooks,
+    AppStoreOfferCodes,
     AutoCloseable
 
 const val NEWEST_REVIEWS_FIRST: String = "-createdDate"

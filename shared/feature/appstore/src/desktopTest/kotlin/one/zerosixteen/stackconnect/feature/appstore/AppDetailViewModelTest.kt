@@ -1,14 +1,24 @@
 package one.zerosixteen.stackconnect.feature.appstore
 
 import androidx.datastore.preferences.core.edit
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.first
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsAction
+import one.zerosixteen.stackconnect.core.common.Outcome
+import one.zerosixteen.stackconnect.core.database.CacheIds
+import one.zerosixteen.stackconnect.core.database.CacheStore
+import one.zerosixteen.stackconnect.core.database.CacheTypes
 import one.zerosixteen.stackconnect.core.model.AccountPermission
 import one.zerosixteen.stackconnect.core.model.AppPlatform
 import one.zerosixteen.stackconnect.core.model.AppStoreState
+import one.zerosixteen.stackconnect.core.providers.AccountConnections
+import one.zerosixteen.stackconnect.core.providers.appstore.AppStoreConnection
+import one.zerosixteen.stackconnect.core.providers.firebase.FirebaseConnection
+import one.zerosixteen.stackconnect.core.providers.googleplay.PlayConnection
 import one.zerosixteen.stackconnect.core.resources.Res
 import one.zerosixteen.stackconnect.core.resources.UiText
 import one.zerosixteen.stackconnect.core.resources.permission_denied
+import one.zerosixteen.stackconnect.core.sync.appstore.AppStoreOfferCodeRepository
 import one.zerosixteen.stackconnect.feature.appstore.app.AppDetailViewModel
 import one.zerosixteen.stackconnect.feature.appstore.app.AppEntry
 import one.zerosixteen.stackconnect.feature.appstore.app.NewVersionViewModel
@@ -43,6 +53,48 @@ class AppDetailViewModelTest {
     fun aRejectedVersionLeadsToTheResolutionCenter() = demoTest {
         assertTrue(detail(MOSAIC).state.until { it.platforms.isNotEmpty() }.hasRejection)
         assertFalse(detail(TRAILHEAD).state.until { it.platforms.isNotEmpty() }.hasRejection)
+    }
+
+    @Test
+    fun offerCodesShowOnlyForAnAppWithSubscriptions() = demoTest {
+        assertTrue(detail(TRAILHEAD).state.until { it.showsOfferCodes }.showsOfferCodes)
+        val ledger = detail(LEDGER)
+        ledger.state.until { it.platforms.isNotEmpty() && !it.isRefreshing }
+        assertFalse(ledger.state.value.showsOfferCodes)
+    }
+
+    @Test
+    fun theOfferCodesEntryShowsTheLastAnswerBeforeTheCheckReturns() = demoTest {
+        remember(LEDGER, isOffered = true)
+        val waiting = object : AccountConnections {
+            override suspend fun appStore(accountId: String): Outcome<AppStoreConnection> = awaitCancellation()
+
+            override suspend fun play(accountId: String): Outcome<PlayConnection> = awaitCancellation()
+
+            override suspend fun firebase(accountId: String): Outcome<FirebaseConnection> = awaitCancellation()
+        }
+        val offerCodes = AppStoreOfferCodeRepository(waiting, koin.get())
+        val detail = keep(AppDetailViewModel(STUDIO, LEDGER, koin.get(), koin.get(), offerCodes, koin.get(), tracker))
+
+        assertTrue(detail.state.until { !it.isLoading }.showsOfferCodes)
+    }
+
+    @Test
+    fun anAnswerWithoutSubscriptionsHidesTheEntryThatWasShown() = demoTest {
+        remember(LEDGER, isOffered = true)
+        val ledger = detail(LEDGER)
+
+        assertFalse(ledger.state.until { !it.isLoading && !it.showsOfferCodes }.showsOfferCodes)
+        assertEquals(false, koin.get<AppStoreOfferCodeRepository>().observeOffered(STUDIO, LEDGER).first())
+    }
+
+    private suspend fun Demo.remember(appId: String, isOffered: Boolean) {
+        val _ = koin.get<CacheStore>().save(
+            CacheTypes.offerCodesAvailability,
+            CacheIds.offerCodesAvailability(STUDIO, appId),
+            isOffered,
+            STUDIO,
+        )
     }
 
     @Test

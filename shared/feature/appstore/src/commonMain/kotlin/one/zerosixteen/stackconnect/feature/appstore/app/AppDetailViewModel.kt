@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import one.zerosixteen.stackconnect.core.analytics.AnalyticsTracker
@@ -43,6 +44,7 @@ import one.zerosixteen.stackconnect.core.providers.AccountFeature
 import one.zerosixteen.stackconnect.core.resources.Res
 import one.zerosixteen.stackconnect.core.resources.UiText
 import one.zerosixteen.stackconnect.core.resources.analytics
+import one.zerosixteen.stackconnect.core.resources.android_offer_codes
 import one.zerosixteen.stackconnect.core.resources.app_accessibility
 import one.zerosixteen.stackconnect.core.resources.app_information
 import one.zerosixteen.stackconnect.core.resources.app_privacy
@@ -64,6 +66,7 @@ import one.zerosixteen.stackconnect.core.resources.you_dont_have_permission_to_e
 import one.zerosixteen.stackconnect.core.resources.you_dont_have_permission_to_view
 import one.zerosixteen.stackconnect.core.resources.you_dont_have_permission_to_view_1ee0
 import one.zerosixteen.stackconnect.core.resources.you_dont_have_permission_to_view_ratings
+import one.zerosixteen.stackconnect.core.sync.appstore.AppStoreOfferCodeRepository
 import one.zerosixteen.stackconnect.core.sync.appstore.AppStoreSubmissionRepository
 import one.zerosixteen.stackconnect.feature.appstore.common.StateLine
 import one.zerosixteen.stackconnect.feature.appstore.common.stateLine
@@ -130,6 +133,14 @@ enum class AppEntry(
         Res.string.you_dont_have_permission_to_view,
         { it.canView(AccountRuleResource.TEST_FLIGHT) },
     ),
+
+    /** Shown only for an app with subscriptions, see [AppDetailState.showsOfferCodes]. */
+    OFFER_CODES(
+        Res.string.android_offer_codes,
+        AnalyticsButton.OFFER_CODES,
+        Res.string.you_dont_have_permission_to_edit_app_ac0f,
+        { it.canEdit(AccountRuleResource.APPS) },
+    ),
 }
 
 @Immutable
@@ -157,6 +168,8 @@ data class AppDetailState(
     /** Why the account has no analytics at all. */
     val analyticsDenial: UiText? = null,
     val showsRevenue: Boolean = false,
+    /** The connection can manage offer codes (capability `offerCodes`) and the app has subscriptions. */
+    val showsOfferCodes: Boolean = false,
     val isRefreshing: Boolean = false,
 )
 
@@ -165,11 +178,15 @@ class AppDetailViewModel(
     private val appId: String,
     actions: VersionActionDependencies,
     private val submissions: AppStoreSubmissionRepository,
+    private val offerCodes: AppStoreOfferCodeRepository,
     flags: FeatureFlags,
     tracker: AnalyticsTracker,
 ) : VersionActionsViewModel(accountId, actions, tracker, AnalyticsScreen.APP_DETAIL) {
     private val isRefreshing = MutableStateFlow(false)
     private val hasUnresolvedIssues = MutableStateFlow(false)
+
+    /** The last known answer, so that the entry shows at once; [loadOfferCodes] asks again. */
+    private val hasSubscriptions = offerCodes.observeOffered(accountId, appId).map { it == true }
 
     private val account: StateFlow<AccountModel?> =
         actions.access.account(accountId).stateIn(viewModelScope, SharingStarted.Eagerly, null)
@@ -185,9 +202,9 @@ class AppDetailViewModel(
         stored,
         account,
         isRefreshing,
-        hasUnresolvedIssues,
+        combine(hasUnresolvedIssues, hasSubscriptions, ::Pair),
         flags.changes,
-    ) { stored, account, isRefreshing, hasIssues, flags ->
+    ) { stored, account, isRefreshing, (hasIssues, hasSubscriptions), flags ->
         val app = stored.app ?: return@combine AppDetailState(isLoading = false, isGone = true)
         if (account == null) return@combine AppDetailState()
         val canView = account.canView(AccountRuleResource.VERSION)
@@ -207,6 +224,7 @@ class AppDetailViewModel(
             canCreateVersion = account.canAdd(AccountRuleResource.VERSION),
             analyticsDenial = AccountFeature.ANALYTICS_REPORTS.denial(account),
             showsRevenue = !account.isAppleIdSession || flags.isEnabled(FeatureFlag.APPLE_ID_SIGN_IN),
+            showsOfferCodes = hasSubscriptions,
             isRefreshing = isRefreshing,
         )
     }.stateIn(viewModelScope, whileShown, AppDetailState())
@@ -223,6 +241,7 @@ class AppDetailViewModel(
         if (!isRefreshing.compareAndSet(expect = false, update = true)) return null
         val outcome = coroutineScope {
             launch { loadSubmissions() }
+            launch { loadOfferCodes() }
             actions.apps.refreshVersions(accountId, appId).onSuccess { loadPhasedReleases() }
         }
         isRefreshing.value = false
@@ -236,6 +255,9 @@ class AppDetailViewModel(
             hasUnresolvedIssues.value = all.any { it.state == ReviewSubmissionStates.UNRESOLVED_ISSUES }
         }
     }
+
+    /** Only for the entry: a failed check keeps the last known answer. */
+    private suspend fun loadOfferCodes() = offerCodes.refreshOffered(accountId, appId)
 
     private suspend fun loadPhasedReleases() = coroutineScope {
         stored

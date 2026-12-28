@@ -13,6 +13,7 @@ import io.github.r1b2ns.stackcore.CustomerReviewsPage
 import io.github.r1b2ns.stackcore.FirebaseProvider
 import io.github.r1b2ns.stackcore.GooglePubSub
 import io.github.r1b2ns.stackcore.NoHandle
+import io.github.r1b2ns.stackcore.OfferCodes
 import io.github.r1b2ns.stackcore.Provider
 import io.github.r1b2ns.stackcore.ReleaseChange
 import io.github.r1b2ns.stackcore.ReleaseSummaryInfo
@@ -87,6 +88,11 @@ internal class ScriptedProvider(private val kind: ServiceKind = ServiceKind.APP_
     var metadata: AppMetadata? = null
 
     override fun appMetadata() = metadata
+
+    /** Without it the account has no capability `offerCodes`. */
+    var offerCodes: OfferCodes? = null
+
+    override fun offerCodes() = offerCodes
 
     override fun betaFeedback() = null
 

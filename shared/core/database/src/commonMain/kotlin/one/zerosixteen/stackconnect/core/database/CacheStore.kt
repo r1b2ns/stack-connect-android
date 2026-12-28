@@ -47,6 +47,9 @@ object CacheTypes {
     val appStoreLocalizations = type<List<AppStoreLocalizationModel>>("AppStoreLocalizationsCache")
     val appStoreInformation = type<AppInformationModel>("AppStoreInformationCache")
     val appStoreRating = type<AppRatingSummary>("AppStoreRatingCache")
+
+    /** Whether the app detail shows the offer codes entry: the last answer, kept while a check fails. */
+    val offerCodesAvailability = type<Boolean>("OfferCodesAvailability")
     val playDetails = type<GooglePlayAppDetailsCache>("GooglePlayAppDetailsCache")
     val playListings = type<GooglePlayStoreListingsCache>("GooglePlayStoreListingsCache")
     val playTracks = type<GooglePlayTracksCache>("GooglePlayTracksCache")
@@ -88,6 +91,8 @@ object CacheIds {
     fun appStoreInformation(accountId: String, appId: String) = "appstore-information.$accountId.$appId"
 
     fun appStoreRating(accountId: String, appId: String) = "appstore-rating.$accountId.$appId"
+
+    fun offerCodesAvailability(accountId: String, appId: String) = "appstore-offercodes.$accountId.$appId"
 
     fun playDetails(accountId: String, packageName: String) = "googleplay-details.$accountId.$packageName"
 
