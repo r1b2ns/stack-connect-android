@@ -16,3 +16,4 @@ The first public version of StackConnect for Android, to install from GitHub whi
 - Needs Android 8.0 or later.
 - Push alerts and tips are bought through Google Play, so they only work once the app is there.
 - An app installed from GitHub does not update itself: watch the releases of this repository.
+- Google has not reviewed the sign-in of the app yet, so it may show a warning before you continue.
