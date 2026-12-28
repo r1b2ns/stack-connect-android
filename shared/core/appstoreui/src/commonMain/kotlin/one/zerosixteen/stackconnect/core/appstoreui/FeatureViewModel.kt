@@ -125,17 +125,20 @@ abstract class FeatureViewModel(protected val tracker: AnalyticsTracker, val scr
     /**
      * Makes a change. A second tap while one is on its way, or after a form [isFinished], does nothing, and leaving the screen does not cut it halfway:
      * what was sent has to be stored too.
+     *
+     * @param isStillDue `false` when the change before did the same already: a tap can come before the screen shows it
      */
     protected fun <T> write(
         action: AnalyticsAction,
         details: Map<String, AnalyticsValue> = emptyMap(),
         onFailure: (AppError) -> Unit = { show(it.toProblem()) },
+        isStillDue: () -> Boolean = { true },
         change: suspend () -> Outcome<T>,
         onSuccess: suspend (T) -> Unit,
     ) {
         if (!writing.compareAndSet(expect = false, update = true)) return
         // Looked at only now: the change before says that it is finished while it still holds the turn.
-        if (isFinished) {
+        if (isFinished || !isStillDue()) {
             writing.value = false
             return
         }

@@ -151,6 +151,7 @@ class AccessibilityViewModel(
     fun add(family: DeviceFamily, onDone: () -> Unit) = write(
         AnalyticsAction.CREATE_ACCESSIBILITY,
         mapOf(AnalyticsParameterKey.KIND to family.name.lowercase().analytics),
+        isStillDue = { !isDeclared(family) },
         change = {
             dependencies.access.withAccount(accountId) { dependencies.metadata.addAccessibilityDeclaration(it, appId, family.name) }
         },
@@ -171,6 +172,8 @@ class AccessibilityViewModel(
         change { all -> all.filter { it.id != declaration.id } }
         tell(Res.string.declaration_deleted)
     }
+
+    private fun isDeclared(family: DeviceFamily) = content.value.declarations?.any { it.deviceFamily == family.name } == true
 
     private fun change(change: (List<AccessibilityDeclarationModel>) -> List<AccessibilityDeclarationModel>) =
         content.update { it.copy(declarations = change(it.declarations.orEmpty())) }

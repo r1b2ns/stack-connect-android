@@ -14,6 +14,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
+import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
 class AccessibilityTest {
@@ -48,6 +49,25 @@ class AccessibilityTest {
         model.state.until { family in it.missing }
         assertEquals(1, tracker.count(AnalyticsAction.CREATE_ACCESSIBILITY))
         assertEquals(1, tracker.count(AnalyticsAction.PUBLISH_ACCESSIBILITY))
+    }
+
+    @Test
+    fun aSecondTapBeforeTheScreenChangesAddsNothing() = demoTest {
+        val model = accessibility()
+        val family = model.state
+            .until { !it.isLoading && it.canAdd }
+            .missing
+            .first()
+        var added = 0
+        model.add(family) { added++ }
+        val form = model.form.until { it != null }
+        model.isWriting.until { !it }
+        // The answer is here, and the list still shows the same button.
+        model.add(family) { added++ }
+        model.isWriting.until { !it }
+        assertEquals(1, added)
+        assertSame(form, model.form.value)
+        assertEquals(1, tracker.count(AnalyticsAction.CREATE_ACCESSIBILITY))
     }
 
     @Test
