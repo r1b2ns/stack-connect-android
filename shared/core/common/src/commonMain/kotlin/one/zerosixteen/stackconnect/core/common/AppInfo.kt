@@ -7,7 +7,15 @@ data class AppInfo(
     val versionCode: Int,
     val isDebug: Boolean,
     val osVersion: String,
+    /** Google Play installed this copy, not a file from somewhere else. */
+    val isFromStore: Boolean = true,
 ) {
+    /**
+     * Push and tips need Google Play: it sells them, and the push service takes only the copies it installed. Elsewhere the
+     * app does not show them. A debug build always does, to work on them.
+     */
+    val hasPaidExtras: Boolean get() = isDebug || isFromStore
+
     /** The page of the app in the store. A debug build has none of its own. */
     val storePage: String get() = "https://play.google.com/store/apps/details?id=" + applicationId.removeSuffix(".debug")
 }

@@ -107,7 +107,8 @@ internal class AppDetailActions(
     val onCreateVersion: () -> Unit = {},
     val onTogglePin: () -> Unit = {},
     val onToggleHidden: () -> Unit = {},
-    val onOpenPush: () -> Unit = {},
+    /** `null`: this copy of the app has no push alerts, and no sales either, which come with them. */
+    val onOpenPush: (() -> Unit)? = {},
     val onOpenResolutionCenter: () -> Unit = {},
     val onAddKey: () -> Unit = {},
     val onRefresh: () -> Unit = {},
@@ -177,7 +178,7 @@ private fun AppBar(state: AppDetailState, actions: AppDetailActions, behavior: T
         listOfNotNull(
             StackAction(stringResource(Res.string.create_platform), StackIcons.Add, onClick = actions.onCreateVersion)
                 .takeIf { state.canCreateVersion },
-            StackAction(stringResource(Res.string.push), StackIcons.NotificationsFilled, onClick = actions.onOpenPush),
+            actions.onOpenPush?.let { StackAction(stringResource(Res.string.push), StackIcons.NotificationsFilled, onClick = it) },
             StackAction(stringResource(Res.string.refresh), StackIcons.Refresh, onClick = actions.onRefresh),
         ),
         listOf(
@@ -275,7 +276,7 @@ private fun StoreSections(state: AppDetailState, actions: AppDetailActions) {
             AppEntry.ACCESSIBILITY,
             AppEntry.REVIEWS,
             AppEntry.ANALYTICS,
-            AppEntry.REVENUE.takeIf { state.showsRevenue },
+            AppEntry.REVENUE.takeIf { state.showsRevenue && actions.onOpenPush != null },
         ),
         actions,
         disabled = AppEntry.ANALYTICS.takeIf { state.analyticsDenial != null },

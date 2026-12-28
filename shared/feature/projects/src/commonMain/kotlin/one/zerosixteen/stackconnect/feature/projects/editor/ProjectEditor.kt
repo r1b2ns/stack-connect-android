@@ -52,6 +52,7 @@ import one.zerosixteen.stackconnect.core.designsystem.theme.Spacing
 import one.zerosixteen.stackconnect.core.designsystem.theme.TileColors
 import one.zerosixteen.stackconnect.core.model.StackProject
 import one.zerosixteen.stackconnect.core.model.StackProjectItem
+import one.zerosixteen.stackconnect.core.navigation.LocalHasPush
 import one.zerosixteen.stackconnect.core.navigation.LocalNavigator
 import one.zerosixteen.stackconnect.core.navigation.ProjectPushLink
 import one.zerosixteen.stackconnect.core.resources.Res
@@ -108,7 +109,7 @@ private val editorTexts = FormTexts<EditorViewModel>(
 @Composable
 internal fun ProjectEditor(mode: EditorMode, session: String, onClose: () -> Unit, onSaved: (String) -> Unit) {
     val navigator = LocalNavigator.current
-    val push = getKoin().getOrNull<ProjectPushLink>()
+    val push = getKoin().getOrNull<ProjectPushLink>().takeIf { LocalHasPush.current }
     // It lives with the screen below: the draft is still there after an account was added or the push alerts were changed.
     val viewModel = koinViewModel<EditorViewModel>(key = "editor.$session") { parametersOf(mode) }
     val state by viewModel.state.collectAsStateWithLifecycle()

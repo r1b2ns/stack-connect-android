@@ -39,7 +39,11 @@ val OfThisDevice: Qualifier = named("push.ofThisDevice")
 val pushModule: Module = module {
     includes(platformPushModule, hooksModule, notifyModule)
     // Without Firebase no message could arrive: then there is nothing to turn on either.
-    single(OfThisDevice) { RelayAccess(if (get<PushTokens>().isAvailable) ktorTransport() else null, get<PrivateConfig>().pushRelayUrl) }
+    // The push service also refuses a copy of the app that Google Play did not install.
+    single(OfThisDevice) {
+        val canRegister = get<AppInfo>().hasPaidExtras && get<PushTokens>().isAvailable
+        RelayAccess(if (canRegister) ktorTransport() else null, get<PrivateConfig>().pushRelayUrl)
+    }
     single { get<RelayAccess>(OfThisDevice) }
     single { get<PushTokens>(OfThisDevice) }
     single { RelayStore(get(), get()) }

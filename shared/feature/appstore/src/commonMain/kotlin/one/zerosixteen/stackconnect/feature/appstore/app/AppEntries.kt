@@ -16,6 +16,7 @@ import one.zerosixteen.stackconnect.core.navigation.AppReviewsRoute
 import one.zerosixteen.stackconnect.core.navigation.AppStoreVersionRoute
 import one.zerosixteen.stackconnect.core.navigation.ConnectAccountRoute
 import one.zerosixteen.stackconnect.core.navigation.ConnectSource
+import one.zerosixteen.stackconnect.core.navigation.LocalHasPush
 import one.zerosixteen.stackconnect.core.navigation.Navigator
 import one.zerosixteen.stackconnect.core.navigation.RevenueRoute
 import one.zerosixteen.stackconnect.core.navigation.Route
@@ -60,7 +61,7 @@ internal fun AppDetail(accountId: String, appId: String, navigator: Navigator, o
                 },
                 onTogglePin = viewModel::togglePin,
                 onToggleHidden = viewModel::toggleHidden,
-                onOpenPush = { go(AnalyticsButton.APP_PUSH, AppPushSettingsRoute(accountId, appId)) },
+                onOpenPush = { go(AnalyticsButton.APP_PUSH, AppPushSettingsRoute(accountId, appId)) }.takeIf { LocalHasPush.current },
                 onOpenResolutionCenter = {
                     viewModel.tap(AnalyticsButton.RESOLUTION_CENTER)
                     browser.openUri(AppStoreLinks.resolutionCenter(appId))

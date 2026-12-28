@@ -3,6 +3,7 @@ package one.zerosixteen.stackconnect.feature.accounts
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SkikoComposeUiTest
@@ -27,6 +28,7 @@ import one.zerosixteen.stackconnect.core.model.AccountModel
 import one.zerosixteen.stackconnect.core.model.AccountRole
 import one.zerosixteen.stackconnect.core.model.AccountRuleResource
 import one.zerosixteen.stackconnect.core.model.ProviderType
+import one.zerosixteen.stackconnect.core.navigation.LocalHasPush
 import one.zerosixteen.stackconnect.core.providers.AccountIssue
 import one.zerosixteen.stackconnect.core.resources.Res
 import one.zerosixteen.stackconnect.core.resources.UiText
@@ -199,5 +201,17 @@ internal class AccountScreensTest {
         val kept = DeletionTexts.summary(Deletion.One(progress), Deletion.Outcome.ACCOUNT_KEPT)
         assertEquals(StatusTone.ERROR, kept[1].tone)
         assertTrue(DeletionTexts.leftovers(Deletion.One(progress)).isEmpty())
+    }
+
+    @Test
+    fun anAccountHasPushOnlyWhereTheAppHasIt() = listOf(true, false).forEach { hasPush ->
+        uiTest({
+            CompositionLocalProvider(LocalHasPush provides hasPush) {
+                AccountDetailScreen(AccountDetailState(isLoading = false, account), AccountDetailActions())
+            }
+        }) {
+            onNodeWithText("Credentials").assertExists()
+            if (hasPush) onNodeWithText("Push notifications").assertExists() else onNodeWithText("Push notifications").assertDoesNotExist()
+        }
     }
 }

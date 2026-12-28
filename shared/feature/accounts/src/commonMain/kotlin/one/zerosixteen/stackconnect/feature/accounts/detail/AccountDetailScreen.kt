@@ -43,6 +43,7 @@ import one.zerosixteen.stackconnect.core.model.AccountAuthMethod
 import one.zerosixteen.stackconnect.core.model.AccountModel
 import one.zerosixteen.stackconnect.core.model.AccountRole
 import one.zerosixteen.stackconnect.core.model.ProviderType
+import one.zerosixteen.stackconnect.core.navigation.LocalHasPush
 import one.zerosixteen.stackconnect.core.providers.AccountFeature
 import one.zerosixteen.stackconnect.core.providers.AccountIssue
 import one.zerosixteen.stackconnect.core.resources.Res
@@ -130,7 +131,7 @@ internal fun AccountDetailScreen(state: AccountDetailState, actions: AccountDeta
                 StatusCard(account, state, actions.onRepair)
                 Facts(account)
                 if (state.showsProvisioning) Places(provisioning, actions.onOpen)
-                Places(managing(account.providerType), actions.onOpen)
+                Places(managing(account.providerType, LocalHasPush.current), actions.onOpen)
                 ShareAndDelete(
                     state.exportDenial,
                     onExport = { actions.onOpen(AccountPlace.EXPORT) },
@@ -249,7 +250,7 @@ private val provisioning = listOf(
     PlaceRow(AccountPlace.PROFILES, StackIcons.VerifiedUser, Res.string.profiles, Res.string.provisioning_profiles_for_this_account),
 )
 
-private fun managing(provider: ProviderType): List<PlaceRow> {
+private fun managing(provider: ProviderType, hasPush: Boolean): List<PlaceRow> {
     val push = when (provider) {
         ProviderType.APPLE -> Res.string.app_store_alerts_and_revenue
         ProviderType.GOOGLE_PLAY -> Res.string.revenue_release_and_rollout_alerts
@@ -259,7 +260,7 @@ private fun managing(provider: ProviderType): List<PlaceRow> {
     return listOfNotNull(
         PlaceRow(AccountPlace.SETTINGS, StackIcons.Tune, Res.string.account_settings, Res.string.name_role_and_permissions),
         PlaceRow(AccountPlace.CREDENTIALS, StackIcons.Key, Res.string.credentials, Res.string.keys_and_tokens_saved_in_the_keychain),
-        push?.let { PlaceRow(AccountPlace.PUSH, StackIcons.NotificationsFilled, Res.string.push_notifications, it) },
+        push?.takeIf { hasPush }?.let { PlaceRow(AccountPlace.PUSH, StackIcons.NotificationsFilled, Res.string.push_notifications, it) },
     )
 }
 

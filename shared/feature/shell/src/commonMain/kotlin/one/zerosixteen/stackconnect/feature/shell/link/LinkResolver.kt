@@ -47,14 +47,15 @@ class LinkResolver(
     private val clock: Clock,
     private val deliveries: DeliveryLookup? = null,
     private val remoteRuns: RemoteRunLookup? = null,
+    private val hasPush: Boolean = true,
 ) {
     /** `null`: what the link names is gone, and it does nothing. */
     suspend fun resolve(link: DeepLink): LinkTarget? = when (link) {
         DeepLink.Home, DeepLink.Today -> now()
         DeepLink.Reviews -> now(AllReviewsRoute)
         DeepLink.NetworkAudit -> if (flags.isEnabled(FeatureFlag.NETWORK_AUDIT)) settings(NetworkAuditRoute) else now()
-        DeepLink.PushSubscriptionManage -> settings(PushSettingsRoute(managesSubscription = true))
-        DeepLink.PushSubscriptionSubscribe -> LinkTarget(TopLevelDestination.NOW, listOf(PushSubscriptionRoute), keepsStack = true)
+        DeepLink.PushSubscriptionManage -> subscription(settings(PushSettingsRoute(managesSubscription = true)))
+        DeepLink.PushSubscriptionSubscribe -> subscription(now(PushSubscriptionRoute).copy(keepsStack = true))
         DeepLink.NewProject -> LinkTarget(TopLevelDestination.PROJECTS, listOf(NewProjectRoute))
         DeepLink.TestFlight -> testFlight()
         DeepLink.RemoteConfig -> remoteConfig()
@@ -71,6 +72,9 @@ class LinkResolver(
     }
 
     private fun now(vararg routes: Route) = LinkTarget(TopLevelDestination.NOW, routes.asList())
+
+    /** A copy of the app without push has nothing to subscribe to. */
+    private fun subscription(target: LinkTarget) = if (hasPush) target else now()
 
     private fun settings(route: Route) = LinkTarget(TopLevelDestination.SETTINGS, listOf(route))
 

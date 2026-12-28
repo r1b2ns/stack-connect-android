@@ -73,6 +73,7 @@ import one.zerosixteen.stackconnect.core.navigation.AppPushSettingsRoute
 import one.zerosixteen.stackconnect.core.navigation.AppReviewsRoute
 import one.zerosixteen.stackconnect.core.navigation.GooglePlayReleaseRoute
 import one.zerosixteen.stackconnect.core.navigation.GooglePlayTracksRoute
+import one.zerosixteen.stackconnect.core.navigation.LocalHasPush
 import one.zerosixteen.stackconnect.core.navigation.Navigator
 import one.zerosixteen.stackconnect.core.navigation.RevenueRoute
 import one.zerosixteen.stackconnect.core.resources.Res
@@ -151,7 +152,7 @@ internal fun App(accountId: String, packageName: String, navigator: Navigator, o
                 onOpenPush = {
                     viewModel.tap(AnalyticsButton.APP_PUSH)
                     navigator.open(AppPushSettingsRoute(accountId, packageName))
-                },
+                }.takeIf { LocalHasPush.current },
                 onOpen = { section ->
                     viewModel.open(section) {
                         navigator.open(
@@ -194,7 +195,8 @@ internal class AppActions(
     val onCopyPackage: () -> Unit = {},
     val onTogglePin: () -> Unit = {},
     val onToggleHidden: () -> Unit = {},
-    val onOpenPush: () -> Unit = {},
+    /** `null`: this copy of the app has no push alerts, and no sales either, which come with them. */
+    val onOpenPush: (() -> Unit)? = {},
     val onOpen: (AppSection) -> Unit = {},
     val onOpenRelease: (track: String, AppRelease) -> Unit = { _, _ -> },
     val onAction: (ReleaseRow, GooglePlayReleaseAction) -> Unit = { _, _ -> },
@@ -256,8 +258,10 @@ private fun AppBar(state: AppState, isUsable: Boolean, actions: AppActions, beha
             ),
         ).takeIf { isUsable }.orEmpty(),
         menu = listOf(
-            listOf(
-                StackAction(stringResource(Res.string.push_notifications), StackIcons.NotificationsFilled, onClick = actions.onOpenPush),
+            listOfNotNull(
+                actions.onOpenPush?.let {
+                    StackAction(stringResource(Res.string.push_notifications), StackIcons.NotificationsFilled, onClick = it)
+                },
             ),
             listOf(
                 StackAction(
@@ -310,8 +314,8 @@ private fun LazyListScope.sections(state: AppState, app: AppRow, actions: AppAct
     }
     item(key = "quality") {
         StackSectionHeader(stringResource(Res.string.quality))
-        SectionRow(AppSection.REVIEWS, RowPosition(0, 2), actions.onOpen)
-        SectionRow(AppSection.REVENUE, RowPosition(1, 2), actions.onOpen)
+        val rows = listOfNotNull(AppSection.REVIEWS, AppSection.REVENUE.takeIf { actions.onOpenPush != null })
+        rows.forEachIndexed { index, section -> SectionRow(section, RowPosition(index, rows.size), actions.onOpen) }
     }
     item(key = "console") {
         StackSectionHeader(stringResource(Res.string.only_in_play_console))

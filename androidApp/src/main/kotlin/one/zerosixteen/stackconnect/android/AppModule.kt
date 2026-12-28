@@ -59,6 +59,7 @@ val appModule: Module = module {
             versionCode = BuildConfig.VERSION_CODE,
             isDebug = BuildConfig.DEBUG,
             osVersion = Build.VERSION.RELEASE,
+            isFromStore = androidContext().isInstalledByGooglePlay(),
         )
     }
     single {

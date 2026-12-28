@@ -45,6 +45,7 @@ import one.zerosixteen.stackconnect.core.model.CodeRunFilter
 import one.zerosixteen.stackconnect.core.model.isLive
 import one.zerosixteen.stackconnect.core.navigation.AccountRoute
 import one.zerosixteen.stackconnect.core.navigation.LinkTarget
+import one.zerosixteen.stackconnect.core.navigation.LocalHasPush
 import one.zerosixteen.stackconnect.core.navigation.Navigator
 import one.zerosixteen.stackconnect.core.navigation.Route
 import one.zerosixteen.stackconnect.core.providers.codehosts.issueFilters
@@ -466,5 +467,15 @@ class ScreensTest {
     private companion object {
         val PHONE = Size(420f, 900f)
         val WIDE = Size(1280f, 900f)
+    }
+
+    @Test
+    fun aRepositoryHasPushOnlyWhereTheAppHasIt() = listOf(true, false).forEach { hasPush ->
+        screen(content = {
+            CompositionLocalProvider(LocalHasPush provides hasPush) { RepositorySettings(gitHub, navigator) }
+        }) {
+            waitFor("Description")
+            assertEquals(hasPush, "Push" in texts())
+        }
     }
 }

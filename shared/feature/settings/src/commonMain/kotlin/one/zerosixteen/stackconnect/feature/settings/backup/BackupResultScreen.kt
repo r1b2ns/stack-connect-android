@@ -40,6 +40,7 @@ import one.zerosixteen.stackconnect.core.designsystem.theme.StackScreenPreview
 import one.zerosixteen.stackconnect.core.designsystem.theme.StatusTone
 import one.zerosixteen.stackconnect.core.designsystem.theme.colors
 import one.zerosixteen.stackconnect.core.navigation.BackupFollowUp
+import one.zerosixteen.stackconnect.core.navigation.LocalHasPush
 import one.zerosixteen.stackconnect.core.resources.Res
 import one.zerosixteen.stackconnect.core.resources.account
 import one.zerosixteen.stackconnect.core.resources.android_backup_push_kept
@@ -115,13 +116,15 @@ internal fun BackupResultScreen(
     Imported(report)
     NotImported(report)
     Notes(report)
-    if (followUps.isNotEmpty()) {
+    // Without push there is nothing to finish: the settings of the alerts wait in silence.
+    val hasPush = LocalHasPush.current
+    if (hasPush && followUps.isNotEmpty()) {
         Column {
             StackSectionHeader(stringResource(Res.string.backup_import_result_finish))
             followUps.forEach { it.Content(report.hasPendingPush) }
             StackSectionFooter(stringResource(Res.string.backup_import_result_finish_footer))
         }
-    } else if (report.hasPendingPush) {
+    } else if (hasPush && report.hasPendingPush) {
         StackMessageCard(stringResource(Res.string.android_backup_push_kept), tone = StatusTone.INFO)
     }
 }

@@ -135,7 +135,8 @@ internal class SettingsActions(
     val onUpdateToken: () -> Unit = {},
     /** To the page of the repository, where the people with more access are. */
     val onAskForAccess: () -> Unit = {},
-    val onOpenPush: () -> Unit = {},
+    /** `null`: this copy of the app has no push alerts. */
+    val onOpenPush: (() -> Unit)? = {},
     val onOpenEditor: (SettingsEditor) -> Unit = {},
     val onChange: (CodeSettingChange) -> Unit = {},
     val onShowPolicies: (String) -> Unit = {},
@@ -177,15 +178,17 @@ private fun SettingsList(settings: CodeRepositorySettings, state: SettingsState,
             item(key = "problem") { ProblemRow(problem, Modifier.padding(horizontal = screenMargin()), actions.onRetry) }
         }
         item(key = "banner") { Banner(settings, state, actions) }
-        settingSection("push", title = null) {
-            row {
-                StackListRow(
-                    stringResource(Res.string.push),
-                    subtitle = stringResource(Res.string.alerts_on_your_devices),
-                    leading = { StackIcon(StackIcons.NotificationsFilled, contentDescription = null) },
-                    onClick = actions.onOpenPush,
-                    position = it,
-                )
+        actions.onOpenPush?.let { onOpen ->
+            settingSection("push", title = null) {
+                row {
+                    StackListRow(
+                        stringResource(Res.string.push),
+                        subtitle = stringResource(Res.string.alerts_on_your_devices),
+                        leading = { StackIcon(StackIcons.NotificationsFilled, contentDescription = null) },
+                        onClick = onOpen,
+                        position = it,
+                    )
+                }
             }
         }
         general(settings, state, actions)

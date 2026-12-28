@@ -8,6 +8,7 @@ import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsButton
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsScreen
 import one.zerosixteen.stackconnect.core.designsystem.analytics.TrackedScreen
 import one.zerosixteen.stackconnect.core.designsystem.component.rememberStackSnackbarState
+import one.zerosixteen.stackconnect.core.navigation.LocalHasPush
 import one.zerosixteen.stackconnect.core.navigation.Navigator
 import one.zerosixteen.stackconnect.core.navigation.RepositoryPushSettingsRoute
 import one.zerosixteen.stackconnect.feature.code.common.CodeScreen
@@ -47,7 +48,7 @@ internal fun RepositorySettings(target: RepositoryRef, navigator: Navigator) {
                 onOpenPush = {
                     viewModel.tap(AnalyticsButton.REPOSITORY_PUSH)
                     navigator.open(RepositoryPushSettingsRoute(target.accountId, target.id))
-                },
+                }.takeIf { LocalHasPush.current },
                 onOpenEditor = viewModel::open,
                 onChange = viewModel::change,
                 onShowPolicies = viewModel::showPolicies,

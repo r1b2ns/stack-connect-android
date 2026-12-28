@@ -40,6 +40,7 @@ import one.zerosixteen.stackconnect.core.navigation.AccountRoute
 import one.zerosixteen.stackconnect.core.navigation.GooglePlayReleaseRoute
 import one.zerosixteen.stackconnect.core.navigation.GooglePlayTracksRoute
 import one.zerosixteen.stackconnect.core.navigation.LinkTarget
+import one.zerosixteen.stackconnect.core.navigation.LocalHasPush
 import one.zerosixteen.stackconnect.core.navigation.Navigator
 import one.zerosixteen.stackconnect.core.navigation.Route
 import one.zerosixteen.stackconnect.core.sync.data.AccountRepository
@@ -272,8 +273,24 @@ class ScreensTest {
         content = { AppListPanes(NORTHWIND, navigator) },
     ) { waitFor("Release status paused") }
 
+    @Test
+    fun withoutPushAnAppHasNoAlertsAndNoSales() = listOf(true, false).forEach { hasPush ->
+        screen(TALL, content = {
+            CompositionLocalProvider(LocalHasPush provides hasPush) { App(NORTHWIND, TRAILHEAD, navigator, navigator::back) }
+        }) {
+            waitFor("Ratings")
+            assertEquals(hasPush, "Revenue" in texts())
+            onNodeWithContentDescription("More options").performClick()
+            waitFor("Hide")
+            assertEquals(hasPush, "Push notifications" in texts())
+        }
+    }
+
     private companion object {
         val PHONE = Size(420f, 900f)
         val WIDE = Size(1280f, 900f)
+
+        /** Everything of an app at once. */
+        val TALL = Size(412f, 3000f)
     }
 }

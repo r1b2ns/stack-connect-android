@@ -30,6 +30,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import one.zerosixteen.stackconnect.core.analytics.AnalyticsTracker
+import one.zerosixteen.stackconnect.core.common.AppInfo
 import one.zerosixteen.stackconnect.core.designsystem.adaptive.WidthClass
 import one.zerosixteen.stackconnect.core.designsystem.adaptive.widthClass
 import one.zerosixteen.stackconnect.core.designsystem.analytics.LocalAnalyticsTracker
@@ -44,6 +45,7 @@ import one.zerosixteen.stackconnect.core.navigation.AppOverlay
 import one.zerosixteen.stackconnect.core.navigation.AppRestart
 import one.zerosixteen.stackconnect.core.navigation.FeatureEntry
 import one.zerosixteen.stackconnect.core.navigation.LinkTarget
+import one.zerosixteen.stackconnect.core.navigation.LocalHasPush
 import one.zerosixteen.stackconnect.core.navigation.LocalTabReselections
 import one.zerosixteen.stackconnect.core.navigation.NewProjectRoute
 import one.zerosixteen.stackconnect.core.navigation.TopLevelDestination
@@ -71,6 +73,7 @@ fun StackConnectApp() {
         CompositionLocalProvider(
             LocalAnalyticsTracker provides koinInject<AnalyticsTracker>(),
             LocalOpenWindows provides koinInject<OpenWindows>(),
+            LocalHasPush provides koinInject<AppInfo>().hasPaidExtras,
         ) {
             AppLockGate(koinInject<AppLock>()) {
                 // Another key is another navigator: every tab starts from its first screen.

@@ -89,6 +89,13 @@ class LinkResolverTest {
     private fun onNow(vararg routes: Route) = LinkTarget(TopLevelDestination.NOW, routes.asList())
 
     @Test
+    fun withoutPushItsLinksOpenNow() = runTest {
+        val resolver = LinkResolver(lookup, flags(isAuditOn = true), FixedClock(now), hasPush = false)
+        assertEquals(onNow(), resolver.resolve(DeepLink.PushSubscriptionManage))
+        assertEquals(onNow(), resolver.resolve(DeepLink.PushSubscriptionSubscribe))
+    }
+
+    @Test
     fun linksWithoutIds() = runTest {
         assertEquals(onNow(), resolver().resolve(DeepLink.Home))
         assertEquals(onNow(), resolver().resolve(DeepLink.Today))

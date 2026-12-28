@@ -173,12 +173,12 @@ internal fun SettingsScreen(
     ) { padding ->
         StackFormColumn(padding, scroll = scroll) {
             AccountsRow(state.accounts) { actions.onOpen(SettingsPlace.ACCOUNTS) }
-            Features(state, actions)
+            Features(state, app.hasPaidExtras, actions)
             Privacy(state, actions)
             if (state.hasBackup) Backup(state.lastBackup, actions)
             if (canUseDynamicColor) Appearance(state, actions)
             SystemSection(system, actions)
-            About(state.hasTipJar, actions)
+            About(state.hasTipJar && app.hasPaidExtras, actions)
             Data(actions.onAskDeleteAll)
             state.inspectorName?.let { DeveloperTools(it, actions.onOpenInspector) }
             Text(
@@ -269,27 +269,30 @@ private fun Providers(providers: List<Pair<ProviderType, Int>>) {
 }
 
 @Composable
-private fun Features(state: SettingsState, actions: SettingsActions) = Section(Res.string.features) {
+private fun Features(state: SettingsState, hasPush: Boolean, actions: SettingsActions) = Section(Res.string.features) {
+    val count = if (hasPush) 3 else 2
     StackToggleRow(
         stringResource(Res.string.check_list_pre_review),
         state.asksBeforeReview,
         actions.onAsksBeforeReview,
         subtitle = stringResource(Res.string.shows_a_checklist_before_submitting_for),
         leading = { StackIconTile(StackIcons.DoneAll, TileColors.blue) },
-        position = RowPosition(0, 3),
+        position = RowPosition(0, count),
     )
-    PlaceRow(
-        Res.string.push,
-        StackIcons.NotificationsFilled,
-        TileColors.red,
-        RowPosition(1, 3),
-        subtitle = Res.string.follow_your_ci_runs_live_on_the_lock,
-    ) { actions.onOpen(SettingsPlace.PUSH) }
+    if (hasPush) {
+        PlaceRow(
+            Res.string.push,
+            StackIcons.NotificationsFilled,
+            TileColors.red,
+            RowPosition(1, count),
+            subtitle = Res.string.follow_your_ci_runs_live_on_the_lock,
+        ) { actions.onOpen(SettingsPlace.PUSH) }
+    }
     PlaceRow(
         Res.string.authenticator_settings,
         StackIcons.ShieldLockFilled,
         TileColors.indigo,
-        RowPosition(2, 3),
+        RowPosition(count - 1, count),
         subtitle = Res.string.hidden_codes_and_grouping,
     ) { actions.onOpen(SettingsPlace.AUTHENTICATOR) }
 }

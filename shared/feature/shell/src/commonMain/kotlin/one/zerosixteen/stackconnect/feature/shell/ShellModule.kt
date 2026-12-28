@@ -2,6 +2,7 @@ package one.zerosixteen.stackconnect.feature.shell
 
 import kotlinx.coroutines.flow.StateFlow
 import one.zerosixteen.stackconnect.core.analytics.generated.SyncTrigger
+import one.zerosixteen.stackconnect.core.common.AppInfo
 import one.zerosixteen.stackconnect.core.designsystem.component.OpenWindows
 import one.zerosixteen.stackconnect.core.navigation.AccountFileInbox
 import one.zerosixteen.stackconnect.core.navigation.AppRestart
@@ -25,7 +26,7 @@ val shellModule: Module = module {
     includes(securityModule)
     single<StateFlow<Boolean>>(AppLockState) { get<AppLock>().isLocked }
     single<LinkLookup> { DatabaseLinkLookup(get(), get()) }
-    single { LinkResolver(get(), get(), get(), getOrNull(), getOrNull()) }
+    single { LinkResolver(get(), get(), get(), getOrNull(), getOrNull(), hasPush = get<AppInfo>().hasPaidExtras) }
     single { LinkInbox(get(), get(), get(AppLockState)) }
     single { AppRestart() }
     single { AccountFileInbox() }

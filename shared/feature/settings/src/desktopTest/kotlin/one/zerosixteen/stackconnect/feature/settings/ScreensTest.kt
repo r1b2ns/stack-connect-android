@@ -189,4 +189,18 @@ class ScreensTest {
     private companion object {
         const val TIMEOUT = 10_000L
     }
+
+    @Test
+    fun aCopyFromOutsideOfGooglePlayHasNeitherPushNorTips() {
+        val system = SystemPages({}, {}, {})
+        listOf(true, false).forEach { isFromStore ->
+            val app = previewApp.copy(isFromStore = isFromStore)
+            screen(phone, 1f, { SettingsScreen(previewSettings, app, system, canUseDynamicColor = false, SettingsActions()) }) {
+                val expected = if (isFromStore) 1 else 0
+                assertEquals(expected, onAllNodesWithText("Push").fetchSemanticsNodes().size)
+                assertEquals(expected, onAllNodesWithText("Support the project").fetchSemanticsNodes().size)
+                assertEquals(1, onAllNodesWithText("Authenticator settings").fetchSemanticsNodes().size)
+            }
+        }
+    }
 }

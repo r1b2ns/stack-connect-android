@@ -44,15 +44,17 @@ class TipJar(
     private val flags: FeatureFlags,
     private val analytics: AnalyticsTracker,
     private val scope: CoroutineScope,
+    /** `false` in a copy of the app that Google Play did not install: it can sell nothing there. */
+    private val isSold: Boolean = true,
 ) {
     private val log = StackLog.tag("TipJar")
     private val settling = Mutex()
     private val pending = MutableStateFlow(false)
 
     /** The one switch: while it is off nothing in the app asks for a tip or takes one. */
-    val isOpen: Flow<Boolean> = flags.changes.map { it.isEnabled(FeatureFlag.TIP_JAR) }.distinctUntilChanged()
+    val isOpen: Flow<Boolean> = flags.changes.map { isSold && it.isEnabled(FeatureFlag.TIP_JAR) }.distinctUntilChanged()
 
-    val isOpenNow: Boolean get() = flags.isEnabled(FeatureFlag.TIP_JAR)
+    val isOpenNow: Boolean get() = isSold && flags.isEnabled(FeatureFlag.TIP_JAR)
 
     /** A tip waits for its payment. */
     val isPending: StateFlow<Boolean> = pending.asStateFlow()

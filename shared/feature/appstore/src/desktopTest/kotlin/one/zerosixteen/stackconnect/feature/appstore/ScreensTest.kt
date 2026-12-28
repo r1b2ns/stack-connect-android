@@ -35,6 +35,7 @@ import one.zerosixteen.stackconnect.core.fakedata.FakeDataMode
 import one.zerosixteen.stackconnect.core.model.AppPlatform
 import one.zerosixteen.stackconnect.core.navigation.AccountRoute
 import one.zerosixteen.stackconnect.core.navigation.LinkTarget
+import one.zerosixteen.stackconnect.core.navigation.LocalHasPush
 import one.zerosixteen.stackconnect.core.navigation.Navigator
 import one.zerosixteen.stackconnect.core.navigation.Route
 import one.zerosixteen.stackconnect.feature.appstore.app.AppDetail
@@ -212,6 +213,19 @@ class ScreensTest {
         waitFor("Screen reader support")
     }
 
+    @Test
+    fun withoutPushAnAppHasNoAlertsAndNoSales() = listOf(true, false).forEach { hasPush ->
+        screen(TALL, content = {
+            CompositionLocalProvider(LocalHasPush provides hasPush) { AppDetail(STUDIO, TRAILHEAD, navigator, navigator::back) }
+        }) {
+            waitFor("Analytics")
+            assertEquals(hasPush, "Revenue" in texts())
+            onNodeWithContentDescription("More options").performClick()
+            waitFor("Refresh")
+            assertEquals(hasPush, "Push" in texts())
+        }
+    }
+
     private companion object {
         val PHONE = Size(420f, 900f)
         val WIDE = Size(1280f, 900f)
@@ -219,5 +233,8 @@ class ScreensTest {
 
         /** It has no templates. */
         const val LEDGER_ACCOUNT = "fake.asc.personal"
+
+        /** Everything of an app at once. */
+        val TALL = Size(412f, 3000f)
     }
 }

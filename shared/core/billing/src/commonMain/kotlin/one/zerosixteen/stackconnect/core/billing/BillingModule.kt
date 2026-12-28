@@ -1,5 +1,6 @@
 package one.zerosixteen.stackconnect.core.billing
 
+import one.zerosixteen.stackconnect.core.common.AppInfo
 import one.zerosixteen.stackconnect.core.common.ApplicationScope
 import one.zerosixteen.stackconnect.core.push.OfThisDevice
 import one.zerosixteen.stackconnect.core.push.entitlement.PushStore
@@ -18,7 +19,7 @@ val billingModule: Module = module {
     single { StorePushStore(get()) }
     single<PushStore>(OfThisDevice) { get<StorePushStore>() }
     single { PushShop(get(), get(), get(), get(ApplicationScope)) }
-    single { TipJar(get(), get(), get(), get(), get(ApplicationScope)) }
+    single { TipJar(get(), get(), get(), get(), get(ApplicationScope), isSold = get<AppInfo>().hasPaidExtras) }
     single { BillingStartup(get(), get(), get(), get(), get(), get(), get(ApplicationScope)) }
 }
 

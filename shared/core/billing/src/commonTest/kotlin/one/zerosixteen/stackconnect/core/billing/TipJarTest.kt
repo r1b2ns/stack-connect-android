@@ -93,4 +93,12 @@ class TipJarTest {
         val _ = jar().buy(coffee)
         assertEquals(listOf("buy", "consume 1"), calls)
     }
+
+    @Test
+    fun aCopyFromOutsideOfGooglePlaySellsNoTips() = runTest {
+        val jar = TipJar(store, preferences, flags, analytics, backgroundScope, isSold = false)
+        assertEquals(emptyList(), jar.tips().orNull())
+        assertFalse(jar.isOpen.first())
+        assertFalse(jar.isOpenNow)
+    }
 }
