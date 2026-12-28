@@ -2,7 +2,9 @@ package one.zerosixteen.stackconnect.feature.appstore
 
 import androidx.datastore.preferences.core.edit
 import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withTimeout
 import one.zerosixteen.stackconnect.core.analytics.generated.AnalyticsAction
 import one.zerosixteen.stackconnect.core.common.Outcome
 import one.zerosixteen.stackconnect.core.database.CacheIds
@@ -30,6 +32,8 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
 
 class AppDetailViewModelTest {
     private fun Demo.detail(appId: String) = keep(koin.get<AppDetailViewModel> { parametersOf(STUDIO, appId) })
@@ -138,6 +142,8 @@ class AppDetailViewModelTest {
         val before = versions(TRAILHEAD).size
         form.toggle(AppPlatform.TV_OS, true)
         form.toggle(AppPlatform.VISION_OS, true)
+        // The app does both on its main thread. Here the suggestion comes from another one.
+        withTimeout(20.seconds) { while (form.version.text.isEmpty()) delay(10.milliseconds) }
         form.version.edit { replace(0, length, "9.0.0") }
 
         form.create()
