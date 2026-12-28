@@ -56,6 +56,7 @@ Because it holds keys that can ship your builds, it is made to be verifiable:
 - TestFlight: groups, testers, builds and beta review information
 - Certificates, provisioning profiles, identifiers, devices, users and roles
 - Analytics, reports and revenue
+- Offer codes of subscriptions: free offers, custom codes and one-time codes
 
 **Google Play Console**
 - Apps, release tracks and staged rollouts, read-only for now: changing a release is still behind a flag
@@ -86,7 +87,7 @@ Because it holds keys that can ship your builds, it is made to be verifiable:
 
 ## Status
 
-Version 0.0.1 is on [GitHub Releases](https://github.com/r1b2ns/stack-connect-android/releases); [CHANGELOG.md](CHANGELOG.md) says what is in it. The features above are covered by automated tests with invented data, and their use with real accounts and devices is recent: please [report what does not work](https://github.com/r1b2ns/stack-connect-android/issues/new/choose). Push alerts and tips wait for Google Play. The code is Kotlin Multiplatform, so Windows and Linux can follow; the desktop app only shows that the shared code runs there.
+Version 0.0.2 is on [GitHub Releases](https://github.com/r1b2ns/stack-connect-android/releases); [CHANGELOG.md](CHANGELOG.md) says what is in it. The features above are covered by automated tests with invented data, and their use with real accounts and devices is recent: please [report what does not work](https://github.com/r1b2ns/stack-connect-android/issues/new/choose). Push alerts, live sales and tips wait for Google Play. The code is Kotlin Multiplatform, so Windows and Linux can follow; the desktop app only shows that the shared code runs there.
 
 ## Build from source
 
